@@ -1,0 +1,45 @@
+FIXED BUGS:
+1) modmain.lua:1410, When target is nil, server goes down.
+2) mushasmallbrain.lua:406, Bad argument #1 to "max"
+3) container_replica.lua:221 (I could not fix the bug, sorry.)
+4) playercontroller.lua:3514, When inventoryitem is nil, game would down.
+5) musha.lua:2660, When attacker is nil, the server would go down.
+6) Musha's flute might not work well?
+7) game crashed. The mod had old cooking.lua, and it conflicted latest public updating.
+8) Musha can't harvest crops of new farm. The mod had old pickable.lua, and it conflicted latest public updating.
+9) Playing by game controller, Musha's weapon didn't show Telepoof ability.
+10) Sorry, I had a new bug in the mod. Often a Yamche was duplicated when player logout and login again.
+11) The speaking language of Musha was dependent on the player's environment, not configuration.
+12) Yamche took a lightning attack of Musha, and his walking speed was very slower.
+13) scripts/entityscript.lua:963, assertion failed!
+13) When you equip a Musha's Armor, the game was crashed. (2021/Apr/05)
+14) Usable equippments (ex. Hammer, Swords, Helmets,...) did not work well. I fixed the program code, but did not test completely. (2021/Apr/24)
+15) The flame of Musha's Oven did not be shown. (2021/Apr/24)
+16) Equipping Musha's Bunny Helmets, the game crashed. (2021/May/06)
+17) Using Chinese for the global language setting of DST, the mod continued to update itself, then you could not start a game. (2021/May/07)
+18) Musha's Bunny Hat could not work in a sandstorm. Sorry for my poor skill, using goggle, your view sight will become narrow. (2021/May/10)
+19) Adult Musha's Beefalo(Arong) coursed a game crash. Sorry I have not complete test for Arong yet. (2021/May/13)
+18) Breaking stone chair, table, base in the ruin by a weapon, game crashed. (2021/May/16)
+19) arongbrain.lua:195:  bad argument #1 to 'max' (number expected, got nil) (2021/May/18)
+20) Musha's Doll tried to have unlimited amount of plants(Berry Bush, Carrot, Green Mushroom, Lightbulb). (2021/May/25)
+21) In Summer, picked plants by Yamche might never grow? I fixed the code, but I could not do test for it. (2021/Jun/30)
+22) Selecting Musha as a new playing character, the game crashed. (Aug/15/2021)
+23) Shutting down a game and starting it again, following Yamche was duplicated. (2021/Aug/28)
+24) Riding on a boat, boat HP meter icon did not be shown. (2021/Sep/07)
+
+
+KNOWN BUGS:
+
+
+MODIFICATION:
+1) When Musha goes into a Sinkhole, Yamche follows into the Sinkhole. When Musha logs-out and logs-in again, also Yamche logs-out and logs-in again.
+2) Yamche doesn't harvest crops of new farm.
+3) Feeding a Crystal to Super Baby Yamche, it turn to Phoenix Egg again.
+4) Offensive Yamche tries to attack a frog (or also a shadow monkey?) actively.
+5) Offensive Yamche tries to attack a Misshapen Bird or Moonblind Crow actively.
+
+
+VERY THANKS:
+Sunnyyyyholic created the original mod, and —ŒŽlá™X had maintained it for long time.
+Offer the greatest praise to them.
+>> https://steamcommunity.com/sharedfiles/filedetails/?id=439115156

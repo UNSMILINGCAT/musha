@@ -2,6 +2,7 @@ PrefabFiles = {
     --不要直接抄代码说明！！要么你就直接把出处作者都标明了！！
 
     --musha
+    "musha_reskin_tool",
     "musha", --musha原型
     "assasin_wilson",
     --armor                    护甲
@@ -72,28 +73,28 @@ PrefabFiles = {
     "moonlight_plant", --浆果树
     --The special effects
     "forcefieldfxx",
-     --护盾
+    --护盾
     "lightning2", --闪电
     "lightning_blue", --闪电
     "musha_ovenfire", --凤凰火焰
     "musha_ovenfire_cold",
-     --凤凰冷火
+    --凤凰冷火
     "musha_treasure2",
-     --宝藏脚印
+    --宝藏脚印
     "bowm_projectile",
-     --飞行中的弓箭
+    --飞行中的弓箭
     "poisonbubble2", --中毒
     "musha_debuff",
     "musha_ferns",
     "musha_spin_fx", --特效闪电
     "stalker_shield_musha",
-     --特效黑暗护盾
+    --特效黑暗护盾
     ---start treasure
     "musha_hidden_egg",
-     --隐藏的凤凰蛋 初始宝藏
+    --隐藏的凤凰蛋 初始宝藏
     --Custom plants
     "green_apple_plant",
-     --苹果树
+    --苹果树
     "musha_berry", --地下浆果
     "musha_bulb", --荧光花
     "apple_berry", --不一样的苹果树
@@ -116,6 +117,12 @@ PrefabFiles = {
 Assets = {
     --	Asset( "IMAGE", "images/musha_name.tex" ),
     --    Asset( "ATLAS", "images/name_musha.xml" ),
+
+    Asset("ANIM", "anim/musha_rpice_1.zip"),
+    Asset("ANIM", "anim/musha_rpice_2.zip"),
+    Asset("ANIM", "anim/musha_reskin_tool.zip"),
+    Asset("ANIM", "anim/musha_swap_reskin_tool.zip"),
+    Asset("ANIM", "anim/musha_reskin_tool_fx.zip"),
 
     Asset("SOUNDPACKAGE", "sound/bowm.fev"),
     Asset("SOUND", "sound/bowm_sounds.fsb"),
@@ -606,6 +613,7 @@ local Loading = {}
 local RegisterPrefabs = GLOBAL.RegisterPrefabs
 GLOBAL.RegisterPrefabs = function(prefab, ...)
     for i, asset in ipairs(prefab.assets) do
+        print(string.format("-----assets %d -----" .. tostring(asset.file), debug.getinfo(1).currentline))
         if Loading[asset.file] then
             asset.file = Loading[asset.file]
         end

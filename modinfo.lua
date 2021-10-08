@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 --MOD Name
 if isCh then
-    name = "精灵公主[bug fix]"
+    name = "精灵公主[测试]"
 else
     name = "Musha[bug fix]"
 end
@@ -10,13 +10,13 @@ end
 author = "Sunnyyyyholic, temiruya"
 
 --MOD Version
-version = "1.135"
+version = "1.138"
 
 --MOD Description
 if isCh then
-    description = "\n\nversion 1.135\n此版本不提供其他MOD的兼容性支持。\n由于某些原因，我已经停止对这一个版本的代码维护，在绝大部分情况下，我只保证能在科雷的框架下正常运行。\n\n详细原因请转steam页面，衷心感谢您一直以来对Musha的喜爱与支持。"
+    description = "\n\nversion 1.138\n此版本不提供其他MOD的兼容性支持。\n由于某些原因，我已经停止对这一个版本的代码维护，在绝大部分情况下，我只保证能在科雷的框架下正常运行。\n\n详细原因请转steam页面，衷心感谢您一直以来对Musha的喜爱与支持。"
 else
-    description = "\n\nversion 1.135\nThis release does not provide compatibility support for other mods\nFor some reason, I have stopped maintaining this version of the code,For the most part, I only guarantee that it will work properly.\n\nFor more details, please go to the steam page.Thank you for your support for Musha."
+    description = "\n\nversion 1.138\nThis release does not provide compatibility support for other mods\nFor some reason, I have stopped maintaining this version of the code,For the most part, I only guarantee that it will work properly.\n\nFor more details, please go to the steam page.Thank you for your support for Musha."
 end
 --link
 

@@ -12,13 +12,12 @@ STRINGS.CHARACTERS.WOODIE.DESCRIBE.MUSHA = ("她能变身？..不，也许不是
 STRINGS.CHARACTERS.WOLFGANG.DESCRIBE.MUSHA = ("她很弱..不过好像要帮我们。")
 STRINGS.CHARACTERS.WENDY.DESCRIBE.MUSHA = ("我感到她内心有一种坚强的精神..")
 STRINGS.CHARACTERS.WX78.DESCRIBE.MUSHA = ("我能感觉到自己的心。")
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA = 
-{
-GENERIC = "感觉非常好！",
-ATTACKER = "杀！杀!杀!",
-MURDERER = "谋杀！",
-REVIVER = "回来..",
-GHOST = "走开！",
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA = {
+    GENERIC = "感觉非常好！",
+    ATTACKER = "杀！杀!杀!",
+    MURDERER = "谋杀！",
+    REVIVER = "回来..",
+    GHOST = "走开！",
 }
 
 --status
@@ -37,18 +36,18 @@ STRINGS.MUSHA_MUSIC_DYNAMIC = "[动态音乐]♪\n：随机"
 STRINGS.MUSHA_MUSIC_DYNAMIC_OFF = "[动态音乐]♪\n：关闭"
 STRINGS.MUSHA_DEATH_PENALTY = "[死亡]\n[经验]"
 
-STRINGS.MUSHA_SKILL_ACTIVE  = "[------主动技能------]"
-STRINGS.MUSHA_SKILL_SLEEP   = "睡觉◑醒来  "
-STRINGS.MUSHA_SKILL_POWER   = "闪电攻击    "
-STRINGS.MUSHA_SKILL_SHIELD  = "火焰护盾	 "
-STRINGS.MUSHA_SKILL_MUSIC   = "音乐♪       "
-STRINGS.MUSHA_SKILL_SHADOW  = "隐身  影子  "
+STRINGS.MUSHA_SKILL_ACTIVE = "[------主动技能------]"
+STRINGS.MUSHA_SKILL_SLEEP = "睡觉◑醒来  "
+STRINGS.MUSHA_SKILL_POWER = "闪电攻击    "
+STRINGS.MUSHA_SKILL_SHIELD = "火焰护盾	 "
+STRINGS.MUSHA_SKILL_MUSIC = "音乐♪       "
+STRINGS.MUSHA_SKILL_SHADOW = "隐身  影子  "
 STRINGS.MUSHA_SKILL_PASSIVE = "[------被动技能------] "
-STRINGS.MUSHA_SKILL_VALKYR  = "女武神状态  "
+STRINGS.MUSHA_SKILL_VALKYR = "女武神状态  "
 STRINGS.MUSHA_SKILL_BERSERK = "狂暴状态     "
 STRINGS.MUSHA_SKILL_ELECTRA = "带电护盾     "
-STRINGS.MUSHA_SKILL_CRITIC  = "暴击     "
-STRINGS.MUSHA_SKILL_DOUBLE  = "双倍伤害     "
+STRINGS.MUSHA_SKILL_CRITIC = "暴击     "
+STRINGS.MUSHA_SKILL_DOUBLE = "双倍伤害     "
 STRINGS.MUSHA_T_SKILL_UNLOCK = "解锁： "
 STRINGS.MUSHA_T_SKILL_VALKYRIE = "女武神状态"
 STRINGS.MUSHA_T_SKILL_V_LIGHTNING = "自动闪电"
@@ -179,17 +178,17 @@ STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF = "光◎[关]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_WORKING = "[工作中..]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEP = "[睡觉中..]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEPY = "好困..."
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST =  "[生命] 消耗："
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER =  "[饥饿] 消耗：-5"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST = "[生命] 消耗："
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER = "[饥饿] 消耗：-5"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHTNING = "发光[开]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON = "营火-(开)"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF = "营火-(关)"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_WARM = "[♨]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_COLD = "[※]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_DANGER = "危险！"
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_OVEN = "[♨]" 
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_FREEZER = "[※]" 
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV = "[收集]" 
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_OVEN = "[♨]"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_FREEZER = "[※]"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV = "[收集]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV_FULL = "[收集-已满]"
 STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D = "它真的太太太太太太年轻了.."
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL = "[护盾]\n冷却 -[300秒]"
@@ -200,7 +199,7 @@ STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT = "Yamche，开始进攻！"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE = "[进攻]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT = "Yamche，保护Musha！"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE = "[防御]"
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT ="Yamche，回避战斗！"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT = "Yamche，回避战斗！"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID = "[回避]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK = "回来！"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST = "yaaaam..别害怕.."
@@ -240,15 +239,15 @@ STRINGS.MUSHA_TALK_WILSON_BYE_3 = "拜拜.."
 STRINGS.MUSHA_TALK_WILSON_BYE_4 = "谢谢你。"
 STRINGS.MUSHA_TALK_WILSON_FAILED = "噢不.."
 
-STRINGS.MUSHA_TALK_WILSON_C_R_1	= "我是的你剑刃。"
-STRINGS.MUSHA_TALK_WILSON_C_R_2	= "跟随你."
-STRINGS.MUSHA_TALK_WILSON_C_R_3	= "我很酷."
-STRINGS.MUSHA_TALK_WILSON_C_R_4	= "我们去哪？"
-STRINGS.MUSHA_TALK_WILSON_C_R_5	= "一起去冒险吗。"
-STRINGS.MUSHA_TALK_WILSON_C_R_6	= "我们为什么要停下来？"
-STRINGS.MUSHA_TALK_WILSON_C_R_7	= "有趣.."
-STRINGS.MUSHA_TALK_WILSON_C_R_8	= "如果可以，叫我绝地武士。"
-STRINGS.MUSHA_TALK_WILSON_C_R_9	= "那是什么？噢..只是一只鸟.."
+STRINGS.MUSHA_TALK_WILSON_C_R_1 = "我是的你剑刃。"
+STRINGS.MUSHA_TALK_WILSON_C_R_2 = "跟随你."
+STRINGS.MUSHA_TALK_WILSON_C_R_3 = "我很酷."
+STRINGS.MUSHA_TALK_WILSON_C_R_4 = "我们去哪？"
+STRINGS.MUSHA_TALK_WILSON_C_R_5 = "一起去冒险吗。"
+STRINGS.MUSHA_TALK_WILSON_C_R_6 = "我们为什么要停下来？"
+STRINGS.MUSHA_TALK_WILSON_C_R_7 = "有趣.."
+STRINGS.MUSHA_TALK_WILSON_C_R_8 = "如果可以，叫我绝地武士。"
+STRINGS.MUSHA_TALK_WILSON_C_R_9 = "那是什么？噢..只是一只鸟.."
 STRINGS.MUSHA_TALK_WILSON_C_R_10 = "一场非常棒的旅行。"
 
 STRINGS.MUSHA_TALK_WILSON_C_NIGHT_1 = "黑暗来临.."
@@ -461,8 +460,8 @@ STRINGS.NAMES.TUNACAN_MUSHA = "金枪鱼"
 STRINGS.RECIPE_DESC.TUNACAN_MUSHA = "罐头食物，金枪鱼含量 0.001%"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.TUNACAN_MUSHA = "装在铁罐里的食物！"
 
-STRINGS.NAMES.MUSHA_EGG_RANDOM = "Super baby Egg"
-STRINGS.NAMES.MUSHA_EGG_RANDOM_CRACKED = "Super baby Egg"
+STRINGS.NAMES.MUSHA_EGG_RANDOM = "超级凤凰蛋"
+STRINGS.NAMES.MUSHA_EGG_RANDOM_CRACKED = "超级凤凰蛋"
 STRINGS.NAMES.MUSHA_EGG_ARONG = "毛茸茸的蛋"
 STRINGS.NAMES.MUSHA_EGG_CRACKED_ARONG = "毛茸茸的蛋"
 STRINGS.NAMES.MUSHA_EGG = "凤凰蛋"
@@ -487,7 +486,7 @@ STRINGS.NAMES.MUSHA_SPORE_FIRE = "火精灵"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_SPORE_FIRE = "这在冬天会很温暖。"
 
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_EGG_ARONG = "毛茸茸的蛋"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_EGG_RANDOM = "Super baby Yamche Egg"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_EGG_RANDOM = "超级小凤凰蛋"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_EGG = "凤凰蛋"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_EGGS1 = "凤凰蛋(2级)"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_EGGS2 = "凤凰蛋(3级)"
@@ -575,7 +574,7 @@ STRINGS.NAMES.TENTACLE_SHADOW = "影子触手"
 
 STRINGS.RECIPE_DESC.MUSHA_EGG = "同伴Yamche (命令'Z,V,B')"
 STRINGS.RECIPE_DESC.MUSHA_EGG_ARONG = "同伴Arong (命令'F1')"
-STRINGS.RECIPE_DESC.MUSHA_EGG_RANDOM = "Powerful but eternal baby."
+STRINGS.RECIPE_DESC.MUSHA_EGG_RANDOM = "强大的 但永远是个小凤凰."
 STRINGS.RECIPE_DESC.MUSHA_MOON_TREE = "同伴Dall (命令'F2')"
 STRINGS.NAMES.MUSHA_MOON_TREE = "桂树"
 STRINGS.RECIPE_DESC.MUSHA_EGGS1 = "凤凰蛋 (2级)"
@@ -586,10 +585,10 @@ STRINGS.RECIPE_DESC.MUSHA_EGG2 = "凤凰蛋 (6级)"
 STRINGS.RECIPE_DESC.MUSHA_EGG3 = "凤凰蛋 (7级)"
 STRINGS.RECIPE_DESC.MUSHA_EGG8 = "凤凰蛋 (满级)"
 STRINGS.RECIPE_DESC.REDGEM = "炼金宝石"
-STRINGS.RECIPE_DESC.BLUEGEM = "炼金宝石" 
-STRINGS.RECIPE_DESC.GREENGEM = "炼金宝石" 
-STRINGS.RECIPE_DESC.YELLOWGEM = "炼金宝石" 
-STRINGS.RECIPE_DESC.ORANGEGEM = "炼金宝石" 
+STRINGS.RECIPE_DESC.BLUEGEM = "炼金宝石"
+STRINGS.RECIPE_DESC.GREENGEM = "炼金宝石"
+STRINGS.RECIPE_DESC.YELLOWGEM = "炼金宝石"
+STRINGS.RECIPE_DESC.ORANGEGEM = "炼金宝石"
 
 STRINGS.NAMES.MOONNUTDRAKE = "小精灵"
 STRINGS.NAMES.MOONNUTDRAKE2 = "小精灵"
@@ -597,10 +596,10 @@ STRINGS.NAMES.MOONBUSH = "浆果丛"
 STRINGS.NAMES.MOONLIGHT_PLANT = "发光浆果树"
 
 STRINGS.NAMES.REDGEM = "红宝石"
-STRINGS.NAMES.BLUEGEM = "蓝宝石" 
-STRINGS.NAMES.GREENGEM = "绿宝石" 
-STRINGS.NAMES.YELLOWGEM = "黄宝石" 
-STRINGS.NAMES.ORANGEGEM = "橙宝石" 
+STRINGS.NAMES.BLUEGEM = "蓝宝石"
+STRINGS.NAMES.GREENGEM = "绿宝石"
+STRINGS.NAMES.YELLOWGEM = "黄宝石"
+STRINGS.NAMES.ORANGEGEM = "橙宝石"
 
 STRINGS.NAMES.MUSHASWORD_BASE = "损坏的剑刃"
 STRINGS.NAMES.MUSHASWORD = "凤凰剑"
@@ -645,7 +644,7 @@ STRINGS.RECIPE_DESC.FROSTHAMMER = "可成长，可修复,\n范围攻击(右击)"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.FROSTHAMMER = "笨重的蓝色朋友"
 STRINGS.NAMES.BROKEN_FROSTHAMMER = "冰霜战甲"
 STRINGS.RECIPE_DESC.BROKEN_FROSTHAMMER = "可成长，坚固,\n冰箱，反射"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.BROKEN_FROSTHAMMER =  "它有多功能用途。"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.BROKEN_FROSTHAMMER = "它有多功能用途。"
 STRINGS.NAMES.PHOENIXSPEAR = "凤凰长剑"
 STRINGS.RECIPE_DESC.PHOENIXSPEAR = "可成长，长剑，铲子"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.PHOENIXSPEAR = "是把长武器，但很轻！"
@@ -691,29 +690,28 @@ STRINGS.RECIPE_DESC.ARMOR_MUSHAA = "可成长的盔甲,\n坚固，背包"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAA = "这是条波浪裙。"
 STRINGS.NAMES.ARMOR_MUSHAB = "公主盔甲"
 STRINGS.RECIPE_DESC.ARMOR_MUSHAB = "可成长的盔甲,\n背包，温暖凉快"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAB = "这是波浪，但很安全。" 
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAB = "这是波浪，但很安全。"
+STRINGS.NAMES.MUSHA_SHADOQBOOK = "musha的暗影书"
+STRINGS.RECIPE_DESC.MUSHA_SHADOQBOOK = "召唤暗影musha"
+
 -----------------random -name
-STRINGS.PHOENIXS=
-{    
-"Captain Yamche","Hulk Yamche","Iron Yamche","Torr Yamche","Yamche","Brave Yamche","Cutie Yamche","Owl Yamche","Sunny Yamche","Moon Yamche","Seoul Yamche","Suri Yamche","Vilja Yamche","Sunny Yamche","Sunnyholic","Musha Yamche","Mellisa Yamche","Lidia Yamche ","Battleborn Yamche ","Grey Yamche","Sky Yamche","Lucia Yamche","Khajit Yamche","Pig Yamche","Mjoll Yamche","Lioness Yamche","Muiri Yamche","Ysolda Yamche","Rayya Yamche","Falkas Yamche","Vilkas Yamche","Aela Yamche","Huter Yamche","Huntress Yamche","Queen Yamche","Fire Yamche","Cicero Yamche","Top Yamche","Lina Yamche","Totoro Yamche","Yu-na Yamche","Winter Yamche","White Yamche","Mellisa Yamche","Riften Yamche","Dawnstar Yamche","Windhelm Yamche","Pho Yamche","Sneaky Yamche","Kiwis Yamche","Coco Yamche","Moon Yamche","Pizza Yamche","Sugar Yamche","Orc Yamche","Elf Yamche","Knight Yamche","Vlad Yamche","Azeroth Yamche","Tauren Yamche","Troll Yamche","Thrall Yamche","Narugar Yamche","Yancook Yamche","Tirano Yamche","Honey Yamche","Golum Yamche","Bosom Yamche","Esmeralda Yamche","Pluvia Yamche","Doraemon Yamche","Dooly Yamche","Apple Yamche","IU Yamche","Gandalf Yamche","Frodo Yamche","Sam Yamche","Regolas Yamche","Gimli Yamche","Boromir Yamche","Wilxon Yamche","Willo Yamche","Wolfkong Yamche","Wenil Yamche","WX79 Yamche","Wickerbi Yamche","Woorie Yamche","Wex Yamche","Maximus Yamche","Wigfreedom Yamche","Webbers Yamche","Naruto Yamche","Sasuke Yamche","Witcher Yamche","Luka Yamche","Arong Yamche","Puppy Yamche",
- }
-STRINGS.ARONG=
-{    
-"Captain Arong","Hulk Arong","Iron Arong","Torr Arong","Yamche","Brave Arong","Cutie Arong","Owl Arong","Sunny Arong","Moon Arong","Seoul Arong","Suri Arong","Vilja Arong","Sunny Arong","Sunnyholic","Musha Arong","Mellisa Arong","Lidia Arong ","Battleborn Arong ","Grey Arong","Sky Arong","Lucia Arong","Khajit Arong","Pig Arong","Mjoll Arong","Lioness Arong","Muiri Arong","Ysolda Arong","Rayya Arong","Falkas Arong","Vilkas Arong","Aela Arong","Huter Arong","Huntress Arong","Queen Arong","Fire Arong","Cicero Arong","Top Arong","Lina Arong","Totoro Arong","Yu-na Arong","Winter Arong","White Arong","Mellisa Arong","Riften Arong","Dawnstar Arong","Windhelm Arong","Pho Arong","Sneaky Arong","Kiwis Arong","Coco Arong","Moon Arong","Pizza Arong","Sugar Arong","Orc Arong","Elf Arong","Knight Arong","Vlad Arong","Azeroth Arong","Tauren Arong","Troll Arong","Thrall Arong","Narugar Arong","Yancook Arong","Tirano Arong","Honey Arong","Golum Arong","Bosom Arong","Esmeralda Arong","Pluvia Arong","Doraemon Arong","Dooly Arong","Apple Arong","IU Arong","Gandalf Arong","Frodo Arong","Sam Arong","Regolas Arong","Gimli Arong","Boromir Arong","Wilxon Arong","Willo Arong","Wolfkong Arong","Wenil Arong","WX79 Arong","Wickerbi Arong","Woorie Arong","Wex Arong","Maximus Arong","Wigfreedom Arong","Webbers Arong","Naruto Arong","Sasuke Arong","Witcher Arong","Luka Arong","Arong Arong","Puppy Arong",
- }
- STRINGS.AROM=
-{    
-"Captain Arom","Hulk Arom","Iron Arom","Torr Arom","Yamche","Brave Arom","Cutie Arom","Owl Arom","Sunny Arom","Moon Arom","Seoul Arom","Suri Arom","Vilja Arom","Sunny Arom","Sunnyholic","Musha Arom","Mellisa Arom","Lidia Arom ","Battleborn Arom ","Grey Arom","Sky Arom","Lucia Arom","Khajit Arom","Pig Arom","Mjoll Arom","Lioness Arom","Muiri Arom","Ysolda Arom","Rayya Arom","Falkas Arom","Vilkas Arom","Aela Arom","Huter Arom","Huntress Arom","Queen Arom","Fire Arom","Cicero Arom","Top Arom","Lina Arom","Totoro Arom","Yu-na Arom","Winter Arom","White Arom","Mellisa Arom","Riften Arom","Dawnstar Arom","Windhelm Arom","Pho Arom","Sneaky Arom","Kiwis Arom","Coco Arom","Moon Arom","Pizza Arom","Sugar Arom","Orc Arom","Elf Arom","Knight Arom","Vlad Arom","Azeroth Arom","Tauren Arom","Troll Arom","Thrall Arom","Narugar Arom","Yancook Arom","Tirano Arom","Honey Arom","Golum Arom","Bosom Arom","Esmeralda Arom","Pluvia Arom","Doraemon Arom","Dooly Arom","Apple Arom","IU Arom","Gandalf Arom","Frodo Arom","Sam Arom","Regolas Arom","Gimli Arom","Boromir Arom","Wilxon Arom","Willo Arom","Wolfkong Arom","Wenil Arom","WX79 Arom","Wickerbi Arom","Woorie Arom","Wex Arom","Maximus Arom","Wigfreedom Arom","Webbers Arom","Naruto Arom","Sasuke Arom","Witcher Arom","Luka Arom","Arong Arom","Puppy Arom",
- }
-STRINGS.DALL=
-{    
-"Captain Dall","Hulk Dall","Iron Dall","Torr Dall","Yamche","Brave Dall","Cutie Dall","Owl Dall","Sunny Dall","Moon Dall","Seoul Dall","Suri Dall","Vilja Dall","Sunny Dall","Sunnyholic","Musha Dall","Mellisa Dall","Lidia Dall ","Battleborn Dall ","Grey Dall","Sky Dall","Lucia Dall","Khajit Dall","Pig Dall","Mjoll Dall","Lioness Dall","Muiri Dall","Ysolda Dall","Rayya Dall","Falkas Dall","Vilkas Dall","Aela Dall","Huter Dall","Huntress Dall","Queen Dall","Fire Dall","Cicero Dall","Top Dall","Lina Dall","Totoro Dall","Yu-na Dall","Winter Dall","White Dall","Mellisa Dall","Riften Dall","Dawnstar Dall","Windhelm Dall","Pho Dall","Sneaky Dall","Kiwis Dall","Coco Dall","Moon Dall","Pizza Dall","Sugar Dall","Orc Dall","Elf Dall","Knight Dall","Vlad Dall","Azeroth Dall","Tauren Dall","Troll Dall","Thrall Dall","Narugar Dall","Yancook Dall","Tirano Dall","Honey Dall","Golum Dall","Bosom Dall","Esmeralda Dall","Pluvia Dall","Doraemon Dall","Dooly Dall","Apple Dall","IU Dall","Gandalf Dall","Frodo Dall","Sam Dall","Regolas Dall","Gimli Dall","Boromir Dall","Wilxon Dall","Willo Dall","Wolfkong Dall","Wenil Dall","WX79 Dall","Wickerbi Dall","Woorie Dall","Wex Dall","Maximus Dall","Wigfreedom Dall","Webbers Dall","Naruto Dall","Sasuke Dall","Witcher Dall","Luka Dall","Arong Dall","Puppy Dall",
- }
- --adds
+STRINGS.PHOENIXS = {
+    "Captain Yamche", "Hulk Yamche", "Iron Yamche", "Torr Yamche", "Yamche", "Brave Yamche", "Cutie Yamche", "Owl Yamche", "Sunny Yamche", "Moon Yamche", "Seoul Yamche", "Suri Yamche", "Vilja Yamche", "Sunny Yamche", "Sunnyholic", "Musha Yamche", "Mellisa Yamche", "Lidia Yamche ", "Battleborn Yamche ", "Grey Yamche", "Sky Yamche", "Lucia Yamche", "Khajit Yamche", "Pig Yamche", "Mjoll Yamche", "Lioness Yamche", "Muiri Yamche", "Ysolda Yamche", "Rayya Yamche", "Falkas Yamche", "Vilkas Yamche", "Aela Yamche", "Huter Yamche", "Huntress Yamche", "Queen Yamche", "Fire Yamche", "Cicero Yamche", "Top Yamche", "Lina Yamche", "Totoro Yamche", "Yu-na Yamche", "Winter Yamche", "White Yamche", "Mellisa Yamche", "Riften Yamche", "Dawnstar Yamche", "Windhelm Yamche", "Pho Yamche", "Sneaky Yamche", "Kiwis Yamche", "Coco Yamche", "Moon Yamche", "Pizza Yamche", "Sugar Yamche", "Orc Yamche", "Elf Yamche", "Knight Yamche", "Vlad Yamche", "Azeroth Yamche", "Tauren Yamche", "Troll Yamche", "Thrall Yamche", "Narugar Yamche", "Yancook Yamche", "Tirano Yamche", "Honey Yamche", "Golum Yamche", "Bosom Yamche", "Esmeralda Yamche", "Pluvia Yamche", "Doraemon Yamche", "Dooly Yamche", "Apple Yamche", "IU Yamche", "Gandalf Yamche", "Frodo Yamche", "Sam Yamche", "Regolas Yamche", "Gimli Yamche", "Boromir Yamche", "Wilxon Yamche", "Willo Yamche", "Wolfkong Yamche", "Wenil Yamche", "WX79 Yamche", "Wickerbi Yamche", "Woorie Yamche", "Wex Yamche", "Maximus Yamche", "Wigfreedom Yamche", "Webbers Yamche", "Naruto Yamche", "Sasuke Yamche", "Witcher Yamche", "Luka Yamche", "Arong Yamche", "Puppy Yamche",
+}
+STRINGS.ARONG = {
+    "Captain Arong", "Hulk Arong", "Iron Arong", "Torr Arong", "Yamche", "Brave Arong", "Cutie Arong", "Owl Arong", "Sunny Arong", "Moon Arong", "Seoul Arong", "Suri Arong", "Vilja Arong", "Sunny Arong", "Sunnyholic", "Musha Arong", "Mellisa Arong", "Lidia Arong ", "Battleborn Arong ", "Grey Arong", "Sky Arong", "Lucia Arong", "Khajit Arong", "Pig Arong", "Mjoll Arong", "Lioness Arong", "Muiri Arong", "Ysolda Arong", "Rayya Arong", "Falkas Arong", "Vilkas Arong", "Aela Arong", "Huter Arong", "Huntress Arong", "Queen Arong", "Fire Arong", "Cicero Arong", "Top Arong", "Lina Arong", "Totoro Arong", "Yu-na Arong", "Winter Arong", "White Arong", "Mellisa Arong", "Riften Arong", "Dawnstar Arong", "Windhelm Arong", "Pho Arong", "Sneaky Arong", "Kiwis Arong", "Coco Arong", "Moon Arong", "Pizza Arong", "Sugar Arong", "Orc Arong", "Elf Arong", "Knight Arong", "Vlad Arong", "Azeroth Arong", "Tauren Arong", "Troll Arong", "Thrall Arong", "Narugar Arong", "Yancook Arong", "Tirano Arong", "Honey Arong", "Golum Arong", "Bosom Arong", "Esmeralda Arong", "Pluvia Arong", "Doraemon Arong", "Dooly Arong", "Apple Arong", "IU Arong", "Gandalf Arong", "Frodo Arong", "Sam Arong", "Regolas Arong", "Gimli Arong", "Boromir Arong", "Wilxon Arong", "Willo Arong", "Wolfkong Arong", "Wenil Arong", "WX79 Arong", "Wickerbi Arong", "Woorie Arong", "Wex Arong", "Maximus Arong", "Wigfreedom Arong", "Webbers Arong", "Naruto Arong", "Sasuke Arong", "Witcher Arong", "Luka Arong", "Arong Arong", "Puppy Arong",
+}
+STRINGS.AROM = {
+    "Captain Arom", "Hulk Arom", "Iron Arom", "Torr Arom", "Yamche", "Brave Arom", "Cutie Arom", "Owl Arom", "Sunny Arom", "Moon Arom", "Seoul Arom", "Suri Arom", "Vilja Arom", "Sunny Arom", "Sunnyholic", "Musha Arom", "Mellisa Arom", "Lidia Arom ", "Battleborn Arom ", "Grey Arom", "Sky Arom", "Lucia Arom", "Khajit Arom", "Pig Arom", "Mjoll Arom", "Lioness Arom", "Muiri Arom", "Ysolda Arom", "Rayya Arom", "Falkas Arom", "Vilkas Arom", "Aela Arom", "Huter Arom", "Huntress Arom", "Queen Arom", "Fire Arom", "Cicero Arom", "Top Arom", "Lina Arom", "Totoro Arom", "Yu-na Arom", "Winter Arom", "White Arom", "Mellisa Arom", "Riften Arom", "Dawnstar Arom", "Windhelm Arom", "Pho Arom", "Sneaky Arom", "Kiwis Arom", "Coco Arom", "Moon Arom", "Pizza Arom", "Sugar Arom", "Orc Arom", "Elf Arom", "Knight Arom", "Vlad Arom", "Azeroth Arom", "Tauren Arom", "Troll Arom", "Thrall Arom", "Narugar Arom", "Yancook Arom", "Tirano Arom", "Honey Arom", "Golum Arom", "Bosom Arom", "Esmeralda Arom", "Pluvia Arom", "Doraemon Arom", "Dooly Arom", "Apple Arom", "IU Arom", "Gandalf Arom", "Frodo Arom", "Sam Arom", "Regolas Arom", "Gimli Arom", "Boromir Arom", "Wilxon Arom", "Willo Arom", "Wolfkong Arom", "Wenil Arom", "WX79 Arom", "Wickerbi Arom", "Woorie Arom", "Wex Arom", "Maximus Arom", "Wigfreedom Arom", "Webbers Arom", "Naruto Arom", "Sasuke Arom", "Witcher Arom", "Luka Arom", "Arong Arom", "Puppy Arom",
+}
+STRINGS.DALL = {
+    "Captain Dall", "Hulk Dall", "Iron Dall", "Torr Dall", "Yamche", "Brave Dall", "Cutie Dall", "Owl Dall", "Sunny Dall", "Moon Dall", "Seoul Dall", "Suri Dall", "Vilja Dall", "Sunny Dall", "Sunnyholic", "Musha Dall", "Mellisa Dall", "Lidia Dall ", "Battleborn Dall ", "Grey Dall", "Sky Dall", "Lucia Dall", "Khajit Dall", "Pig Dall", "Mjoll Dall", "Lioness Dall", "Muiri Dall", "Ysolda Dall", "Rayya Dall", "Falkas Dall", "Vilkas Dall", "Aela Dall", "Huter Dall", "Huntress Dall", "Queen Dall", "Fire Dall", "Cicero Dall", "Top Dall", "Lina Dall", "Totoro Dall", "Yu-na Dall", "Winter Dall", "White Dall", "Mellisa Dall", "Riften Dall", "Dawnstar Dall", "Windhelm Dall", "Pho Dall", "Sneaky Dall", "Kiwis Dall", "Coco Dall", "Moon Dall", "Pizza Dall", "Sugar Dall", "Orc Dall", "Elf Dall", "Knight Dall", "Vlad Dall", "Azeroth Dall", "Tauren Dall", "Troll Dall", "Thrall Dall", "Narugar Dall", "Yancook Dall", "Tirano Dall", "Honey Dall", "Golum Dall", "Bosom Dall", "Esmeralda Dall", "Pluvia Dall", "Doraemon Dall", "Dooly Dall", "Apple Dall", "IU Dall", "Gandalf Dall", "Frodo Dall", "Sam Dall", "Regolas Dall", "Gimli Dall", "Boromir Dall", "Wilxon Dall", "Willo Dall", "Wolfkong Dall", "Wenil Dall", "WX79 Dall", "Wickerbi Dall", "Woorie Dall", "Wex Dall", "Maximus Dall", "Wigfreedom Dall", "Webbers Dall", "Naruto Dall", "Sasuke Dall", "Witcher Dall", "Luka Dall", "Arong Dall", "Puppy Dall",
+}
+--adds
 STRINGS.MUSHA_YAMCHE = "[ Yamche ]"
 STRINGS.MUSHA_HEALTH_HUNGER = "生命/饥饿"
 STRINGS.MUSHA_HEALTH = "生命"
-STRINGS.MUSHA_HUNGER = "饥饿" 
+STRINGS.MUSHA_HUNGER = "饥饿"
 STRINGS.MUSHA_TALK_ORDER_PET_FOLLOW = "跟着我！"
 STRINGS.MUSHA_TALK_ORDER_PET_STAY = "走开."
 STRINGS.MUSHA_TALK_ORDER_PET_LOST = "Musha, 看不到宠物."

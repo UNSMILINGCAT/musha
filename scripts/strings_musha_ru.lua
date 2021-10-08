@@ -691,7 +691,9 @@ STRINGS.RECIPE_DESC.ARMOR_MUSHAA = "Улучшается, Компактная, 
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAA = "Это волнистое платье."
 STRINGS.NAMES.ARMOR_MUSHAB = "Броня Принцессы"
 STRINGS.RECIPE_DESC.ARMOR_MUSHAB = "Улучшается, Рюкзак, Согревает /Охлаждает"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAB = "Оно волнистое, но безопасное." 
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAB = "Оно волнистое, но безопасное."
+STRINGS.NAMES.MUSHA_SHADOQBOOK = "musha的暗影书"
+STRINGS.RECIPE_DESC.MUSHA_SHADOQBOOK = "召唤暗影musha"
 -----------------random -name
 STRINGS.PHOENIXS=
 {    

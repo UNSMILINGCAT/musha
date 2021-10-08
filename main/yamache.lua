@@ -5,8 +5,8 @@
 
 --funciton
 function follower(inst)
-    inst.components.locomotor:SetAllowPlatformHopping(true)
-    inst:AddComponent("embarker")
+    --inst.components.locomotor:SetAllowPlatformHopping(true)
+    --inst:AddComponent("embarker")
 end
 
 function yamche_blue(inst)

@@ -64,16 +64,10 @@ if recipes_gem == "more" or recipes_gem == "moregem" then
     AddOriginalRecipe("Musha_orangegem", "orangegem", allgem_recipe, TECH.SCIENCE_TWO, 1)
 end
 
+--红蓝宝石配方
 AddOriginalRecipe("Musha_bluegem", "bluegem", bluegem_recipe, TECH.NONE, 1)
 AddOriginalRecipe("Musha_redgem", "redgem", redgem_recipe, TECH.NONE, 1)
 
-local IsShipwrecked = false
-for _, v in ipairs(KnownModIndex:GetModsToLoad()) do
-    local MOD = KnownModIndex:GetModInfo(v).name
-    if MOD == "Island Adventures" or MOD == " Tropical Experience Return of Them" then
-        -- IsShipwrecked = true
-    end
-end
 
 --DST Recipe
 local DST_Musha_Tent = {Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("fireflies", 1), Ingredient("papyrus", NC), Ingredient("cutgrass", NM)}
@@ -94,21 +88,6 @@ if rabbit_recipe_change and not IsShipwrecked then
     Rabbit_Recipe = {Ingredient("manrabbit_tail", NH), Ingredient("redgem", NA), Ingredient("pigskin", 1)}
 end
 
---SW Recipe
-if IsShipwrecked then
-    DST_Musha_Tent = {Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("bottlelantern", 1), Ingredient("palmleaf", NH), Ingredient("bamboo", NH)}
-    DST_Musha_Forge = {Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("gears", ND), Ingredient("transistor", NC), Ingredient("livinglog", NG)}
-    Prototype_Recipe = {Ingredient("glowdust", NB, "images/inventoryimages/glowdust.xml"), Ingredient("goldnugget", NK), Ingredient("boneshard", NC)}
-    Pricess_Recipe = {musha_armor_prototype, Ingredient("tigereye", NC), Ingredient("orangegem", NG), Ingredient("shark_gills", NF)}
-    Pirate_Recipe = {musha_armor_prototype, Ingredient("dragoonheart", ND), Ingredient("dubloon", NO)}
-    Fulte_Recipe = {Ingredient("glowdust", NB, "images/inventoryimages/glowdust.xml"), Ingredient("bamboo", NC), Ingredient("antivenom", NC), Ingredient("amulet", NB)}
-    Rabbit_Recipe = {Ingredient("glowdust", NG, "images/inventoryimages/glowdust.xml"), Ingredient("redgem", NA), Ingredient("blubber", ND)}
-    Axe_Recipe = {Ingredient("obsidian", NP), Ingredient("purplegem", NH), Ingredient("greengem", NH), Ingredient("cristal", 1, "images/inventoryimages/cristal.xml")}
-    Arong_Egg_Recipe = {Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("amulet", 1), Ingredient("yellowgem", NM), Ingredient("purplegem", NF)}
-    Cat_Hat_Recipe = {Ingredient("yellowgem", NC), Ingredient("gears", NC), Ingredient("bottlelantern", ND)}
-    PHOXIE_Hat_Recipe = {Ingredient("obsidian", NO), Ingredient("yellowgem", NC), Ingredient("greengem", NC)}
-    SCat_Hat_Recipe = {Ingredient("hat_mwildcat", 1, "images/inventoryimages/hat_mwildcat.xml"), Ingredient("bottlelantern", NC), Ingredient("orangegem", NA)}
-end
 
 --musha_gem
 AddModRecipe("glowdust", {Ingredient("ash", 1), Ingredient("honey", ND), Ingredient("green_fruit_cooked", 1, "images/inventoryimages/green_fruit_cooked.xml")}, TECH.NONE)
@@ -163,7 +142,9 @@ AddModRecipe_CHARACTER("hat_mphoenix", PHOXIE_Hat_Recipe, TECH.SCIENCE_ONE)
 
 --Yamache's Egg 凤凰蛋
 AddModRecipe("musha_egg_arong", Arong_Egg_Recipe, TECH.SCIENCE_ONE)
+
 AddModRecipe("musha_egg_random", {Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("glowdust", NC, "images/inventoryimages/glowdust.xml")}, TECH.NONE)
+
 AddModRecipe("musha_egg", {Ingredient("amulet", 1), Ingredient("redgem", NJ), Ingredient("bluegem", NJ)}, TECH.NONE)
 AddModRecipe("musha_eggs1", {Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("goldnugget", NC), glowdust01}, TECH.NONE)
 AddModRecipe("musha_eggs2", {Ingredient("musha_eggs1", 1, "images/inventoryimages/musha_eggs1.xml"), Ingredient("goldnugget", NG), glowdust01}, TECH.SCIENCE_TWO)
@@ -174,9 +155,7 @@ AddModRecipe("musha_egg3", {Ingredient("musha_egg2", 1, "images/inventoryimages/
 AddModRecipe("musha_egg8", {Ingredient("musha_egg3", 1, "images/inventoryimages/musha_egg3.xml"), Ingredient("goldnugget", NP), Ingredient("purplegem", NG), Ingredient("glowdust", NK, "images/inventoryimages/glowdust.xml")}, TECH.MAGIC_THREE)
 
 --musha_book
+
 --Leave it to Kiel, we shouldn't add too many recipes here, it looks crowded.
-AddOriginalRecipe("Musha_book_birds", "book_birds", {Ingredient("papyrus", NA), Ingredient("bird_egg", NA)}, TECH.NONE, 1)
-AddOriginalRecipe("Musha_book_gardening", "book_gardening", {Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1)}, TECH.NONE, 1)
-AddOriginalRecipe("Musha_book_sleep", "book_sleep", {Ingredient("papyrus", NA), Ingredient("nightmarefuel", NA)}, TECH.NONE, 1)
-AddOriginalRecipe("Musha_book_brimstone", "book_brimstone", {Ingredient("papyrus", NA), Ingredient("redgem", 1)}, TECH.NONE, 1)
-AddOriginalRecipe("Musha_book_tentacles", "book_tentacles", {Ingredient("papyrus", NA), Ingredient("tentaclespots", 1)}, TECH.NONE, 1)
+AddRecipe("Musha_book_gardening", {Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1)}, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha", nil, nil, nil, "book_gardening")
+--AddRecipe("musha_shadowbook", {Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1)}, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha")

@@ -132,24 +132,7 @@ local assets = {
     Asset("ATLAS", "images/inventoryimages/musha_small_super.xml")
 }
 
-local prefabs = {
-    --"hat_yamche",
-    "musha_small",
-    "musha_teen",
-    "musha_tall",
-    "musha_tall2",
-    "musha_tall3",
-    "musha_tall4",
-    "musha_tall5",
-    "musha_rp1",
-    "musha_rp2",
-    "musha_rp3",
-    "musha_rp4",
-    "musha_rp5",
-    "musha_rp6"
-}
---function
---
+--凤凰死亡
 local function ondeath(inst)
     local dark2 = SpawnPrefab("statue_transition_2")
     local pos = Vector3(inst.Transform:GetWorldPosition())
@@ -193,12 +176,15 @@ end
 local function die(inst)
     inst.components.health:Kill()
 end
+
+---杀死凤凰
 local function ndie(inst)
     inst.ndie = true
     inst.components.health:Kill()
 end
 ----------------
 
+--凤凰升级过程中，防止被攻击
 local function InShadow(inst, data)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 8)
@@ -209,6 +195,7 @@ local function InShadow(inst, data)
     end
 end
 
+--凤凰升级
 local function stop_working(inst)
     if inst.components.inventory then
         if inst.pick1 then
@@ -542,6 +529,7 @@ end
 
 ------------------
 
+---主要设置凤凰饥饿消耗，生命回复，发光以及头戴时的显示动画
 local function ystarve(inst, data)
     --isRemovePhy = false
     if not inst.house then
@@ -1163,31 +1151,8 @@ end
 ---------hat
 
 local function Dropped_Yamche(inst, data)
+    print(string.format("-----musha_small %d Dropped_Yamche", debug.getinfo(1).currentline))
     inst.house = false
-    --with sw mods on the sea
-    if inst.DLC2_fly and inst.components.inventoryitem ~= nil and inst.house then
-        local yamchaep = inst:GetPosition()
-        local ground = TheWorld.Map:GetTileAtPoint(yamchaep.x, yamchaep.y, yamchaep.z)
-
-        if (ground == GROUND.MANGROVE or ground == GROUND.RIVER or ground == GROUND.OCEAN_CORAL or ground == GROUND.OCEAN_DEEP or ground == GROUND.OCEAN_MEDIUM or ground == GROUND.OCEAN_SHIPGRAVEYARD or ground == GROUND.OCEAN_SHALLOW or ground == GROUND.IMPASSABLE) then
-            local x, y, z = inst.Transform:GetWorldPosition()
-            local ents = TheSim:FindEntities(x, y, z, 1, { "musha" })
-            for k, v in pairs(ents) do
-                if v ~= nil then
-                    v.AnimState:ClearOverrideSymbol("swap_hat", "hat_house", "swap_hat")
-                    v.AnimState:ClearOverrideSymbol("swap_hat", "hat_yamche", "swap_hat")
-                    v.AnimState:ClearOverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
-                    v.AnimState:Hide("HAT")
-                    v.AnimState:Hide("HAT_HAIR")
-                    v.AnimState:Show("HAIR_NOHAT")
-                    v.AnimState:Show("HAIR")
-                end
-            end
-            MakeInventoryFloatable(inst, "idle", "idle")
-            inst.AnimState:PlayAnimation("idle")
-            SpawnPrefab("splash_water_drop").Transform:SetPosition(inst:GetPosition():Get())
-        end
-    end
 
     if inst.components.inventoryitem ~= nil then
         inst:RemoveComponent("inventoryitem")
@@ -1231,12 +1196,10 @@ local function Dropped_Yamche(inst, data)
 end
 
 local function OnPutInInventory_Yamche(inst, data)
+
+    print(string.format("----------musha_small %d OnPutInInventory_Yamche-----", debug.getinfo(1).currentline))
     inst.components.follower:SetLeader(nil)
-    --[[if inst.components.container and not inst.picked then
-inst.components.container:Close()
-inst.components.container:DropEverything()
---inst.components.container.canbeopened = false
-end]]
+
     if inst.components.inventory then
         if inst.pick1 then
             inst.pick1 = false
@@ -1341,7 +1304,7 @@ local function Yamche_Hat(inst, data)
             inst.pick_me_up = true
         end
         inst:AddComponent("inventoryitem")
-        inst.components.inventoryitem.cangoincontainer = false
+        inst.components.inventoryitem.cangoincontainer = true
         local inv_name = inst.prefab
         inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
@@ -2375,7 +2338,9 @@ local function onignite(inst)
                 leader.follow = false
                 leader.yamche_follow = false
             end
-            inst.components.follower:SetLeader(nil)
+
+            --营火状态不取消跟随者
+            --inst.components.follower:SetLeader(nil)
             if not inst.iceyamche then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_WARM)
             elseif inst.iceyamche then
@@ -2392,6 +2357,7 @@ local function onignite(inst)
     end
 end
 
+---凤凰营火苏醒
 local function onextinguish(inst)
     if inst.campfire and inst.components.sleeper:IsAsleep() then
         inst.components.sleeper:WakeUp()
@@ -2405,6 +2371,7 @@ local function onextinguish(inst)
     end
 end
 
+---火凤凰烤食物
 local function cooked(inst)
     local container = inst.components.container
 
@@ -2572,6 +2539,7 @@ local function OnOpen(inst)
     end
 end
 
+---升级为冰凤凰
 local function blueone(inst)
     if inst.components.inventory then
         inst.components.inventory:DropEverything()
@@ -2735,6 +2703,7 @@ end
 
 ----------
 local function PhoenixSanityAura(inst, observer)
+    --与饥饿相关
     if inst.components.hunger:GetPercent() < .5 then
         return TUNING.SANITYAURA_TINY
     elseif inst.components.hunger:GetPercent() >= .5 then
@@ -2780,6 +2749,7 @@ end]]
 	end
 end]]
 local function ShouldAcceptItem(inst, item)
+    --判断凤凰是否可喂食
     if item.components.edible then
         return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
     end
@@ -2916,6 +2886,7 @@ local eggchance = 1.0
 local function OnEat(inst, food, item, spawn)
     --inst.components.health:Kill()
 
+    --冰凤凰吃光尘回复容器中食物保鲜
     if inst.iceyamche then
         if food.prefab == "glowdust" then
             local inv = inst.components.container
@@ -2929,7 +2900,7 @@ local function OnEat(inst, food, item, spawn)
             end
         end
     end
-
+    --食用冰淇淋或者西瓜冰，火凤凰变冰凤凰
     if (food.prefab == "icecream" or food.prefab == "watermelonicle") and not inst.iceyamche then
         inst.changed = true
         --inst.components.talker:Say(" [More IceCream !!] ")
@@ -2969,9 +2940,6 @@ local function OnEat(inst, food, item, spawn)
             inst.doctor = true
         elseif math.random() < 0.5 then
             inst.AnimState:SetBuild("musha_teen")
-            inst.doctor = false
-        elseif math.random() < 0.5 then
-            inst.AnimState:SetBuild("musha_tall")
             inst.doctor = false
         elseif math.random() < 0.5 then
             inst.AnimState:SetBuild("musha_tall2")
@@ -3016,34 +2984,34 @@ inst.components.hunger:DoDelta(15)]]
         --end
         -- VEGGIE -- MEAT -- SEEDS
 
-        if not inst.house then
-            if food.prefab == "mandrakesoup" then
-                inst.level = inst.level + 80
+        --if not inst.house then
+        if food.prefab == "mandrakesoup" then
+            inst.level = inst.level + 80
+            levelexp(inst)
+            inst.components.hunger:DoDelta(150)
+            inst.components.talker:Say(" ★ \n" .. STRINGS.MUSHA_LEVEL_EXP .. " + 80 ")
+        else
+            if food.components.edible and food.components.edible.hungervalue >= 75 or food.components.edible.healthvalue >= 40 then
+                inst.level = inst.level + 3
                 levelexp(inst)
-                inst.components.hunger:DoDelta(150)
-                inst.components.talker:Say(" ★ \n" .. STRINGS.MUSHA_LEVEL_EXP .. " + 80 ")
-            else
-                if food.components.edible and food.components.edible.hungervalue >= 75 or food.components.edible.healthvalue >= 40 then
-                    inst.level = inst.level + 3
-                    levelexp(inst)
-                elseif food.components.edible and food.components.edible.hungervalue < 75 and food.components.edible.hungervalue >= 40 then
-                    inst.level = inst.level + 2
-                    levelexp(inst)
-                elseif food.components.edible and food.components.edible.hungervalue < 40 and food.components.edible.hungervalue >= 25 then
-                    inst.level = inst.level + 1
-                    levelexp(inst)
-                elseif food.components.edible and food.components.edible.hungervalue < 25 and food.components.edible.hungervalue >= 12 and math.random() < 0.5 then
-                    inst.level = inst.level + 1
-                    levelexp(inst)
-                elseif food.components.edible and food.components.edible.hungervalue < 12 and food.components.edible.hungervalue >= 9 and math.random() < 0.25 then
-                    inst.level = inst.level + 1
-                    levelexp(inst)
-                elseif food.components.edible and food.components.edible.hungervalue < 9 and math.random() < 0.1 then
-                    inst.level = inst.level + 1
-                    levelexp(inst)
-                end
+            elseif food.components.edible and food.components.edible.hungervalue < 75 and food.components.edible.hungervalue >= 40 then
+                inst.level = inst.level + 2
+                levelexp(inst)
+            elseif food.components.edible and food.components.edible.hungervalue < 40 and food.components.edible.hungervalue >= 25 then
+                inst.level = inst.level + 1
+                levelexp(inst)
+            elseif food.components.edible and food.components.edible.hungervalue < 25 and food.components.edible.hungervalue >= 12 and math.random() < 0.5 then
+                inst.level = inst.level + 1
+                levelexp(inst)
+            elseif food.components.edible and food.components.edible.hungervalue < 12 and food.components.edible.hungervalue >= 9 and math.random() < 0.25 then
+                inst.level = inst.level + 1
+                levelexp(inst)
+            elseif food.components.edible and food.components.edible.hungervalue < 9 and math.random() < 0.1 then
+                inst.level = inst.level + 1
+                levelexp(inst)
             end
         end
+        --end
 
         inst:DoTaskInTime(
                 1,
@@ -3256,7 +3224,7 @@ inst.components.hunger:DoDelta(15)]]
                     end
                 end
         )
-
+        --食用水晶糖果
         if food and food.components.edible and food.prefab == "cristal" then
             local dark2 = SpawnPrefab("statue_transition_2")
             dark2.Transform:SetPosition(inst:GetPosition():Get())
@@ -3265,19 +3233,18 @@ inst.components.hunger:DoDelta(15)]]
             SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
             --SpawnPrefab("red_leaves").Transform:SetPosition(inst:GetPosition():Get())
             --[[if math.random() < poopchance then
-		SpawnPrefab("flower_cave").Transform:SetPosition(inst:GetPosition():Get())
-    elseif math.random() < poopchance then
-		SpawnPrefab("wormlight_plant").Transform:SetPosition(inst:GetPosition():Get())
-    elseif math.random() < poopchance then
-		SpawnPrefab("flower_cave_double").Transform:SetPosition(inst:GetPosition():Get())
-    elseif math.random() < poopchance then
-		SpawnPrefab("flower_cave_double").Transform:SetPosition(inst:GetPosition():Get())
-    elseif math.random() < rebackchance then
-		SpawnPrefab("flower_cave_triple").Transform:SetPosition(inst:GetPosition():Get())
-    else
-		SpawnPrefab("wormlight_plant").Transform:SetPosition(inst:GetPosition():Get())
-	end]]
-            --            if food and food.components.edible and food.prefab == "cristal" and inst.level1 then
+                SpawnPrefab("flower_cave").Transform:SetPosition(inst:GetPosition():Get())
+            elseif math.random() < poopchance then
+                SpawnPrefab("wormlight_plant").Transform:SetPosition(inst:GetPosition():Get())
+            elseif math.random() < poopchance then
+                SpawnPrefab("flower_cave_double").Transform:SetPosition(inst:GetPosition():Get())
+            elseif math.random() < poopchance then
+                SpawnPrefab("flower_cave_double").Transform:SetPosition(inst:GetPosition():Get())
+            elseif math.random() < rebackchance then
+                SpawnPrefab("flower_cave_triple").Transform:SetPosition(inst:GetPosition():Get())
+            else
+                SpawnPrefab("wormlight_plant").Transform:SetPosition(inst:GetPosition():Get())
+            end]]
             if food and food.components.edible and food.prefab == "cristal" and (inst.level1 or inst.super_baby) then
                 if inst.components.inventory then
                     inst.components.inventory:DropEverything()
@@ -3444,6 +3411,7 @@ local function resist(inst, data)
     end
 end
 
+---判断洞穴猴子，关闭容器
 local function anti_monkey(inst)
     if inst.components.follower.leader and inst.components.container and not inst.picked then
         inst.components.container.canbeopened = false
@@ -3689,9 +3657,6 @@ local function Peace(inst)
             SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
         end
 
-        --[[if inst:HasTag("notarget") then
-inst:RemoveTag("notarget")
-end]]
         inst.yamche = false
         if inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
@@ -3741,6 +3706,7 @@ end]]
         if inst.components.sleeper:IsAsleep() and not inst.level1 then
             inst.onsleep = true
         end
+
     end
 
     if owner ~= nil and inst.follow and not inst.active_hunt then
@@ -3974,6 +3940,7 @@ end
 end ]]
 end
 
+---凤凰饿了的叫声
 local function GetPeepChance(inst)
     local peep_percent = 0
     if inst.components.hunger:IsStarving() then
@@ -4814,12 +4781,12 @@ end
 
 -- end
 
+
+
 local function create_base(inst, physicscylinder)
     inst:AddTag("yamche")
     inst:AddTag("yamcheb")
     inst:AddTag("scarytoprey")
-    inst:AddTag("flying")
-    inst:AddComponent("drownable")
     inst.entity:AddMiniMapEntity()
 
     inst.entity:AddSoundEmitter()
@@ -4834,6 +4801,7 @@ local function create_base(inst, physicscylinder)
     inst.Physics:CollidesWith(COLLISION.WORLD)
     inst.Physics:CollidesWith(COLLISION.OBSTACLES)
     inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+
     if physicscylinder then
         inst.Physics:SetCylinder(.5, 1)
     end
@@ -4861,7 +4829,7 @@ local function create_base(inst, physicscylinder)
     inst:AddComponent("eater")
     inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
     inst.components.eater.strongstomach = true
-    inst.components.eater:SetOnEatFn(OnEat)
+    inst.components.eater:SetOnEatFn(OnEat)  --设置喂食回调函数
 end
 
 local function create_chester(inst)
@@ -4934,6 +4902,7 @@ end
 -- end
 -- end
 
+---设置凤凰跟随
 local function FollowPlayer(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 10, { "musha" })
@@ -4949,6 +4918,9 @@ local function FollowPlayer(inst)
     end
 end
 
+local BASE_PATHCAPS = { ignorecreep = true }
+
+---通用
 local function create_common(inst)
     inst:SetBrain(brain)
     inst.userfunctions = {
@@ -5099,11 +5071,7 @@ local function create_common(inst)
                         data.attacker.components.freezable:SpawnShatterFX()
                     end
                 end
-                --[[
-if inst.shield_on and data.attacker and not data.attacker:HasTag("molebait") then
-SpawnPrefab("lightning2").Transform:SetPosition(data.attacker:GetPosition():Get())
-            data.attacker.components.health:DoDelta(-60)
-end  ]]
+
                 if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() then
                     data.attacker.components.burnable:Extinguish()
                 end
@@ -5118,7 +5086,7 @@ end  ]]
     inst:AddComponent("equippable")
     if inst.components.inventoryitem ~= nil and inst.components.equippable then
         --if not inst.level1 then
-        inst.components.inventoryitem.cangoincontainer = false
+        inst.components.inventoryitem.cangoincontainer = true
         --end
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
@@ -5184,6 +5152,10 @@ end  ]]
 
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
     inst.components.locomotor.walkspeed = 8
+    --inst.components.locomotor:SetAllowPlatformHopping(true)
+
+    --inst:AddComponent("embarker")   --添加上船组件
+    inst:AddComponent("drownable")  --添加水上组件
 
     inst:AddComponent("lootdropper")
 
@@ -11044,6 +11016,7 @@ end
 
 -------------
 
+---冰凤凰
 local function create_rpice_teen()
     --print("tallbird -  create_tall_teen")
 

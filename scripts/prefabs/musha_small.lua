@@ -238,16 +238,18 @@ local function Yamche_wing(inst)
     local owner = inst.components.follower.leader
     --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
     --RemovePhysicsColliders(inst)
-    if inst.components.drownable ~= nil then
-        if inst.components.drownable.enabled ~= false then
-            inst.components.drownable.enabled = false
-            inst.Physics:ClearCollisionMask()
-            inst.Physics:CollidesWith(COLLISION.GROUND)
-            inst.Physics:CollidesWith(COLLISION.OBSTACLES)
-            inst.Physics:CollidesWith(COLLISION.SMALLOBSTACLES)
-            inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-            inst.Physics:CollidesWith(COLLISION.GIANTS)
-            inst.Physics:Teleport(inst.Transform:GetWorldPosition())
+    if TheWorld and not TheWorld:HasTag("cave") then
+        if inst.components.drownable ~= nil then
+            if inst.components.drownable.enabled ~= false then
+                inst.components.drownable.enabled = false
+                inst.Physics:ClearCollisionMask()
+                inst.Physics:CollidesWith(COLLISION.GROUND)
+                inst.Physics:CollidesWith(COLLISION.OBSTACLES)
+                inst.Physics:CollidesWith(COLLISION.SMALLOBSTACLES)
+                inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+                inst.Physics:CollidesWith(COLLISION.GIANTS)
+                inst.Physics:Teleport(inst.Transform:GetWorldPosition())
+            end
         end
     end
     --if inst.yamche_wing then

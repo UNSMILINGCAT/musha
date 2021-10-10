@@ -213,7 +213,9 @@ local function EatFoodAction(inst)
     if inst.components.container and inst.components.eater then
 
         target = inst.components.container:FindItem(function(item)
-            return inst.components.eater:CanEat(item)
+            if item.prefab ~= "cristal" then
+                return inst.components.eater:CanEat(item)
+            end
         end)
 
         if target then

@@ -2187,10 +2187,9 @@ end
 local function OnHitvampire(inst, data)
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        --[[inst.darkyamche]]
         if other and inst.vampire and inst.vampire_on then
             SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
-            inst.components.health:DoDelta(10)
+            inst.components.health:DoDelta(20)
         end
     end
 end
@@ -2412,44 +2411,6 @@ local function cooked(inst)
         end
         return false
     end
-
-    --[[if inst.iceyamche then
-		for i = 1, container:GetNumSlots() do
-	        local item = container:GetItemInSlot(i)
-	     	if item then
-	     		local replacement = nil
-				if item.prefab == "watermelon" or item.prefab == "butter" or item.prefab == "cave_banana" then
-				inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-						local fx = SpawnPrefab("collapse_small")
-					local pos = Vector3(inst.Transform:GetWorldPosition())
-					fx.Transform:SetScale(0.5, 0.5, 0.5)
-				fx.Transform:SetPosition(pos:Get())
-				end
-
-		     	if item.prefab == "watermelon" then
-		     		replacement = "watermelonicle"
-				elseif item.prefab == "butter" then
-		     		replacement = "icecream"
-				elseif item.prefab == "cave_banana" then
-		     		replacement = "bananapop"
-						     	end
-		     	if replacement then
-	     			local stacksize = 1
-	     			if item.components.stackable then
-	     				stacksize = item.components.stackable:StackSize()
-	     			end
-	     			local newprefab = SpawnPrefab(replacement)
-	     			if newprefab.components.stackable then
-	     				newprefab.components.stackable:SetStackSize(stacksize)
-	     			end
-	     			container:RemoveItemBySlot(i)
-	     			item:Remove()
-	     			container:GiveItem(newprefab, i)
-	     		end
-		     end
-		end
-		return false
-	end ]]
 end
 -----------------------
 
@@ -2539,258 +2500,12 @@ local function OnOpen(inst)
     end
 end
 
----升级为冰凤凰
-local function blueone(inst)
-    if inst.components.inventory then
-        inst.components.inventory:DropEverything()
-    end
-    if inst.components.container then
-        inst.components.container:DropEverything()
-    end
-
-    SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
-    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-    SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
-    --inst.sg:GoToState("walk")
-
-    if inst.level2 then
-        local poo = SpawnPrefab("musha_teenice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level3 then
-        local poo = SpawnPrefab("musha_tallrice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level4 then
-        local poo = SpawnPrefab("musha_tallrrice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level5 then
-        local poo = SpawnPrefab("musha_tallrrrice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level6 then
-        local poo = SpawnPrefab("musha_tallrrrrice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level7 then
-        local poo = SpawnPrefab("musha_tallrrrrrice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level8 then
-        local poo = SpawnPrefab("musha_rpice")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    end
-end
-
-local function fireone(inst)
-    if inst.components.inventory then
-        inst.components.inventory:DropEverything()
-    end
-    if inst.components.container then
-        inst.components.container:DropEverything()
-    end
-
-    SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
-    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-    SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
-    --inst.sg:GoToState("walk")
-
-    if inst.level2 then
-        local poo = SpawnPrefab("musha_teen")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level3 then
-        local poo = SpawnPrefab("musha_tallr3")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level4 then
-        local poo = SpawnPrefab("musha_tallrr3")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level5 then
-        local poo = SpawnPrefab("musha_tallrrr3")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level6 then
-        local poo = SpawnPrefab("musha_tallrrrr3")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level7 then
-        local poo = SpawnPrefab("musha_tallrrrrr3")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    elseif inst.level8 then
-        local poo = SpawnPrefab("musha_rp3")
-        poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        ndie(inst)
-        inst:Remove()
-    end
-end
-
-local function OnClose(inst)
-    if not inst.components.health:IsDead() then
-        inst.open = false
-        --inst.opening = true
-        inst.opening = false
-        if inst.components.inventory then
-            inst.components.inventory:DropEverything(true)
-        end
-
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-
-        inst.sg:GoToState("close")
-        if not inst.light_on then
-            inst.AnimState:SetBloomEffectHandle("")
-        end
-        cooked(inst)
-
-        if inst.iceyamche then
-            local inv = inst.components.container
-            for i = 1, inv:GetNumSlots() do
-                local item = inv:GetItemInSlot(i)
-                if item and item.components.perishable then
-                    item.components.perishable:StopPerishing()
-                end
-            end
-        end
-
-        if not inst.iceyamche then
-            if inst.components.container ~= nil then
-                local inv = inst.components.container
-                for i = 1, inv:GetNumSlots() do
-                    local item = inv:GetItemInSlot(i)
-                    if item == nil then
-                        return false, false
-                    end
-
-                    if item.prefab == "cristal" then
-                        blueone(inst)
-                    end
-                end
-            end
-        elseif inst.iceyamche then
-            if inst.components.container ~= nil then
-                local inv = inst.components.container
-                for i = 1, inv:GetNumSlots() do
-                    local item = inv:GetItemInSlot(i)
-                    if item == nil then
-                        return false, false
-                    end
-
-                    if item.prefab == "cristal" then
-                        fireone(inst)
-                    end
-                end
-            end
-        end
-    end
-end
-
-----------
-local function PhoenixSanityAura(inst, observer)
-    --与饥饿相关
-    if inst.components.hunger:GetPercent() < .5 then
-        return TUNING.SANITYAURA_TINY
-    elseif inst.components.hunger:GetPercent() >= .5 then
-        return TUNING.SANITYAURA_SMALL_TINY
-    end
-
-    if inst.components.follower and inst.components.follower.leader == observer then
-        --return TUNING.SANITYAURA_TINY
-        return 0
-    end
-    return 0
-end
-
-local function ShouldWakeUp(inst)
-    --DefaultWakeTest(inst)
-    --inst.inst.fightn  --inst.sleep_on
-    return
-end
-
-local function ShouldSleep(inst)
-    --DefaultSleepTest(inst)
-    local owner = inst.components.follower.leader
-    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst)
-end
-
---[[
-local function CanEatTest(inst, item)
-    --print("smallbird - CanEatTest", inst.name, item.components.edible.foodtype, item, item.prefab)
-	    --local canEat = (item.components.edible.foodtype == "SEEDS") or (item.prefab == "berries")
-    --print("   canEat?", canEat)
-
-	if not item:HasTag("spoiled") or not item:HasTag("flower") then
-			return true
--- return canEat
-
-end
-end]]
---[[local function ShouldAcceptItem(inst, item)
-    if inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9 then
-    	return true
-	else
-		return false
-	end
-end]]
-local function ShouldAcceptItem(inst, item)
-    --判断凤凰是否可喂食
-    if item.components.edible then
-        return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
-    end
-    if inst.components.sleeper:IsAsleep() then
-        inst.components.sleeper:WakeUp()
-        inst.sleep_on = false
-        inst.fightn = false
-        if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.campfire = false
-        end
-    end
-end
-
-local function OnGetItemFromPlayer(inst, giver, item)
-    if inst.components.sleeper:IsAsleep() then
-        if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.campfire = false
-        end
-    end
-    --I eat food
-    if item.components.edible then
-        if inst.components.combat.target and inst.components.combat.target == giver then
-            inst.components.combat:SetTarget(nil)
-        elseif giver.components.leader then
-            --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/scratch_ground")
-            --giver.components.leader:AddFollower(inst)
-        end
-        if inst.components.eater:Eat(item) then
-            inst.sg:GoToState("eating")
-        end
-    end
-end
-
+---凤凰冰火切换添加对应营火组件
 local function yamche_campfire(inst)
-    if not inst.components.burnable then
-        inst:AddComponent("burnable")
+    if inst.components.burnable then
+        inst:RemoveComponent("burnable")
     end
+    inst:AddComponent("burnable")
     if not inst.iceyamche then
         inst.components.burnable:AddBurnFX("campfirefire", Vector3(0, .9, 0))
 
@@ -2876,53 +2591,10 @@ local function yamche_campfire(inst)
     end
 end
 
-local poopchance2 = 0.65
-local poopchance = 0.45
-local rebackchance = 0.25
-local tynychance = 0.2
-local tynyychance = 0.1
-local eggchance = 1.0
-
-local function OnEat(inst, food, item, spawn)
-    --inst.components.health:Kill()
-
-    --冰凤凰吃光尘回复容器中食物保鲜
+---凤凰冰火形态切换
+local function yamche_firecoldchange(inst)
     if inst.iceyamche then
-        if food.prefab == "glowdust" then
-            local inv = inst.components.container
-            for i = 1, inv:GetNumSlots() do
-                local item = inv:GetItemInSlot(i)
-                if item and item.components.perishable then
-                    item.components.perishable:SetPercent(1)
-                    local fresh = item.components.perishable:GetPercent()
-                    inst.components.talker:Say(" ※ ")
-                end
-            end
-        end
-    end
-    --食用冰淇淋或者西瓜冰，火凤凰变冰凤凰
-    if (food.prefab == "icecream" or food.prefab == "watermelonicle") and not inst.iceyamche then
         inst.changed = true
-        --inst.components.talker:Say(" [More IceCream !!] ")
-        --inst.sg:GoToState("command")
-        inst.iceyamche = true
-
-        inst:RemoveComponent("burnable")
-        yamche_campfire(inst)
-        --inst:AddTag("fridge")
-        inst.doctor = false
-        if inst.changed then
-            inst.changed = false
-            SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
-            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
-            inst.sg:GoToState("walk")
-        end
-        inst.AnimState:SetBuild("musha_ice")
-    elseif food.prefab == "hotchili" and inst.iceyamche then
-        inst.changed = true
-        --inst.components.talker:Say(" [More Chili !!] ")
-        --inst.sg:GoToState("command")
         inst.iceyamche = false
         inst:RemoveComponent("burnable")
         yamche_campfire(inst)
@@ -2932,7 +2604,6 @@ local function OnEat(inst, food, item, spawn)
             SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
             SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
             SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
-            inst.sg:GoToState("walk")
         end
 
         if math.random() < 0.25 then
@@ -2957,12 +2628,160 @@ local function OnEat(inst, food, item, spawn)
             inst.AnimState:SetBuild("musha_tall")
             inst.doctor = false
         end
+    else
+        inst.changed = true
+        inst.iceyamche = true
+
+        inst:RemoveComponent("burnable")
+        yamche_campfire(inst)
+        inst.doctor = false
+        if inst.changed then
+            inst.changed = false
+            SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
+            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+            SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
+        end
+        inst.AnimState:SetBuild("musha_ice")
+    end
+end
+
+local function OnClose(inst)
+    if not inst.components.health:IsDead() then
+        inst.open = false
+        --inst.opening = true
+        inst.opening = false
+        if inst.components.inventory then
+            inst.components.inventory:DropEverything(true)
+        end
+
+        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+
+        inst.sg:GoToState("close")
+        if not inst.light_on then
+            inst.AnimState:SetBloomEffectHandle("")
+        end
+        cooked(inst)
+
+        if inst.iceyamche then
+            local inv = inst.components.container
+            for i = 1, inv:GetNumSlots() do
+                local item = inv:GetItemInSlot(i)
+                if item and item.components.perishable then
+                    item.components.perishable:StopPerishing()
+                end
+            end
+        end
+
+        if inst.components.container ~= nil then
+            local item = inst.components.container:GetItemInSlot(1)
+            if item == nil then
+                return false, false
+            end
+
+            if item.prefab == "cristal" then
+                yamche_firecoldchange(inst)
+            end
+        end
+    end
+end
+
+----------
+local function PhoenixSanityAura(inst, observer)
+    --与饥饿相关
+    if inst.components.hunger:GetPercent() < .5 then
+        return TUNING.SANITYAURA_TINY
+    elseif inst.components.hunger:GetPercent() >= .5 then
+        return TUNING.SANITYAURA_SMALL_TINY
     end
 
-    --[[if food.components.edible and food.components.edible.hungervalue == TUNING.SPOILED_HUNGER then
-inst.sg:GoToState("refuse")
-inst.components.talker:Say("foo? food?")
-inst.components.hunger:DoDelta(15)]]
+    if inst.components.follower and inst.components.follower.leader == observer then
+        --return TUNING.SANITYAURA_TINY
+        return 0
+    end
+    return 0
+end
+
+local function ShouldWakeUp(inst)
+    --DefaultWakeTest(inst)
+    --inst.inst.fightn  --inst.sleep_on
+    return
+end
+
+local function ShouldSleep(inst)
+    --DefaultSleepTest(inst)
+    local owner = inst.components.follower.leader
+    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst)
+end
+
+local function ShouldAcceptItem(inst, item)
+    --判断凤凰是否可喂食
+    if item.components.edible then
+        return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
+    end
+    if inst.components.sleeper:IsAsleep() then
+        inst.components.sleeper:WakeUp()
+        inst.sleep_on = false
+        inst.fightn = false
+        if inst.components.burnable:IsBurning() then
+            inst.components.burnable:Extinguish()
+            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+            inst.campfire = false
+        end
+    end
+end
+
+local function OnGetItemFromPlayer(inst, giver, item)
+    if inst.components.sleeper:IsAsleep() then
+        if inst.components.burnable:IsBurning() then
+            inst.components.burnable:Extinguish()
+            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+            inst.campfire = false
+        end
+    end
+    --I eat food
+    if item.components.edible then
+        if inst.components.combat.target and inst.components.combat.target == giver then
+            inst.components.combat:SetTarget(nil)
+        elseif giver.components.leader then
+            --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/scratch_ground")
+            --giver.components.leader:AddFollower(inst)
+        end
+        if inst.components.eater:Eat(item) then
+            inst.sg:GoToState("eating")
+        end
+    end
+end
+
+local poopchance2 = 0.65
+local poopchance = 0.45
+local rebackchance = 0.25
+local tynychance = 0.2
+local tynyychance = 0.1
+local eggchance = 1.0
+
+local function OnEat(inst, food, item, spawn)
+
+    --冰凤凰吃光尘回复容器中食物保鲜
+    if inst.iceyamche then
+        if food.prefab == "glowdust" then
+            local inv = inst.components.container
+            for i = 1, inv:GetNumSlots() do
+                local item = inv:GetItemInSlot(i)
+                if item and item.components.perishable then
+                    item.components.perishable:SetPercent(1)
+                    local fresh = item.components.perishable:GetPercent()
+                    inst.components.talker:Say(" ※ ")
+                end
+            end
+        end
+    end
+    --食用冰淇淋或者西瓜冰，火凤凰变冰凤凰
+    if (food.prefab == "icecream" or food.prefab == "watermelonicle") and not inst.iceyamche then
+        yamche_firecoldchange(inst)
+    elseif food.prefab == "hotchili" and inst.iceyamche then
+        yamche_firecoldchange(inst)
+    end
+
     if not inst.changed then
         if not inst.house and food.components.edible and food.components.edible.hungervalue <= 0 then
             --inst.sg:GoToState("refuse")
@@ -2975,14 +2794,8 @@ inst.components.hunger:DoDelta(15)]]
             inst.components.health:DoDelta(40)
         end
 
-        -- food heal
-        --if inst:HasTag("companion") then
         inst.components.health:DoDelta(inst.components.health.maxhealth * .05, nil, food.prefab)
         inst.components.combat:SetTarget(nil)
-        --else
-        --    inst.components.health:DoDelta(inst.components.health.maxhealth, nil, food.prefab)
-        --end
-        -- VEGGIE -- MEAT -- SEEDS
 
         --if not inst.house then
         if food.prefab == "mandrakesoup" then
@@ -3367,7 +3180,7 @@ local function OnNewTarget(inst, data)
 end
 
 local function resist(inst, data)
-    if inst.components.health:GetPercent() < 0.25 and not inst.vampire then
+    if inst.components.health:GetPercent() < 0.3 and not inst.vampire then
         inst.vampire = SpawnPrefab("debuff_bloodlp")
         inst.vampire.Transform:SetScale(0.3, 0.3, 0.3)
         local follower = inst.vampire.entity:AddFollower()
@@ -3384,7 +3197,7 @@ local function resist(inst, data)
                 end
         )
     end
-    if inst.components.health:GetPercent() >= 0.9 and inst.vampire then
+    if inst.components.health:GetPercent() >= 1 and inst.vampire then
         inst.vampire:Remove()
         inst.vampire = nil
         inst.vampire_on = false
@@ -3392,11 +3205,11 @@ local function resist(inst, data)
 
     if inst.components.health and not inst.open then
         if not inst.sleep_on and inst.components.health:GetPercent() >= .3 then
-            inst.components.health:StartRegen(1, 30)
+            inst.components.health:StartRegen(1, 10)
         elseif not inst.sleep_on and inst.components.health:GetPercent() < .3 then
             inst.components.health:StartRegen(1, 1)
         elseif inst.sleep_on then
-            inst.components.health:StartRegen(2, 1)
+            inst.components.health:StartRegen(10, 1)
         end
     end
 
@@ -4855,19 +4668,27 @@ local function onpreload(inst, data)
         if data.singleton_id then
             inst.singleton_id = data.singleton_id
         end
-        --[[if data.iceyamche then
+
+        if data.iceyamche ~= nil then
             inst.iceyamche = data.iceyamche
+            if inst.iceyamche then
+                yamche_campfire(inst)
+                inst.AnimState:SetBuild("musha_ice")
+            else
+                yamche_campfire(inst)
+                inst.AnimState:SetBuild("musha_tall3")
             end
-            if data.doctor then
-            inst.doctor = data.doctor
-            end]]
+        end
+        --if data.doctor then
+        --    inst.doctor = data.doctor
+        --end
     end
 end
 
 local function onsave(inst, data)
     data.level = inst.level
     data.picked = inst.picked
-    --data.iceyamche = inst.iceyamche
+    data.iceyamche = inst.iceyamche
     --data.doctor = inst.doctor
     data.singleton_id = inst.singleton_id -- duplication bug fix, when a game starts.
 end
@@ -5577,6 +5398,7 @@ end
 -------------
 
 -----musha_teenr1
+---二级r1凤凰
 local function create_teenr1_smallbird()
     --print("smallbird - create_teen_smallbird")
 
@@ -5684,6 +5506,7 @@ local function create_teenr1_smallbird()
 end
 
 -----musha_teenr2
+---二级r2凤凰
 local function create_teenr2_smallbird()
     --print("smallbird - create_teen_smallbird")
 
@@ -6111,8 +5934,7 @@ local function create_teenice_smallbird()
     return inst
 end
 
------musha tall
-
+---三级凤凰
 local function create_tall_teen()
     --print("tallbird -  create_tall_teen")
 
@@ -6764,8 +6586,7 @@ local function create_tallrice_teen()
     return inst
 end
 
---------musha_tall2
-
+---四级凤凰
 local function create_tall2_teen()
     --print("tallbird -  create_tall_teen")
 
@@ -10150,7 +9971,7 @@ end
 
 -------Level8 phoenix state
 
-local function create_rp1_teen()
+local function create_rp3_teen()
     --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()
@@ -10398,7 +10219,8 @@ local function create_rp2_teen()
     return inst
 end
 
-local function create_rp3_teen()
+---8级凤凰
+local function create_rp1_teen()
     --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()

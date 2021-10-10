@@ -75,13 +75,13 @@ local reskin_fx_info = {
 }
 
 local function spellCB(tool, target, pos)
-    print(string.format("-----reskin_tool %d spellCB-----", debug.getinfo(1).currentline))
     local fx_prefab = "explode_reskin"
     local skin_fx = SKIN_FX_PREFAB[tool:GetSkinName()]
     if skin_fx ~= nil and skin_fx[1] ~= nil then
         fx_prefab = skin_fx[1]
     end
 
+    --特效
     local fx = SpawnPrefab(fx_prefab)
 
     target = target or tool.components.inventoryitem.owner --if no target, then get the owner of the tool. Self target for beards
@@ -105,13 +105,17 @@ local function spellCB(tool, target, pos)
         end
 
         if target:IsValid() and tool:IsValid() then
+
             local curr_skin = is_beard and target.components.beard.skinname or target.skinname
             local search_for_skin = tool._cached_reskinname[prefab_to_skin] ~= nil --also check if it's owned
+            print(string.format("\n\n-----reskin_tool %d spellCB----- search_for_skin = " .. tostring(search_for_skin) .. "   curr_skin = " .. tostring(curr_skin), debug.getinfo(1).currentline))
+
             if curr_skin == tool._cached_reskinname[prefab_to_skin] or (search_for_skin and not TheInventory:CheckClientOwnership(tool.parent.userid, tool._cached_reskinname[prefab_to_skin])) then
                 local new_reskinname = nil
 
                 if PREFAB_SKINS[prefab_to_skin] ~= nil then
                     for _, item_type in pairs(PREFAB_SKINS[prefab_to_skin]) do
+                        print(string.format("-----reskin_tool %d spellCB-----" .. tostring(item_type), debug.getinfo(1).currentline))
                         if search_for_skin then
                             if tool._cached_reskinname[prefab_to_skin] == item_type then
                                 search_for_skin = false
@@ -125,14 +129,15 @@ local function spellCB(tool, target, pos)
                     end
                 end
                 tool._cached_reskinname[prefab_to_skin] = new_reskinname
+
             end
 
             if is_beard then
                 target.components.beard:SetSkin(tool._cached_reskinname[prefab_to_skin])
             else
                 TheSim:ReskinEntity(target.GUID, target.skinname, tool._cached_reskinname[prefab_to_skin], nil, tool.parent.userid)
+                print(string.format("-----reskin_tool %d  spellCB-----GUID = " .. tostring(target.GUID) .. "    skinname = " .. tostring(target.skinname) .. "  _cached_reskinname = " .. tostring(tool._cached_reskinname[prefab_to_skin]) .. "  search_for_skin = " .. tostring(search_for_skin) .. "\n\n", debug.getinfo(1).currentline))
 
-                --Todo(Peter): make this better one day if we do more skins applied to multiple prefabs in the future
                 if target.prefab == "wormhole" then
                     local other = target.components.teleporter.targetTeleporter
                     if other ~= nil then
@@ -145,8 +150,6 @@ local function spellCB(tool, target, pos)
 end
 
 local function can_cast_fn(doer, target, pos)
-
-    print(string.format("-----reskin_tool %d can_cast_fn-----", debug.getinfo(1).currentline))
 
     local prefab_to_skin = target.prefab
     local is_beard = false

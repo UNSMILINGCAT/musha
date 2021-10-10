@@ -3,52 +3,8 @@ local characterskins = {}
 
 local skincharacters = {}
 
-local SKIN_AFFINITY_INFO = require("skin_affinity_info")
-function MakeCharacterSkin(base, skinname, data)
-    data.type = nil
-    if not skincharacters[base] then
-        skincharacters[base] = true
-    end
-    characterskins[skinname] = data
-    data.base_prefab = base
-    data.rarity = data.rarity or "Loyal"
-    data.build_name_override = data.build_name_override or skinname
-    if not STRINGS.UI.RARITY[data.rarity] then
-        STRINGS.UI.RARITY[data.rarity] = data.rarity
-        SKIN_RARITY_COLORS[data.rarity] = data.raritycorlor or { 0.635, 0.769, 0.435, 1 }
-        RARITY_ORDER[data.rarity] = data.rarityorder or -1
-    end
-    --注册到字符串
-    STRINGS.SKIN_NAMES[skinname] = data.name or skinname
-    STRINGS.SKIN_DESCRIPTIONS[skinname] = data.des or ""
-    STRINGS.SKIN_QUOTES[skinname] = data.quotes or ""
-    --注册到皮肤列表
-    if not PREFAB_SKINS[base] then
-        PREFAB_SKINS[base] = {}
-    end
-    table.insert(PREFAB_SKINS[base], skinname)
-    if not SKIN_AFFINITY_INFO[base] then
-        SKIN_AFFINITY_INFO[base] = {}
-    end
-    table.insert(SKIN_AFFINITY_INFO[base], skinname)
-
-    --创建皮肤预制物
-    local prefab_skin = CreatePrefabSkin(skinname, data)
-    if data.clear_fn then
-        prefab_skin.clear_fn = data.clear_fn
-    end
-    prefab_skin.type = "base"
-    RegisterPrefabs(prefab_skin)    --注册并加载皮肤的prefab
-    TheSim:LoadPrefabs({ skinname })
-    return prefab_skin
-end
 local itemskins = {}
 local itembaseimage = {}
-function MakeItemSkinDefaultImage (base, atlas, image)
-    itembaseimage[base] = { atlas,
-                            (image or base) .. ".tex",
-                            "default.tex" }
-end
 function MakeItemSkin(base, skinname, data)
     data.type = nil
     itemskins[skinname] = data

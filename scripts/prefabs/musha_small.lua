@@ -4675,11 +4675,12 @@ local function onpreload(inst, data)
             inst.iceyamche = data.iceyamche
             if inst.iceyamche then
                 yamche_campfire(inst)
-                inst.AnimState:SetBuild("musha_ice")
             else
                 yamche_campfire(inst)
-                inst.AnimState:SetBuild("musha_tall3")
             end
+        end
+        if inst.skinname then
+            inst.AnimState:SetBuild(inst.skinname)
         end
         --if data.doctor then
         --    inst.doctor = data.doctor

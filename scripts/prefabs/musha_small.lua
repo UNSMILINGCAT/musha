@@ -3881,30 +3881,33 @@ local function GetCryChance(inst, data)
 end
 
 local function OnHaunt(inst, haunter)
-    if haunter:HasTag("musha") and inst.level1 then
-        haunter.components.talker:Say(STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D)
-        inst.sg:GoToState("command")
-    elseif haunter:HasTag("musha") and not inst.level1 then
-        inst.components.hauntable:SetOnHauntFn()
-        inst.sg:GoToState("command")
-        inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_7)
-        inst:DoTaskInTime(
-                1.8,
-                function()
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
-                end
-        )
-        inst.components.locomotor.walkspeed = 0
-        if inst.components.container and not inst.level1 then
-            inst.components.container:DropEverything()
+    local owner = inst.components.follower.leader
+    if owner == nil then
+        if haunter:HasTag("musha") and inst.level1 then
+            haunter.components.talker:Say(STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D)
+            inst.sg:GoToState("command")
+        elseif haunter:HasTag("musha") and not inst.level1 then
+            inst.components.hauntable:SetOnHauntFn()
+            inst.sg:GoToState("command")
+            inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_7)
+            inst:DoTaskInTime(
+                    1.8,
+                    function()
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
+                    end
+            )
+            inst.components.locomotor.walkspeed = 0
+            if inst.components.container and not inst.level1 then
+                inst.components.container:DropEverything()
+            end
+            inst:DoTaskInTime(
+                    2.8,
+                    function()
+                        inst.resurrect_yamche = true
+                    end
+            )
+            return true
         end
-        inst:DoTaskInTime(
-                2.8,
-                function()
-                    inst.resurrect_yamche = true
-                end
-        )
-        return true
     end
 end
 

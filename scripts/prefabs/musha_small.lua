@@ -1,4 +1,3 @@
---require "prefabutil"
 require "brains/mushasmallbrain"
 local brain = require "brains/mushasmallbrain"
 require "stategraphs/SGmusha_small"
@@ -129,7 +128,7 @@ local assets = {
     Asset("ATLAS", "images/inventoryimages/musha_small_super.xml")
 }
 
---凤凰死亡
+---凤凰死亡
 local function ondeath(inst)
     local dark2 = SpawnPrefab("statue_transition_2")
     local pos = Vector3(inst.Transform:GetWorldPosition())
@@ -177,7 +176,7 @@ local function ndie(inst)
 end
 ----------------
 
---凤凰升级过程中，防止被攻击
+---凤凰升级过程中，防止被攻击
 local function InShadow(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 8)
@@ -188,7 +187,7 @@ local function InShadow(inst)
     end
 end
 
---凤凰升级
+---凤凰升级
 local function stop_working(inst)
     if inst.components.inventory then
         if inst.pick1 then
@@ -209,7 +208,6 @@ end
 local function Yamche_wing(inst)
 
     --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
-    --RemovePhysicsColliders(inst)
     if TheWorld and not TheWorld:HasTag("cave") then
         if inst.components.drownable ~= nil then
             if inst.components.drownable.enabled ~= false then
@@ -224,9 +222,6 @@ local function Yamche_wing(inst)
             end
         end
     end
-    --if inst.yamche_wing then
-    --    inst.yamche_wing:Cancel()
-    --end
     inst.delay_count = 0--延迟计数
     inst.medal_moving_task = inst:DoPeriodicTask(0.1, function()
         --print(string.format("-----musha_small %d-----RemovePhysicsColliders moving =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
@@ -304,8 +299,6 @@ local function levelexp(inst)
             elseif inst.level > 499 and inst.level7 then
                 stop_working(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
-                --elseif inst.level8 then
-                --inst.components.talker:Say(""..STRINGS.MUSHA_LEVEL_EXP.." ".. (inst.level))
             end
         end
     end
@@ -331,22 +324,16 @@ local function onkilll(inst, data)
                     inst.level = inst.level + 1
                     if math.random() < 0.09 then
                         SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                        --SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                        --SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
                     end
                 elseif victim:HasTag("monster3x") then
                     inst.level = inst.level + 2
                     if math.random() < 0.12 then
                         SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                        --SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                        --SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
                     end
                 elseif victim:HasTag("monster4x") then
                     inst.level = inst.level + 3
                     if math.random() < 0.15 then
                         SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                        --SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                        --SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
                     end
                 end
                 levelexp(inst)
@@ -503,7 +490,6 @@ end
 
 ---主要设置凤凰饥饿消耗，生命回复，发光以及头戴时的显示动画
 local function ystarve(inst)
-    --isRemovePhy = false
     if not inst.house then
         if (inst.sleep_on or inst.fightn) then
             inst.components.hunger:SetRate(0)
@@ -869,250 +855,8 @@ local function ystarve(inst)
             end
         end
     end
-
-    --自己注释
-    --if inst.super_baby then
-    --    if inst.house then
-    --        local owner = inst.components.inventoryitem.owner
-    --        if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
-    --            inst.Light:Enable(true)
-    --
-    --            if not inst.baby_light_on then
-    --                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x2)")
-    --                inst.baby_light_on = true
-    --            end
-    --            owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
-    --            owner.AnimState:Show("HAT")
-    --            owner.AnimState:Hide("HAIR_NOHAT")
-    --            owner.AnimState:Show("HAIR")
-    --
-    --            if inst.components.hunger.current >= 15 then
-    --                --inst.entity:AddLight()
-    --                inst.Light:SetRadius(2.5)
-    --                inst.Light:SetFalloff(.8)
-    --                inst.Light:SetIntensity(.5)
-    --                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --            elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-    --                --inst.entity:AddLight()
-    --                inst.Light:SetRadius(2.2)
-    --                inst.Light:SetFalloff(.8)
-    --                inst.Light:SetIntensity(.5)
-    --                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --            elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-    --                --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-    --                --inst.entity:AddLight()
-    --                inst.Light:SetRadius(2)
-    --                inst.Light:SetFalloff(.8)
-    --                inst.Light:SetIntensity(.5)
-    --                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --            elseif inst.components.hunger.current <= 3 then
-    --                inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-    --                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_FOOOD)
-    --                --inst.entity:AddLight()
-    --                inst.Light:SetRadius(1)
-    --                inst.Light:SetFalloff(.8)
-    --                inst.Light:SetIntensity(.5)
-    --                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --            end
-    --        elseif owner and not TheWorld.state.isnight and inst.light_on then
-    --            inst.Light:Enable(false)
-    --            if inst.baby_light_on then
-    --                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-    --                inst.baby_light_on = false
-    --            end
-    --            owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche", "swap_hat")
-    --            owner.AnimState:Show("HAT")
-    --            owner.AnimState:Hide("HAIR_NOHAT")
-    --            owner.AnimState:Show("HAIR")
-    --        end
-    --    elseif not inst.house then
-    --        if inst.components.hunger.current >= 15 then
-    --            --inst.entity:AddLight()
-    --            inst.Light:SetRadius(2)
-    --            inst.Light:SetFalloff(.8)
-    --            inst.Light:SetIntensity(.5)
-    --            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --        elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-    --            --inst.entity:AddLight()
-    --            inst.Light:SetRadius(1.5)
-    --            inst.Light:SetFalloff(.8)
-    --            inst.Light:SetIntensity(.5)
-    --            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --        elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-    --            --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-    --            --inst.entity:AddLight()
-    --            inst.Light:SetRadius(1)
-    --            inst.Light:SetFalloff(.8)
-    --            inst.Light:SetIntensity(.5)
-    --            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --        elseif inst.components.hunger.current <= 3 then
-    --            --inst.entity:AddLight()
-    --            inst.Light:SetRadius(0.5)
-    --            inst.Light:SetFalloff(.8)
-    --            inst.Light:SetIntensity(.5)
-    --            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    --        end
-    --    end
-    --end
-    --[[if inst.components.health:GetPercent() >= .5 and inst.components.health:GetPercent() <= 1 and inst.light_on and not inst.iceyamche and inst.open then
-if not TheWorld.state.issummer then
-
-		if not inst.fire then
-
-            inst.fire = SpawnPrefab( "debuff_bloodlp" )
-			inst.fire.Transform:SetScale(0.3, 0.3, 0.3)
-            local follower = inst.fire.entity:AddFollower()
-            follower:FollowSymbol( inst.GUID, "head", 0, -150, 2 )
-        end
-SpawnPrefab("dr_hot_loop").Transform:SetPosition(inst:GetPosition():Get())
-inst.AnimState:SetBloomEffectHandle( "shaders/anim.ksh" )
-inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-  inst.components.heater.heat = 80
-  inst.components.talker:Say("[Heater]-On\nCost:[Health]")
-  inst.components.health:StartRegen(-2, 1)
-  inst.components.heater:SetThermics(true, false)
-  if inst.peace then inst.peace = false inst.active_hunt = false inst.defense = false end
-elseif TheWorld.state.issummer then
-  inst.components.heater.heat = 0
-  inst.components.talker:Say("Hot Weather\n[Heater]-Off")
-  inst.components.health:StartRegen(1, 10)
-  inst.components.heater:SetThermics(true, false)
-  end
-elseif not inst.light_on and not inst.iceyamche and inst.open then
-  inst.components.heater.heat = 0
-  if not inst.house then
-  inst.components.talker:Say("[Heater]-Off")
-  end
-  inst.components.health:StartRegen(1, 10)
-  inst.components.heater:SetThermics(true, false)
-
-elseif inst.components.health:GetPercent() >= .5 and inst.components.health:GetPercent() <= 1 and inst.light_on and inst.iceyamche and inst.open then
-if not TheWorld.state.iswinter then
-
-		if not inst.cold then
-
-            inst.cold = SpawnPrefab( "debuff_bloodlp" )
-			inst.cold.Transform:SetScale(0.3, 0.3, 0.3)
-            local follower = inst.cold.entity:AddFollower()
-            follower:FollowSymbol( inst.GUID, "head", 0, -130, 2 )
-        end
-SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
-inst.AnimState:SetBloomEffectHandle( "shaders/anim.ksh" )
-inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-  inst.components.heater.heat = -20
-  inst.components.talker:Say("[Cooler]-On\nCost:[Health]")
-  inst.components.health:StartRegen(-2, 1)
-  inst.components.heater:SetThermics(false, true)
-  if inst.peace then inst.peace = false inst.active_hunt = false inst.defense = false end
-  --inst.components.heater:SetThermics(true, false)
-elseif TheWorld.state.iswinter then
-  inst.components.heater.heat = 0
-  inst.components.talker:Say("Cold Weather\n[Cooler]-Off")
-  inst.components.health:StartRegen(1, 10)
-  inst.components.heater:SetThermics(true, false)
-  end
-elseif not inst.light_on and inst.iceyamche and inst.open then
-  inst.components.heater.heat = 0
-  if not inst.house then
-  inst.components.talker:Say("[Cooler]-Off\n[ice-box]")
-  end
-  inst.components.health:StartRegen(1, 10)
-  inst.components.heater:SetThermics(true, false)
-elseif inst.components.health:GetPercent() >= 0 and inst.components.health:GetPercent() < 5 and inst.light_on and not inst.iceyamche and inst.open then
-  inst.components.heater.heat = 0
-  inst.components.talker:Say("[Heater]-Off\n(Not enough Cost)")
-  inst.components.health:StartRegen(1, 10)
-  inst.components.heater:SetThermics(true, false)
-		if inst.fire then
-        inst.fire:Remove()
-        inst.fire = nil
-		end
-elseif inst.components.health:GetPercent() >= 0 and inst.components.health:GetPercent() < 5 and inst.light_on and inst.iceyamche and inst.open then
-  inst.components.heater.heat = 0
-  inst.components.talker:Say("[Heater]-Off\n(Not enough Cost)\n[ice-box]")
-  inst.components.health:StartRegen(1, 10)
-  inst.components.heater:SetThermics(true, false)
-		if inst.cold then
-        inst.cold:Remove()
-        inst.cold = nil
-		end
-elseif not inst.open then
-  inst.components.heater.heat = 0
-  inst.components.heater:SetThermics(true, false)
-		if inst.fire then
-        inst.fire:Remove()
-        inst.fire = nil
-		end
-		if inst.cold then
-        inst.cold:Remove()
-        inst.cold = nil
-		end
-   end ]]
 end
 
---local function onuseyamche(inst, data)
---    inst.SoundEmitter:PlaySound("dontstarve/common/minerhatAddFuel")
---    if not inst.fightn and not inst.pick1 then
---        inst.Light:Enable(true)
---        inst.light_on = true
---        ystarve(inst)
---        inst.sg:GoToState("taunt")
---        --inst.components.hunger:SetRate(120/TUNING.TEENBIRD_STARVE_TIME)
---        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x5)")
---    elseif not inst.fightn and inst.pick1 then
---        inst.Light:Enable(true)
---        inst.light_on = true
---        ystarve(inst)
---        inst.sg:GoToState("taunt")
---        --inst.components.hunger:SetRate(210/TUNING.TEENBIRD_STARVE_TIME)
---        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_WORKING .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
---    elseif inst.fightn then
---        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEP .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(0)")
---        inst.sg:GoToState("close")
---        inst.Light:Enable(true)
---        inst.light_on = true
---        --inst.components.hunger:SetRate(0)
---        inst.components.heater.heat = 0
---    end
---end
------------
---local function offuseyamche(inst, data)
---    inst.AnimState:SetBloomEffectHandle("")
---    inst.components.heater.heat = 0
---    inst.SoundEmitter:PlaySound("dontstarve/common/minerhatOut")
---    if inst.fire then
---        inst.fire:Remove()
---        inst.fire = nil
---    end
---    if inst.cold then
---        inst.cold:Remove()
---        inst.cold = nil
---    end
---    if not inst.fightn and not inst.pick1 then
---        --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)
---        inst.Light:Enable(false)
---        inst.light_on = false
---        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
---    elseif not inst.fightn and inst.pick1 then
---        inst.Light:Enable(false)
---        inst.light_on = false
---        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_WORKING .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x6)")
---        --inst.components.hunger:SetRate(90/TUNING.TEENBIRD_STARVE_TIME)
---        if not inst.baby then
---            inst.sg:GoToState("command")
---        end
---    elseif inst.fightn then
---        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEP .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(0)")
---        inst.light_on = false
---        inst.Light:Enable(false)
---        --inst.components.hunger:SetRate(0)
---        inst.components.heater.heat = 0
---        --inst.components.heater.carriedheat = 100
---        if not inst.baby then
---            inst.sg:GoToState("close")
---        end
---    end
---end
 
 ---------hat
 
@@ -1177,15 +921,8 @@ local function OnPutInInventory_Yamche(inst)
     end
     inst.light_on = false
     inst.Light:Enable(false)
-    --inst.components.machine:TurnOff()
     inst.picked = true
 
-    --[[if inst.level1 then
-    inst.baby = true
-    inst.light_on = false
-	inst.house = false
-	inst.baby_light_off = true
-	end]]
 end
 
 local function onyamche_house(inst, owner)
@@ -1215,12 +952,6 @@ local function onyamche_house(inst, owner)
     inst.components.follower:SetLeader(nil)
     if not inst.level1 and not inst.super_baby then
 
-        --owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
-        --owner.AnimState:Show("HAT")
-        --owner.AnimState:Hide("HAIR_NOHAT")
-        --owner.AnimState:Show("HAIR")
-
-        --inst.baby = true
         inst.light_on = true
         inst.Light:Enable(true)
         ystarve(inst)
@@ -9775,51 +9506,14 @@ local function create_rpice_teen()
 
     inst.components.hunger:SetMax(120)
 
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
 
     inst.components.combat.hiteffectsymbol = "head"
     inst.components.combat:SetRange(2, 3)
     inst.components.combat:SetDefaultDamage(40)
 
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
 
     inst:ListenForEvent("newcombattarget", OnNewTarget)
 
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
     return inst
 end
 

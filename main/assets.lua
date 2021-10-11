@@ -608,19 +608,6 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/musha_moon_tree.xml")
 }
 
-local Loading = {}
-
-local RegisterPrefabs = GLOBAL.RegisterPrefabs
-GLOBAL.RegisterPrefabs = function(prefab, ...)
-    for i, asset in ipairs(prefab.assets) do
-        print(string.format("-----assets %d -----" .. tostring(asset.file), debug.getinfo(1).currentline))
-        if Loading[asset.file] then
-            asset.file = Loading[asset.file]
-        end
-    end
-    RegisterPrefabs(prefab, ...)
-end
-
 AddMinimapAtlas("images/inventoryimages/hat_mwildcat.xml")
 AddMinimapAtlas("images/inventoryimages/hat_mphoenix.xml")
 AddMinimapAtlas("images/inventoryimages/hat_mbunny.xml")

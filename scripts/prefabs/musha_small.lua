@@ -10,10 +10,7 @@ require "stategraphs/SGmusha_tall4"
 require "stategraphs/SGmusha_tall5"
 require "stategraphs/SGmusha_tall6"
 
-local SLEEP_NEAR_LEADER_DISTANCE = 2
 local CRY_NEAR_LEADER_DISTANCE = 20
-local MONSTER_DISTANCE = 10
---local BACK_DISTANCE = 9
 
 local assets = {
     Asset("ANIM", "anim/musha_small.zip"),
@@ -173,10 +170,6 @@ local function ondeath(inst)
     end
 end
 
-local function die(inst)
-    inst.components.health:Kill()
-end
-
 ---杀死凤凰
 local function ndie(inst)
     inst.ndie = true
@@ -185,7 +178,7 @@ end
 ----------------
 
 --凤凰升级过程中，防止被攻击
-local function InShadow(inst, data)
+local function InShadow(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 8)
     for k, v in pairs(ents) do
@@ -212,30 +205,9 @@ local function stop_working(inst)
     inst.components.health:SetInvincible(true)
 end
 
---compatible with shipwrecked
-local function splash_on(inst)
-    if inst.splash_on and not inst.house then
-        local owner = inst.components.follower.leader
-        local yamchaep = inst:GetPosition()
-        local ground = TheWorld.Map:GetTileAtPoint(yamchaep.x, yamchaep.y, yamchaep.z)
-
-        if owner ~= nil and (owner.sg:HasStateTag("rowing") or owner.sg:HasStateTag("sailing") or owner.sg:HasStateTag("sail") or owner.sg:HasStateTag("row") or owner.sg:HasStateTag("boating") or owner:HasTag("aquatic")) or owner.sg:HasStateTag("boat") and (ground == GROUND.WATER_MANGROVE or ground == GROUND.WATER_CORAL or ground == GROUND.WATER_DEEP or ground == GROUND.WATER_MEDIUM or ground == GROUND.IMPASSABLE or ground == GROUND.WATER_SHALLOW or ground == GROUND.MANGROVE or ground == GROUND.RIVER or ground == GROUND.OCEAN_CORAL or ground == GROUND.OCEAN_DEEP or ground == GROUND.OCEAN_MEDIUM or ground == GROUND.OCEAN_SHIPGRAVEYARD or ground == GROUND.OCEAN_SHALLOW or ground == GROUND.IMPASSABLE) then
-            local x, y, z = inst.Transform:GetWorldPosition()
-            local fx = SpawnPrefab("splash_water_drop")
-            inst.SoundEmitter:PlaySound("dontstarve_DLC002/common/boat_paddle")
-            fx.Transform:SetScale(0.8, 0.8, 0.8)
-            fx.Transform:SetPosition(x, y, z)
-            inst.splash_on = false
-
-            --SpawnPrefab("").Transform:SetPosition(inst:GetPosition():Get())
-        end
-    end
-end
-
 ----凤凰水上行走
 local function Yamche_wing(inst)
 
-    local owner = inst.components.follower.leader
     --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
     --RemovePhysicsColliders(inst)
     if TheWorld and not TheWorld:HasTag("cave") then
@@ -281,7 +253,7 @@ local function Yamche_wing(inst)
 end
 
 ---------------------------
-local function levelexp(inst, data)
+local function levelexp(inst)
     local max_exp = 99999999999999993000
     local exp = math.min(inst.level, max_exp)
     local hunger_percent = inst.components.hunger:GetPercent()
@@ -341,13 +313,11 @@ local function levelexp(inst, data)
     inst.components.health:SetPercent(health_percent)
 end
 
-local function growup_check(inst, data)
+local function growup_check(inst)
     inst:ListenForEvent("levelup", levelexp)
 end
 
-local smallllchance = 0.45
 local normalchance = 0.9
-local largechance = 1
 
 local function onkilll(inst, data)
     local victim = data.victim
@@ -532,7 +502,7 @@ end
 ------------------
 
 ---主要设置凤凰饥饿消耗，生命回复，发光以及头戴时的显示动画
-local function ystarve(inst, data)
+local function ystarve(inst)
     --isRemovePhy = false
     if not inst.house then
         if (inst.sleep_on or inst.fightn) then
@@ -725,17 +695,11 @@ local function ystarve(inst, data)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
         end
-    elseif not inst.fightn and not inst.light_on then
-        --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)
     elseif inst.fightn and inst.light_on then
-        --inst.components.hunger:SetRate(0)
-        --inst.entity:AddLight()
         inst.Light:SetRadius(0.2)
         inst.Light:SetFalloff(.8)
         inst.Light:SetIntensity(.5)
         inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    elseif inst.fightn and not inst.light_on then
-        --inst.components.hunger:SetRate(0)
     end
 
     if not inst.level1 and not inst.super_baby then
@@ -1152,7 +1116,7 @@ end
 
 ---------hat
 
-local function Dropped_Yamche(inst, data)
+local function Dropped_Yamche(inst)
     print(string.format("-----musha_small %d Dropped_Yamche", debug.getinfo(1).currentline))
     inst.house = false
 
@@ -1197,7 +1161,7 @@ local function Dropped_Yamche(inst, data)
     end
 end
 
-local function OnPutInInventory_Yamche(inst, data)
+local function OnPutInInventory_Yamche(inst)
 
     print(string.format("----------musha_small %d OnPutInInventory_Yamche-----", debug.getinfo(1).currentline))
     inst.components.follower:SetLeader(nil)
@@ -1292,7 +1256,7 @@ local function offyamche_house(inst, owner)
     --end
 end
 
-local function Yamche_Hat(inst, data)
+local function Yamche_Hat(inst)
     local leader = inst.components.follower.leader
 
     if not leader and inst.components.inventoryitem ~= nil and inst.components.equippable --[[and inst.picked]] and not inst.icon and not inst.pick_me_up then
@@ -1386,65 +1350,10 @@ local function Onhunt(inst, target)
     return inst.components.combat:CanTarget(target)
 end
 
---level?
-local function Checklevel(inst, data)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 15, { "musha" })
-    for k, v in pairs(ents) do
-        --[[if v.sleep_on or v.tiny_sleep and v.components.leader:IsFollower(inst) and v.components.leader:CountFollowers("yamcheb") == 1 then
-	local max_stamina = 100
-	local min_stamina = 0
-	local max_fatigue = 100
-	local min_fatigue = 0
-	local max_music = 100
-	local min_music = 0
-			local mx=math.floor(max_stamina-min_stamina)
-			local cur=math.floor(v.stamina-min_stamina)
-			local mx2=math.floor(max_fatigue-min_fatigue)
-			local cur2=math.floor(v.fatigue-min_fatigue)
-			local mxx=math.floor(max_music-min_music)
-			local curr=math.floor(v.music-min_music)
-			local sleep = ""..math.floor(cur*100/mx).."%"
-			local sleepy = ""..math.floor(cur2*100/mx2).."%"
-			local music = ""..math.floor(curr*100/mxx).."%"
-
-inst.components.talker:Say("[Musha]\n[Sleep]: "..(sleep).."   [Tired]: "..(sleepy).."\n[Performance]:"..(music))
-
-elseif not v.sleep_on and not v.tiny_sleep then]]
-        if inst.yamcheinfo and inst.level1 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 1\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/10")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level2 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 2\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/20")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level3 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 3\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/50")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level4 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 4\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/100")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level5 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 5\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/300")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level6 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 6\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/400")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level7 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 7\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/500")
-            inst.yamcheinfo = false
-        elseif inst.yamcheinfo and inst.level8 then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 8\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 800))
-            inst.yamcheinfo = false
-        end
-    end
-end
--- end
-
 local function OnPower(inst, data)
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         local misschance = 0.7
-        local misschance2 = 1
 
         if inst.ranger2 then
             local shocking = SpawnPrefab("musha_spin_fx")
@@ -1544,7 +1453,7 @@ local function OnPower(inst, data)
     end
 end
 
-function Power_check(inst, data)
+function Power_check(inst)
     if inst.yamche_lightning and inst.components.health:GetPercent() >= 0.3 then
         inst.ranger2 = true
         inst.bloom2 = true
@@ -1574,33 +1483,6 @@ function Power_check(inst, data)
     elseif inst.yamche_lightning and inst.components.health:GetPercent() < 0.3 then
         --scheduler:ExecuteInTime(3, function() inst.components.talker:Say("[Not enough cost]")end)
     end
-end
-
-local function mistake_hit(inst)
-    inst:DoTaskInTime(
-            2,
-            function()
-                if not inst.components.follower.leader then
-                    local x, y, z = inst.Transform:GetWorldPosition()
-                    local ents = TheSim:FindEntities(x, y, z, 25, { "musha" })
-                    for k, v in pairs(ents) do
-                        if inst.components.sleeper:IsAsleep() then
-                            inst.components.sleeper:WakeUp()
-                        end
-                        if not v.components.health:IsDead() and v.components.leader:CountFollowers("yamcheb") == 0 then
-                            v.components.talker:Say(STRINGS.MUSHA_TALK_YAM_COME)
-                            inst.components.follower:SetLeader(v)
-                            v.components.leader:AddFollower(inst)
-                            inst.yamche = true
-                            inst.sleepn = false
-                            inst.fightn = false
-                            inst.slave = true
-                            v.follow = true
-                        end
-                    end
-                end
-            end
-    )
 end
 
 local function OnAttacked(inst, data)
@@ -1889,7 +1771,7 @@ local function hit_Ranger(inst, data)
     end
 end
 
-local function continue_Ranger(inst, data)
+local function continue_Ranger(inst)
     if --[[not inst.baby and]] inst.components.health:GetPercent() < .3 and not inst.ranger2 then
         inst.ranger3 = true
         inst.components.combat:SetRange(10, 13)
@@ -2196,7 +2078,7 @@ local function OnHitvampire(inst, data)
     end
 end
 
-local function flower_shield(inst, attacked, data)
+local function flower_shield(inst)
     if not inst.components.health:IsDead() then
         if inst.components.health:GetPercent() >= .7 then
             SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
@@ -2210,7 +2092,7 @@ local function flower_shield(inst, attacked, data)
     end
 end
 
-local function cure1_proc(inst, data)
+local function cure1_proc(inst)
     inst.components.health:SetAbsorptionAmount(1)
     inst.components.health:DoDelta(100)
     local fx = SpawnPrefab("forcefieldfxx")
@@ -2710,8 +2592,6 @@ local function ShouldWakeUp(inst)
 end
 
 local function ShouldSleep(inst)
-    --DefaultSleepTest(inst)
-    local owner = inst.components.follower.leader
     return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst)
 end
 
@@ -2754,14 +2634,12 @@ local function OnGetItemFromPlayer(inst, giver, item)
     end
 end
 
-local poopchance2 = 0.65
 local poopchance = 0.45
 local rebackchance = 0.25
 local tynychance = 0.2
 local tynyychance = 0.1
-local eggchance = 1.0
 
-local function OnEat(inst, food, item, spawn)
+local function OnEat(inst, food)
 
     --冰凤凰吃光尘回复容器中食物保鲜
     if inst.iceyamche then
@@ -2771,7 +2649,6 @@ local function OnEat(inst, food, item, spawn)
                 local item = inv:GetItemInSlot(i)
                 if item and item.components.perishable then
                     item.components.perishable:SetPercent(1)
-                    local fresh = item.components.perishable:GetPercent()
                     inst.components.talker:Say(" ※ ")
                 end
             end
@@ -3163,7 +3040,7 @@ local function OnEat(inst, food, item, spawn)
     end
 end
 
-local function OnRefuseItem(inst, item)
+local function OnRefuseItem(inst)
     inst.sg:GoToState("refuse")
     if inst.components.sleeper:IsAsleep() then
         if inst.components.burnable:IsBurning() then
@@ -3181,7 +3058,7 @@ local function OnNewTarget(inst, data)
     end
 end
 
-local function resist(inst, data)
+local function resist(inst)
     if inst.components.health:GetPercent() < 0.3 and not inst.vampire then
         inst.vampire = SpawnPrefab("debuff_bloodlp")
         inst.vampire.Transform:SetScale(0.3, 0.3, 0.3)
@@ -3240,7 +3117,7 @@ local function anti_monkey(inst)
     end
 end
 
-local function on_follow(inst, data)
+local function on_follow(inst)
     --Checklevel
     if inst.yamcheinfo and inst.level1 then
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 1\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/10\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 0")
@@ -3316,7 +3193,7 @@ local function on_follow(inst, data)
     end
 end
 
-local function on_wakeup(inst, data)
+local function on_wakeup(inst)
     --light
     if TheWorld.state.isnight and not inst.light_on and not inst.house then
         inst.Light:Enable(true)
@@ -3398,7 +3275,7 @@ local function updatestats(inst, data)
     end
 end
 
-local function taunting(inst, data)
+local function taunting(inst)
     local leader = inst.components.follower.leader
     if leader and not inst.peace and not inst.active_hunt and not inst.defense and inst.components.health:GetPercent() >= .25 then
         if leader.components.health:GetPercent() >= .5 and leader.components.health:GetPercent() < .95 then
@@ -3576,124 +3453,6 @@ local function Peace(inst)
     end
 end
 
-local ValidItems = {
-    "goldnugget",
-    "rocks",
-    "cutstone",
-    "nitre",
-    "flint",
-    "marble",
-    "redgem",
-    "purplegem",
-    "bluegem",
-    "yellowgem",
-    "greengem",
-    "orangegem",
-    "log",
-    "boards",
-    "cutgrass",
-    "dug_grass",
-    "rope",
-    "twigs",
-    "dug_sapling",
-    "gears",
-    "spidergland",
-    "healingsalve",
-    "mosquitosack",
-    "silk",
-    "spidereggsack",
-    "ash",
-    "poop",
-    "guano",
-    "charcoal",
-    "beefalowool",
-    "cutreeds",
-    "houndstooth",
-    "ice",
-    "stinger",
-    "livinglog",
-    "lightbulb",
-    "slurper_pelt",
-    "honeycomb",
-    "arrowm",
-    "turf_road",
-    "turf_rocky",
-    "turf_forest",
-    "turf_marsh",
-    "turf_grass",
-    "turf_savanna",
-    "turf_dirt",
-    "turf_woodfloor",
-    "turf_carpetfloor",
-    "turf_checkerfloor",
-    "turf_cave",
-    "turf_fungus",
-    "turf_fungus_red",
-    "turf_fungus_green",
-    "turf_sinkhole",
-    "turf_underrock",
-    "turf_mud",
-    "walrus_tusk",
-    "houndstooth",
-    "wormlight_lesser",
-    "wormlight",
-    "nightmarefuel",
-    "manrabbit_tail",
-    "beardhair",
-    "trinket_1",
-    "trinket_2",
-    "trinket_3",
-    "trinket_4",
-    "trinket_5",
-    "trinket_6",
-    "trinket_7",
-    "trinket_8",
-    "trinket_9",
-    "trinket_10",
-    "trinket_11",
-    "trinket_12",
-    "coontail",
-    "tentaclespots",
-    "beefalowool",
-    "horn",
-    "feather_robin",
-    "feather_robin_winter",
-    "feather_crow",
-    "boneshard",
-    "transistor",
-    "boomerang",
-    "goose_feather",
-    "drumstick",
-    "bearger_fur",
-    "dragon_scales",
-    "acorn",
-    "pinecone",
-    --sw
-    "coconut",
-    "coral",
-    "bamboo",
-    "dug_bambootree",
-    "vine",
-    "dug_bush_vine",
-    "limestone",
-    "hail_ice",
-    "obsidian",
-    "palmleaf",
-    "snake_poison",
-    "snake_skin",
-    "messagebottle",
-    "messagebottleempty",
-    "fabric"
-}
-
-local function ItemIsInList(item, list)
-    for k, v in pairs(list) do
-        if v == item or k == item then
-            return true
-        end
-    end
-end
-
 local function Take_order(inst)
     if inst.components.follower and inst.components.follower.leader then
         if inst.components.follower:IsNearLeader(3) then
@@ -3771,7 +3530,7 @@ local function GetPeepChance(inst)
     return peep_percent
 end
 
-local function GetCryChance(inst, data)
+local function GetCryChance(inst)
     local cry_percent = 0
     local leader = inst.components.follower.leader
     if inst.components.follower:IsNearLeader(CRY_NEAR_LEADER_DISTANCE) then
@@ -3911,7 +3670,7 @@ local function OnHaunt(inst, haunter)
     end
 end
 
-local function onspawnfn(inst, spawn)
+local function onspawnfn(inst)
     if not inst.campfire and not inst.sleep_on then
         inst.sg:GoToState("command")
     end
@@ -3920,7 +3679,7 @@ local function onspawnfn(inst, spawn)
     SpawnPrefab("musha_spore").Transform:SetPosition(inst:GetPosition():Get())
 end
 
-local function Resurrection_yamche(inst, guy)
+local function Resurrection_yamche(inst)
     TheWorld:PushEvent("ms_sendlightningstrike", inst:GetPosition())
     inst.SoundEmitter:PlaySound("dontstarve/common/resurrectionstone_break")
 end
@@ -3934,7 +3693,6 @@ end
 local function SpawnTeen(inst)
     --print("smallbird - SpawnTeen")
     local random = 0.2
-    local last = 1.0
 
     if math.random() < random then
         local musha_0 = SpawnPrefab("musha_teen")
@@ -4512,17 +4270,6 @@ local function SpawnAdult5(inst)
     inst:Remove()
 end
 
-local function SetAdult6(inst)
-    --print("smallbird - SetAdult")
-    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-    end
-    inst.sg:GoToState("growup") -- calls back to SpawnAdult
-end
-
 local function SpawnAdult6(inst)
     local dark1 = SpawnPrefab("statue_transition")
     local dark2 = SpawnPrefab("statue_transition_2")
@@ -4708,27 +4455,6 @@ local function GetTheWorldPlayerById(id)
     return nil
 end
 
-local function GetLeader(inst)
-    return inst.components.follower.leader or GetTheWorldPlayerById(inst.babydata.userid)
-end
-
--- local function FollowPlayer(inst)
--- local x,y,z = inst.Transform:GetWorldPosition()
--- local leader = inst.ownerlist and GetTheWorldPlayerById(inst.ownerlist.master)
--- local ents = TheSim:FindEntities(x,y,z, 10, {"leader"})
--- if leader ~= nil then
--- for k,v in pairs(ents) do
--- --	if v.components.leader:CountFollowers("yamcheb") == 0 then
--- inst.components.follower:SetLeader(v)
--- v.components.leader:AddFollower(inst)
--- inst.sleepn = false
--- inst.fightn = false
--- inst.slave = true
--- v.follow = true
--- end
--- end
--- end
-
 ---设置凤凰跟随
 local function FollowPlayer(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
@@ -4744,8 +4470,6 @@ local function FollowPlayer(inst)
         end
     end
 end
-
-local BASE_PATHCAPS = { ignorecreep = true }
 
 ---通用
 local function create_common(inst)
@@ -9975,875 +9699,6 @@ local function create_tallrrrrr6_teen()
     return inst
 end
 
--------Level8 phoenix state
-
-local function create_rp3_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_small")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------------
-    inst.doctor = true
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
-local function create_rp2_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_teen")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
----8级凤凰
-local function create_rp1_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_tall")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
-local function create_rp4_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_tall2")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
-local function create_rp5_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_tall3")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
-local function create_rp6_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_tall4")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
--------------
-
-local function create_rp7_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_tall5")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-    -----------------------
-
-    -----------------------
-
-    -------------------------------------
-
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = false
-
-    inst.darkyamche = true
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.8, 0.8, 0.8)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    --  inst.components.hunger:SetKillRate(TUNING.TEENBIRD_HEALTH * 1.75 /TUNING.TEENBIRD_STARVE_KILL_TIME)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    --inst:AddComponent("container")
-    --[[inst.components.container:SetNumSlots(#slotpos_6)
-        inst.components.container.itemtestfn = itemtest
-
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst.components.container.widgetslotpos = slotpos_6
-    inst.components.container.widgetanimbank = "ui_chest_3x3"
-    inst.components.container.widgetanimbuild = "ui_chest_3x3"
-    inst.components.container.widgetpos = Vector3(0,200,0)
-    --inst.components.container.widgetpos = Vector3(-5,-75,0)
-    inst.components.container.side_align_tip = 160]]
-    --	inst.components.container.side_widget = true
-
-    --   inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    --	inst.components.eater:SetElemental()
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP",}
-
-    --   inst.procfn = function() tryproc(inst) end
-    --   inst:ListenForEvent("attacked", inst.procfn)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    --inst.components.lootdropper:SetLoot({"musha_egg"})
-
-
-
-    --[[
-    local growth_stages = {
-        {name="tall5", time = GetTall6GrowTime, fn = function() end },
-        {name="adult5", fn = SetAdult5}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
-]]
-    return inst
-end
-
--------------
-
 ---冰凤凰
 local function create_rpice_teen()
     --print("tallbird -  create_tall_teen")
@@ -10972,4 +9827,4 @@ return Prefab("musha_small", create_smallbird, assets), Prefab("musha_teen", cre
         "musha_tallrrrrr1",
         create_tallrrrrr1_teen,
         assets
-), Prefab("musha_tallrrrrr2", create_tallrrrrr2_teen, assets), Prefab("musha_tallrrrrr3", create_tallrrrrr3_teen, assets), Prefab("musha_tallrrrrr4", create_tallrrrrr4_teen, assets), Prefab("musha_tallrrrrr5", create_tallrrrrr5_teen, assets), Prefab("musha_tallrrrrr6", create_tallrrrrr6_teen, assets), Prefab("musha_tallrrrrrice", create_tallrrrrrice_teen, assets), Prefab("musha_rp1", create_rp1_teen, assets), Prefab("musha_rp2", create_rp2_teen, assets), Prefab("musha_rp3", create_rp3_teen, assets), Prefab("musha_rp4", create_rp4_teen, assets), Prefab("musha_rp5", create_rp5_teen, assets), Prefab("musha_rp6", create_rp6_teen, assets), Prefab("musha_rp7", create_rp7_teen, assets), Prefab("musha_rpice", create_rpice_teen, assets), Prefab("musha_small_super", create_smallbird_super, assets)
+), Prefab("musha_tallrrrrr2", create_tallrrrrr2_teen, assets), Prefab("musha_tallrrrrr3", create_tallrrrrr3_teen, assets), Prefab("musha_tallrrrrr4", create_tallrrrrr4_teen, assets), Prefab("musha_tallrrrrr5", create_tallrrrrr5_teen, assets), Prefab("musha_tallrrrrr6", create_tallrrrrr6_teen, assets), Prefab("musha_tallrrrrrice", create_tallrrrrrice_teen, assets), Prefab("musha_rp1", create_rpice_teen, assets), Prefab("musha_rp2", create_rpice_teen, assets), Prefab("musha_rp3", create_rpice_teen, assets), Prefab("musha_rp4", create_rpice_teen, assets), Prefab("musha_rp5", create_rpice_teen, assets), Prefab("musha_rp6", create_rpice_teen, assets), Prefab("musha_rp7", create_rpice_teen, assets), Prefab("musha_rpice", create_rpice_teen, assets), Prefab("musha_small_super", create_smallbird_super, assets)

@@ -1,8 +1,4 @@
-local recipe_help = true
 local characterskins = {}
-
-local skincharacters = {}
-
 local itemskins = {}
 local itembaseimage = {}
 function MakeItemSkin(base, skinname, data)
@@ -11,13 +7,6 @@ function MakeItemSkin(base, skinname, data)
     data.base_prefab = base
     data.rarity = data.rarity or "Loyal"
     data.build_name_override = data.build_name_override or skinname
-    if not STRINGS.UI.RARITY[data.rarity] then
-        STRINGS.UI.RARITY[data.rarity] = data.rarity
-        SKIN_RARITY_COLORS[data.rarity] = data.raritycorlor or { 0.635, 0.769, 0.435, 1 }
-        RARITY_ORDER[data.rarity] = data.rarityorder or -1
-    end
-    STRINGS.SKIN_NAMES[skinname] = data.name or skinname
-    STRINGS.SKIN_DESCRIPTIONS[skinname] = data.des or ""
     if not PREFAB_SKINS[base] then
         PREFAB_SKINS[base] = {}
     end
@@ -96,76 +85,6 @@ mt.__index.CheckClientOwnership = function(i, userid, name, ...)
     end
 end
 
-local oldExceptionArrays = GLOBAL.ExceptionArrays
-GLOBAL.ExceptionArrays = function(ta, tb, ...)
-    local need
-    for i = 1, 100, 1 do
-        local data = debug.getinfo(i, "S")
-        if data then
-            if data.source and data.source:match("^scripts/networking.lua") then
-                need = true
-            end
-        else
-            break
-        end
-    end
-    if need then
-        local newt = oldExceptionArrays(ta, tb, ...)
-        for k, v in pairs(skincharacters) do
-            table.insert(newt, k)        --偷渡
-        end
-        return newt
-    else
-        return oldExceptionArrays(ta, tb, ...)
-    end
-end
-local oldIsDefaultCharacterSkin = IsDefaultCharacterSkin
-GLOBAL.IsDefaultCharacterSkin = function(item, ...)
-    if item and characterskins[item] then
-        if characterskins[item].checkfn then
-            return characterskins[item].checkfn(nil, item)
-        else
-            return true
-        end
-    else
-        return oldIsDefaultCharacterSkin(item, ...)
-    end
-end
-
-local function sorabaseenable(self)
-    if self.name == "LoadoutSelect" then
-        for k, v in pairs(skincharacters) do
-            if not table.contains(DST_CHARACTERLIST, k) then
-                table.insert(DST_CHARACTERLIST, k)
-            end
-        end
-    elseif self.name == "LoadoutRoot" then
-        for k, v in pairs(skincharacters) do
-            if table.contains(DST_CHARACTERLIST, k) then
-                RemoveByValue(DST_CHARACTERLIST, k)
-            end
-        end
-    end
-end
-AddClassPostConstruct("widgets/widget", sorabaseenable)
-
-AddComponentPostInit("skinner", function(self)
-    local oldfn = self.SetSkinName
-    if oldfn then
-        function self.SetSkinName(s, skinname, ...)
-            local old = s.skin_name
-            local new = skinname
-            if characterskins[old] and characterskins[old].clear_fn then
-                characterskins[old].clear_fn(s.inst, old)
-            end
-            if characterskins[new] and characterskins[new].init_fn then
-                characterskins[new].init_fn(s.inst, new)
-            end
-            oldfn(s, skinname, ...)
-        end
-    end
-end)
-
 AddClassPostConstruct("widgets/recipepopup", function(self)
     local oldfn = self.GetSkinOptions
     function self.GetSkinOptions(s, ...)
@@ -221,12 +140,6 @@ function basic_skinclear_fn(inst, skinname)
     if not data then
         return
     end
-    if data.basebank then
-        inst.AnimState:SetBank(data.basebank)
-    end
-    if data.baseanim then
-        inst.AnimState:PlayAnimation(data.baseanim)
-    end
     inst.AnimState:SetBuild(data.basebuild or prefab)
     if inst.components.inventoryitem ~= nil then
         if itembaseimage[prefab] then
@@ -265,17 +178,4 @@ Sim.ReskinEntity = function(sim, guid, oldskin, newskin, skinid, userid, ...)
         inst.skin_id = 0
     end
     return r
-end
-if recipe_help then
-    AddSimPostInit(function()
-        for k, v in pairs(AllRecipes) do
-            if v.product ~= v.name and PREFAB_SKINS[v.product] then
-                PREFAB_SKINS[v.name] = PREFAB_SKINS[v.product]
-                PREFAB_SKINS_IDS[v.name] = PREFAB_SKINS_IDS[v.product]
-            end
-        end
-    end)
-end
-function GetSkin(name)
-    return characterskins[name] or itemskins[name] or nil
 end

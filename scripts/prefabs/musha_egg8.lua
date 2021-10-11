@@ -51,21 +51,8 @@ local function green_apple(inst)
     end)
 end
 
----火凤凰
-local function Hatch1(inst)
-
-
-    local rp1 = SpawnPrefab("musha_rp1")
-    rp1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp1.sg:GoToState("hatch")
-    if not inst.cooking_born then
-        green_apple(inst)
-    end
-    inst:Remove()
-end
-
 ---冰凤凰
-local function Hatch2(inst)
+local function Hatch(inst)
 
 
     local rp8 = SpawnPrefab("musha_rpice")
@@ -82,13 +69,7 @@ local function CheckHatch(inst)
     local random = 0.1
     local last = 1
     if inst.components.hatchable.state == "hatch" then
-
-        if math.random() < 0.5 then
-            Hatch1(inst)
-        else
-            Hatch2(inst)
-        end
-
+        Hatch(inst)
     end
 end
 

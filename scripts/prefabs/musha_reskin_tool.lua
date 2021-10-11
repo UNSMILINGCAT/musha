@@ -115,7 +115,7 @@ local function spellCB(tool, target, pos)
 
                 if PREFAB_SKINS[prefab_to_skin] ~= nil then
                     for _, item_type in pairs(PREFAB_SKINS[prefab_to_skin]) do
-                        print(string.format("-----reskin_tool %d spellCB-----" .. tostring(item_type), debug.getinfo(1).currentline))
+                        print(string.format("-----reskin_tool %d spellCB----- item_type = " .. tostring(item_type), debug.getinfo(1).currentline))
                         if search_for_skin then
                             if tool._cached_reskinname[prefab_to_skin] == item_type then
                                 search_for_skin = false

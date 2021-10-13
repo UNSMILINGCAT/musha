@@ -861,9 +861,8 @@ local function Dropped_Yamche(inst)
     print(string.format("-----musha_small %d Dropped_Yamche", debug.getinfo(1).currentline))
     inst.house = false
 
-    if inst.components.inventoryitem ~= nil then
-        inst.components.inventoryitem.canbepickedup = false
-        inst.components.inventoryitem.cangoincontainer = false
+    if inst.components.inventoryitem ~= nil and inst.components.follower.leader then
+        inst:RemoveComponent("inventoryitem")
     end
     inst.light_on = false
     inst.Light:Enable(false)
@@ -984,12 +983,41 @@ end
 local function Yamche_Hat(inst)
     local leader = inst.components.follower.leader
 
-    if not leader and not inst.picked then
-        inst.components.inventoryitem.canbepickedup = true
+    if not leader and inst.components.inventoryitem == nil and not inst.picked then
+        inst:AddComponent("inventoryitem")
         inst.components.inventoryitem.cangoincontainer = true
-    elseif leader ~= nil and not inst.house and not inst.picked then
-        inst.components.inventoryitem.canbepickedup = false
-        inst.components.inventoryitem.cangoincontainer = false
+        local inv_name = inst.prefab
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
+        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
+        inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
+        if not inst.components.equippable then
+            inst:AddComponent("equippable")
+            inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
+            inst.components.equippable:SetOnEquip(onyamche_house)
+            inst.components.equippable:SetOnUnequip(offyamche_house)
+            if inst.level1 then
+                inst.components.equippable.walkspeedmult = 1.25
+                inst.components.equippable.runspeedmult = 1.25
+                inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small.xml"
+                if not inst.components.insulator then
+                    inst:AddComponent("insulator")
+                    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
+                end
+            end
+            if inst.super_baby then
+                inst.components.equippable.walkspeedmult = 1.25
+                inst.components.equippable.runspeedmult = 1.25
+                inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small_super.xml"
+                if not inst.components.insulator then
+                    inst:AddComponent("insulator")
+                    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
+                end
+            end
+        end
+    elseif leader ~= nil and not inst.house and inst.components.inventoryitem ~= nil and not inst.picked then
+        inst:RemoveComponent("inventoryitem")
+        inst:RemoveComponent("equippable")
+        inst.pick_me_up = false
     end
 end
 

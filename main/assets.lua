@@ -118,8 +118,6 @@ Assets = {
     --	Asset( "IMAGE", "images/musha_name.tex" ),
     --    Asset( "ATLAS", "images/name_musha.xml" ),
 
-    Asset("ANIM", "anim/musha_rpice_1.zip"),
-    Asset("ANIM", "anim/musha_rpice_2.zip"),
     Asset("ANIM", "anim/musha_reskin_tool.zip"),
     Asset("ANIM", "anim/musha_swap_reskin_tool.zip"),
     Asset("ANIM", "anim/musha_reskin_tool_fx.zip"),

@@ -3843,6 +3843,8 @@ inst.berserk_k_hold = false
 end
 AddModRPCHandler("musha", "visual_hold", visual_hold)
 
+
+---命令
 local function yamche2(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()

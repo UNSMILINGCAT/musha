@@ -80,6 +80,7 @@ function yamche_update(inst)
     end
 end
 
+---命令凤凰
 function order_yamche(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()

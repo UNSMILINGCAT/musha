@@ -9462,11 +9462,9 @@ local function create_rpice_teen()
 
     inst.components.hunger:SetMax(120)
 
-
     inst.components.combat.hiteffectsymbol = "head"
     inst.components.combat:SetRange(2, 3)
     inst.components.combat:SetDefaultDamage(40)
-
 
     inst:ListenForEvent("newcombattarget", OnNewTarget)
 

@@ -242,9 +242,6 @@ local function Yamche_wing(inst)
             inst.delay_count = 0
         end
     end)
-    if inst.yamche_wing then
-        inst.yamche_wing:Cancel()
-    end
 end
 
 ---------------------------
@@ -4166,6 +4163,7 @@ local function onpreload(inst, data)
         --if data.doctor then
         --    inst.doctor = data.doctor
         --end
+        Yamche_wing(inst)
     end
 end
 
@@ -4275,7 +4273,6 @@ local function create_common(inst)
     inst.growup_check = inst:DoPeriodicTask(5, growup_check)
 
     inst.Take_order = inst:DoPeriodicTask(1, Take_order)
-    inst.yamche_wing = inst:DoPeriodicTask(0.5, Yamche_wing)
     inst.Peaceful = inst:DoPeriodicTask(0, Peace)
     inst.on_follow = inst:DoPeriodicTask(0, on_follow)
     inst.hunt = inst:DoPeriodicTask(8, hunting)

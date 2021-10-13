@@ -862,17 +862,14 @@ local function Dropped_Yamche(inst)
     inst.house = false
 
     if inst.components.inventoryitem ~= nil then
-        inst:RemoveComponent("inventoryitem")
-        --[[if inst.components.equippable ~= nil then
-        inst:RemoveComponent("equippable")
-        end]]
+        inst.components.inventoryitem.canbepickedup = false
+        inst.components.inventoryitem.cangoincontainer = false
     end
     inst.light_on = false
     inst.Light:Enable(false)
 
     --inst.components.machine:TurnOff()
     inst.picked = false
-    inst.icon = false
     inst.sg:GoToState("walk")
 
     if inst.level1 or inst.super_baby then
@@ -906,7 +903,7 @@ local function OnPutInInventory_Yamche(inst)
 
     print(string.format("----------musha_small %d OnPutInInventory_Yamche-----", debug.getinfo(1).currentline))
     inst.components.follower:SetLeader(nil)
-
+    inst.house = true
     if inst.components.inventory then
         if inst.pick1 then
             inst.pick1 = false
@@ -987,50 +984,12 @@ end
 local function Yamche_Hat(inst)
     local leader = inst.components.follower.leader
 
-    if not leader and inst.components.inventoryitem ~= nil and inst.components.equippable --[[and inst.picked]] and not inst.icon and not inst.pick_me_up then
-        inst.icon = true
-        local inv_name = inst.prefab
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
-    elseif not leader and inst.components.inventoryitem == nil and not inst.picked then
-        if not inst.pick_me_up then
-            --inst.components.talker:Say("[ Pick me up ]")
-            --inst.sg:GoToState("command")
-            inst.pick_me_up = true
-        end
-        inst:AddComponent("inventoryitem")
+    if not leader and not inst.picked then
+        inst.components.inventoryitem.canbepickedup = true
         inst.components.inventoryitem.cangoincontainer = true
-        local inv_name = inst.prefab
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
-        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
-        inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
-        if not inst.components.equippable then
-            inst:AddComponent("equippable")
-            inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-            inst.components.equippable:SetOnEquip(onyamche_house)
-            inst.components.equippable:SetOnUnequip(offyamche_house)
-            if inst.level1 then
-                inst.components.equippable.walkspeedmult = 1.25
-                inst.components.equippable.runspeedmult = 1.25
-                inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small.xml"
-                if not inst.components.insulator then
-                    inst:AddComponent("insulator")
-                    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-                end
-            end
-            if inst.super_baby then
-                inst.components.equippable.walkspeedmult = 1.25
-                inst.components.equippable.runspeedmult = 1.25
-                inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small_super.xml"
-                if not inst.components.insulator then
-                    inst:AddComponent("insulator")
-                    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-                end
-            end
-        end
-    elseif leader ~= nil and not inst.house and inst.components.inventoryitem ~= nil and not inst.picked then
-        inst:RemoveComponent("inventoryitem")
-        inst:RemoveComponent("equippable")
-        inst.pick_me_up = false
+    elseif leader ~= nil and not inst.house and not inst.picked then
+        inst.components.inventoryitem.canbepickedup = false
+        inst.components.inventoryitem.cangoincontainer = false
     end
 end
 

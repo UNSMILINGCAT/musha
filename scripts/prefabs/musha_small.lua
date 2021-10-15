@@ -2111,47 +2111,14 @@ local function yamche_campfire(inst)
         inst:ListenForEvent("onextinguish", onextinguish)
         inst:ListenForEvent("onignite", onignite)
 
-        inst:AddComponent("fueled")
-        inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
-        inst.components.fueled.accepting = true
-        inst.components.fueled.bonusmult = 2
-        inst.components.fueled:SetSections(6)
-        inst.components.fueled.ontakefuelfn = function()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-        end
-        inst.components.fueled:SetUpdateFn(
-                function()
-                    local fueled = inst.components.fueled
-
-                    fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
-
-                    if inst.components.burnable ~= nil then
-                        inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
-                    end
-                end
-        )
-
-        inst.components.fueled:SetSectionCallback(
-                function(section)
-                    if section == 0 then
-                        inst.components.burnable:Extinguish()
-                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                        inst.campfire = false
-                    else
-                        if not inst.components.burnable:IsBurning() then
-                            inst.components.burnable:Ignite()
-                        end
-
-                        inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-                    end
-                end
-        )
     else
         inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, 0.5, 0))
         -------------------------
         inst:ListenForEvent("onextinguish", onextinguish)
         inst:ListenForEvent("onignite", onignite)
 
+    end
+    if not inst.components.fueled then
         inst:AddComponent("fueled")
         inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
         inst.components.fueled.accepting = true
@@ -2190,6 +2157,30 @@ local function yamche_campfire(inst)
     end
 end
 
+local function yamche_container(inst)
+    if not inst.iceyamche then
+        if inst.components.container then
+            --inst.components.container:WidgetSetup("chest_yamche5")
+            inst.yamchecheststate:set(true)
+            print(string.format("----------musha_small %d yamche_container-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+        end
+    else
+        if inst.components.container then
+            --inst.components.container:WidgetSetup("chest_yamche_ice5")
+            inst.yamchecheststate:set(false)
+            print(string.format("----------musha_small %d yamche_container iceyamche-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+        end
+    end
+end
+
+local function setyamchecontainer(inst)
+    if inst.yamchecheststate:value() == false then
+        inst.replica.container:WidgetSetup("chest_yamche_ice5")
+    elseif inst.yamchecheststate:value() == true then
+        inst.replica.container:WidgetSetup("chest_yamche5")
+    end
+    print(string.format("----------musha_small %d setyamchecontainer -----inst = " .. tostring(inst) .. " inst.animbuild = " .. tostring(inst.replica.container:GetWidget().animbuild), debug.getinfo(1).currentline))
+end
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
     if inst.iceyamche then
@@ -2279,6 +2270,7 @@ local function OnClose(inst)
 
             if item.prefab == "cristal" then
                 yamche_firecoldchange(inst)
+                yamche_container(inst)
             end
         end
     end
@@ -4137,11 +4129,12 @@ local function onpreload(inst, data)
         end
 
         if data.iceyamche ~= nil then
-            inst.iceyamche = data.iceyamche
-            if inst.iceyamche then
+            if inst.iceyamche ~= data.iceyamche then
+                inst.iceyamche = data.iceyamche
                 yamche_campfire(inst)
-            else
-                yamche_campfire(inst)
+                if inst.level8 then
+                    yamche_container(inst)
+                end
             end
         end
         if inst.skinname then
@@ -9442,20 +9435,19 @@ local function create_rpice_teen()
     --inst.Light:SetIntensity(.5)
     --inst.Light:SetColour(225/255,200/255,75/255)
     --inst.Light:Enable(true)
+    inst.yamchecheststate = net_bool(inst.GUID, "yamchecheststate", "yamche_container_change")
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chest_yamche5")
-                end
-        )
+        inst:ListenForEvent("yamche_container_change", setyamchecontainer)
+        inst.OnEntityReplicated = function(inst)
+            inst.replica.container:WidgetSetup("chest_yamche_ice5")
+        end
         return inst
     end
     --	inst.entity:SetPristine()
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
+    inst.components.container:WidgetSetup("chest_yamche_ice5")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

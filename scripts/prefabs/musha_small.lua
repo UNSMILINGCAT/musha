@@ -5266,7 +5266,7 @@ local function create_teenr4_smallbird()
 end
 
 -----musha_teenr5
-local function create_teenice_smallbird()
+local function create_yamche2_ice_smallbird()
     --print("smallbird - create_teen_smallbird")
 
     local inst = CreateEntity()
@@ -5914,7 +5914,7 @@ local function create_tallr4_teen()
     --print("smallbird - create_teen_smallbird END")
     return inst
 end
-local function create_tallrice_teen()
+local function create_yamche3_ice_teen()
     --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()
@@ -6568,7 +6568,7 @@ local function create_tallrr4_teen()
     return inst
 end
 
-local function create_tallrrice_teen()
+local function create_yamche4_ice_teen()
     --print("tallbird -  create_tall2_teen")
 
     local inst = CreateEntity()
@@ -7332,7 +7332,7 @@ end
 
 ------musha tall3
 
-local function create_tallrrrice_teen()
+local function create_yamche5_ice_teen()
     --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()
@@ -8216,7 +8216,7 @@ local function create_tallrrrr5_teen()
     return inst
 end
 
-local function create_tallrrrrice_teen()
+local function create_yamche6_ice_teen()
     --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()
@@ -9164,7 +9164,8 @@ local function create_tallrrrrr5_teen()
     return inst
 end
 
-local function create_tallrrrrrice_teen()
+---七级冰凤凰
+local function create_yamche7_ice_teen()
     --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()
@@ -9491,8 +9492,8 @@ local function create_rpice_teen()
     return inst
 end
 
-return Prefab("musha_small", create_smallbird, assets), Prefab("musha_teen", create_teen_smallbird, assets), Prefab("musha_teenr1", create_teenr1_smallbird, assets), Prefab("musha_teenr2", create_teenr2_smallbird, assets), Prefab("musha_teenr3", create_teenr3_smallbird, assets), Prefab("musha_teenr4", create_teenr4_smallbird, assets), Prefab("musha_teenice", create_teenice_smallbird, assets), Prefab("musha_tall", create_tall_teen, assets), Prefab("musha_tallr1", create_tallr1_teen, assets), Prefab("musha_tallr2", create_tallr2_teen, assets), Prefab("musha_tallr3", create_tallr3_teen, assets), Prefab("musha_tallr4", create_tallr4_teen, assets), Prefab("musha_tallrice", create_tallrice_teen, assets), Prefab("musha_tall2", create_tall2_teen, assets), Prefab("musha_tallrr1", create_tallrr1_teen, assets), Prefab("musha_tallrr2", create_tallrr2_teen, assets), Prefab("musha_tallrr3", create_tallrr3_teen, assets), Prefab("musha_tallrr4", create_tallrr4_teen, assets), Prefab("musha_tallrr5", create_tallrr5_teen, assets), Prefab("musha_tallrrice", create_tallrrice_teen, assets), Prefab("musha_tall3", create_tall3_teen, assets), Prefab("musha_tallrrr1", create_tallrrr1_teen, assets), Prefab("musha_tallrrr2", create_tallrrr2_teen, assets), Prefab("musha_tallrrr3", create_tallrrr3_teen, assets), Prefab("musha_tallrrr4", create_tallrrr4_teen, assets), Prefab("musha_tallrrr5", create_tallrrr5_teen, assets), Prefab("musha_tallrrrice", create_tallrrrice_teen, assets), Prefab("musha_tall4", create_tall4_teen, assets), Prefab("musha_tallrrrr1", create_tallrrrr1_teen, assets), Prefab("musha_tallrrrr2", create_tallrrrr2_teen, assets), Prefab("musha_tallrrrr3", create_tallrrrr3_teen, assets), Prefab("musha_tallrrrr4", create_tallrrrr4_teen, assets), Prefab("musha_tallrrrr5", create_tallrrrr5_teen, assets), Prefab("musha_tallrrrr6", create_tallrrrr6_teen, assets), Prefab("musha_tallrrrrice", create_tallrrrrice_teen, assets), Prefab("musha_tall5", create_tall5_teen, assets), Prefab(
+return Prefab("musha_small", create_smallbird, assets), Prefab("musha_teen", create_yamche2_ice_smallbird, assets), Prefab("musha_teenr1", create_yamche2_ice_smallbird, assets), Prefab("musha_teenr2", create_yamche2_ice_smallbird, assets), Prefab("musha_teenr3", create_yamche2_ice_smallbird, assets), Prefab("musha_teenr4", create_yamche2_ice_smallbird, assets), Prefab("musha_teenice", create_yamche2_ice_smallbird, assets), Prefab("musha_tall", create_yamche3_ice_teen, assets), Prefab("musha_tallr1", create_yamche3_ice_teen, assets), Prefab("musha_tallr2", create_yamche3_ice_teen, assets), Prefab("musha_tallr3", create_yamche3_ice_teen, assets), Prefab("musha_tallr4", create_yamche3_ice_teen, assets), Prefab("musha_tallrice", create_yamche3_ice_teen, assets), Prefab("musha_tall2", create_yamche4_ice_teen, assets), Prefab("musha_tallrr1", create_yamche4_ice_teen, assets), Prefab("musha_tallrr2", create_yamche4_ice_teen, assets), Prefab("musha_tallrr3", create_yamche4_ice_teen, assets), Prefab("musha_tallrr4", create_yamche4_ice_teen, assets), Prefab("musha_tallrr5", create_yamche4_ice_teen, assets), Prefab("musha_tallrrice", create_yamche4_ice_teen, assets), Prefab("musha_tall3", create_yamche5_ice_teen, assets), Prefab("musha_tallrrr1", create_yamche5_ice_teen, assets), Prefab("musha_tallrrr2", create_yamche5_ice_teen, assets), Prefab("musha_tallrrr3", create_yamche5_ice_teen, assets), Prefab("musha_tallrrr4", create_yamche5_ice_teen, assets), Prefab("musha_tallrrr5", create_yamche5_ice_teen, assets), Prefab("musha_tallrrrice", create_yamche5_ice_teen, assets), Prefab("musha_tall4", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrr1", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrr2", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrr3", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrr4", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrr5", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrr6", create_yamche6_ice_teen, assets), Prefab("musha_tallrrrrice", create_yamche6_ice_teen, assets), Prefab("musha_tall5", create_yamche7_ice_teen, assets), Prefab(
         "musha_tallrrrrr1",
-        create_tallrrrrr1_teen,
+        create_yamche7_ice_teen,
         assets
-), Prefab("musha_tallrrrrr2", create_tallrrrrr2_teen, assets), Prefab("musha_tallrrrrr3", create_tallrrrrr3_teen, assets), Prefab("musha_tallrrrrr4", create_tallrrrrr4_teen, assets), Prefab("musha_tallrrrrr5", create_tallrrrrr5_teen, assets), Prefab("musha_tallrrrrr6", create_tallrrrrr6_teen, assets), Prefab("musha_tallrrrrrice", create_tallrrrrrice_teen, assets), Prefab("musha_rp1", create_rpice_teen, assets), Prefab("musha_rp2", create_rpice_teen, assets), Prefab("musha_rp3", create_rpice_teen, assets), Prefab("musha_rp4", create_rpice_teen, assets), Prefab("musha_rp5", create_rpice_teen, assets), Prefab("musha_rp6", create_rpice_teen, assets), Prefab("musha_rp7", create_rpice_teen, assets), Prefab("musha_rpice", create_rpice_teen, assets), Prefab("musha_small_super", create_smallbird_super, assets)
+), Prefab("musha_tallrrrrr2", create_yamche7_ice_teen, assets), Prefab("musha_tallrrrrr3", create_yamche7_ice_teen, assets), Prefab("musha_tallrrrrr4", create_yamche7_ice_teen, assets), Prefab("musha_tallrrrrr5", create_yamche7_ice_teen, assets), Prefab("musha_tallrrrrr6", create_yamche7_ice_teen, assets), Prefab("musha_tallrrrrrice", create_yamche7_ice_teen, assets), Prefab("musha_rp1", create_rpice_teen, assets), Prefab("musha_rp2", create_rpice_teen, assets), Prefab("musha_rp3", create_rpice_teen, assets), Prefab("musha_rp4", create_rpice_teen, assets), Prefab("musha_rp5", create_rpice_teen, assets), Prefab("musha_rp6", create_rpice_teen, assets), Prefab("musha_rp7", create_rpice_teen, assets), Prefab("musha_rpice", create_rpice_teen, assets), Prefab("musha_small_super", create_smallbird_super, assets)

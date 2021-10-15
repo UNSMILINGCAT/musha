@@ -3398,70 +3398,10 @@ local function SetTeen(inst)
 end
 
 local function SpawnTeen(inst)
-    --print("smallbird - SpawnTeen")
-    local random = 0.2
-
-    if math.random() < random then
-        local musha_0 = SpawnPrefab("musha_teen")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_teenice")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_teenr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_teenr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_teenr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_teenr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_teenice")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_teenr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_teenr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_teenr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_0 = SpawnPrefab("musha_teen")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    else
-        local musha_0 = SpawnPrefab("musha_teen")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    end
+    local musha_5 = SpawnPrefab("musha_teenice")
+    musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    musha_5.sg:GoToState("walk")
+    musha_5.components.follower:SetLeader(inst.components.follower.leader)
     if not inst.light_on then
         inst.AnimState:SetBloomEffectHandle("")
     end
@@ -3482,116 +3422,10 @@ local function SetAdult(inst)
 end
 
 local function SpawnAdult(inst)
-    --print("smallbird - SpawnAdult")
-    local random = 0.2
-    local last = 1.0
-
-    if math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrice")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrice")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrice")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() <= last then
-        local musha_0 = SpawnPrefab("musha_tall")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    end
+    local musha_5 = SpawnPrefab("musha_tallrice")
+    musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    musha_5.sg:GoToState("walk")
+    musha_5.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
         inst.components.container:DropEverything()
@@ -3616,90 +3450,10 @@ local function SetAdult2(inst)
 end
 
 local function SpawnAdult2(inst)
-    local random = 0.2
-    local last = 1.0
-
-    if math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall2")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrice")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallrr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallrr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallrr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallrr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrr5")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrice")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall2")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallrr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallrr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallrr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallrr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrr5")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrice")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() <= last then
-        local musha_0 = SpawnPrefab("musha_tall2")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    end
+    local musha_6 = SpawnPrefab("musha_tallrrice")
+    musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    musha_6.sg:GoToState("walk")
+    musha_6.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
         inst.components.container:DropEverything()
@@ -3723,55 +3477,10 @@ local function SetAdult3(inst)
 end
 
 local function SpawnAdult3(inst)
-    local random = 0.2
-    local last = 1.0
-
-    if math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall3")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrrice")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallrrr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallrrr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallrrr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallrrr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrrr5")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrrice")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() <= last then
-        local musha_0 = SpawnPrefab("musha_tall3")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    end
+    local musha_6 = SpawnPrefab("musha_tallrrrice")
+    musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    musha_6.sg:GoToState("walk")
+    musha_6.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
         inst.components.container:DropEverything()
@@ -3795,100 +3504,10 @@ local function SetAdult4(inst)
 end
 
 local function SpawnAdult4(inst)
-    local random = 0.2
-    local last = 1.0
-
-    if math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall4")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_7 = SpawnPrefab("musha_tallrrrrice")
-        musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_7.sg:GoToState("walk")
-        musha_7.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallrrrr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallrrrr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallrrrr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallrrrr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrrrr5")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrrr6")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_7 = SpawnPrefab("musha_tallrrrrice")
-        musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_7.sg:GoToState("walk")
-        musha_7.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall4")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallrrrr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallrrrr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallrrrr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallrrrr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrrrr5")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrrr6")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_7 = SpawnPrefab("musha_tallrrrrice")
-        musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_7.sg:GoToState("walk")
-        musha_7.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() <= last then
-        local musha_0 = SpawnPrefab("musha_tall4")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    end
+    local musha_7 = SpawnPrefab("musha_tallrrrrice")
+    musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    musha_7.sg:GoToState("walk")
+    musha_7.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
         inst.components.container:DropEverything()
@@ -3912,59 +3531,10 @@ local function SetAdult5(inst)
 end
 
 local function SpawnAdult5(inst)
-    local random = 0.2
-    local last = 1.0
-    if math.random() < random then
-        local musha_0 = SpawnPrefab("musha_tall5")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_7 = SpawnPrefab("musha_tallrrrrrice")
-        musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_7.sg:GoToState("walk")
-        musha_7.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_1 = SpawnPrefab("musha_tallrrrrr1")
-        musha_1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_1.sg:GoToState("walk")
-        musha_1.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_2 = SpawnPrefab("musha_tallrrrrr2")
-        musha_2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_2.sg:GoToState("walk")
-        musha_2.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_3 = SpawnPrefab("musha_tallrrrrr3")
-        musha_3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_3.sg:GoToState("walk")
-        musha_3.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_4 = SpawnPrefab("musha_tallrrrrr4")
-        musha_4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_4.sg:GoToState("walk")
-        musha_4.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_5 = SpawnPrefab("musha_tallrrrrr5")
-        musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_5.sg:GoToState("walk")
-        musha_5.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_6 = SpawnPrefab("musha_tallrrrrr6")
-        musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_6.sg:GoToState("walk")
-        musha_6.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() < random then
-        local musha_7 = SpawnPrefab("musha_tallrrrrrice")
-        musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_7.sg:GoToState("walk")
-        musha_7.components.follower:SetLeader(inst.components.follower.leader)
-    elseif math.random() <= last then
-        local musha_0 = SpawnPrefab("musha_tall5")
-        musha_0.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        musha_0.sg:GoToState("walk")
-        musha_0.components.follower:SetLeader(inst.components.follower.leader)
-    end
+    local musha_7 = SpawnPrefab("musha_tallrrrrrice")
+    musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    musha_7.sg:GoToState("walk")
+    musha_7.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
         inst.components.container:DropEverything()
@@ -4726,7 +4296,7 @@ local function create_smallbird()
     return inst
 end
 
------musha_teenr5
+---二级冰凤凰
 local function create_yamche2_ice_smallbird()
     --print("smallbird - create_teen_smallbird")
 

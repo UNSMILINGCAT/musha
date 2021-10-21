@@ -204,10 +204,20 @@ local function stop_working(inst)
     inst.components.health:SetInvincible(true)
 end
 
-----凤凰水上行走
-local function Yamche_wing(inst)
+---生成水花
+local function DoRipple(inst)
+    print(string.format("-----musha_small %d-----DoRipple  inst = " .. tostring(inst), debug.getinfo(1).currentline))
 
-    --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
+    if inst.components.drownable ~= nil and inst.components.drownable:IsOverWater() then
+        if inst.sg:HasStateTag("moving") then
+            SpawnPrefab("weregoose_splash_less" .. tostring(math.random(2))).entity:SetParent(inst.entity)
+        else
+            SpawnPrefab("weregoose_ripple" .. tostring(math.random(2))).entity:SetParent(inst.entity)
+        end
+    end
+end
+
+local function SetWereDrowning(inst)
     if TheWorld and not TheWorld:HasTag("cave") then
         if inst.components.drownable ~= nil then
             if inst.components.drownable.enabled ~= false then
@@ -222,26 +232,18 @@ local function Yamche_wing(inst)
             end
         end
     end
-    inst.delay_count = 0--延迟计数
-    inst.medal_moving_task = inst:DoPeriodicTask(0.1, function()
-        --print(string.format("-----musha_small %d-----RemovePhysicsColliders moving =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
-        local is_moving = inst.sg:HasStateTag("moving")--在移动
-        local is_running = inst.sg:HasStateTag("running")--在跑步
-        --如果凤凰在水上移动
-        if inst.components.drownable ~= nil and inst.components.drownable:IsOverWater() then
-            --print(string.format("-----musha_small %d-----RemovePhysicsColliders drownable =" .. tostring(inst.components.drownable), debug.getinfo(1).currentline))
-            if is_running or is_moving then
-                inst.delay_count = inst.delay_count + 1
-                --生成水花(延迟为5)
-                if inst.delay_count >= 5 then
-                    SpawnPrefab("weregoose_splash_less" .. tostring(math.random(2))).entity:SetParent(inst.entity)
-                    inst.delay_count = 0
-                end
-            end
-        else
-            inst.delay_count = 0
-        end
-    end)
+end
+
+----凤凰水上行走
+local function Yamche_wing(inst)
+    --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
+    if inst.medal_moving_task == nil and not inst.house then
+        inst.medal_moving_task = inst:DoPeriodicTask(.7, DoRipple, FRAMES)
+    else
+        inst.medal_moving_task:Cancel()
+        inst.medal_moving_task = nil
+    end
+
 end
 
 ---------------------------
@@ -896,6 +898,7 @@ local function Dropped_Yamche(inst)
     if inst.components.burnable and inst.components.burnable:IsBurning() then
         inst.components.burnable:Extinguish()
     end
+    Yamche_wing(inst)
 end
 
 local function OnPutInInventory_Yamche(inst)
@@ -915,7 +918,7 @@ local function OnPutInInventory_Yamche(inst)
     inst.light_on = false
     inst.Light:Enable(false)
     inst.picked = true
-
+    Yamche_wing(inst)
 end
 
 local function onyamche_house(inst, owner)
@@ -2158,17 +2161,19 @@ local function yamche_campfire(inst)
 end
 
 local function yamche_container(inst)
-    if not inst.iceyamche then
-        if inst.components.container then
-            --inst.components.container:WidgetSetup("chest_yamche5")
-            inst.yamchecheststate:set(true)
-            print(string.format("----------musha_small %d yamche_container-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
-        end
-    else
-        if inst.components.container then
-            --inst.components.container:WidgetSetup("chest_yamche_ice5")
-            inst.yamchecheststate:set(false)
-            print(string.format("----------musha_small %d yamche_container iceyamche-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+    if inst.level8 then
+        if not inst.iceyamche then
+            if inst.components.container then
+                --inst.components.container:WidgetSetup("chest_yamche5")
+                inst.yamchecheststate:set(true)
+                print(string.format("----------musha_small %d yamche_container-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+            end
+        else
+            if inst.components.container then
+                --inst.components.container:WidgetSetup("chest_yamche_ice5")
+                inst.yamchecheststate:set(false)
+                print(string.format("----------musha_small %d yamche_container iceyamche-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+            end
         end
     end
 end
@@ -3713,7 +3718,7 @@ local function onpreload(inst, data)
         --if data.doctor then
         --    inst.doctor = data.doctor
         --end
-        Yamche_wing(inst)
+        --Yamche_wing(inst)
     end
 end
 
@@ -4138,7 +4143,8 @@ end]]
         end
         old_SetLeader(self, musha)
     end
-
+    SetWereDrowning(inst)
+    Yamche_wing(inst)
     return inst
 end
 

@@ -239,7 +239,7 @@ local function Yamche_wing(inst)
     --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
     if inst.medal_moving_task == nil and not inst.house then
         inst.medal_moving_task = inst:DoPeriodicTask(.7, DoRipple, FRAMES)
-    else
+    elseif inst.medal_moving_task ~= nil then
         inst.medal_moving_task:Cancel()
         inst.medal_moving_task = nil
     end
@@ -687,175 +687,106 @@ local function ystarve(inst)
         inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
     end
 
-    if not inst.level1 and not inst.super_baby then
-        if inst.house then
-            local owner = inst.components.inventoryitem.owner
-            if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
-                inst.Light:Enable(true)
+    if inst.house then
+        local owner = inst.components.inventoryitem.owner
+        if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
 
-                if not inst.baby_light_on then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x2)")
-                    inst.baby_light_on = true
-                end
-                owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
-                owner.AnimState:Show("HAT")
-                owner.AnimState:Hide("HAIR_NOHAT")
-                owner.AnimState:Show("HAIR")
-
-                if inst.components.hunger.current >= 15 then
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(3)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(2.2)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-                    --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(2)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                elseif inst.components.hunger.current <= 3 then
-                    inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-                    inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_FOOOD)
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(1)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                end
-            elseif owner and not TheWorld.state.isnight and inst.light_on then
-                inst.Light:Enable(false)
-                if inst.baby_light_on then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                    inst.baby_light_on = false
-                end
-                owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche", "swap_hat")
-                owner.AnimState:Show("HAT")
-                owner.AnimState:Hide("HAIR_NOHAT")
-                owner.AnimState:Show("HAIR")
-            end
-        elseif not inst.house then
             if inst.components.hunger.current >= 15 then
                 --inst.entity:AddLight()
-                inst.Light:SetRadius(2)
+                inst.Light:SetRadius(3)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
             elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
                 --inst.entity:AddLight()
-                inst.Light:SetRadius(1.5)
+                inst.Light:SetRadius(2.2)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
             elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
                 --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
                 --inst.entity:AddLight()
-                inst.Light:SetRadius(1)
+                inst.Light:SetRadius(2)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
             elseif inst.components.hunger.current <= 3 then
+                inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
+                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_FOOOD)
                 --inst.entity:AddLight()
-                inst.Light:SetRadius(0.5)
+                inst.Light:SetRadius(1)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
             end
         end
-    end
-
-    if inst.level1 or inst.super_baby then
-        if inst.house then
-            local owner = inst.components.inventoryitem.owner
-            if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
-                inst.Light:Enable(true)
-
-                if not inst.baby_light_on then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x2)")
-                    inst.baby_light_on = true
-                end
-                owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
-                owner.AnimState:Show("HAT")
-                owner.AnimState:Hide("HAIR_NOHAT")
-                owner.AnimState:Show("HAIR")
-
-                if inst.components.hunger.current >= 15 then
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(2.5)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(2.2)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-                    --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(2)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                elseif inst.components.hunger.current <= 3 then
-                    inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-                    inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_FOOOD)
-                    --inst.entity:AddLight()
-                    inst.Light:SetRadius(1)
-                    inst.Light:SetFalloff(.8)
-                    inst.Light:SetIntensity(.5)
-                    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-                end
-            elseif owner and not TheWorld.state.isnight and inst.light_on then
-                inst.Light:Enable(false)
-                if inst.baby_light_on then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                    inst.baby_light_on = false
-                end
-                owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche", "swap_hat")
-                owner.AnimState:Show("HAT")
-                owner.AnimState:Hide("HAIR_NOHAT")
-                owner.AnimState:Show("HAIR")
-            end
-        elseif not inst.house then
-            if inst.components.hunger.current >= 15 then
-                --inst.entity:AddLight()
-                inst.Light:SetRadius(2)
-                inst.Light:SetFalloff(.8)
-                inst.Light:SetIntensity(.5)
-                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-            elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-                --inst.entity:AddLight()
-                inst.Light:SetRadius(1.5)
-                inst.Light:SetFalloff(.8)
-                inst.Light:SetIntensity(.5)
-                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-            elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-                --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-                --inst.entity:AddLight()
-                inst.Light:SetRadius(1)
-                inst.Light:SetFalloff(.8)
-                inst.Light:SetIntensity(.5)
-                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-            elseif inst.components.hunger.current <= 3 then
-                --inst.entity:AddLight()
-                inst.Light:SetRadius(0.5)
-                inst.Light:SetFalloff(.8)
-                inst.Light:SetIntensity(.5)
-                inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-            end
+    elseif not inst.house and (inst.level1 or inst.super_baby) then
+        if inst.components.hunger.current >= 15 then
+            --inst.entity:AddLight()
+            inst.Light:SetRadius(2)
+            inst.Light:SetFalloff(.8)
+            inst.Light:SetIntensity(.5)
+            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
+        elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
+            --inst.entity:AddLight()
+            inst.Light:SetRadius(1.5)
+            inst.Light:SetFalloff(.8)
+            inst.Light:SetIntensity(.5)
+            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
+        elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
+            --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
+            --inst.entity:AddLight()
+            inst.Light:SetRadius(1)
+            inst.Light:SetFalloff(.8)
+            inst.Light:SetIntensity(.5)
+            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
+        elseif inst.components.hunger.current <= 3 then
+            --inst.entity:AddLight()
+            inst.Light:SetRadius(0.5)
+            inst.Light:SetFalloff(.8)
+            inst.Light:SetIntensity(.5)
+            inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
         end
     end
 end
 
+local function yamchehatchange(inst)
+    if inst.house then
+        local owner = inst.components.inventoryitem.owner
+        if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
+            inst.Light:Enable(true)
+
+            if not inst.baby_light_on then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x2)")
+                inst.baby_light_on = true
+            end
+            owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
+            owner.AnimState:Show("HAT")
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Show("HAIR")
+        elseif owner and not TheWorld.state.isnight and inst.light_on then
+            inst.Light:Enable(false)
+            if inst.baby_light_on then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
+                inst.baby_light_on = false
+            end
+            owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche", "swap_hat")
+            owner.AnimState:Show("HAT")
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Show("HAIR")
+        end
+    end
+end
+
+local function OnIsNight(inst, isnight)
+    print(string.format("-----musha_small %d OnIsNight isnight = " .. tostring(isnight), debug.getinfo(1).currentline))
+    yamchehatchange(inst)
+end
+
+local function OnIsDay(inst, isday)
+    print(string.format("-----musha_small %d OnIsDay isday = " .. tostring(isday), debug.getinfo(1).currentline))
+    yamchehatchange(inst)
+end
 
 ---------hat
 
@@ -950,7 +881,7 @@ local function onyamche_house(inst, owner)
 
         inst.light_on = true
         inst.Light:Enable(true)
-        ystarve(inst)
+        yamchehatchange(inst)
 
     end
     if inst.level1 then
@@ -959,15 +890,13 @@ local function onyamche_house(inst, owner)
         inst.baby = true
         inst.light_on = true
         inst.Light:Enable(true)
-
-        ystarve(inst)
+        yamchehatchange(inst)
     end
     if inst.super_baby then
         inst.baby = true
         inst.light_on = true
         inst.Light:Enable(true)
-
-        ystarve(inst)
+        yamchehatchange(inst)
     end
 end
 
@@ -4122,6 +4051,10 @@ end]]
     --inst:ListenForEvent("entity_death", function(wrld, data) onkilll(inst, data) end, TheWorld)
     inst:ListenForEvent("killed", onkilll)
     inst:ListenForEvent("levelup", levelexp)
+
+    inst:WatchWorldState("isnight", OnIsNight)
+    inst:WatchWorldState("isday", OnIsDay)
+
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
 

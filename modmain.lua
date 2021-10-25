@@ -1,10 +1,10 @@
 GLOBAL.setmetatable(
-    env,
-    {
-        __index = function(t, k)
-            return GLOBAL.rawget(GLOBAL, k)
-        end
-    }
+        env,
+        {
+            __index = function(t, k)
+                return GLOBAL.rawget(GLOBAL, k)
+            end
+        }
 )
 
 local IsServer = GLOBAL.TheNet:GetIsServer()
@@ -17,7 +17,7 @@ ACTIONS.USEITEM.priority = 2
 --Mod setting
 --local Modlanguage = GetModConfigData("modlanguage")
 local Uapi = GetModConfigData("Uapi")
-print(string.format("-----modmain %d-----Uapi = "..tostring(Uapi), debug.getinfo(1).currentline))
+print(string.format("-----modmain %d-----Uapi = " .. tostring(Uapi), debug.getinfo(1).currentline))
 
 modimport "main/optimize"
 -----------Load game start-----------
@@ -89,20 +89,20 @@ TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.MUSHA = {}
 TUNING.MUSHA_HEALTH = 80
 TUNING.MUSHA_HUNGER = 200
 TUNING.MUSHA_SANITY = 80
-TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.MUSHA = {"glowdust"}
+TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.MUSHA = { "glowdust" }
 local c_startitem = {
     glowdust = {
         atlas = "images/inventoryimages/glowdust.xml",
         image = "glowdust.tex",
     },
 }
-for k,v in pairs(c_startitem) do
+for k, v in pairs(c_startitem) do
     TUNING.STARTING_ITEM_IMAGE_OVERRIDE[k] = v
 end
 
 function on_yamcheinfo(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, {"yamche"})
+    local ents = TheSim:FindEntities(x, y, z, 25, { "yamche" })
     for k, v in pairs(ents) do
         if inst.components.leader:IsFollower(v) and v.components.follower.leader then
             v.yamcheinfo = true
@@ -111,7 +111,7 @@ function on_yamcheinfo(inst)
 end
 function on_critterinfo(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, {"critter"})
+    local ents = TheSim:FindEntities(x, y, z, 25, { "critter" })
     for k, v in pairs(ents) do
         if inst.components.leader:IsFollower(v) and v.components.follower.leader then
             v.yamcheinfo = true
@@ -122,7 +122,7 @@ function INFO(inst)
     --Active info level?
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -224,19 +224,19 @@ function INFO(inst)
             end
         elseif inst.keep_check then
             inst.keep_check = false
-        --inst.components.talker:ShutUp()
-        --inst.sg:RemoveStateTag("notalking")
+            --inst.components.talker:ShutUp()
+            --inst.sg:RemoveStateTag("notalking")
         end
         inst:DoTaskInTime(
-            0.5,
-            function()
-                if inst.keep_check then
-                    inst.keep_check = false
-                --inst.sg:RemoveStateTag("notalking")
+                0.5,
+                function()
+                    if inst.keep_check then
+                        inst.keep_check = false
+                        --inst.sg:RemoveStateTag("notalking")
+                    end
                 end
-            end
         )
-    ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
     end
 end
 AddModRPCHandler("musha", "INFO", INFO)
@@ -246,7 +246,7 @@ AddModRPCHandler("musha", "INFO", INFO)
 function INFO2(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -258,82 +258,112 @@ function INFO2(inst)
         if not inst.keep_check then
             inst.keep_check = true
             --inst.sg:AddStateTag("notalking")
-            if inst.level >= 0 and inst.level <= 4 then --level[1]
+            if inst.level >= 0 and inst.level <= 4 then
+                --level[1]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[0/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[0/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[0/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level > 4 and inst.level < 10 then --level[2]
+            elseif inst.level > 4 and inst.level < 10 then
+                --level[2]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[0/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[0/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level > 10 and inst.level < 30 then --level[3]
+            elseif inst.level > 10 and inst.level < 30 then
+                --level[3]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[1/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 30 and inst.level < 50 then --level[4]
+            elseif inst.level >= 30 and inst.level < 50 then
+                --level[4]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[1/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 50 and inst.level < 80 then --level[5]
+            elseif inst.level >= 50 and inst.level < 80 then
+                --level[5]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 80 and inst.level < 124 then --level[6]
+            elseif inst.level >= 80 and inst.level < 124 then
+                --level[6]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 125 and inst.level < 200 then --level[7]
+            elseif inst.level >= 125 and inst.level < 200 then
+                --level[7]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 200 and inst.level < 340 then --level[8]
+            elseif inst.level >= 200 and inst.level < 340 then
+                --level[8]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[3/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 340 and inst.level < 430 then --level[9]
+            elseif inst.level >= 340 and inst.level < 430 then
+                --level[9]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 430 and inst.level < 530 then --level[10]
+            elseif inst.level >= 430 and inst.level < 530 then
+                --level[10]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 530 and inst.level < 640 then --level[11]
+            elseif inst.level >= 530 and inst.level < 640 then
+                --level[11]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[2/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 640 and inst.level < 760 then --level[12]
+            elseif inst.level >= 640 and inst.level < 760 then
+                --level[12]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 760 and inst.level < 890 then --level[13]
+            elseif inst.level >= 760 and inst.level < 890 then
+                --level[13]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[5/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 890 and inst.level < 1030 then --level[14]
+            elseif inst.level >= 890 and inst.level < 1030 then
+                --level[14]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 1030 and inst.level < 1180 then --level[15]
+            elseif inst.level >= 1030 and inst.level < 1180 then
+                --level[15]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 1180 and inst.level < 1340 then --level[16]
+            elseif inst.level >= 1180 and inst.level < 1340 then
+                --level[16]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 1340 and inst.level < 1510 then --level[17]
+            elseif inst.level >= 1340 and inst.level < 1510 then
+                --level[17]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[7/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 1510 and inst.level < 1690 then --level[18]
+            elseif inst.level >= 1510 and inst.level < 1690 then
+                --level[18]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 1690 and inst.level < 1880 then --level[19]
+            elseif inst.level >= 1690 and inst.level < 1880 then
+                --level[19]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 1880 and inst.level < 2080 then --level[20]
+            elseif inst.level >= 1880 and inst.level < 2080 then
+                --level[20]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 2080 and inst.level < 2290 then --level[21]
+            elseif inst.level >= 2080 and inst.level < 2290 then
+                --level[21]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 2290 and inst.level < 2500 then --level[22]
+            elseif inst.level >= 2290 and inst.level < 2500 then
+                --level[22]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[9/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 2500 and inst.level < 2850 then --level[23]
+            elseif inst.level >= 2500 and inst.level < 2850 then
+                --level[23]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 2850 and inst.level < 3200 then --level[24]
+            elseif inst.level >= 2850 and inst.level < 3200 then
+                --level[24]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 3200 and inst.level < 3700 then --level[25]
+            elseif inst.level >= 3200 and inst.level < 3700 then
+                --level[25]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[6/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 3700 and inst.level < 4200 then --level[26]
+            elseif inst.level >= 3700 and inst.level < 4200 then
+                --level[26]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[11/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[6/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 4200 and inst.level < 4700 then --level[27]
+            elseif inst.level >= 4200 and inst.level < 4700 then
+                --level[27]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[11/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 4700 and inst.level < 5500 then --level[28]
+            elseif inst.level >= 4700 and inst.level < 5500 then
+                --level[28]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[12/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 5500 and inst.level < 7000 then --level[29]
+            elseif inst.level >= 5500 and inst.level < 7000 then
+                --level[29]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[13/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-            elseif inst.level >= 7000 then --level[30]
+            elseif inst.level >= 7000 then
+                --level[30]
                 inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[4/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[4/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[6/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[14/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[1/1]")
             end
         elseif inst.keep_check then
             inst.keep_check = false
-        --inst.components.talker:ShutUp()
-        --inst.sg:RemoveStateTag("notalking")
+            --inst.components.talker:ShutUp()
+            --inst.sg:RemoveStateTag("notalking")
         end
         inst:DoTaskInTime(
-            0.5,
-            function()
-                if inst.keep_check then
-                    inst.keep_check = false
-                --inst.sg:RemoveStateTag("notalking")
+                0.5,
+                function()
+                    if inst.keep_check then
+                        inst.keep_check = false
+                        --inst.sg:RemoveStateTag("notalking")
+                    end
                 end
-            end
         )
-    ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
     end
 end
 AddModRPCHandler("musha", "INFO2", INFO2)
@@ -360,7 +390,7 @@ function on_hitLightnings_9(inst, data)
             other.burn = false
             inst.AnimState:SetBloomEffectHandle("")
             if inst.in_shadow then
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                 inst.in_shadow = false
             end
             inst.switch = false
@@ -387,7 +417,7 @@ function on_hitLightnings_9(inst, data)
             other.burn = false
             inst.AnimState:SetBloomEffectHandle("")
             if inst.in_shadow then
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                 inst.in_shadow = false
             end
             inst.switch = false
@@ -414,7 +444,7 @@ function on_hitLightnings_9(inst, data)
             other.burn = false
             inst.AnimState:SetBloomEffectHandle("")
             if inst.in_shadow then
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                 inst.in_shadow = false
             end
             inst.switch = false
@@ -441,7 +471,7 @@ function on_hitLightnings_9(inst, data)
             other.burn = false
             inst.AnimState:SetBloomEffectHandle("")
             if inst.in_shadow then
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                 inst.in_shadow = false
             end
             inst.switch = false
@@ -459,87 +489,87 @@ function on_hitLightnings_9(inst, data)
 
         if other:HasTag("burn") then
             other:DoTaskInTime(
-                0.3,
-                function()
-                    SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-                    SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-                    other:DoTaskInTime(
-                        0.4,
-                        function()
-                            SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-                            local fx_3 = SpawnPrefab("groundpoundring_fx")
-                            fx_3.Transform:SetScale(0.3, 0.3, 0.3)
-                            fx_3.Transform:SetPosition(other:GetPosition():Get())
-                        end
-                    )
-
-                    other.slow = true
-                    if not other:HasTag("slow") then
-                        other:AddTag("slow")
-                    end
-
-                    other.burn = false
-                    other.bloom = false
-                    other:RemoveTag("burn")
-                    if not other:HasTag("lightninggoat") then
-                        other.AnimState:SetBloomEffectHandle("")
-                        other.bloom = false
-                    end
-
-                    if other:HasTag("slow") then
-                        local shocking = SpawnPrefab("musha_spin_fx")
-                        shocking.Transform:SetPosition(other:GetPosition():Get())
-                        if shocking then
-                            local follower = shocking.entity:AddFollower()
-                            follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                        end
-
-                        if not other.shocked then
-                            other.components.health:DoDelta(-25)
-                        elseif other.shocked then
-                            SpawnPrefab("explode_small").Transform:SetPosition(other:GetPosition():Get())
-                            other.components.health:DoDelta(-50)
-                            other.shocked = false
-                        end
-
-                        local debuff = SpawnPrefab("debuff_short")
-                        debuff.Transform:SetPosition(other:GetPosition():Get())
-                        if debuff and other:HasTag("slow") then
-                            local follower = debuff.entity:AddFollower()
-                            if not other:HasTag("cavedweller") then
-                                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, -50, 0.5)
-                            else
-                                follower:FollowSymbol(other.GUID, "body", 0, -50, 0.5)
-                            end
-                            TheWorld:DoPeriodicTask(
-                                2,
+                    0.3,
+                    function()
+                        SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
+                        SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
+                        other:DoTaskInTime(
+                                0.4,
                                 function()
-                                    if other:HasTag("slow") and not other.components.health:IsDead() then
-                                        other.components.health:DoDelta(-8)
-                                    --other.components.combat:GetAttacked(inst, 8)
-                                    end
+                                    SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
+                                    local fx_3 = SpawnPrefab("groundpoundring_fx")
+                                    fx_3.Transform:SetScale(0.3, 0.3, 0.3)
+                                    fx_3.Transform:SetPosition(other:GetPosition():Get())
                                 end
+                        )
+
+                        other.slow = true
+                        if not other:HasTag("slow") then
+                            other:AddTag("slow")
+                        end
+
+                        other.burn = false
+                        other.bloom = false
+                        other:RemoveTag("burn")
+                        if not other:HasTag("lightninggoat") then
+                            other.AnimState:SetBloomEffectHandle("")
+                            other.bloom = false
+                        end
+
+                        if other:HasTag("slow") then
+                            local shocking = SpawnPrefab("musha_spin_fx")
+                            shocking.Transform:SetPosition(other:GetPosition():Get())
+                            if shocking then
+                                local follower = shocking.entity:AddFollower()
+                                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0.5)
+                            end
+
+                            if not other.shocked then
+                                other.components.health:DoDelta(-25)
+                            elseif other.shocked then
+                                SpawnPrefab("explode_small").Transform:SetPosition(other:GetPosition():Get())
+                                other.components.health:DoDelta(-50)
+                                other.shocked = false
+                            end
+
+                            local debuff = SpawnPrefab("debuff_short")
+                            debuff.Transform:SetPosition(other:GetPosition():Get())
+                            if debuff and other:HasTag("slow") then
+                                local follower = debuff.entity:AddFollower()
+                                if not other:HasTag("cavedweller") then
+                                    follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                                else
+                                    follower:FollowSymbol(other.GUID, "body", 0, -50, 0.5)
+                                end
+                                TheWorld:DoPeriodicTask(
+                                        2,
+                                        function()
+                                            if other:HasTag("slow") and not other.components.health:IsDead() then
+                                                other.components.health:DoDelta(-8)
+                                                --other.components.combat:GetAttacked(inst, 8)
+                                            end
+                                        end
+                                )
+                            end
+                            TheWorld:DoTaskInTime(
+                                    15,
+                                    function()
+                                        if other.components.locomotor then
+                                            other.components.locomotor.groundspeedmultiplier = 1
+                                            other.slow = false
+                                            other:RemoveTag("slow")
+                                            debuff:Remove()
+                                        end
+                                    end
                             )
                         end
-                        TheWorld:DoTaskInTime(
-                            15,
-                            function()
-                                if other.components.locomotor then
-                                    other.components.locomotor.groundspeedmultiplier = 1
-                                    other.slow = false
-                                    other:RemoveTag("slow")
-                                    debuff:Remove()
-                                end
-                            end
-                        )
                     end
-                end
             )
         end
 
         if other:HasTag("lightninggoat") and not other:HasTag("charged") then
-        --other.charged = true
-        --other:AddTag("charged")
+            --other.charged = true
+            --other:AddTag("charged")
         end
         --if other:HasTag("lightninggoat") then
         --	other.sg:GoToState("shocked")
@@ -631,98 +661,98 @@ function Call_lightining_on(inst, data)
                     fx_2.Transform:SetPosition(inst:GetPosition():Get())
 
                     v:DoTaskInTime(
-                        0.3,
-                        function()
-                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                            SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
-                            v:DoTaskInTime(
-                                0.4,
-                                function()
-                                    SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                                    local fx_3 = SpawnPrefab("groundpoundring_fx")
-                                    fx_3.Transform:SetScale(0.3, 0.3, 0.3)
-                                    fx_3.Transform:SetPosition(v:GetPosition():Get())
-                                end
-                            )
-                            if v:HasTag("burn") then
-                                v.slow = true
-                                if not v:HasTag("slow") then
-                                    v:AddTag("slow")
-                                end
-                            else
-                                --v.components.combat:GetAttacked(inst, 10)
-                                v.components.health:DoDelta(-10)
-                            end
-                            if v.components.combat and not v:HasTag("companion") then
-                                v.components.combat:SuggestTarget(inst)
-                            end
-                            v.burn = false
-                            v.bloom = false
-                            v:RemoveTag("burn")
-                            if not v:HasTag("lightninggoat") then
-                                v.AnimState:SetBloomEffectHandle("")
-                                v.bloom = false
-                            end
-
-                            if v:HasTag("slow") then
-                                --[[local shocking = SpawnPrefab("musha_spin_fx")
-		shocking.Transform:SetPosition(v:GetPosition():Get())
-		if shocking then
-		local follower = shocking.entity:AddFollower()
-		follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5 )
-		end	]]
-                                if not v.shocked then
-                                    --v.components.combat:GetAttacked(inst, 20)
-                                    v.components.health:DoDelta(-25)
-                                elseif v.shocked then
-                                    SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
-                                    v.components.health:DoDelta(-40)
-                                    --v.components.combat:GetAttacked(inst, 40)
-
-                                    local shocking = SpawnPrefab("musha_spin_fx")
-                                    shocking.Transform:SetPosition(v:GetPosition():Get())
-                                    if shocking then
-                                        local follower = shocking.entity:AddFollower()
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                                    end
-
-                                    v.shocked = false
-                                end
-
-                                local debuff = SpawnPrefab("debuff_short")
-                                debuff.Transform:SetPosition(v:GetPosition():Get())
-                                if debuff and v:HasTag("slow") then
-                                    local follower = debuff.entity:AddFollower()
-                                    if not v:HasTag("cavedweller") then
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
-                                    else
-                                        follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
-                                    end
-                                    TheWorld:DoPeriodicTask(
-                                        2,
+                            0.3,
+                            function()
+                                SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
+                                v:DoTaskInTime(
+                                        0.4,
                                         function()
-                                            if v:HasTag("slow") and not v.components.health:IsDead() then
-                                                v.components.health:DoDelta(-2)
-                                            --
-                                            end
+                                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                            local fx_3 = SpawnPrefab("groundpoundring_fx")
+                                            fx_3.Transform:SetScale(0.3, 0.3, 0.3)
+                                            fx_3.Transform:SetPosition(v:GetPosition():Get())
                                         end
-                                    )
-                                end
-                                TheWorld:DoTaskInTime(
-                                    15,
-                                    function()
-                                        if v.components.locomotor then
-                                            v.components.locomotor.groundspeedmultiplier = 1
-                                            v.slow = false
-                                            v:RemoveTag("slow")
-                                            debuff:Remove()
-                                        end
-                                    end
                                 )
-                            elseif not v:HasTag("slow") then
-                                v:AddTag("burn")
+                                if v:HasTag("burn") then
+                                    v.slow = true
+                                    if not v:HasTag("slow") then
+                                        v:AddTag("slow")
+                                    end
+                                else
+                                    --v.components.combat:GetAttacked(inst, 10)
+                                    v.components.health:DoDelta(-10)
+                                end
+                                if v.components.combat and not v:HasTag("companion") then
+                                    v.components.combat:SuggestTarget(inst)
+                                end
+                                v.burn = false
+                                v.bloom = false
+                                v:RemoveTag("burn")
+                                if not v:HasTag("lightninggoat") then
+                                    v.AnimState:SetBloomEffectHandle("")
+                                    v.bloom = false
+                                end
+
+                                if v:HasTag("slow") then
+                                    --[[local shocking = SpawnPrefab("musha_spin_fx")
+            shocking.Transform:SetPosition(v:GetPosition():Get())
+            if shocking then
+            local follower = shocking.entity:AddFollower()
+            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5 )
+            end	]]
+                                    if not v.shocked then
+                                        --v.components.combat:GetAttacked(inst, 20)
+                                        v.components.health:DoDelta(-25)
+                                    elseif v.shocked then
+                                        SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
+                                        v.components.health:DoDelta(-40)
+                                        --v.components.combat:GetAttacked(inst, 40)
+
+                                        local shocking = SpawnPrefab("musha_spin_fx")
+                                        shocking.Transform:SetPosition(v:GetPosition():Get())
+                                        if shocking then
+                                            local follower = shocking.entity:AddFollower()
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
+                                        end
+
+                                        v.shocked = false
+                                    end
+
+                                    local debuff = SpawnPrefab("debuff_short")
+                                    debuff.Transform:SetPosition(v:GetPosition():Get())
+                                    if debuff and v:HasTag("slow") then
+                                        local follower = debuff.entity:AddFollower()
+                                        if not v:HasTag("cavedweller") then
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                                        else
+                                            follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
+                                        end
+                                        TheWorld:DoPeriodicTask(
+                                                2,
+                                                function()
+                                                    if v:HasTag("slow") and not v.components.health:IsDead() then
+                                                        v.components.health:DoDelta(-2)
+                                                        --
+                                                    end
+                                                end
+                                        )
+                                    end
+                                    TheWorld:DoTaskInTime(
+                                            15,
+                                            function()
+                                                if v.components.locomotor then
+                                                    v.components.locomotor.groundspeedmultiplier = 1
+                                                    v.slow = false
+                                                    v:RemoveTag("slow")
+                                                    debuff:Remove()
+                                                end
+                                            end
+                                    )
+                                elseif not v:HasTag("slow") then
+                                    v:AddTag("burn")
+                                end
                             end
-                        end
                     )
                 elseif inst.level >= 430 and inst.level < 1880 then
                     inst.SoundEmitter:PlaySound("dontstarve/rain/thunder_close")
@@ -745,92 +775,92 @@ function Call_lightining_on(inst, data)
                     fx_2.Transform:SetPosition(inst:GetPosition():Get())
 
                     v:DoTaskInTime(
-                        0.3,
-                        function()
-                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                            SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
-                            v:DoTaskInTime(
-                                0.4,
-                                function()
-                                    SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                                    local fx_3 = SpawnPrefab("groundpoundring_fx")
-                                    fx_3.Transform:SetScale(0.3, 0.3, 0.3)
-                                    fx_3.Transform:SetPosition(v:GetPosition():Get())
-                                end
-                            )
-                            if v:HasTag("burn") then
-                                v.slow = true
-                                if not v:HasTag("slow") then
-                                    v:AddTag("slow")
-                                end
-                            else
-                                --v.components.combat:GetAttacked(inst, 15)
-                                v.components.health:DoDelta(-15)
-                            end
-                            if v.components.combat and not v:HasTag("companion") then
-                                v.components.combat:SuggestTarget(inst)
-                            end
-                            v.burn = false
-                            v.bloom = false
-                            v:RemoveTag("burn")
-                            if not v:HasTag("lightninggoat") then
-                                v.AnimState:SetBloomEffectHandle("")
-                                v.bloom = false
-                            end
-
-                            if v:HasTag("slow") then
-                                if not v.shocked then
-                                    --v.components.combat:GetAttacked(inst, 30)
-                                    v.components.health:DoDelta(-30)
-                                elseif v.shocked then
-                                    SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
-                                    v.components.health:DoDelta(-50)
-                                    --v.components.combat:GetAttacked(inst, 50)
-
-                                    local shocking = SpawnPrefab("musha_spin_fx")
-                                    shocking.Transform:SetPosition(v:GetPosition():Get())
-                                    if shocking then
-                                        local follower = shocking.entity:AddFollower()
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                                    end
-
-                                    v.shocked = false
-                                end
-
-                                local debuff = SpawnPrefab("debuff_short")
-                                debuff.Transform:SetPosition(v:GetPosition():Get())
-                                if debuff and v:HasTag("slow") then
-                                    local follower = debuff.entity:AddFollower()
-                                    if not v:HasTag("cavedweller") then
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
-                                    else
-                                        follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
-                                    end
-                                    TheWorld:DoPeriodicTask(
-                                        2,
+                            0.3,
+                            function()
+                                SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
+                                v:DoTaskInTime(
+                                        0.4,
                                         function()
-                                            if v:HasTag("slow") and not v.components.health:IsDead() then
-                                                v.components.health:DoDelta(-4)
-                                            --
-                                            end
+                                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                            local fx_3 = SpawnPrefab("groundpoundring_fx")
+                                            fx_3.Transform:SetScale(0.3, 0.3, 0.3)
+                                            fx_3.Transform:SetPosition(v:GetPosition():Get())
                                         end
-                                    )
-                                end
-                                TheWorld:DoTaskInTime(
-                                    15,
-                                    function()
-                                        if v.components.locomotor then
-                                            v.components.locomotor.groundspeedmultiplier = 1
-                                            v.slow = false
-                                            v:RemoveTag("slow")
-                                            debuff:Remove()
-                                        end
-                                    end
                                 )
-                            elseif not v:HasTag("slow") then
-                                v:AddTag("burn")
+                                if v:HasTag("burn") then
+                                    v.slow = true
+                                    if not v:HasTag("slow") then
+                                        v:AddTag("slow")
+                                    end
+                                else
+                                    --v.components.combat:GetAttacked(inst, 15)
+                                    v.components.health:DoDelta(-15)
+                                end
+                                if v.components.combat and not v:HasTag("companion") then
+                                    v.components.combat:SuggestTarget(inst)
+                                end
+                                v.burn = false
+                                v.bloom = false
+                                v:RemoveTag("burn")
+                                if not v:HasTag("lightninggoat") then
+                                    v.AnimState:SetBloomEffectHandle("")
+                                    v.bloom = false
+                                end
+
+                                if v:HasTag("slow") then
+                                    if not v.shocked then
+                                        --v.components.combat:GetAttacked(inst, 30)
+                                        v.components.health:DoDelta(-30)
+                                    elseif v.shocked then
+                                        SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
+                                        v.components.health:DoDelta(-50)
+                                        --v.components.combat:GetAttacked(inst, 50)
+
+                                        local shocking = SpawnPrefab("musha_spin_fx")
+                                        shocking.Transform:SetPosition(v:GetPosition():Get())
+                                        if shocking then
+                                            local follower = shocking.entity:AddFollower()
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
+                                        end
+
+                                        v.shocked = false
+                                    end
+
+                                    local debuff = SpawnPrefab("debuff_short")
+                                    debuff.Transform:SetPosition(v:GetPosition():Get())
+                                    if debuff and v:HasTag("slow") then
+                                        local follower = debuff.entity:AddFollower()
+                                        if not v:HasTag("cavedweller") then
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                                        else
+                                            follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
+                                        end
+                                        TheWorld:DoPeriodicTask(
+                                                2,
+                                                function()
+                                                    if v:HasTag("slow") and not v.components.health:IsDead() then
+                                                        v.components.health:DoDelta(-4)
+                                                        --
+                                                    end
+                                                end
+                                        )
+                                    end
+                                    TheWorld:DoTaskInTime(
+                                            15,
+                                            function()
+                                                if v.components.locomotor then
+                                                    v.components.locomotor.groundspeedmultiplier = 1
+                                                    v.slow = false
+                                                    v:RemoveTag("slow")
+                                                    debuff:Remove()
+                                                end
+                                            end
+                                    )
+                                elseif not v:HasTag("slow") then
+                                    v:AddTag("burn")
+                                end
                             end
-                        end
                     )
                 elseif inst.level >= 1880 and inst.level < 7000 then
                     inst.SoundEmitter:PlaySound("dontstarve/rain/thunder_close")
@@ -853,92 +883,92 @@ function Call_lightining_on(inst, data)
                     fx_2.Transform:SetPosition(inst:GetPosition():Get())
 
                     v:DoTaskInTime(
-                        0.3,
-                        function()
-                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                            SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
-                            v:DoTaskInTime(
-                                0.4,
-                                function()
-                                    SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                                    local fx_3 = SpawnPrefab("groundpoundring_fx")
-                                    fx_3.Transform:SetScale(0.3, 0.3, 0.3)
-                                    fx_3.Transform:SetPosition(v:GetPosition():Get())
-                                end
-                            )
-                            if v:HasTag("burn") then
-                                v.slow = true
-                                if not v:HasTag("slow") then
-                                    v:AddTag("slow")
-                                end
-                            else
-                                --v.components.combat:GetAttacked(inst, 20)
-                                v.components.health:DoDelta(-20)
-                            end
-                            if v.components.combat and not v:HasTag("companion") then
-                                v.components.combat:SuggestTarget(inst)
-                            end
-                            v.burn = false
-                            v.bloom = false
-                            v:RemoveTag("burn")
-                            if not v:HasTag("lightninggoat") then
-                                v.AnimState:SetBloomEffectHandle("")
-                                v.bloom = false
-                            end
-
-                            if v:HasTag("slow") then
-                                if not v.shocked then
-                                    --v.components.combat:GetAttacked(inst, 35)
-                                    v.components.health:DoDelta(-35)
-                                elseif v.shocked then
-                                    SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
-                                    v.components.health:DoDelta(-60)
-                                    --v.components.combat:GetAttacked(inst, 60)
-
-                                    local shocking = SpawnPrefab("musha_spin_fx")
-                                    shocking.Transform:SetPosition(v:GetPosition():Get())
-                                    if shocking then
-                                        local follower = shocking.entity:AddFollower()
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                                    end
-
-                                    v.shocked = false
-                                end
-
-                                local debuff = SpawnPrefab("debuff_short")
-                                debuff.Transform:SetPosition(v:GetPosition():Get())
-                                if debuff and v:HasTag("slow") then
-                                    local follower = debuff.entity:AddFollower()
-                                    if not v:HasTag("cavedweller") then
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
-                                    else
-                                        follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
-                                    end
-                                    TheWorld:DoPeriodicTask(
-                                        2,
+                            0.3,
+                            function()
+                                SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
+                                v:DoTaskInTime(
+                                        0.4,
                                         function()
-                                            if v:HasTag("slow") and not v.components.health:IsDead() then
-                                                v.components.health:DoDelta(-6)
-                                            --
-                                            end
+                                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                            local fx_3 = SpawnPrefab("groundpoundring_fx")
+                                            fx_3.Transform:SetScale(0.3, 0.3, 0.3)
+                                            fx_3.Transform:SetPosition(v:GetPosition():Get())
                                         end
-                                    )
-                                end
-                                TheWorld:DoTaskInTime(
-                                    15,
-                                    function()
-                                        if v.components.locomotor then
-                                            v.components.locomotor.groundspeedmultiplier = 1
-                                            v.slow = false
-                                            v:RemoveTag("slow")
-                                            debuff:Remove()
-                                        end
-                                    end
                                 )
-                            elseif not v:HasTag("slow") then
-                                v:AddTag("burn")
+                                if v:HasTag("burn") then
+                                    v.slow = true
+                                    if not v:HasTag("slow") then
+                                        v:AddTag("slow")
+                                    end
+                                else
+                                    --v.components.combat:GetAttacked(inst, 20)
+                                    v.components.health:DoDelta(-20)
+                                end
+                                if v.components.combat and not v:HasTag("companion") then
+                                    v.components.combat:SuggestTarget(inst)
+                                end
+                                v.burn = false
+                                v.bloom = false
+                                v:RemoveTag("burn")
+                                if not v:HasTag("lightninggoat") then
+                                    v.AnimState:SetBloomEffectHandle("")
+                                    v.bloom = false
+                                end
+
+                                if v:HasTag("slow") then
+                                    if not v.shocked then
+                                        --v.components.combat:GetAttacked(inst, 35)
+                                        v.components.health:DoDelta(-35)
+                                    elseif v.shocked then
+                                        SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
+                                        v.components.health:DoDelta(-60)
+                                        --v.components.combat:GetAttacked(inst, 60)
+
+                                        local shocking = SpawnPrefab("musha_spin_fx")
+                                        shocking.Transform:SetPosition(v:GetPosition():Get())
+                                        if shocking then
+                                            local follower = shocking.entity:AddFollower()
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
+                                        end
+
+                                        v.shocked = false
+                                    end
+
+                                    local debuff = SpawnPrefab("debuff_short")
+                                    debuff.Transform:SetPosition(v:GetPosition():Get())
+                                    if debuff and v:HasTag("slow") then
+                                        local follower = debuff.entity:AddFollower()
+                                        if not v:HasTag("cavedweller") then
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                                        else
+                                            follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
+                                        end
+                                        TheWorld:DoPeriodicTask(
+                                                2,
+                                                function()
+                                                    if v:HasTag("slow") and not v.components.health:IsDead() then
+                                                        v.components.health:DoDelta(-6)
+                                                        --
+                                                    end
+                                                end
+                                        )
+                                    end
+                                    TheWorld:DoTaskInTime(
+                                            15,
+                                            function()
+                                                if v.components.locomotor then
+                                                    v.components.locomotor.groundspeedmultiplier = 1
+                                                    v.slow = false
+                                                    v:RemoveTag("slow")
+                                                    debuff:Remove()
+                                                end
+                                            end
+                                    )
+                                elseif not v:HasTag("slow") then
+                                    v:AddTag("burn")
+                                end
                             end
-                        end
                     )
                 elseif inst.level >= 7000 then
                     inst.SoundEmitter:PlaySound("dontstarve/rain/thunder_close")
@@ -961,92 +991,92 @@ function Call_lightining_on(inst, data)
                     fx_2.Transform:SetPosition(inst:GetPosition():Get())
 
                     v:DoTaskInTime(
-                        0.3,
-                        function()
-                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                            SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
-                            v:DoTaskInTime(
-                                0.4,
-                                function()
-                                    SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                                    local fx_3 = SpawnPrefab("groundpoundring_fx")
-                                    fx_3.Transform:SetScale(0.3, 0.3, 0.3)
-                                    fx_3.Transform:SetPosition(v:GetPosition():Get())
-                                end
-                            )
-                            if v:HasTag("burn") then
-                                v.slow = true
-                                if not v:HasTag("slow") then
-                                    v:AddTag("slow")
-                                end
-                            else
-                                --v.components.combat:GetAttacked(inst, 25)
-                                v.components.health:DoDelta(-25)
-                            end
-                            if v.components.combat and not v:HasTag("companion") then
-                                v.components.combat:SuggestTarget(inst)
-                            end
-                            v.burn = false
-                            v.bloom = false
-                            v:RemoveTag("burn")
-                            if not v:HasTag("lightninggoat") then
-                                v.AnimState:SetBloomEffectHandle("")
-                                v.bloom = false
-                            end
-
-                            if v:HasTag("slow") then
-                                if not v.shocked then
-                                    --v.components.combat:GetAttacked(inst, 40)
-                                    v.components.health:DoDelta(-40)
-                                elseif v.shocked then
-                                    SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
-                                    v.components.health:DoDelta(-70)
-                                    --v.components.combat:GetAttacked(inst, 70)
-
-                                    local shocking = SpawnPrefab("musha_spin_fx")
-                                    shocking.Transform:SetPosition(v:GetPosition():Get())
-                                    if shocking then
-                                        local follower = shocking.entity:AddFollower()
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                                    end
-
-                                    v.shocked = false
-                                end
-
-                                local debuff = SpawnPrefab("debuff_short")
-                                debuff.Transform:SetPosition(v:GetPosition():Get())
-                                if debuff and v:HasTag("slow") then
-                                    local follower = debuff.entity:AddFollower()
-                                    if not v:HasTag("cavedweller") then
-                                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
-                                    else
-                                        follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
-                                    end
-                                    TheWorld:DoPeriodicTask(
-                                        2,
+                            0.3,
+                            function()
+                                SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
+                                v:DoTaskInTime(
+                                        0.4,
                                         function()
-                                            if v:HasTag("slow") and not v.components.health:IsDead() then
-                                                v.components.health:DoDelta(-8)
-                                            --
-                                            end
+                                            SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                                            local fx_3 = SpawnPrefab("groundpoundring_fx")
+                                            fx_3.Transform:SetScale(0.3, 0.3, 0.3)
+                                            fx_3.Transform:SetPosition(v:GetPosition():Get())
                                         end
-                                    )
-                                end
-                                TheWorld:DoTaskInTime(
-                                    15,
-                                    function()
-                                        if v.components.locomotor then
-                                            v.components.locomotor.groundspeedmultiplier = 1
-                                            v.slow = false
-                                            v:RemoveTag("slow")
-                                            debuff:Remove()
-                                        end
-                                    end
                                 )
-                            elseif not v:HasTag("slow") then
-                                v:AddTag("burn")
+                                if v:HasTag("burn") then
+                                    v.slow = true
+                                    if not v:HasTag("slow") then
+                                        v:AddTag("slow")
+                                    end
+                                else
+                                    --v.components.combat:GetAttacked(inst, 25)
+                                    v.components.health:DoDelta(-25)
+                                end
+                                if v.components.combat and not v:HasTag("companion") then
+                                    v.components.combat:SuggestTarget(inst)
+                                end
+                                v.burn = false
+                                v.bloom = false
+                                v:RemoveTag("burn")
+                                if not v:HasTag("lightninggoat") then
+                                    v.AnimState:SetBloomEffectHandle("")
+                                    v.bloom = false
+                                end
+
+                                if v:HasTag("slow") then
+                                    if not v.shocked then
+                                        --v.components.combat:GetAttacked(inst, 40)
+                                        v.components.health:DoDelta(-40)
+                                    elseif v.shocked then
+                                        SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
+                                        v.components.health:DoDelta(-70)
+                                        --v.components.combat:GetAttacked(inst, 70)
+
+                                        local shocking = SpawnPrefab("musha_spin_fx")
+                                        shocking.Transform:SetPosition(v:GetPosition():Get())
+                                        if shocking then
+                                            local follower = shocking.entity:AddFollower()
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
+                                        end
+
+                                        v.shocked = false
+                                    end
+
+                                    local debuff = SpawnPrefab("debuff_short")
+                                    debuff.Transform:SetPosition(v:GetPosition():Get())
+                                    if debuff and v:HasTag("slow") then
+                                        local follower = debuff.entity:AddFollower()
+                                        if not v:HasTag("cavedweller") then
+                                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                                        else
+                                            follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
+                                        end
+                                        TheWorld:DoPeriodicTask(
+                                                2,
+                                                function()
+                                                    if v:HasTag("slow") and not v.components.health:IsDead() then
+                                                        v.components.health:DoDelta(-8)
+                                                        --
+                                                    end
+                                                end
+                                        )
+                                    end
+                                    TheWorld:DoTaskInTime(
+                                            15,
+                                            function()
+                                                if v.components.locomotor then
+                                                    v.components.locomotor.groundspeedmultiplier = 1
+                                                    v.slow = false
+                                                    v:RemoveTag("slow")
+                                                    debuff:Remove()
+                                                end
+                                            end
+                                    )
+                                elseif not v:HasTag("slow") then
+                                    v:AddTag("burn")
+                                end
                             end
-                        end
                     )
                 end
             end
@@ -1061,7 +1091,7 @@ end
 function Lightning_a(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -1112,10 +1142,10 @@ function Lightning_a(inst)
                         SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
                     end
                     inst:DoTaskInTime(
-                        0.6,
-                        function()
-                            SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
-                        end
+                            0.6,
+                            function()
+                                SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
+                            end
                     )
 
                     -- lightning skill cost
@@ -1161,25 +1191,25 @@ function Lightning_a(inst)
                                     follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
                                 end
                                 TheWorld:DoPeriodicTask(
-                                    2,
-                                    function()
-                                        if v:HasTag("slow") and not v.components.health:IsDead() then
-                                            v.components.health:DoDelta(-2)
-                                        --
+                                        2,
+                                        function()
+                                            if v:HasTag("slow") and not v.components.health:IsDead() then
+                                                v.components.health:DoDelta(-2)
+                                                --
+                                            end
                                         end
-                                    end
                                 )
                             end
                             TheWorld:DoTaskInTime(
-                                15,
-                                function()
-                                    if v.components.locomotor then
-                                        v.components.locomotor.groundspeedmultiplier = 1
-                                        v.slow = false
-                                        v:RemoveTag("slow")
-                                        debuff:Remove()
+                                    15,
+                                    function()
+                                        if v.components.locomotor then
+                                            v.components.locomotor.groundspeedmultiplier = 1
+                                            v.slow = false
+                                            v:RemoveTag("slow")
+                                            debuff:Remove()
+                                        end
                                     end
-                                end
                             )
                         end
                     else
@@ -1204,10 +1234,10 @@ function Lightning_a(inst)
                         v.components.combat:SuggestTarget(inst)
                     end
                     v:DoTaskInTime(
-                        3,
-                        function()
-                            v.ghost_spark = false
-                        end
+                            3,
+                            function()
+                                v.ghost_spark = false
+                            end
                     )
                 end
             end
@@ -1225,7 +1255,7 @@ function Lightning_a(inst)
                 inst.components.combat:SetRange(2)
                 inst.AnimState:SetBloomEffectHandle("")
                 if inst.in_shadow then
-                    inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                    inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                     inst.in_shadow = false
                 end
                 inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
@@ -1243,14 +1273,14 @@ function Lightning_a(inst)
 
                 inst.AnimState:SetBloomEffectHandle("")
                 if inst.in_shadow then
-                    inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                    inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                     inst.in_shadow = false
                 end
                 inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
                 SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
                 inst.switch = false
                 inst.active_valkyrie = false
-            --inst.components.sanity:DoDelta(4)
+                --inst.components.sanity:DoDelta(4)
             end
             if inst.components.stamina_sleep.current >= 20 and not inst.switch and inst.components.sanity.current > 0 and inst.level < 430 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.vl1 or inst.vl2 or inst.vl3 or inst.vl4 or inst.vl5 or inst.vl6 or inst.vl7 or inst.vl8) and inst.valkyrie_on then
                 --Call_lightining_on(inst)
@@ -1268,12 +1298,12 @@ function Lightning_a(inst)
                     fx.Transform:SetPosition(inst:GetPosition():Get())
                     if not inst.sneak_pang then
                         inst:DoTaskInTime(
-                            2,
-                            function()
-                                if inst.switch then
-                                    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                2,
+                                function()
+                                    if inst.switch then
+                                        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                    end
                                 end
-                            end
                         )
                     end
                 end
@@ -1299,12 +1329,12 @@ function Lightning_a(inst)
                     fx.Transform:SetPosition(inst:GetPosition():Get())
                     if not inst.sneak_pang then
                         inst:DoTaskInTime(
-                            2,
-                            function()
-                                if inst.switch then
-                                    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                2,
+                                function()
+                                    if inst.switch then
+                                        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                    end
                                 end
-                            end
                         )
                     end
                 end
@@ -1319,7 +1349,7 @@ function Lightning_a(inst)
                 --Call_lightining_on(inst)
                 --inst.components.sanity:DoDelta(-2)
                 if not inst.berserk then
-                --inst.components.talker:Say("Valkyrie!")
+                    --inst.components.talker:Say("Valkyrie!")
                 end
             elseif inst.components.stamina_sleep.current >= 20 and not inst.switch and inst.components.sanity.current > 0 and inst.level >= 1880 and inst.level < 7000 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.vl1 or inst.vl2 or inst.vl3 or inst.vl4 or inst.vl5 or inst.vl6 or inst.vl7 or inst.vl8) and inst.valkyrie_on then
                 if inst.components.spellpower.current >= 9 then
@@ -1335,12 +1365,12 @@ function Lightning_a(inst)
                     fx.Transform:SetPosition(inst:GetPosition():Get())
                     if not inst.sneak_pang then
                         inst:DoTaskInTime(
-                            2,
-                            function()
-                                if inst.switch then
-                                    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                2,
+                                function()
+                                    if inst.switch then
+                                        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                    end
                                 end
-                            end
                         )
                     end
                 end
@@ -1355,7 +1385,7 @@ function Lightning_a(inst)
                 --Call_lightining_on(inst)
                 --inst.components.sanity:DoDelta(-2)
                 if not inst.berserk then
-                --inst.components.talker:Say("Valkyrie!")
+                    --inst.components.talker:Say("Valkyrie!")
                 end
             elseif inst.components.stamina_sleep.current >= 20 and not inst.switch and inst.components.sanity.current > 0 and inst.level >= 7000 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.vl1 or inst.vl2 or inst.vl3 or inst.vl4 or inst.vl5 or inst.vl6 or inst.vl7 or inst.vl8) and inst.valkyrie_on then
                 --Call_lightining_on(inst)
@@ -1373,12 +1403,12 @@ function Lightning_a(inst)
                     fx.Transform:SetPosition(inst:GetPosition():Get())
                     if not inst.sneak_pang then
                         inst:DoTaskInTime(
-                            2,
-                            function()
-                                if inst.switch then
-                                    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                2,
+                                function()
+                                    if inst.switch then
+                                        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+                                    end
                                 end
-                            end
                         )
                     end
                 end
@@ -1396,7 +1426,7 @@ function Lightning_a(inst)
 
                 inst.AnimState:SetBloomEffectHandle("")
                 if inst.in_shadow then
-                    inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                    inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                     inst.in_shadow = false
                 end
                 inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
@@ -1413,7 +1443,7 @@ function Lightning_a(inst)
 
                 inst.AnimState:SetBloomEffectHandle("")
                 if inst.in_shadow then
-                    inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                    inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                     inst.in_shadow = false
                 end
                 inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
@@ -1432,9 +1462,9 @@ function Lightning_a(inst)
                 local x, y, z = inst.Transform:GetWorldPosition()
                 local ents = TheSim:FindEntities(x, y, z, 10)
                 for k, v in pairs(ents) do
---                    if v:IsValid() and v.entity:IsVisible() and v.components.health and not v.components.health:IsDead() and not v.ghost_spark and not (v:HasTag("berrythief") or v:HasTag("bird") or v:HasTag("butterfly")) and not v:HasTag("groundspike") and not v:HasTag("player") and not v:HasTag("stalkerminion") and not inst.components.rider ~= nil and not inst.components.rider:IsRiding() and not inst.sg:HasStateTag("moving") and not inst.sg:HasStateTag("attack") and not v:HasTag("structure") and v.components.combat and (v.components.combat.target == inst or v:HasTag("monster") or v:HasTag("burn") or v:HasTag("werepig") or v:HasTag("frog")) and not target:HasTag("follower") then
+                    --                    if v:IsValid() and v.entity:IsVisible() and v.components.health and not v.components.health:IsDead() and not v.ghost_spark and not (v:HasTag("berrythief") or v:HasTag("bird") or v:HasTag("butterfly")) and not v:HasTag("groundspike") and not v:HasTag("player") and not v:HasTag("stalkerminion") and not inst.components.rider ~= nil and not inst.components.rider:IsRiding() and not inst.sg:HasStateTag("moving") and not inst.sg:HasStateTag("attack") and not v:HasTag("structure") and v.components.combat and (v.components.combat.target == inst or v:HasTag("monster") or v:HasTag("burn") or v:HasTag("werepig") or v:HasTag("frog")) and not target:HasTag("follower") then
                     if v:IsValid() and v.entity:IsVisible() and v.components.health and not v.components.health:IsDead() and not v.ghost_spark and not (v:HasTag("berrythief") or v:HasTag("bird") or v:HasTag("butterfly")) and not v:HasTag("groundspike") and not v:HasTag("player") and not v:HasTag("stalkerminion") and not inst.components.rider ~= nil and not inst.components.rider:IsRiding() and not inst.sg:HasStateTag("moving") and not inst.sg:HasStateTag("attack") and not v:HasTag("structure") and v.components.combat and (v.components.combat.target == inst or v:HasTag("monster") or v:HasTag("burn") or v:HasTag("werepig") or v:HasTag("frog")) and not (target and target:HasTag("follower")) then
-                      if not target == nil then
+                        if not target == nil then
                             v.ghost_spark = true
                             SpawnPrefab("lightning2").Transform:SetPosition(v:GetPosition():Get())
                             if v.ghost_spark then
@@ -1453,10 +1483,10 @@ function Lightning_a(inst)
                                 v.sg:GoToState("hit")
                             end
                             v:DoTaskInTime(
-                                3,
-                                function()
-                                    v.ghost_spark = false
-                                end
+                                    3,
+                                    function()
+                                        v.ghost_spark = false
+                                    end
                             )
                         end
                     end
@@ -1467,7 +1497,7 @@ function Lightning_a(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_EXP .. "\n[REQUIRE]: level 3")
             end
             local x, y, z = inst.Transform:GetWorldPosition()
-            local ents = TheSim:FindEntities(x, y, z, 40, {"yamcheb"})
+            local ents = TheSim:FindEntities(x, y, z, 40, { "yamcheb" })
             for k, v in pairs(ents) do
                 if inst.components.leader:IsFollower(v) and not inst.switch then
                     v.yamche_lightning = false
@@ -1483,7 +1513,7 @@ function Lightning_a(inst)
                 weapon.components.weapon.stimuli = nil
             end
 
-        ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
         end
     end
     if inst.switch and inst.frosthammer2 then
@@ -1524,26 +1554,26 @@ function shield_go(inst, attacked, data)
         inst.activec0 = true
         inst.timec1 = true
         inst:DoTaskInTime --[[Duration]](
-            12,
-            function()
-                fx:RemoveEventCallback("blocked", fx_hitanim, inst)
+                12,
+                function()
+                    fx:RemoveEventCallback("blocked", fx_hitanim, inst)
 
-                if inst:IsValid() then
-                    fx.kill_fx(fx)
-                    --inst.components.health:SetAbsorptionAmount(0)
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_90)
-                    inst.on_sparkshield = false
+                    if inst:IsValid() then
+                        fx.kill_fx(fx)
+                        --inst.components.health:SetAbsorptionAmount(0)
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_90)
+                        inst.on_sparkshield = false
 
-                    inst:DoTaskInTime --[[Cooldown]](
-                        90,
-                        function()
-                            inst.activec0 = false
-                            inst.timec1 = false
-                            inst.casting = false
-                        end
-                    )
+                        inst:DoTaskInTime --[[Cooldown]](
+                                90,
+                                function()
+                                    inst.activec0 = false
+                                    inst.timec1 = false
+                                    inst.casting = false
+                                end
+                        )
+                    end
                 end
-            end
         )
     end
     if not inst.components.health:IsDead() and inst.level >= 430 and inst.level < 1880 and not inst.activec0 and inst.shield_level2 then
@@ -1569,23 +1599,23 @@ function shield_go(inst, attacked, data)
         inst.activec0 = true
         inst.timec2 = true
         inst:DoTaskInTime --[[Duration]](
-            12,
-            function()
-                fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-                if inst:IsValid() then
-                    fx.kill_fx(fx)
-                    --inst.components.health:SetAbsorptionAmount(0)
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_80)
-                    inst.on_sparkshield = false
-                    inst:DoTaskInTime --[[Cooldown]](
-                        80,
-                        function()
-                            inst.activec0 = false
-                            inst.timec2 = false
-                        end
-                    )
+                12,
+                function()
+                    fx:RemoveEventCallback("blocked", fx_hitanim, inst)
+                    if inst:IsValid() then
+                        fx.kill_fx(fx)
+                        --inst.components.health:SetAbsorptionAmount(0)
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_80)
+                        inst.on_sparkshield = false
+                        inst:DoTaskInTime --[[Cooldown]](
+                                80,
+                                function()
+                                    inst.activec0 = false
+                                    inst.timec2 = false
+                                end
+                        )
+                    end
                 end
-            end
         )
     end
     if not inst.components.health:IsDead() and inst.level >= 1880 and inst.level < 7000 and not inst.activec0 and inst.shield_level3 then
@@ -1611,23 +1641,23 @@ function shield_go(inst, attacked, data)
         inst.activec0 = true
         inst.timec3 = true
         inst:DoTaskInTime --[[Duration]](
-            12,
-            function()
-                fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-                if inst:IsValid() then
-                    fx.kill_fx(fx)
-                    --inst.components.health:SetAbsorptionAmount(0)
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_70)
-                    inst.on_sparkshield = false
-                    inst:DoTaskInTime --[[Cooldown]](
-                        70,
-                        function()
-                            inst.activec0 = false
-                            inst.timec3 = false
-                        end
-                    )
+                12,
+                function()
+                    fx:RemoveEventCallback("blocked", fx_hitanim, inst)
+                    if inst:IsValid() then
+                        fx.kill_fx(fx)
+                        --inst.components.health:SetAbsorptionAmount(0)
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_70)
+                        inst.on_sparkshield = false
+                        inst:DoTaskInTime --[[Cooldown]](
+                                70,
+                                function()
+                                    inst.activec0 = false
+                                    inst.timec3 = false
+                                end
+                        )
+                    end
                 end
-            end
         )
     end
     if not inst.components.health:IsDead() and inst.level >= 7000 and not inst.activec0 and inst.shield_level4 then
@@ -1653,42 +1683,42 @@ function shield_go(inst, attacked, data)
         inst.activec0 = true
         inst.timec4 = true
         inst:DoTaskInTime --[[Duration]](
-            12,
-            function()
-                fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-                if inst:IsValid() then
-                    fx.kill_fx(fx)
-                    --inst.components.health:SetAbsorptionAmount(0)
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_60)
-                    inst.on_sparkshield = false
-                    if inst.berserk and inst.berserk_armor_1 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.15)
-                    elseif inst.berserk and inst.berserk_armor_2 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.3)
-                    elseif inst.berserk and inst.berserk_armor_3 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.45)
-                    elseif inst.valkyrie and not (inst.valkyrie_armor_1 or inst.valkyrie_armor_2 or inst.valkyrie_armor_3 or inst.valkyrie_armor_4) and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.1)
-                    elseif inst.valkyrie and inst.valkyrie_armor_1 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.1)
-                    elseif inst.valkyrie and inst.valkyrie_armor_2 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.2)
-                    elseif inst.valkyrie and inst.valkyrie_armor_3 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.25)
-                    elseif inst.valkyrie and inst.valkyrie_armor_4 and not inst.music_armor then
-                        inst.components.health:SetAbsorptionAmount(0.3)
-                    else
-                        inst.components.health:SetAbsorptionAmount(0)
-                    end
-                    inst:DoTaskInTime --[[Cooldown]](
-                        60,
-                        function()
-                            inst.activec0 = false
-                            inst.timec4 = false
+                12,
+                function()
+                    fx:RemoveEventCallback("blocked", fx_hitanim, inst)
+                    if inst:IsValid() then
+                        fx.kill_fx(fx)
+                        --inst.components.health:SetAbsorptionAmount(0)
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_60)
+                        inst.on_sparkshield = false
+                        if inst.berserk and inst.berserk_armor_1 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.15)
+                        elseif inst.berserk and inst.berserk_armor_2 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.3)
+                        elseif inst.berserk and inst.berserk_armor_3 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.45)
+                        elseif inst.valkyrie and not (inst.valkyrie_armor_1 or inst.valkyrie_armor_2 or inst.valkyrie_armor_3 or inst.valkyrie_armor_4) and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.1)
+                        elseif inst.valkyrie and inst.valkyrie_armor_1 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.1)
+                        elseif inst.valkyrie and inst.valkyrie_armor_2 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.2)
+                        elseif inst.valkyrie and inst.valkyrie_armor_3 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.25)
+                        elseif inst.valkyrie and inst.valkyrie_armor_4 and not inst.music_armor then
+                            inst.components.health:SetAbsorptionAmount(0.3)
+                        else
+                            inst.components.health:SetAbsorptionAmount(0)
                         end
-                    )
+                        inst:DoTaskInTime --[[Cooldown]](
+                                60,
+                                function()
+                                    inst.activec0 = false
+                                    inst.timec4 = false
+                                end
+                        )
+                    end
                 end
-            end
         )
     end
     ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
@@ -1718,7 +1748,7 @@ end
 function on_shield_act(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -1845,7 +1875,8 @@ function musha_egghunt(inst, data)
     if not inst.yamche_egg_hunted then
         local pos1 = inst:GetPosition()
         local offset1 = FindWalkableOffset(pos1, math.random() * 2 * math.pi, math.random(5, 10), 10)
-        if offset1 then --fixd compatibility
+        if offset1 then
+            --fixd compatibility
             local spawn_pos1 = pos1 + offset1
             local hidden_egg = SpawnPrefab("musha_hidden_egg")
             hidden_egg.Transform:SetPosition(spawn_pos1:Get())
@@ -1856,16 +1887,16 @@ function musha_egghunt(inst, data)
             hidden_egg:SetTreasureHunt()
             inst.yamche_egg_hunted = true
             inst:DoTaskInTime(
-                0.5,
-                function()
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FIRST)
-                    inst:DoTaskInTime(
-                        2,
-                        function()
-                            inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_YAMCHE)
-                        end
-                    )
-                end
+                    0.5,
+                    function()
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FIRST)
+                        inst:DoTaskInTime(
+                                2,
+                                function()
+                                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_YAMCHE)
+                                end
+                        )
+                    end
             )
         elseif not offset1 then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAILED)
@@ -1901,10 +1932,10 @@ inst.treasure = inst.treasure + 100 end
         if math.random() < 0.5 and offset1 then
             inst.treasure1 = true
             inst:DoTaskInTime(
-                1,
-                function()
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAR)
-                end
+                    1,
+                    function()
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAR)
+                    end
             )
             local spawn_pos1 = pos1 + offset1
             local treasure1 = SpawnPrefab("musha_treasure2")
@@ -1933,10 +1964,10 @@ inst.treasure = inst.treasure + 100 end
         elseif math.random() < 0.6 and not inst.treasure1 and offset2 then
             inst.treasure2 = true
             inst:DoTaskInTime(
-                1,
-                function()
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MED)
-                end
+                    1,
+                    function()
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MED)
+                    end
             )
             local spawn_pos2 = pos1 + offset2
             local treasure2 = SpawnPrefab("musha_treasure2")
@@ -1966,10 +1997,10 @@ inst.treasure = inst.treasure + 100 end
         elseif not inst.treasure1 and not inst.treasure2 and offset3 then
             inst.treasure3 = true
             inst:DoTaskInTime(
-                0.5,
-                function()
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_NEAR)
-                end
+                    0.5,
+                    function()
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_NEAR)
+                    end
             )
             local spawn_pos3 = pos1 + offset3
             local treasure3 = SpawnPrefab("musha_treasure2")
@@ -2025,30 +2056,30 @@ function on_treasure_hunt(inst)
             inst.components.inventory:GiveItem(item)
         end
         inst:DoTaskInTime(
-            1.5,
-            function()
-                inst.components.playercontroller:Enable(false)
-                inst.sg:GoToState("peertelescope2")
-                inst.components.talker.colour = Vector3(1, 0.85, 0.7, 1)
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FOUND)
-                inst:DoTaskInTime(
-                    3,
-                    function()
-                        inst.components.playercontroller:Enable(false)
-                        inst.sg:GoToState("map")
-                        inst.components.talker.colour = Vector3(1, 0.85, 0.7, 1)
-                        inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MARK)
-                        inst:DoTaskInTime(
-                            3.5,
+                1.5,
+                function()
+                    inst.components.playercontroller:Enable(false)
+                    inst.sg:GoToState("peertelescope2")
+                    inst.components.talker.colour = Vector3(1, 0.85, 0.7, 1)
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FOUND)
+                    inst:DoTaskInTime(
+                            3,
                             function()
-                                inst.components.playercontroller:Enable(true)
-                                inst.components.talker.colour = Vector3(1, 1, 1, 1)
-                                musha_treasurehunt(inst)
+                                inst.components.playercontroller:Enable(false)
+                                inst.sg:GoToState("map")
+                                inst.components.talker.colour = Vector3(1, 0.85, 0.7, 1)
+                                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MARK)
+                                inst:DoTaskInTime(
+                                        3.5,
+                                        function()
+                                            inst.components.playercontroller:Enable(true)
+                                            inst.components.talker.colour = Vector3(1, 1, 1, 1)
+                                            musha_treasurehunt(inst)
+                                        end
+                                )
                             end
-                        )
-                    end
-                )
-            end
+                    )
+                end
         )
     end
 end
@@ -2073,66 +2104,66 @@ function on_music_act1(inst)
         inst.components.health:SetInvincible(true)
         inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE * 5)
         inst:DoTaskInTime(
-            3,
-            function()
-                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                inst.sg:GoToState("play_flute2")
-                inst:DoTaskInTime(
-                    3,
-                    function()
-                        inst.sg:GoToState("enter_onemanband")
-                        inst:DoTaskInTime(
+                3,
+                function()
+                    inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                    inst.sg:GoToState("play_flute2")
+                    inst:DoTaskInTime(
                             3,
                             function()
-                                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                                inst.sg:GoToState("play_flute2")
+                                inst.sg:GoToState("enter_onemanband")
                                 inst:DoTaskInTime(
-                                    3,
-                                    function()
-                                        inst.components.playercontroller:Enable(true)
-                                        inst.AnimState:SetBloomEffectHandle("")
-                                        inst.Light:Enable(true) --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]]
-                                        lightorb.Transform:SetPosition(inst:GetPosition():Get())
-                                        lightorb.components.follower:SetLeader(inst)
-                                        inst.small_light = true
-                                        inst.lightaura = true
-                                        inst.moondrake_on = true
-                                        inst.sg:GoToState("play_horn2")
-                                        inst.nsleep = false
-                                        SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-                                        hounds.Transform:SetPosition(inst:GetPosition():Get())
-                                        hounds.Transform:SetPosition(inst:GetPosition():Get())
-                                        hounds.followdog = true --[[hounds.components.follower:SetLeader(inst)]]
-                                        inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
-                                        inst.components.sanity:DoDelta(10)
-                                        inst.music_armor = false
-                                        inst.components.health:SetInvincible(false)
-                                        inst:DoTaskInTime(
-                                            180,
-                                            function()
-                                                --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
-                                                inst.lightaura = false
-                                                inst.moondrake_on = false
-                                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                                                SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-                                                inst.components.sanityaura.aura = 0
-                                                inst.Light:SetRadius(0.5)
-                                                inst:DoTaskInTime(
-                                                    5,
+                                        3,
+                                        function()
+                                            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                                            inst.sg:GoToState("play_flute2")
+                                            inst:DoTaskInTime(
+                                                    3,
                                                     function()
-                                                        inst.Light:Enable(false)
-                                                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                        inst.components.playercontroller:Enable(true)
+                                                        inst.AnimState:SetBloomEffectHandle("")
+                                                        inst.Light:Enable(true) --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]]
+                                                        lightorb.Transform:SetPosition(inst:GetPosition():Get())
+                                                        lightorb.components.follower:SetLeader(inst)
+                                                        inst.small_light = true
+                                                        inst.lightaura = true
+                                                        inst.moondrake_on = true
+                                                        inst.sg:GoToState("play_horn2")
+                                                        inst.nsleep = false
+                                                        SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                                        hounds.Transform:SetPosition(inst:GetPosition():Get())
+                                                        hounds.Transform:SetPosition(inst:GetPosition():Get())
+                                                        hounds.followdog = true --[[hounds.components.follower:SetLeader(inst)]]
+                                                        inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
+                                                        inst.components.sanity:DoDelta(10)
+                                                        inst.music_armor = false
+                                                        inst.components.health:SetInvincible(false)
+                                                        inst:DoTaskInTime(
+                                                                180,
+                                                                function()
+                                                                    --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
+                                                                    inst.lightaura = false
+                                                                    inst.moondrake_on = false
+                                                                    inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                                    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                                                    inst.components.sanityaura.aura = 0
+                                                                    inst.Light:SetRadius(0.5)
+                                                                    inst:DoTaskInTime(
+                                                                            5,
+                                                                            function()
+                                                                                inst.Light:Enable(false)
+                                                                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                                            end
+                                                                    )
+                                                                end
+                                                        )
                                                     end
-                                                )
-                                            end
-                                        )
-                                    end
+                                            )
+                                        end
                                 )
                             end
-                        )
-                    end
-                )
-            end
+                    )
+                end
         )
     end
 end
@@ -2157,71 +2188,71 @@ function on_music_act2(inst)
         inst.components.health:SetInvincible(true)
         inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE * 5)
         inst:DoTaskInTime(
-            3,
-            function()
-                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                inst.sg:GoToState("play_flute2")
-                inst:DoTaskInTime(
-                    3,
-                    function()
-                        inst.sg:GoToState("enter_onemanband")
-                        inst:DoTaskInTime(
+                3,
+                function()
+                    inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                    inst.sg:GoToState("play_flute2")
+                    inst:DoTaskInTime(
                             3,
                             function()
-                                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                                inst.sg:GoToState("play_flute2")
+                                inst.sg:GoToState("enter_onemanband")
                                 inst:DoTaskInTime(
-                                    3,
-                                    function()
-                                        inst.sg:GoToState("enter_onemanband")
-                                        inst:DoTaskInTime(
-                                            3,
-                                            function()
-                                                inst.components.playercontroller:Enable(true)
-                                                inst.AnimState:SetBloomEffectHandle("")
-                                                inst.Light:Enable(true) --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]]
-                                                lightorb.Transform:SetPosition(inst:GetPosition():Get())
-                                                lightorb.components.follower:SetLeader(inst)
-                                                inst.small_light = true
-                                                inst.lightaura = true
-                                                inst.moondrake_on = true
-                                                inst.sg:GoToState("play_horn2")
-                                                inst.nsleep = false
-                                                SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-                                                shadows.Transform:SetPosition(inst:GetPosition():Get())
-                                                shadows.followdog = true
-                                                inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
-                                                inst.components.sanity:DoDelta(10)
-                                                inst.music_armor = false
-                                                inst.components.health:SetInvincible(false)
-                                                inst:DoTaskInTime(
-                                                    180,
+                                        3,
+                                        function()
+                                            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                                            inst.sg:GoToState("play_flute2")
+                                            inst:DoTaskInTime(
+                                                    3,
                                                     function()
-                                                        --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
-                                                        inst.lightaura = false
-                                                        inst.moondrake_on = false
-                                                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                                                        SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-                                                        inst.components.sanityaura.aura = 0
-                                                        inst.Light:SetRadius(0.5)
+                                                        inst.sg:GoToState("enter_onemanband")
                                                         inst:DoTaskInTime(
-                                                            5,
-                                                            function()
-                                                                inst.Light:Enable(false)
-                                                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                                                            end
+                                                                3,
+                                                                function()
+                                                                    inst.components.playercontroller:Enable(true)
+                                                                    inst.AnimState:SetBloomEffectHandle("")
+                                                                    inst.Light:Enable(true) --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]]
+                                                                    lightorb.Transform:SetPosition(inst:GetPosition():Get())
+                                                                    lightorb.components.follower:SetLeader(inst)
+                                                                    inst.small_light = true
+                                                                    inst.lightaura = true
+                                                                    inst.moondrake_on = true
+                                                                    inst.sg:GoToState("play_horn2")
+                                                                    inst.nsleep = false
+                                                                    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                                                    shadows.Transform:SetPosition(inst:GetPosition():Get())
+                                                                    shadows.followdog = true
+                                                                    inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
+                                                                    inst.components.sanity:DoDelta(10)
+                                                                    inst.music_armor = false
+                                                                    inst.components.health:SetInvincible(false)
+                                                                    inst:DoTaskInTime(
+                                                                            180,
+                                                                            function()
+                                                                                --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
+                                                                                inst.lightaura = false
+                                                                                inst.moondrake_on = false
+                                                                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                                                SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                                                                inst.components.sanityaura.aura = 0
+                                                                                inst.Light:SetRadius(0.5)
+                                                                                inst:DoTaskInTime(
+                                                                                        5,
+                                                                                        function()
+                                                                                            inst.Light:Enable(false)
+                                                                                            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                                                        end
+                                                                                )
+                                                                            end
+                                                                    )
+                                                                end
                                                         )
                                                     end
-                                                )
-                                            end
-                                        )
-                                    end
+                                            )
+                                        end
                                 )
                             end
-                        )
-                    end
-                )
-            end
+                    )
+                end
         )
     end
 end
@@ -2245,125 +2276,125 @@ function on_music_act3(inst)
         inst.components.health:SetInvincible(true)
         inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE * 5)
         inst:DoTaskInTime(
-            3,
-            function()
-                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                inst.sg:GoToState("play_flute2")
-                inst:DoTaskInTime(
-                    3,
-                    function()
-                        inst.sg:GoToState("enter_onemanband")
-                        inst:DoTaskInTime(
+                3,
+                function()
+                    inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                    inst.sg:GoToState("play_flute2")
+                    inst:DoTaskInTime(
                             3,
                             function()
-                                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                                inst.sg:GoToState("play_flute2")
+                                inst.sg:GoToState("enter_onemanband")
                                 inst:DoTaskInTime(
-                                    3,
-                                    function()
-                                        inst.sg:GoToState("enter_onemanband")
-                                        inst:DoTaskInTime(
-                                            3,
-                                            function()
-                                                inst.components.playercontroller:Enable(true)
-                                                inst.AnimState:SetBloomEffectHandle("")
-                                                inst.Light:Enable(true) --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]]
-                                                lightorb.Transform:SetPosition(inst:GetPosition():Get())
-                                                lightorb.components.follower:SetLeader(inst)
-                                                inst.small_light = true
-                                                inst.lightaura = true
-                                                inst.moondrake_on = true
-                                                inst.sg:GoToState("play_horn2")
-                                                inst.nsleep = false
-                                                local drakeangle = math.random(1, 360)
-                                                local tentacle_frost0 = SpawnPrefab("tentacle_frost")
-                                                local tentacle_frost1 = SpawnPrefab("tentacle_frost")
-                                                local tentacle_frost2 = SpawnPrefab("tentacle_frost")
-                                                local tentacle_frost3 = SpawnPrefab("tentacle_frost")
-                                                local tentacle_frost4 = SpawnPrefab("tentacle_frost")
-                                                local tentacle_frost5 = SpawnPrefab("tentacle_frost")
-                                                local offset0 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
-                                                local offset1 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
-                                                local offset2 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
-                                                local offset3 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
-                                                local offset4 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
-                                                local offset5 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
-                                                local x, y, z = inst.Transform:GetWorldPosition()
-                                                tentacle_frost0.Transform:SetPosition(x + offset0.x, y + offset0.y, z + offset0.z)
-                                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost0:GetPosition():Get())
-                                                inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                                                inst:DoTaskInTime(
+                                        3,
+                                        function()
+                                            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                                            inst.sg:GoToState("play_flute2")
+                                            inst:DoTaskInTime(
                                                     3,
                                                     function()
-                                                        tentacle_frost1.Transform:SetPosition(x + offset1.x, y + offset1.y, z + offset1.z)
-                                                        SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost1:GetPosition():Get())
-                                                        tentacle_frost1.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                                                    end
-                                                )
-                                                inst:DoTaskInTime(
-                                                    6,
-                                                    function()
-                                                        tentacle_frost2.Transform:SetPosition(x + offset2.x, y + offset2.y, z + offset2.z)
-                                                        SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost2:GetPosition():Get())
-                                                        tentacle_frost2.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                                                    end
-                                                )
-                                                inst:DoTaskInTime(
-                                                    9,
-                                                    function()
-                                                        tentacle_frost3.Transform:SetPosition(x + offset3.x, y + offset3.y, z + offset3.z)
-                                                        SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost3:GetPosition():Get())
-                                                        tentacle_frost3.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                                                    end
-                                                )
-                                                inst:DoTaskInTime(
-                                                    12,
-                                                    function()
-                                                        tentacle_frost4.Transform:SetPosition(x + offset4.x, y + offset4.y, z + offset4.z)
-                                                        SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost4:GetPosition():Get())
-                                                        tentacle_frost4.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                                                    end
-                                                )
-                                                inst:DoTaskInTime(
-                                                    15,
-                                                    function()
-                                                        tentacle_frost5.Transform:SetPosition(x + offset5.x, y + offset5.y, z + offset5.z)
-                                                        SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost5:GetPosition():Get())
-                                                        tentacle_frost5.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                                                    end
-                                                )
-                                                inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
-                                                inst.components.sanity:DoDelta(10)
-                                                inst.music_armor = false
-                                                inst.components.health:SetInvincible(false)
-                                                inst:DoTaskInTime(
-                                                    180,
-                                                    function()
-                                                        --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
-                                                        inst.lightaura = false
-                                                        inst.moondrake_on = false
-                                                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                                                        SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-                                                        inst.components.sanityaura.aura = 0
-                                                        inst.Light:SetRadius(0.5)
+                                                        inst.sg:GoToState("enter_onemanband")
                                                         inst:DoTaskInTime(
-                                                            5,
-                                                            function()
-                                                                inst.Light:Enable(false)
-                                                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                                                            end
+                                                                3,
+                                                                function()
+                                                                    inst.components.playercontroller:Enable(true)
+                                                                    inst.AnimState:SetBloomEffectHandle("")
+                                                                    inst.Light:Enable(true) --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]]
+                                                                    lightorb.Transform:SetPosition(inst:GetPosition():Get())
+                                                                    lightorb.components.follower:SetLeader(inst)
+                                                                    inst.small_light = true
+                                                                    inst.lightaura = true
+                                                                    inst.moondrake_on = true
+                                                                    inst.sg:GoToState("play_horn2")
+                                                                    inst.nsleep = false
+                                                                    local drakeangle = math.random(1, 360)
+                                                                    local tentacle_frost0 = SpawnPrefab("tentacle_frost")
+                                                                    local tentacle_frost1 = SpawnPrefab("tentacle_frost")
+                                                                    local tentacle_frost2 = SpawnPrefab("tentacle_frost")
+                                                                    local tentacle_frost3 = SpawnPrefab("tentacle_frost")
+                                                                    local tentacle_frost4 = SpawnPrefab("tentacle_frost")
+                                                                    local tentacle_frost5 = SpawnPrefab("tentacle_frost")
+                                                                    local offset0 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+                                                                    local offset1 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+                                                                    local offset2 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+                                                                    local offset3 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+                                                                    local offset4 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+                                                                    local offset5 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+                                                                    local x, y, z = inst.Transform:GetWorldPosition()
+                                                                    tentacle_frost0.Transform:SetPosition(x + offset0.x, y + offset0.y, z + offset0.z)
+                                                                    SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost0:GetPosition():Get())
+                                                                    inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                                                    inst:DoTaskInTime(
+                                                                            3,
+                                                                            function()
+                                                                                tentacle_frost1.Transform:SetPosition(x + offset1.x, y + offset1.y, z + offset1.z)
+                                                                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost1:GetPosition():Get())
+                                                                                tentacle_frost1.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                                                            end
+                                                                    )
+                                                                    inst:DoTaskInTime(
+                                                                            6,
+                                                                            function()
+                                                                                tentacle_frost2.Transform:SetPosition(x + offset2.x, y + offset2.y, z + offset2.z)
+                                                                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost2:GetPosition():Get())
+                                                                                tentacle_frost2.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                                                            end
+                                                                    )
+                                                                    inst:DoTaskInTime(
+                                                                            9,
+                                                                            function()
+                                                                                tentacle_frost3.Transform:SetPosition(x + offset3.x, y + offset3.y, z + offset3.z)
+                                                                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost3:GetPosition():Get())
+                                                                                tentacle_frost3.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                                                            end
+                                                                    )
+                                                                    inst:DoTaskInTime(
+                                                                            12,
+                                                                            function()
+                                                                                tentacle_frost4.Transform:SetPosition(x + offset4.x, y + offset4.y, z + offset4.z)
+                                                                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost4:GetPosition():Get())
+                                                                                tentacle_frost4.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                                                            end
+                                                                    )
+                                                                    inst:DoTaskInTime(
+                                                                            15,
+                                                                            function()
+                                                                                tentacle_frost5.Transform:SetPosition(x + offset5.x, y + offset5.y, z + offset5.z)
+                                                                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost5:GetPosition():Get())
+                                                                                tentacle_frost5.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                                                            end
+                                                                    )
+                                                                    inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
+                                                                    inst.components.sanity:DoDelta(10)
+                                                                    inst.music_armor = false
+                                                                    inst.components.health:SetInvincible(false)
+                                                                    inst:DoTaskInTime(
+                                                                            180,
+                                                                            function()
+                                                                                --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
+                                                                                inst.lightaura = false
+                                                                                inst.moondrake_on = false
+                                                                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                                                SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                                                                inst.components.sanityaura.aura = 0
+                                                                                inst.Light:SetRadius(0.5)
+                                                                                inst:DoTaskInTime(
+                                                                                        5,
+                                                                                        function()
+                                                                                            inst.Light:Enable(false)
+                                                                                            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                                                                        end
+                                                                                )
+                                                                            end
+                                                                    )
+                                                                end
                                                         )
                                                     end
-                                                )
-                                            end
-                                        )
-                                    end
+                                            )
+                                        end
                                 )
                             end
-                        )
-                    end
-                )
-            end
+                    )
+                end
         )
     end
 end
@@ -2415,7 +2446,7 @@ function on_sleep(inst)
 
     inst:RemoveTag("notarget")
     if inst.sneaka or inst.sneak_pang then
-        inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+        inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
     end
     inst.sneaka = false
     inst.poison_sneaka = false
@@ -2443,12 +2474,12 @@ function on_sleep(inst)
         --inst.AnimState:PlayAnimation("bedroll")
         inst.sg:GoToState("bedroll2")
         inst:DoTaskInTime(
-            2,
-            function()
-                inst.sleep_on = true
-            end
+                2,
+                function()
+                    inst.sleep_on = true
+                end
         )
-    --inst.sleepheal = inst:DoPeriodicTask(5, function() onsleepheal(inst) end)
+        --inst.sleepheal = inst:DoPeriodicTask(5, function() onsleepheal(inst) end)
     end
 end
 
@@ -2500,7 +2531,7 @@ function on_tiny_sleep(inst)
 
         inst:RemoveTag("notarget")
         if inst.sneaka or inst.sneak_pang then
-            inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+            inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
         end
         inst.sneaka = false
         inst.poison_sneaka = false
@@ -2536,35 +2567,35 @@ function on_wakeup(inst)
         inst.music_armor = true
         inst.Light:Enable(true)
         inst:DoTaskInTime(
-            1.5,
-            function()
-                inst.Light:Enable(false)
-                inst.music_armor = false
-                inst.musha_press = false
-                if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                    if math.random() < 0.3 then
-                        inst.AnimState:PushAnimation("mime1", false)
-                    elseif math.random() < 0.3 then
-                        inst.AnimState:PushAnimation("mime4", false)
-                    else
-                        inst.AnimState:PushAnimation("mime3", false)
-                    end
-                else
-                    if inst.components.stamina_sleep.current < 99 then
-                        inst.AnimState:PlayAnimation("yawn")
-                    elseif inst.components.stamina_sleep.current >= 99 then
+                1.5,
+                function()
+                    inst.Light:Enable(false)
+                    inst.music_armor = false
+                    inst.musha_press = false
+                    if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
                         if math.random() < 0.3 then
-                            inst.AnimState:PlayAnimation("yawn")
-                        elseif math.random() < 0.3 then
                             inst.AnimState:PushAnimation("mime1", false)
                         elseif math.random() < 0.3 then
                             inst.AnimState:PushAnimation("mime4", false)
                         else
                             inst.AnimState:PushAnimation("mime3", false)
                         end
+                    else
+                        if inst.components.stamina_sleep.current < 99 then
+                            inst.AnimState:PlayAnimation("yawn")
+                        elseif inst.components.stamina_sleep.current >= 99 then
+                            if math.random() < 0.3 then
+                                inst.AnimState:PlayAnimation("yawn")
+                            elseif math.random() < 0.3 then
+                                inst.AnimState:PushAnimation("mime1", false)
+                            elseif math.random() < 0.3 then
+                                inst.AnimState:PushAnimation("mime4", false)
+                            else
+                                inst.AnimState:PushAnimation("mime3", false)
+                            end
+                        end
                     end
                 end
-            end
         )
     elseif not inst.music_check and inst.tiny_sleep then
         --if inst.sleepheal then inst.sleepheal:Cancel() inst.sleepheal = nil end
@@ -2579,27 +2610,27 @@ function on_wakeup(inst)
         inst.music_armor = true
         inst.Light:Enable(true)
         inst:DoTaskInTime(
-            3.1,
-            function()
-                inst.Light:Enable(false)
-                inst.music_armor = false
-                --inst.sg:GoToState("yawn")
-                inst.musha_press = false
+                3.1,
+                function()
+                    inst.Light:Enable(false)
+                    inst.music_armor = false
+                    --inst.sg:GoToState("yawn")
+                    inst.musha_press = false
 
-                if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                    if math.random() < 0.3 then
-                        inst.AnimState:PushAnimation("mime1", false)
-                    elseif math.random() < 0.3 then
-                        inst.AnimState:PushAnimation("mime4", false)
+                    if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                        if math.random() < 0.3 then
+                            inst.AnimState:PushAnimation("mime1", false)
+                        elseif math.random() < 0.3 then
+                            inst.AnimState:PushAnimation("mime4", false)
+                        else
+                            inst.AnimState:PushAnimation("mime3", false)
+                        end
                     else
-                        inst.AnimState:PushAnimation("mime3", false)
+                        inst.AnimState:PlayAnimation("yawn")
                     end
-                else
-                    inst.AnimState:PlayAnimation("yawn")
-                end
 
-                --inst.AnimState:PlayAnimation("yawn")
-            end
+                    --inst.AnimState:PlayAnimation("yawn")
+                end
         )
     elseif inst.music_check then
         inst.components.playercontroller:Enable(false)
@@ -2619,18 +2650,18 @@ function on_wakeup(inst)
         inst.music_check = false
         inst.switlight = true
         inst:DoTaskInTime(
-            2,
-            function()
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_READY)
-                inst.sg:GoToState("play_flute2")
-                inst.Light:Enable(false)
-                inst.music_armor = false
-                inst.music_check = false
-                inst.AnimState:SetBloomEffectHandle("")
-                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
-                inst.musha_press = false
-                inst.components.playercontroller:Enable(true)
-            end
+                2,
+                function()
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_READY)
+                    inst.sg:GoToState("play_flute2")
+                    inst.Light:Enable(false)
+                    inst.music_armor = false
+                    inst.music_check = false
+                    inst.AnimState:SetBloomEffectHandle("")
+                    inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                    inst.musha_press = false
+                    inst.components.playercontroller:Enable(true)
+                end
         )
     end
 end
@@ -2638,7 +2669,7 @@ end
 function on_buff_act(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -2684,7 +2715,7 @@ function on_buff_act(inst)
                 elseif inst.components.health:IsDead() or inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_MUSIC)
                 end
-            ----inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
+                ----inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
             end
         end
     end
@@ -2694,7 +2725,7 @@ AddModRPCHandler("musha", "buff", on_buff_act)
 function on_sleeping(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -2730,10 +2761,10 @@ function on_sleeping(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_4)
             end
             inst:DoTaskInTime(
-                1,
-                function()
-                    on_tiny_sleep(inst)
-                end
+                    1,
+                    function()
+                        on_tiny_sleep(inst)
+                    end
             )
             inst.sg:AddStateTag("busy")
         elseif TheWorld.state.isday and inst.tiny_sleep and not inst.musha_press then
@@ -2753,10 +2784,10 @@ function on_sleeping(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_4)
             end
             inst:DoTaskInTime(
-                1,
-                function()
-                    on_tiny_sleep(inst)
-                end
+                    1,
+                    function()
+                        on_tiny_sleep(inst)
+                    end
             )
             inst.sg:AddStateTag("busy")
         elseif TheWorld.state.isnight then
@@ -2785,10 +2816,10 @@ function on_sleeping(inst)
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_4)
                 end
                 inst:DoTaskInTime(
-                    1,
-                    function()
-                        on_tiny_sleep(inst)
-                    end
+                        1,
+                        function()
+                            on_tiny_sleep(inst)
+                        end
                 )
             end
         end
@@ -2834,7 +2865,7 @@ AddModRPCHandler("musha", "sleeping", on_sleeping)
 
 function dall_update(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, {"dall"})
+    local ents = TheSim:FindEntities(x, y, z, 25, { "dall" })
     for k, v in pairs(ents) do
         if inst.follow_dall and v.components.follower and not v.components.follower.leader and not inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("dall") == 0 then
             if not v.onsleep then
@@ -2865,7 +2896,7 @@ end
 function order_dall(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -2901,7 +2932,7 @@ AddModRPCHandler("musha", "dall", order_dall)
 
 function arong_update(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, {"Arongb"})
+    local ents = TheSim:FindEntities(x, y, z, 25, { "Arongb" })
     for k, v in pairs(ents) do
         if inst.follow_arong and v.components.follower and not v.components.follower.leader and not inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("Arongb") == 0 then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_FOLLOW)
@@ -2930,7 +2961,7 @@ end
 function order_arong(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -2971,7 +3002,7 @@ function on_Sneak_pang(inst, data)
         if not inst.sneaka and inst.sneak_pang then
             inst.components.sanity:DoDelta(50)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_UNHIDE)
-            inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+            inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
 
             inst:RemoveTag("notarget")
             inst.sneaka = false
@@ -2984,7 +3015,7 @@ function on_Sneak_pang(inst, data)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_NO_TARGET)
             inst.components.sanity:DoDelta(50)
             --inst.components.talker:Say("Unhide !")
-            inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+            inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
 
             inst:RemoveTag("notarget")
             inst.sneaka = false
@@ -2996,24 +3027,30 @@ function on_Sneak_pang(inst, data)
         elseif inst.sneaka and inst.sneak_pang and not (other:HasTag("no_target") or other:HasTag("structure") or other:HasTag("wall") or other:HasTag("pillarretracting") or other:HasTag("tentacle_pillar") or other:HasTag("arm") or other:HasTag("shadow")) and other.components.locomotor then
             if not other.sg:HasStateTag("attack") and not other.sg:HasStateTag("shield") and not other.sg:HasStateTag("moving") and not other.sg:HasStateTag("frozen") then
                 inst.components.sanity:DoDelta(50)
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
 
-                if inst.level >= 50 and inst.level < 429 then --5
+                if inst.level >= 50 and inst.level < 429 then
+                    --5
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\nLV(1)")
                     other.components.health:DoDelta(-300)
-                elseif inst.level >= 430 and inst.level < 1029 then --10
+                elseif inst.level >= 430 and inst.level < 1029 then
+                    --10
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\nLV(2)")
                     other.components.health:DoDelta(-400)
-                elseif inst.level >= 1030 and inst.level < 1879 then --15
+                elseif inst.level >= 1030 and inst.level < 1879 then
+                    --15
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\nLV(3)")
                     other.components.health:DoDelta(-500)
-                elseif inst.level >= 1880 and inst.level < 3199 then --20
+                elseif inst.level >= 1880 and inst.level < 3199 then
+                    --20
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\nLV(4)")
                     other.components.health:DoDelta(-600)
-                elseif inst.level >= 3200 and inst.level < 6999 then --25
+                elseif inst.level >= 3200 and inst.level < 6999 then
+                    --25
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\nLV(5)")
                     other.components.health:DoDelta(-700)
-                elseif inst.level >= 7000 then --30
+                elseif inst.level >= 7000 then
+                    --30
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\nLV(6)")
                     other.components.health:DoDelta(-800)
                 end
@@ -3034,19 +3071,25 @@ function on_Sneak_pang(inst, data)
                 inst:RemoveEventCallback("onhitother", on_Sneak_pang)
             elseif other.sg:HasStateTag("frozen") then
                 inst.components.sanity:DoDelta(50)
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SUCCESS .. "\n" .. STRINGS.MUSHA_TALK_SNEAK_FROZEN)
-                if inst.level >= 50 and inst.level < 429 then --5
+                if inst.level >= 50 and inst.level < 429 then
+                    --5
                     other.components.health:DoDelta(-150)
-                elseif inst.level >= 430 and inst.level < 1029 then --10
+                elseif inst.level >= 430 and inst.level < 1029 then
+                    --10
                     other.components.health:DoDelta(-200)
-                elseif inst.level >= 1030 and inst.level < 1879 then --15
+                elseif inst.level >= 1030 and inst.level < 1879 then
+                    --15
                     other.components.health:DoDelta(-250)
-                elseif inst.level >= 1880 and inst.level < 3199 then --20
+                elseif inst.level >= 1880 and inst.level < 3199 then
+                    --20
                     other.components.health:DoDelta(-300)
-                elseif inst.level >= 3200 and inst.level < 6999 then --25
+                elseif inst.level >= 3200 and inst.level < 6999 then
+                    --25
                     other.components.health:DoDelta(-350)
-                elseif inst.level >= 7000 then --30
+                elseif inst.level >= 7000 then
+                    --30
                     other.components.health:DoDelta(-400)
                 end
                 local dark1 = SpawnPrefab("statue_transition")
@@ -3061,7 +3104,7 @@ function on_Sneak_pang(inst, data)
                 inst.sneaka = false
                 inst:RemoveEventCallback("onhitother", on_Sneak_pang)
             elseif other.sg:HasStateTag("attack") or other.sg:HasStateTag("shield") or other.sg:HasStateTag("moving") and not other.sg:HasStateTag("frozen") then
-                inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+                inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_FAILED)
                 local fx = SpawnPrefab("splash")
                 local pos = Vector3(other.Transform:GetWorldPosition())
@@ -3070,7 +3113,7 @@ function on_Sneak_pang(inst, data)
                 inst.sneak_pang = false
                 inst.sneaka = false
                 inst:RemoveEventCallback("onhitother", on_Sneak_pang)
-            --inst:DoTaskInTime(0.5, function() on_tiny_sleep(inst) end)
+                --inst:DoTaskInTime(0.5, function() on_tiny_sleep(inst) end)
             end
             if inst.poison_sneaka then
                 inst.poison_sneaka = false
@@ -3097,7 +3140,7 @@ end
 
 function hide_discorved(inst, data)
     if inst.sneak_pang then
-        inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+        inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
         inst.sneak_pang = false
         inst.sneaka = false
         inst.poison_sneaka = false
@@ -3122,45 +3165,51 @@ function HideIn(inst)
         end
     elseif inst.level >= 50 then
         if not inst.sneak_pang and inst.components.sanity.current >= 50 and inst.components.stamina_sleep.current >= 30 then
-            if inst.level >= 50 and inst.level < 429 then --5
+            if inst.level >= 50 and inst.level < 429 then
+                --5
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_HIDE .. "(LV1)")
-            elseif inst.level >= 430 and inst.level < 1029 then --10
+            elseif inst.level >= 430 and inst.level < 1029 then
+                --10
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_HIDE .. "(LV2)")
-            elseif inst.level >= 1030 and inst.level < 1879 then --15
+            elseif inst.level >= 1030 and inst.level < 1879 then
+                --15
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_HIDE .. "(LV3)")
-            elseif inst.level >= 1880 and inst.level < 3199 then --20
+            elseif inst.level >= 1880 and inst.level < 3199 then
+                --20
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_HIDE .. "(LV4)")
-            elseif inst.level >= 3200 and inst.level < 6999 then --25
+            elseif inst.level >= 3200 and inst.level < 6999 then
+                --25
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_HIDE .. "(LV5)")
-            elseif inst.level >= 7000 then --30
+            elseif inst.level >= 7000 then
+                --30
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_HIDE .. "(LV6)")
             end
             inst.components.sanity:DoDelta(-50)
             inst.sneak_pang = true
-            inst.components.colourtweener:StartTween({0.3, 0.3, 0.3, 1}, 0)
+            inst.components.colourtweener:StartTween({ 0.3, 0.3, 0.3, 1 }, 0)
             local fx = SpawnPrefab("statue_transition_2")
             fx.entity:SetParent(inst.entity)
             fx.Transform:SetScale(1.2, 1.2, 1.2)
             fx.Transform:SetPosition(0, 0, 0.5)
 
             inst:DoTaskInTime(
-                4,
-                function()
-                    if inst.sneak_pang then
-                        inst.sneaka = true
-                        inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SHADOW)
-                        local fx = SpawnPrefab("stalker_shield_musha")
-                        fx.Transform:SetScale(0.5, 0.5, 0.5)
-                        fx.Transform:SetPosition(inst:GetPosition():Get())
-                        if not inst:HasTag("notarget") then
-                            inst:AddTag("notarget")
+                    4,
+                    function()
+                        if inst.sneak_pang then
+                            inst.sneaka = true
+                            inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_SHADOW)
+                            local fx = SpawnPrefab("stalker_shield_musha")
+                            fx.Transform:SetScale(0.5, 0.5, 0.5)
+                            fx.Transform:SetPosition(inst:GetPosition():Get())
+                            if not inst:HasTag("notarget") then
+                                inst:AddTag("notarget")
+                            end
+                            SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
+                            inst.components.colourtweener:StartTween({ 0.1, 0.1, 0.1, 1 }, 0)
+                            inst.in_shadow = true
+                            InShadow(inst)
                         end
-                        SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
-                        inst.components.colourtweener:StartTween({0.1, 0.1, 0.1, 1}, 0)
-                        inst.in_shadow = true
-                        InShadow(inst)
                     end
-                end
             )
 
             inst:ListenForEvent("onhitother", on_Sneak_pang)
@@ -3188,7 +3237,7 @@ function HideIn(inst)
             end
         elseif inst.sneak_pang then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_UNHIDE)
-            inst.components.colourtweener:StartTween({1, 1, 1, 1}, 0)
+            inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
             local fx = SpawnPrefab("statue_transition_2")
             fx.entity:SetParent(inst.entity)
             fx.Transform:SetScale(1.2, 1.2, 1.2)
@@ -3224,7 +3273,7 @@ local function visual_cos(inst)
     ----------------------------------------------
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -3276,7 +3325,7 @@ local function visual_hold(inst)
     ----------------------------------------------
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -3837,25 +3886,24 @@ inst.berserk_k_hold = false
                     inst.change_visual = false
                 end
             end
-        ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
         end
     end
 end
 AddModRPCHandler("musha", "visual_hold", visual_hold)
 
-
 ---命令
 local function yamche2(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
     if not inst.writing then
         --hunt --defense --avoid
         local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, {"yamche"})
+        local ents = TheSim:FindEntities(x, y, z, 25, { "yamche" })
         for k, v in pairs(ents) do
             if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
@@ -3922,7 +3970,7 @@ local function yamche2(inst)
                     v.defense = false
                     v.crazyness = false
                 end
-            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+                ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
             end
         end
     end
@@ -3932,13 +3980,13 @@ AddModRPCHandler("musha", "yamche2", yamche2)
 local function yamche3(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
     if not inst.writing then
         local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, {"yamcheb"})
+        local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
         for k, v in pairs(ents) do
             if not v.removinv then
                 if v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.level1 then
@@ -4011,12 +4059,12 @@ local function yamche3(inst)
                         v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
                     end
                 end
-            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+                ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
             end
         end
         --
         local x, y, z = inst.Transform:GetWorldPosition()
-        local critter = TheSim:FindEntities(x, y, z, 25, {"critter"})
+        local critter = TheSim:FindEntities(x, y, z, 25, { "critter" })
         for k, v in pairs(critter) do
             if v.components.follower.leader and inst.components.leader:IsFollower(v) and v.components.container ~= nil and v.critter_musha and inst.components.leader:CountFollowers("yamcheb") == 0 then
                 --v.pet_mood_check = true
@@ -4099,7 +4147,7 @@ AddModRPCHandler("musha", "yamche3", yamche3)
 local function ydebug(inst)
     inst.writing = false
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, {"_writeable"})
+    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
     for k, v in pairs(ents) do
         inst.writing = true
     end
@@ -4134,188 +4182,187 @@ end
 
 if healthinfoActive == 0 or healthinfoActive == 1 then
     AddClassPostConstruct(
-        "components/health_replica",
-        function(self)
-            self.SetCurrent = function(self, current)
-                if self.inst.components and self.inst.components.health and self.inst.components.healthinfo_copy and self.inst.components.hungerinfo and (self.inst:HasTag("yamche") or self.inst:HasTag("arongbaby")) then
-                    ---------
-                    local str = self.inst.components.healthinfo_copy.text
-                    if str ~= nil then
-                        local h = self.inst.components.health
-                        local mx = math.floor(h.maxhealth - h.minhealth)
-                        local cur = math.floor(h.currenthealth - h.minhealth)
-                        local h2 = self.inst.components.hunger
-                        local mx2 = math.floor(h2.max - h2.hungerrate)
-                        local cur2 = math.floor(h2.current - h2.hungerrate)
-                        local i, j = string.find(str, " [", nil, true)
-                        if i ~= nil and i > 1 then
-                            str = string.sub(str, 1, (i - 1))
-                        end
-                        str = "[" .. math.floor(cur * 100 / mx) .. "%/" .. math.floor(cur2 * 100 / mx2) .. "%]"
-                        if self.inst.components.healthinfo_copy and (self.inst:HasTag("yamche") or self.inst:HasTag("arongbaby")) then
-                            self.inst.components.healthinfo_copy:SetText(str)
-                        end
-                    end
-                end
-                if self.classified ~= nil then
-                    self.classified:SetValue("currenthealth", current)
-                end
-            end
-        end
-    )
-    --hover text
-    AddGlobalClassPostConstruct(
-        "widgets/hoverer",
-        "HoverText",
-        function(self)
-            self.OnUpdate = function(self)
-                local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
-                if using_mouse ~= self.shown then
-                    if using_mouse then
-                        self:Show()
-                    else
-                        self:Hide()
-                    end
-                end
-                if not self.shown then
-                    return
-                end
-                local str = nil
-                if self.isFE == false then
-                    str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
-                else
-                    str = self.owner:GetTooltip()
-                end
-                local secondarystr = nil
-                local lmb = nil
-                if not str and self.isFE == false then
-                    lmb = self.owner.components.playercontroller:GetLeftMouseAction()
-                    if lmb then
-                        str = lmb:GetActionString()
-                        if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
-                            local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
-                            if name then
-                                local adjective = lmb.target:GetAdjective()
-                                if adjective then
-                                    str = str .. " " .. adjective .. " " .. name
-                                else
-                                    str = str .. " " .. name
-                                end
-                                if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
-                                    str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
-                                end
-                                if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
-                                    GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
-                                end
-                            end
-                        end
-                        if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= "" then
-                            local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
-                            local i, j = string.find(str, " " .. name, nil, true)
+            "components/health_replica",
+            function(self)
+                self.SetCurrent = function(self, current)
+                    if self.inst.components and self.inst.components.health and self.inst.components.healthinfo_copy and self.inst.components.hungerinfo and (self.inst:HasTag("yamche") or self.inst:HasTag("arongbaby")) then
+                        ---------
+                        local str = self.inst.components.healthinfo_copy.text
+                        if str ~= nil then
+                            local h = self.inst.components.health
+                            local mx = math.floor(h.maxhealth - h.minhealth)
+                            local cur = math.floor(h.currenthealth - h.minhealth)
+                            local h2 = self.inst.components.hunger
+                            local mx2 = math.floor(h2.max - h2.hungerrate)
+                            local cur2 = math.floor(h2.current - h2.hungerrate)
+                            local i, j = string.find(str, " [", nil, true)
                             if i ~= nil and i > 1 then
                                 str = string.sub(str, 1, (i - 1))
                             end
-                            str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
-                        end
-                    end
-                    local rmb = self.owner.components.playercontroller:GetRightMouseAction()
-                    if rmb then
-                        secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
-                    end
-                end
-                if str then
-                    if self.strFrames == nil then
-                        self.strFrames = 1
-                    end
-                    if self.str ~= self.lastStr then
-                        --print("new string")
-                        self.lastStr = self.str
-                        self.strFrames = SHOW_DELAY
-                    else
-                        self.strFrames = self.strFrames - 1
-                        if self.strFrames <= 0 then
-                            if lmb and lmb.target and lmb.target:HasTag("player") then
-                                self.text:SetColour(lmb.target.playercolour)
-                            else
-                                self.text:SetColour(1, 1, 1, 1)
+                            str = "[" .. math.floor(cur * 100 / mx) .. "%/" .. math.floor(cur2 * 100 / mx2) .. "%]"
+                            if self.inst.components.healthinfo_copy and (self.inst:HasTag("yamche") or self.inst:HasTag("arongbaby")) then
+                                self.inst.components.healthinfo_copy:SetText(str)
                             end
-                            self.text:SetString(str)
-                            self.text:Show()
                         end
                     end
-                else
-                    self.text:Hide()
-                end
-                if secondarystr then
-                    YOFFSETUP = -80
-                    YOFFSETDOWN = -50
-                    self.secondarytext:SetString(secondarystr)
-                    self.secondarytext:Show()
-                else
-                    self.secondarytext:Hide()
-                end
-                local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
-                self.str = str
-                self.secondarystr = secondarystr
-                if changed then
-                    local pos = TheInput:GetScreenPosition()
-                    self:UpdatePosition(pos.x, pos.y)
+                    if self.classified ~= nil then
+                        self.classified:SetValue("currenthealth", current)
+                    end
                 end
             end
-        end
+    )
+    --hover text
+    AddGlobalClassPostConstruct(
+            "widgets/hoverer",
+            "HoverText",
+            function(self)
+                self.OnUpdate = function(self)
+                    local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
+                    if using_mouse ~= self.shown then
+                        if using_mouse then
+                            self:Show()
+                        else
+                            self:Hide()
+                        end
+                    end
+                    if not self.shown then
+                        return
+                    end
+                    local str = nil
+                    if self.isFE == false then
+                        str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
+                    else
+                        str = self.owner:GetTooltip()
+                    end
+                    local secondarystr = nil
+                    local lmb = nil
+                    if not str and self.isFE == false then
+                        lmb = self.owner.components.playercontroller:GetLeftMouseAction()
+                        if lmb then
+                            str = lmb:GetActionString()
+                            if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
+                                local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
+                                if name then
+                                    local adjective = lmb.target:GetAdjective()
+                                    if adjective then
+                                        str = str .. " " .. adjective .. " " .. name
+                                    else
+                                        str = str .. " " .. name
+                                    end
+                                    if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
+                                        str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
+                                    end
+                                    if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
+                                        GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
+                                    end
+                                end
+                            end
+                            if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= "" then
+                                local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
+                                local i, j = string.find(str, " " .. name, nil, true)
+                                if i ~= nil and i > 1 then
+                                    str = string.sub(str, 1, (i - 1))
+                                end
+                                str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
+                            end
+                        end
+                        local rmb = self.owner.components.playercontroller:GetRightMouseAction()
+                        if rmb then
+                            secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
+                        end
+                    end
+                    if str then
+                        if self.strFrames == nil then
+                            self.strFrames = 1
+                        end
+                        if self.str ~= self.lastStr then
+                            --print("new string")
+                            self.lastStr = self.str
+                            self.strFrames = SHOW_DELAY
+                        else
+                            self.strFrames = self.strFrames - 1
+                            if self.strFrames <= 0 then
+                                if lmb and lmb.target and lmb.target:HasTag("player") then
+                                    self.text:SetColour(lmb.target.playercolour)
+                                else
+                                    self.text:SetColour(1, 1, 1, 1)
+                                end
+                                self.text:SetString(str)
+                                self.text:Show()
+                            end
+                        end
+                    else
+                        self.text:Hide()
+                    end
+                    if secondarystr then
+                        YOFFSETUP = -80
+                        YOFFSETDOWN = -50
+                        self.secondarytext:SetString(secondarystr)
+                        self.secondarytext:Show()
+                    else
+                        self.secondarytext:Hide()
+                    end
+                    local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
+                    self.str = str
+                    self.secondarystr = secondarystr
+                    if changed then
+                        local pos = TheInput:GetScreenPosition()
+                        self:UpdatePosition(pos.x, pos.y)
+                    end
+                end
+            end
     )
 end
 
 --------------------------------
 AddPrefabPostInitAny(
-    function(inst)
-        if inst.components.healthinfo_copy == nil and inst:HasTag("yamache") then
-            if not inst.components.healthinfo_copy then
-                inst:AddComponent("healthinfo_copy")
-            end
-            if not inst.components.healthinfo_copy then
-                inst:AddComponent("hungerinfo")
-            end
-            Updateyamche =
-                inst:DoPeriodicTask(
-                0.2,
-                function()
-                    if inst.components.health and inst.components.hunger then
-                        str = ""
-                        local h = inst.components.health
-                        local mx = math.floor(h.maxhealth - h.minhealth)
-                        local cur = math.floor(h.currenthealth - h.minhealth)
-                        local h2 = inst.components.hunger
-                        local mx2 = math.floor(h2.max - h2.hungerrate)
-                        local cur2 = math.floor(h2.current - h2.hungerrate)
-                        str = "[" .. math.floor(cur * 100 / mx) .. "%/" .. math.floor(cur2 * 100 / mx2) .. "%]"
-                        --str = "\nHealth: "..math.floor(cur*100/mx).."%\nHunger: "..math.floor(cur2*100/mx2).."%"
-                        inst.components.healthinfo_copy:SetText(str)
-                    end
+        function(inst)
+            if inst.components.healthinfo_copy == nil and inst:HasTag("yamache") then
+                if not inst.components.healthinfo_copy then
+                    inst:AddComponent("healthinfo_copy")
                 end
-            )
+                if not inst.components.healthinfo_copy then
+                    inst:AddComponent("hungerinfo")
+                end
+                Updateyamche = inst:DoPeriodicTask(
+                        0.2,
+                        function()
+                            if inst.components.health and inst.components.hunger then
+                                str = ""
+                                local h = inst.components.health
+                                local mx = math.floor(h.maxhealth - h.minhealth)
+                                local cur = math.floor(h.currenthealth - h.minhealth)
+                                local h2 = inst.components.hunger
+                                local mx2 = math.floor(h2.max - h2.hungerrate)
+                                local cur2 = math.floor(h2.current - h2.hungerrate)
+                                str = "[" .. math.floor(cur * 100 / mx) .. "%/" .. math.floor(cur2 * 100 / mx2) .. "%]"
+                                --str = "\nHealth: "..math.floor(cur*100/mx).."%\nHunger: "..math.floor(cur2*100/mx2).."%"
+                                inst.components.healthinfo_copy:SetText(str)
+                            end
+                        end
+                )
+            end
         end
-    end
 )
 
 AddPrefabPostInitAny(
-    function(inst)
-        if inst.components.healthinfo_copy == nil and inst:HasTag("arongbaby") then
-            if not inst.components.healthinfo_copy then
-                inst:AddComponent("healthinfo_copy")
-            end
-            if inst.components.health then
-                str = ""
-                local h = inst.components.health
-                local mx = math.floor(h.maxhealth - h.minhealth)
-                local cur = math.floor(h.currenthealth - h.minhealth)
+        function(inst)
+            if inst.components.healthinfo_copy == nil and inst:HasTag("arongbaby") then
+                if not inst.components.healthinfo_copy then
+                    inst:AddComponent("healthinfo_copy")
+                end
+                if inst.components.health then
+                    str = ""
+                    local h = inst.components.health
+                    local mx = math.floor(h.maxhealth - h.minhealth)
+                    local cur = math.floor(h.currenthealth - h.minhealth)
 
-                str = "[" .. math.floor(cur * 100 / mx) .. "%]"
-                --str = "\nHealth: "..math.floor(cur*100/mx).."%\nHunger: "..math.floor(cur2*100/mx2).."%"
-                inst.components.healthinfo_copy:SetText(str)
+                    str = "[" .. math.floor(cur * 100 / mx) .. "%]"
+                    --str = "\nHealth: "..math.floor(cur*100/mx).."%\nHunger: "..math.floor(cur2*100/mx2).."%"
+                    inst.components.healthinfo_copy:SetText(str)
+                end
             end
         end
-    end
 )
 
 
@@ -4336,9 +4383,13 @@ end)
 --  Tourguide overrides inst.OnSsve, inst.OnLoad,
 --  Since the component needs delayed adding.
 local function mushaPostInit(inst)
-    if not GLOBAL.TheWorld.ismastersim then return end   
+    if not GLOBAL.TheWorld.ismastersim then
+        return
+    end
 
-    if not inst.components.tourguide then inst:AddComponent("tourguide") end
+    if not inst.components.tourguide then
+        inst:AddComponent("tourguide")
+    end
     local yamche_table = {
         "musha_small",
         "musha_teen",
@@ -4393,7 +4444,7 @@ local function mushaPostInit(inst)
         "musha_rpice",
         "musha_small_super",
     }
-    for _,yamche in pairs(yamche_table) do
+    for _, yamche in pairs(yamche_table) do
         inst.components.tourguide:AddPrefabToList(yamche)
     end
 end
@@ -4431,11 +4482,10 @@ AddPrefabPostInit("phoenixspear", MushaWeapon_1_PostInit)
 local function yamche_target_PostInit(inst)
     inst:AddTag("yamche_target")
 end
-AddPrefabPostInit("stalker_minion1",     yamche_target_PostInit)
-AddPrefabPostInit("stalker_minion2",     yamche_target_PostInit)
-AddPrefabPostInit("bird_mutant",         yamche_target_PostInit)
+AddPrefabPostInit("stalker_minion1", yamche_target_PostInit)
+AddPrefabPostInit("stalker_minion2", yamche_target_PostInit)
+AddPrefabPostInit("bird_mutant", yamche_target_PostInit)
 AddPrefabPostInit("bird_mutant_spitter", yamche_target_PostInit)
-
 
 AddComponentPostInit("combat", function(self)
     local old_StopTrackingTarget = self.StopTrackingTarget
@@ -4449,14 +4499,14 @@ AddComponentPostInit("combat", function(self)
     end
 
     -- when stone tabel in the ruins broke by attack, game crashed.
-	local old_DropTarget = self.DropTarget
-	function self:DropTarget(hasnexttarget)
-		if self.inst.replica.combat then
-			old_DropTarget(self, hasnexttarget) -- call original function
-		else
-            print("-------- combat:DropTarget(), "..(self.inst.prefab).." doesn't have replica.combat")
-		end
-	end
+    local old_DropTarget = self.DropTarget
+    function self:DropTarget(hasnexttarget)
+        if self.inst.replica.combat then
+            old_DropTarget(self, hasnexttarget) -- call original function
+        else
+            print("-------- combat:DropTarget(), " .. (self.inst.prefab) .. " doesn't have replica.combat")
+        end
+    end
 end)
 
 

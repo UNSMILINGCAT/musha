@@ -28,8 +28,10 @@ function TourGuide:Setup()
     local old_OnSave = inst.OnSave
     inst.OnSave = function(inst, data)
         if old_OnSave then
+            --print("-----old_OnSave")
             old_OnSave(inst, data)
         end
+        --print("-----OnSave")
         inst.components.tourguide:inst_OnSave(inst, data)
     end
 
@@ -37,14 +39,24 @@ function TourGuide:Setup()
     local old_OnLoad = inst.OnLoad
     inst.OnLoad = function(inst, data)
         if old_OnLoad then
+            --print("-----old_OnLoad")
             old_OnLoad(inst, data)
         end
+        --print("-----OnLoad")
         inst.components.tourguide:inst_OnLoad(inst, data)
     end
-
+    local old_OnDespawn = inst.OnDespawn
+    inst.OnDespawn = function(inst)
+        if old_OnDespawn then
+            --print("-----old_OnDespawn")
+            old_OnDespawn(inst)
+        end
+        --print("-----OnDespawn")
+        inst.components.tourguide:DespawnAllTourist()
+    end
     local old_RemoveAllFollowers = inst.components.leader.RemoveAllFollowers
     function inst.components.leader:RemoveAllFollowers()
-        --        print("---- RemoveAllFollowers()")
+        --print("---- RemoveAllFollowers()")
         self.inst.components.tourguide:BackupTourists(self.followers)
         old_RemoveAllFollowers(self)
     end
@@ -108,7 +120,7 @@ function TourGuide:inst_OnLoad(inst, data)
 end
 
 function TourGuide:DespawnAllTourist()
-    --    print("---- TourGuide:DespawnAllTourist()")
+    --print("---- TourGuide:DespawnAllTourist()")
     for tourist, _ in pairs(self.tourists) do
         tourist:Remove()
     end

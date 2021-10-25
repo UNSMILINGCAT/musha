@@ -4443,6 +4443,7 @@ local function mushaPostInit(inst)
         "musha_rp7",
         "musha_rpice",
         "musha_small_super",
+        "arong"
     }
     for _, yamche in pairs(yamche_table) do
         inst.components.tourguide:AddPrefabToList(yamche)

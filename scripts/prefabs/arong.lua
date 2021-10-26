@@ -1,3 +1,4 @@
+local fns = {} -- copied from Beefalo.lua
 local assets = {
     Asset("ANIM", "anim/beefalo_basic.zip"),
     Asset("ANIM", "anim/arong_build.zip"),
@@ -143,6 +144,10 @@ local function ApplyBuildOverrides(inst, animstate)
         -- this presumes that all the face builds have the same symbols
         animstate:ClearOverrideBuild("arong_personality_docile")
     end
+    if inst.components.skinner_beefalo then
+        local clothing_names = inst.components.skinner_beefalo:GetClothing()
+        SetBeefaloSkinsOnAnim(animstate, clothing_names, inst.GUID)
+    end
 end
 
 
@@ -196,6 +201,56 @@ local function OnClose(inst)
         end
     end
 end
+local function dobeefalounhitch(inst)
+    if inst.components.hitchable and not inst.components.hitchable.canbehitched then
+        inst.components.hitchable:Unhitch()
+    end
+end
+local function OnHitchTo(inst, data)
+    inst.hitchingspot = data.target
+    inst:ListenForEvent("death", dobeefalounhitch)
+    inst:ListenForEvent("gotosleep", dobeefalounhitch)
+    inst:ListenForEvent("onignite", dobeefalounhitch)
+    inst:ListenForEvent("onremove", dobeefalounhitch)
+end
+
+local function OnUnhitch(inst, data)
+    print("-----musha_OnUnhitch")
+    inst:RemoveEventCallback("death", dobeefalounhitch)
+    inst:RemoveEventCallback("gotosleep", dobeefalounhitch)
+    inst:RemoveEventCallback("onignite", dobeefalounhitch)
+    inst:RemoveEventCallback("onremove", dobeefalounhitch)
+end
+
+fns.GetBeefBellOwner = function(inst)
+    local leader = inst.components.follower:GetLeader()
+    return (leader ~= nil
+            and leader.components.inventoryitem ~= nil
+            and leader.components.inventoryitem:GetGrandOwner())
+            or nil
+end
+
+fns.SetBeefBellOwner = function(inst, bell, bell_user)
+    if inst.components.follower:GetLeader() == nil
+            and bell ~= nil and bell.components.leader ~= nil then
+        bell.components.leader:AddFollower(inst)
+        inst.components.rideable:SetShouldSave(false)
+
+        inst:ListenForEvent("onremove", inst._BellRemoveCallback, bell)
+
+        inst.persists = false
+        inst:UpdateDomestication()
+        inst.components.knownlocations:ForgetLocation("herd")
+
+        --if bell_user ~= nil then
+        --    inst.components.writeable:BeginWriting(bell_user)
+        --end
+
+        return true
+    else
+        return false, "ALREADY_USED"
+    end
+end
 
 local function OnEnterMood(inst)
     --inst:AddTag("scarytoprey")
@@ -216,7 +271,7 @@ end
 local function Retarget(inst)
     local dist = 6
     local leader = inst.components.follower.leader
-    if inst.components.follower and inst.components.follower.leader and leader.components.health:GetPercent() < .4 and inst.components.health:GetPercent() > 0.2 then
+    if inst.components.follower and inst.components.follower.leader and leader.components.health and leader.components.health:GetPercent() < .4 and inst.components.health:GetPercent() > 0.2 then
         return FindEntity(inst, dist, function(guy)
             return inst.components.combat:CanTarget(guy)
         end,
@@ -887,9 +942,9 @@ local function on_follow(inst, data)
 
     if inst.components.follower and inst.components.follower.leader then
         local leader = inst.components.follower.leader
-        if leader.components.health:GetPercent() < .4 and inst.components.health:GetPercent() > 0.2 and inst.avoid_arong then
+        if leader.components.health and leader.components.health:GetPercent() < .4 and inst.components.health:GetPercent() > 0.2 and inst.avoid_arong then
             inst.avoid_arong = false
-        elseif (leader.components.health:GetPercent() >= .4 or inst.components.health:GetPercent() <= 0.2) and not inst.avoid_arong then
+        elseif (leader.components.health and leader.components.health:GetPercent() >= .4 or inst.components.health:GetPercent() <= 0.2) and not inst.avoid_arong then
             inst.avoid_arong = true
         end
     end
@@ -1061,7 +1116,6 @@ local function GetDebugString(inst)
     return "tendency: " .. inst.tendency
 end
 
-local fns = {} -- copied from Beefalo.lua
 function fns.GetMoodComponent(inst)
     local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
     if herd then
@@ -1071,6 +1125,28 @@ end
 function fns.GetIsInMood(inst)
     local mood = fns.GetMoodComponent(inst)
     return mood and mood:IsInMood() or false
+end
+
+local function onclothingchanged(inst, data)
+    --if data and data.type then
+    --    inst.skins[data.type]:set(data.name)
+    --end
+end
+
+local function getbasebuild(inst)
+    return (inst:HasTag("baby") and "arong_baby_build")
+            or (not inst:HasTag("has_beard") and "beefalo_shaved_build")
+            or (inst:HasTag("domesticated") and "beefalo_domesticated")
+            or "arong_build"
+end
+
+local function GetBaseSkin(inst)
+    return inst.tendency and tendencies[inst.tendency].build or getbasebuild(inst)
+end
+
+function setPrefab(inst, prefab)
+    print("-----setPrefab")
+    inst.prefab = prefab
 end
 
 local function arong()
@@ -1124,6 +1200,15 @@ local function arong()
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 30
     inst.components.talker.colour = Vector3(0.6, 0.9, 0.8, 1)
+
+    inst.skins = {}
+    inst.skins.base_skin = net_string(inst.GUID, "beefalo._base_skin")
+    inst.skins.beef_body = net_string(inst.GUID, "beefalo._beef_body")
+    inst.skins.beef_head = net_string(inst.GUID, "beefalo._beef_head")
+    inst.skins.beef_horn = net_string(inst.GUID, "beefalo._beef_horn")
+    inst.skins.beef_feet = net_string(inst.GUID, "beefalo._beef_feet")
+    inst.skins.beef_tail = net_string(inst.GUID, "beefalo._beef_tail")
+    inst.GetBaseSkin = GetBaseSkin
 
     inst.entity:SetPristine()
 
@@ -1236,7 +1321,7 @@ local function arong()
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
     inst.components.locomotor.walkspeed = 0.5
     --TUNING.BEEFALO_WALK_SPEED
-    --inst.components.locomotor.runspeed = TUNING.BEEFALO_RUN_SPEED.DEFAULT 
+    --inst.components.locomotor.runspeed = TUNING.BEEFALO_RUN_SPEED.DEFAULT
 
     inst:AddComponent("sleeper")
     inst.components.sleeper:SetResistance(20)
@@ -1299,11 +1384,19 @@ local function arong()
     end
     inst:ListenForEvent("attacked", inst.gasfn, inst)
 
+    inst:ListenForEvent("hitchto", OnHitchTo)
+    inst:ListenForEvent("unhitch", OnUnhitch)
+    inst:AddComponent("skinner_beefalo")
+    inst:ListenForEvent("onclothingchanged", onclothingchanged)
+    inst:AddComponent("hitchable")
     MakeHauntablePanic(inst)
     AddHauntableCustomReaction(inst, CustomOnHaunt, true, false, true)
 
     inst.SetTendency = SetTendency
     inst:SetTendency()
+
+    inst.SetBeefBellOwner = fns.SetBeefBellOwner
+    inst.GetBeefBellOwner = fns.GetBeefBellOwner
 
     inst.ShouldBeg = ShouldBeg
 

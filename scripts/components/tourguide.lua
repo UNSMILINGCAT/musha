@@ -2,6 +2,7 @@ local TourGuide = Class(function(self, inst)
     self.inst = inst
     self.touristList = {}
     self.tourists = {}
+    self.records = {}
     self:Setup()
 end)
 
@@ -70,6 +71,8 @@ function TourGuide:BackupTourists(followers)
             for prefab, _ in pairs(self.touristList) do
                 if follower.prefab == prefab then
                     self.tourists[follower] = true
+                    local record = follower:GetSaveRecord() or nil
+                    table.insert(self.records, record)
                     break
                 end
             end
@@ -83,11 +86,11 @@ end
 
 function TourGuide:SaveTourist(tourist, data)
     --    print("---- TourGuide:SaveTourist()")
-    if data then
-        data.tourists = data.tourists or {}
-        local record = tourist:GetSaveRecord() or nil
-        table.insert(data.tourists, record)
-    end
+    --if data then
+    --    data.tourists = data.tourists or {}
+    --    local record = tourist:GetSaveRecord() or nil
+    --    table.insert(data.tourists, record)
+    --end
 end
 
 function TourGuide:LoadTourist(record)
@@ -102,9 +105,12 @@ end
 
 function TourGuide:inst_OnSave(inst, data)
     --    print("---- TourGuide:inst_OnSave()")
-    for tourist, _ in pairs(self.tourists) do
-        self:SaveTourist(tourist, data)
-        --        tourist:Remove() debug
+    --for tourist, _ in pairs(self.tourists) do
+    --    self:SaveTourist(tourist, data)
+    --    --        tourist:Remove() debug
+    --end
+    if data then
+        data.tourists = self.records
     end
 end
 

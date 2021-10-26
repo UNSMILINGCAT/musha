@@ -66,7 +66,12 @@ local function GetLoiterTarget(inst)
 end
 
 local function GetGreetTarget(inst)
-    return FindClosestPlayerToInst(inst, GREET_SEARCH_RADIUS, true)
+    if inst._beef_bell ~= nil
+            and inst:GetDistanceSqToInst(inst._beef_bell) < GREET_SEARCH_RSQ then
+        return inst._beef_bell
+    else
+        return FindClosestPlayerToInst(inst, GREET_SEARCH_RADIUS, true)
+    end
 end
 
 local function GetGreetTargetPosition(inst)
@@ -117,6 +122,51 @@ local function TryBeginGreetingState(inst)
         return true
     end
     return false
+end
+
+local function ShouldWaitForHeavyLifter(inst, target)
+    if target ~= nil and target.components.inventoryitem ~= nil then
+        local owner = target.components.inventoryitem:GetGrandOwner()
+        if owner ~= nil then
+            target = owner
+        end
+    end
+
+    if target ~= nil
+            and (
+            target.components.inventory ~= nil and
+                    target.components.inventory:IsHeavyLifting()
+    )
+            and inst.components.rideable.canride then
+        --Check if target is heavy lifting towards me
+        --(dot product between target's facing and target to me > 0)
+        local x, y, z = target.Transform:GetWorldPosition()
+        local x1, y1, z1 = inst.Transform:GetWorldPosition()
+        local dx = x1 - x
+        local dz = z1 - z
+        if dx * dx + dz * dz < MAX_FOLLOW_DIST * MAX_FOLLOW_DIST then
+            local theta = -target.Transform:GetRotation() * DEGREES
+            --local dx1 = math.cos(theta)
+            --local dz1 = math.sin(theta)
+            return dx * math.cos(theta) + dz * math.sin(theta) > 0
+        end
+    end
+    return false
+end
+
+local function GetWaitForHeavyLifter(inst)
+    local target = GetGreetTarget(inst)
+    return ShouldWaitForHeavyLifter(inst, target) and target or nil
+end
+
+local function gottohitchspot(inst)
+    print("-----musha_gottohitchspot")
+    if inst.hitchingspot then
+        if inst:HasTag("hitched") then
+            inst.components.hitchable:Unhitch()
+        end
+        return BufferedAction(inst, inst.hitchingspot, ACTIONS.HITCH)
+    end
 end
 
 local function InState(inst, state)
@@ -267,6 +317,31 @@ function ArongBrain:OnStart()
                 --FaceEntity(self.inst, GetLeader, GetLeader),
                 FaceEntity(self.inst, Leader_close, Leader_close),
                 BrainCommon.AnchorToSaltlick(self.inst),
+                WhileNode(function()
+                    return self.inst:HasTag("hitched") and not self.inst.hitchingspot
+                end, "hitched",
+                        StandStill(self.inst)),
+
+                IfNode(function()
+                    return self.inst.hitchingspot
+                end, "get hitched",
+                        DoAction(self.inst, gottohitchspot, "hitchup", true)),
+
+                Follow(self.inst, function()
+                    local bell_owner = self.inst:GetBeefBellOwner() or self.inst.components.follower:GetLeader()
+                    return (bell_owner ~= nil and bell_owner:IsOnValidGround() and bell_owner)
+                            or nil
+                end, MIN_BUDDY_DIST, TARGET_BUDDY_DIST, MAX_BUDDY_DIST, true),
+                Follow(self.inst, function()
+                    local follower = self.inst.components.follower
+                    return (follower ~= nil
+                            and follower.leader ~= nil
+                            and not follower.leader:HasTag("bell")
+                            and follower.leader:IsOnValidGround()
+                            and follower.leader)
+                            or nil
+                end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
+                FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn),
 
                 -- hanging around herd
                 ConditionNode(function()
@@ -277,7 +352,7 @@ function ArongBrain:OnStart()
                 WhileNode(function()
                     return InState(self.inst, GREETING)
                 end, "Greeting", PriorityNode {
-                    --Follow(self.inst, GetGreetTarget, MIN_GREET_DIST, TARGET_GREET_DIST, MAX_GREET_DIST, true),
+                    Follow(self.inst, GetGreetTarget, MIN_GREET_DIST, TARGET_GREET_DIST, MAX_GREET_DIST, true),
                     ActionNode(function()
                         TryBeginLoiterState(self.inst)
                     end, "Finish greeting")
@@ -296,7 +371,8 @@ function ArongBrain:OnStart()
                         FailIfSuccessDecorator(ActionNode(function()
                             TryBeginLoiterState(self.inst)
                         end, "Reset Loiter Time")),
-                        --Follow(self.inst, GetGreetTarget, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
+                        FaceEntity(self.inst, GetWaitForHeavyLifter, ShouldWaitForHeavyLifter),
+                        Follow(self.inst, GetGreetTarget, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
                         Wander(self.inst, function()
                             return GetGreetTargetPosition(self.inst)
                         end, TARGET_LOITER_DIST)

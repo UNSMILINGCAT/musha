@@ -26,12 +26,13 @@ local MIN_FOLLOW_DIST = 0
 local TARGET_FOLLOW_DIST = 6
 local MAX_FOLLOW_DIST = 8
 
-local GREET_SEARCH_RADIUS = 4
-local GREET_DURATION = 2
-
 local MIN_BUDDY_DIST = 0
 local TARGET_BUDDY_DIST = 4
 local MAX_BUDDY_DIST = 18
+
+local GREET_SEARCH_RADIUS = 15
+local GREET_SEARCH_RSQ = GREET_SEARCH_RADIUS * GREET_SEARCH_RADIUS
+local GREET_DURATION = 3
 
 local MIN_GREET_DIST = 1
 local TARGET_GREET_DIST = 3
@@ -45,7 +46,8 @@ local LOITER_ANCHOR_RESET_DIST = 20
 local LOITER_ANCHOR_HERD_DIST = 40
 
 local function GetFaceTargetFn(inst)
-    if not (inst.components.domesticatable and inst.components.domesticatable:IsDomesticated()) then
+    if not (inst.components.domesticatable ~= nil and inst.components.domesticatable:IsDomesticated()) and
+            not BrainCommon.ShouldSeekSalt(inst) then
         local target = FindClosestPlayerToInst(inst, START_FACE_DIST, true)
         return target ~= nil and not target:HasTag("notarget") and target or nil
     end
@@ -59,6 +61,7 @@ local function KeepFaceTargetFn(inst, target)
             and not (target:HasTag("notarget") or
             target:HasTag("playerghost"))
             and inst:IsNear(target, KEEP_FACE_DIST)
+            and not BrainCommon.ShouldSeekSalt(inst)
 end
 
 local function GetWanderDistFn(inst)
@@ -74,7 +77,7 @@ local function GetGreetTarget(inst)
             and inst:GetDistanceSqToInst(inst._beef_bell) < GREET_SEARCH_RSQ then
         return inst._beef_bell
     else
-        return FindClosestPlayerToInst(inst, GREET_SEARCH_RADIUS, true)
+        return FindClosestPlayerToInstOnLand(inst, GREET_SEARCH_RADIUS, true)
     end
 end
 
@@ -98,9 +101,7 @@ local function GetLoiterAnchor(inst)
 end
 
 local function TryBeginLoiterState(inst)
-    local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
-    if (herd and herd.components.mood and herd.components.mood:IsInMood())
-            or (inst.components.mood and inst.components.mood:IsInMood()) then
+    if inst:GetIsInMood() then
         return false
     end
 
@@ -112,9 +113,7 @@ local function TryBeginLoiterState(inst)
 end
 
 local function TryBeginGreetingState(inst)
-    local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
-    if (herd and herd.components.mood and herd.components.mood:IsInMood())
-            or (inst.components.mood and inst.components.mood:IsInMood()) then
+    if inst:GetIsInMood() then
         return false
     end
 
@@ -164,7 +163,7 @@ local function GetWaitForHeavyLifter(inst)
 end
 
 local function gottohitchspot(inst)
-    print("-----musha_gottohitchspot")
+
     if inst.hitchingspot then
         if inst:HasTag("hitched") then
             inst.components.hitchable:Unhitch()
@@ -312,15 +311,27 @@ function ArongBrain:OnStart()
                         RunAway(self.inst, function()
                             return self.inst.components.combat.target
                         end, 3, 10)),
-                --ChaseAndAttack(self.inst, 10,14),
                 ChaseAndAttack(self.inst, 3, 4),
-                -- Follow(self.inst, function() return self.inst.components.follower ~= nil and self.inst.components.follower.leader or nil end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
-                Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
-                Follow(self.inst, crazyness, 6, 9, 15),
-                --FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn),
-                --FaceEntity(self.inst, GetLeader, GetLeader),
+                --Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
+                --Follow(self.inst, crazyness, 6, 9, 15),
                 FaceEntity(self.inst, Leader_close, Leader_close),
                 BrainCommon.AnchorToSaltlick(self.inst),
+                WhileNode(function()
+                    return self.inst.components.health.takingfiredamage
+                end, "OnFire",
+                        Panic(self.inst)),
+                IfNode(function()
+                    return self.inst.components.combat.target ~= nil
+                end, "hastarget",
+                        AttackWall(self.inst)),
+                ChaseAndAttack(self.inst, MAX_CHASE_TIME),
+
+                WhileNode(function()
+                    return self.inst.components.writeable ~= nil
+                            and self.inst.components.writeable:IsBeingWritten()
+                end, "Name Being Written",
+                        StandStill(self.inst)),
+
                 WhileNode(function()
                     return self.inst:HasTag("hitched") and not self.inst.hitchingspot
                 end, "hitched",

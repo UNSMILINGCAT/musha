@@ -1,6 +1,7 @@
 PrefabFiles = {
     --不要直接抄代码说明！！要么你就直接把出处作者都标明了！！
 
+    "arong_bell",
     --musha
     "musha_reskin_tool",
     "musha", --musha原型
@@ -603,7 +604,8 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/arongbaby.tex"),
     Asset("ATLAS", "images/inventoryimages/arongbaby.xml"),
     Asset("IMAGE", "images/inventoryimages/musha_moon_tree.tex"),
-    Asset("ATLAS", "images/inventoryimages/musha_moon_tree.xml")
+    Asset("ATLAS", "images/inventoryimages/musha_moon_tree.xml"),
+    Asset("ATLAS", "images/arong_bell.xml"),
 }
 
 AddMinimapAtlas("images/inventoryimages/hat_mwildcat.xml")

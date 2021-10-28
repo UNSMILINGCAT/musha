@@ -406,6 +406,7 @@ local function OnRefuseItem(inst, item)
 end
 
 local function OnDomesticated(inst, data)
+    print("-----OnDomesticated")
     inst.components.rideable:Buck()
     inst.domesticationPending = true
 end
@@ -415,7 +416,7 @@ local function DoDomestication(inst)
     --inst.components.mood:Enable(true)
     --inst.components.mood:ValidateMood()
 
-    inst:SetTendency()
+    inst:SetTendency("domestication")
 end
 
 local function OnFeral(inst, data)
@@ -432,6 +433,7 @@ local function DoFeral(inst)
 end
 
 local function UpdateDomestication(inst)
+    print("-----UpdateDomestication")
     if inst.components.domesticatable:IsDomesticated() then
         DoDomestication(inst)
     else
@@ -470,7 +472,7 @@ local function SetTendency(inst, changedomestication)
     if tendencychanged or changedomestication ~= nil then
         if inst.components.domesticatable:IsDomesticated() then
             inst.components.domesticatable:SetMinObedience(TUNING.BEEFALO_MIN_DOMESTICATED_OBEDIENCE[inst.tendency])
-
+            print("-----SetDefaultDamage")
             inst.components.combat:SetDefaultDamage(TUNING.BEEFALO_DAMAGE[inst.tendency])
             inst.components.locomotor.runspeed = TUNING.BEEFALO_RUN_SPEED[inst.tendency]
         else
@@ -503,9 +505,6 @@ local function CalculateBuckDelay(inst)
             or 0
 
     local moodmult = 1
-    --[[(   (inst.components.herdmember ~= nil and inst.components.herdmember.herd ~= nil and inst.components.herdmember.herd.components.mood ~= nil and inst.components.herdmember.herd.components.mood:IsInMood()) or            (inst.components.mood ~= nil and inst.components.mood:IsInMood())   )
-    and TUNING.BEEFALO_BUCK_TIME_MOOD_MULT
-    or 1]]
 
     local domesticmult = inst.components.domesticatable:IsDomesticated()
             and 1
@@ -975,6 +974,7 @@ local function on_wakeup(inst, data)
 end
 
 local function OnDomesticationDelta(inst, data)
+    print("-----OnDomesticationDelta")
     inst:SetTendency()
 end
 

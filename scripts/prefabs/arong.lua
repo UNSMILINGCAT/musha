@@ -110,6 +110,7 @@ local function Activateicon(inst)
 end
 
 local function ClearBuildOverrides(inst, animstate)
+    --print("------ClearBuildOverrides")
     if animstate ~= inst.AnimState then
         animstate:ClearOverrideBuild("arong_build")
     end
@@ -240,7 +241,7 @@ fns.SetBeefBellOwner = function(inst, bell, bell_user)
 
         inst.persists = false
         inst:UpdateDomestication()
-        inst.components.knownlocations:ForgetLocation("herd")
+        --inst.components.knownlocations:ForgetLocation("herd")
 
         --if bell_user ~= nil then
         --    inst.components.writeable:BeginWriting(bell_user)
@@ -406,7 +407,7 @@ local function OnRefuseItem(inst, item)
 end
 
 local function OnDomesticated(inst, data)
-    print("-----OnDomesticated")
+    --print("-----OnDomesticated")
     inst.components.rideable:Buck()
     inst.domesticationPending = true
 end
@@ -433,7 +434,7 @@ local function DoFeral(inst)
 end
 
 local function UpdateDomestication(inst)
-    print("-----UpdateDomestication")
+    --print("-----UpdateDomestication")
     if inst.components.domesticatable:IsDomesticated() then
         DoDomestication(inst)
     else
@@ -472,7 +473,7 @@ local function SetTendency(inst, changedomestication)
     if tendencychanged or changedomestication ~= nil then
         if inst.components.domesticatable:IsDomesticated() then
             inst.components.domesticatable:SetMinObedience(TUNING.BEEFALO_MIN_DOMESTICATED_OBEDIENCE[inst.tendency])
-            print("-----SetDefaultDamage")
+            --print("-----SetDefaultDamage")
             inst.components.combat:SetDefaultDamage(TUNING.BEEFALO_DAMAGE[inst.tendency])
             inst.components.locomotor.runspeed = TUNING.BEEFALO_RUN_SPEED[inst.tendency]
         else
@@ -520,6 +521,7 @@ end
 
 local function OnBuckTime(inst)
     --V2C: reschedule because :Buck() is not guaranteed!
+    --print("-----OnBuckTime")
     inst._bucktask = inst:DoTaskInTime(1 + math.random(), OnBuckTime)
     inst.components.rideable:Buck()
 end
@@ -564,6 +566,7 @@ local function OnStarving(inst, dt)
 end
 
 local function OnHungerDelta(inst, data)
+    --print("-----OnHungerDelta  inst = " .. tostring(inst))
     if data.oldpercent > 0 and data.delta < 0 then
         -- basically, give domestication while we are digesting
         --  inst.components.domesticatable:DeltaDomestication(TUNING.BEEFALO_DOMESTICATION_WELLFED_DOMESTICATION * -data.delta)
@@ -974,7 +977,7 @@ local function on_wakeup(inst, data)
 end
 
 local function OnDomesticationDelta(inst, data)
-    print("-----OnDomesticationDelta")
+    --print("-----OnDomesticationDelta")
     inst:SetTendency()
 end
 
@@ -1100,7 +1103,10 @@ local function onpreload(inst, data)
 end
 
 local function OnSave(inst, data)
-
+    --print("-----musha_OnSave")
+    data.clothing = (inst.components.skinner_beefalo
+            and inst.components.skinner_beefalo.clothing)
+            or nil
     data.tendency = inst.tendency
     data.level = inst.level
 end
@@ -1109,6 +1115,9 @@ local function OnLoad(inst, data)
 
     if data and data.tendency then
         inst.tendency = data.tendency
+    end
+    if data.clothing then
+        inst.components.skinner_beefalo:reloadclothing(data.clothing)
     end
 end
 
@@ -1128,9 +1137,9 @@ function fns.GetIsInMood(inst)
 end
 
 local function onclothingchanged(inst, data)
-    --if data and data.type then
-    --    inst.skins[data.type]:set(data.name)
-    --end
+    if data and data.type then
+        inst.skins[data.type]:set(data.name)
+    end
 end
 
 local function getbasebuild(inst)
@@ -1142,11 +1151,6 @@ end
 
 local function GetBaseSkin(inst)
     return inst.tendency and tendencies[inst.tendency].build or getbasebuild(inst)
-end
-
-function setPrefab(inst, prefab)
-    print("-----setPrefab")
-    inst.prefab = prefab
 end
 
 local function arong()

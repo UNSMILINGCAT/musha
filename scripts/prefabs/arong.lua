@@ -223,6 +223,26 @@ local function OnUnhitch(inst, data)
     inst:RemoveEventCallback("onremove", dobeefalounhitch)
 end
 
+fns.ClearBellOwner = function(inst)
+    if inst._marked_for_despawn then
+        -- We're marked for despawning, so don't disconnect anything,
+        -- in case we get saved for real i.e. when despawning in caves.
+        return
+    end
+
+    --fns.RemoveName(inst)
+
+    local bell_leader = inst.components.follower:GetLeader()
+    inst:RemoveEventCallback("onremove", inst._BellRemoveCallback, bell_leader)
+
+    inst.components.follower:SetLeader(nil)
+    inst.components.rideable:SetShouldSave(true)
+
+    inst.persists = true
+
+    inst:UpdateDomestication()
+end
+
 fns.GetBeefBellOwner = function(inst)
     local leader = inst.components.follower:GetLeader()
     return (leader ~= nil
@@ -1390,6 +1410,7 @@ local function arong()
 
     inst:ListenForEvent("hitchto", OnHitchTo)
     inst:ListenForEvent("unhitch", OnUnhitch)
+    inst:ListenForEvent("stopfollowing", fns.ClearBellOwner)
     inst:AddComponent("skinner_beefalo")
     inst:ListenForEvent("onclothingchanged", onclothingchanged)
     inst:AddComponent("hitchable")
@@ -1404,6 +1425,9 @@ local function arong()
 
     inst.ShouldBeg = ShouldBeg
 
+    inst._BellRemoveCallback = function(bell)
+        fns.ClearBellOwner(inst)
+    end
     inst:SetBrain(brain)
 
     inst:SetStateGraph("SGBeefalo")

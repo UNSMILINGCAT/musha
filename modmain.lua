@@ -43,6 +43,7 @@ if Uapi == "enables" then
 end
 
 modimport "main/musha_skins.lua"
+modimport "main/arong_skins.lua"
 
 --add states
 modimport "scripts/musha_states"

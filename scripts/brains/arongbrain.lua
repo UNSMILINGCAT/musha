@@ -30,9 +30,9 @@ local MIN_BUDDY_DIST = 0
 local TARGET_BUDDY_DIST = 4
 local MAX_BUDDY_DIST = 18
 
-local GREET_SEARCH_RADIUS = 15
+local GREET_SEARCH_RADIUS = 4
 local GREET_SEARCH_RSQ = GREET_SEARCH_RADIUS * GREET_SEARCH_RADIUS
-local GREET_DURATION = 3
+local GREET_DURATION = 2
 
 local MIN_GREET_DIST = 1
 local TARGET_GREET_DIST = 3
@@ -46,8 +46,7 @@ local LOITER_ANCHOR_RESET_DIST = 20
 local LOITER_ANCHOR_HERD_DIST = 40
 
 local function GetFaceTargetFn(inst)
-    if not (inst.components.domesticatable ~= nil and inst.components.domesticatable:IsDomesticated()) and
-            not BrainCommon.ShouldSeekSalt(inst) then
+    if not (inst.components.domesticatable and inst.components.domesticatable:IsDomesticated()) then
         local target = FindClosestPlayerToInst(inst, START_FACE_DIST, true)
         return target ~= nil and not target:HasTag("notarget") and target or nil
     end
@@ -61,7 +60,6 @@ local function KeepFaceTargetFn(inst, target)
             and not (target:HasTag("notarget") or
             target:HasTag("playerghost"))
             and inst:IsNear(target, KEEP_FACE_DIST)
-            and not BrainCommon.ShouldSeekSalt(inst)
 end
 
 local function GetWanderDistFn(inst)
@@ -315,7 +313,6 @@ function ArongBrain:OnStart()
                 --Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
                 --Follow(self.inst, crazyness, 6, 9, 15),
                 FaceEntity(self.inst, Leader_close, Leader_close),
-                BrainCommon.AnchorToSaltlick(self.inst),
                 WhileNode(function()
                     return self.inst.components.health.takingfiredamage
                 end, "OnFire",

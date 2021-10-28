@@ -85,71 +85,10 @@ local function levelexp(inst, data)
     inst.components.health:SetPercent(health_percent)
 end
 
---level?
-local function Checklevel(inst, data)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 15, { "musha" })
-    for k, v in pairs(ents) do
-        if inst.yamcheinfo then
-            inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
-            inst.yamcheinfo = false
-        end
-    end
-end
 
-local function Activateicon(inst)
-    local minimap = TheWorld.minimap.MiniMap
-    inst.activatetask = nil
-    minimap:DrawForgottenFogOfWar(true)
-    if not inst.components.maprevealer then
-        inst:AddComponent("maprevealer")
-    end
-    inst.components.maprevealer.revealperiod = 0.5
-    inst.components.maprevealer:Start()
-
-end
-
-local function ClearBuildOverrides(inst, animstate)
-    --print("------ClearBuildOverrides")
-    if animstate ~= inst.AnimState then
-        animstate:ClearOverrideBuild("arong_build")
-    end
-    -- this presumes that all the face builds have the same symbols
-    animstate:ClearOverrideBuild("arong_personality_docile")
-end
 
 -- This takes an anim state so that it can apply to itself, or to its rider
-local function ApplyBuildOverrides(inst, animstate)
-    --  local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
-    local basebuild = (inst:HasTag("baby") and "arong_baby_build")
-            -- or (inst.components.beard.bits == 0 and "beefalo_shaved_build")
-            -- or (inst.components.domesticatable:IsDomesticated() and "beefalo_domesticated")
-            or (inst.components.domesticatable:IsDomesticated() and "arong_build")
-            or "arong_build"
-    if animstate ~= nil and animstate ~= inst.AnimState then
-        animstate:AddOverrideBuild(basebuild)
-    else
-        animstate:SetBuild(basebuild)
-    end
 
-    --[[if (herd and herd.components.mood and herd.components.mood:IsInMood()) or 
-		(inst.components.mood and inst.components.mood:IsInMood()) then
-        animstate:Show("HEAT")
-    else
-        animstate:Hide("HEAT")
-    end]]
-
-    if tendencies[inst.tendency].build ~= nil then
-        animstate:AddOverrideBuild(tendencies[inst.tendency].build)
-    elseif animstate == inst.AnimState then
-        -- this presumes that all the face builds have the same symbols
-        animstate:ClearOverrideBuild("arong_personality_docile")
-    end
-    if inst.components.skinner_beefalo then
-        local clothing_names = inst.components.skinner_beefalo:GetClothing()
-        SetBeefaloSkinsOnAnim(animstate, clothing_names, inst.GUID)
-    end
-end
 
 
 ----------
@@ -202,26 +141,6 @@ local function OnClose(inst)
         end
     end
 end
-local function dobeefalounhitch(inst)
-    if inst.components.hitchable and not inst.components.hitchable.canbehitched then
-        inst.components.hitchable:Unhitch()
-    end
-end
-local function OnHitchTo(inst, data)
-    inst.hitchingspot = data.target
-    inst:ListenForEvent("death", dobeefalounhitch)
-    inst:ListenForEvent("gotosleep", dobeefalounhitch)
-    inst:ListenForEvent("onignite", dobeefalounhitch)
-    inst:ListenForEvent("onremove", dobeefalounhitch)
-end
-
-local function OnUnhitch(inst, data)
-    print("-----musha_OnUnhitch")
-    inst:RemoveEventCallback("death", dobeefalounhitch)
-    inst:RemoveEventCallback("gotosleep", dobeefalounhitch)
-    inst:RemoveEventCallback("onignite", dobeefalounhitch)
-    inst:RemoveEventCallback("onremove", dobeefalounhitch)
-end
 
 fns.ClearBellOwner = function(inst)
     if inst._marked_for_despawn then
@@ -241,6 +160,15 @@ fns.ClearBellOwner = function(inst)
     inst.persists = true
 
     inst:UpdateDomestication()
+end
+
+local function ClearBuildOverrides(inst, animstate)
+    --print("------ClearBuildOverrides")
+    if animstate ~= inst.AnimState then
+        animstate:ClearOverrideBuild("arong_build")
+    end
+    -- this presumes that all the face builds have the same symbols
+    animstate:ClearOverrideBuild("arong_personality_docile")
 end
 
 fns.GetBeefBellOwner = function(inst)
@@ -286,6 +214,38 @@ local function OnLeaveMood(inst)
     inst:ApplyBuildOverrides(inst.AnimState)
     if inst.components.rideable ~= nil and inst.components.rideable:GetRider() ~= nil then
         inst:ApplyBuildOverrides(inst.components.rideable:GetRider().AnimState)
+    end
+end
+
+local function ApplyBuildOverrides(inst, animstate)
+    --  local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
+    local basebuild = (inst:HasTag("baby") and "arong_baby_build")
+            -- or (inst.components.beard.bits == 0 and "beefalo_shaved_build")
+            -- or (inst.components.domesticatable:IsDomesticated() and "beefalo_domesticated")
+            or (inst.components.domesticatable:IsDomesticated() and "arong_build")
+            or "arong_build"
+    if animstate ~= nil and animstate ~= inst.AnimState then
+        animstate:AddOverrideBuild(basebuild)
+    else
+        animstate:SetBuild(basebuild)
+    end
+
+    --[[if (herd and herd.components.mood and herd.components.mood:IsInMood()) or
+		(inst.components.mood and inst.components.mood:IsInMood()) then
+        animstate:Show("HEAT")
+    else
+        animstate:Hide("HEAT")
+    end]]
+
+    if tendencies[inst.tendency].build ~= nil then
+        animstate:AddOverrideBuild(tendencies[inst.tendency].build)
+    elseif animstate == inst.AnimState then
+        -- this presumes that all the face builds have the same symbols
+        animstate:ClearOverrideBuild("arong_personality_docile")
+    end
+    if inst.components.skinner_beefalo then
+        local clothing_names = inst.components.skinner_beefalo:GetClothing()
+        SetBeefaloSkinsOnAnim(animstate, clothing_names, inst.GUID)
     end
 end
 
@@ -781,6 +741,118 @@ local function OnEat(inst, food)
     end
 end
 
+local function OnDomesticationDelta(inst, data)
+    --print("-----OnDomesticationDelta")
+    inst:SetTendency()
+end
+
+local function OnHealthDelta(inst, data)
+    if data.oldpercent >= 0.2 and
+            data.newpercent < 0.2 and
+            inst.components.rideable.rider ~= nil then
+        inst.components.rideable.rider:PushEvent("mountwounded")
+    end
+end
+
+local function OnBeingRidden(inst, dt)
+    inst.components.domesticatable:DeltaTendency(TENDENCY.RIDER, TUNING.BEEFALO_RIDER_RIDDEN * dt)
+end
+
+local function OnRiderDoAttack(inst, data)
+    inst.components.domesticatable:DeltaTendency(TENDENCY.ORNERY, TUNING.BEEFALO_ORNERY_DOATTACK)
+end
+
+local function DoRiderSleep(inst, sleepiness, sleeptime)
+    inst._ridersleeptask = nil
+    inst.components.sleeper:AddSleepiness(sleepiness, sleeptime)
+end
+
+local function OnRiderChanged(inst, data)
+    if inst._bucktask ~= nil then
+        inst._bucktask:Cancel()
+        inst._bucktask = nil
+    end
+
+    if inst._ridersleeptask ~= nil then
+        inst._ridersleeptask:Cancel()
+        inst._ridersleeptask = nil
+    end
+
+    if data.newrider ~= nil then
+        if inst.components.sleeper ~= nil then
+            inst.components.sleeper:WakeUp()
+        end
+        inst._bucktask = inst:DoTaskInTime(CalculateBuckDelay(inst), OnBuckTime)
+        inst.components.knownlocations:RememberLocation("loiteranchor", inst:GetPosition())
+    elseif inst.components.health:IsDead() then
+        if inst.sg.currentstate.name ~= "death" then
+            inst.sg:GoToState("death")
+        end
+    elseif inst.components.sleeper ~= nil then
+        inst.components.sleeper:StartTesting()
+        if inst._ridersleep ~= nil then
+            local sleeptime = inst._ridersleep.sleeptime + inst._ridersleep.time - GetTime()
+            if sleeptime > 2 then
+                inst._ridersleeptask = inst:DoTaskInTime(0, DoRiderSleep, inst._ridersleep.sleepiness, sleeptime)
+            end
+            inst._ridersleep = nil
+        end
+    end
+end
+
+local function PotentialRiderTest(inst, potential_rider)
+    local leader = inst.components.follower:GetLeader()
+    if leader == nil or leader.components.inventoryitem == nil then
+        return true
+    end
+
+    local leader_owner = leader.components.inventoryitem:GetGrandOwner()
+    return (leader_owner == nil or leader_owner == potential_rider)
+end
+local function OnSaddleChanged(inst, data)
+    --[[if data.saddle ~= nil then
+        inst:AddTag("companion")
+    else
+        inst:RemoveTag("companion")
+    end]]
+end
+local function _OnRefuseRider(inst)
+    if inst.components.sleeper:IsAsleep() and not inst.components.health:IsDead() then
+        -- this needs to happen after the stategraph
+        inst.components.sleeper:WakeUp()
+    end
+end
+
+local function OnRefuseRider(inst, data)
+    inst:DoTaskInTime(0, _OnRefuseRider)
+end
+local function OnRiderSleep(inst, data)
+    inst._ridersleep = inst.components.rideable:IsBeingRidden() and {
+        time = GetTime(),
+        sleepiness = data.sleepiness,
+        sleeptime = data.sleeptime,
+    } or nil
+end
+local function dobeefalounhitch(inst)
+    if inst.components.hitchable and not inst.components.hitchable.canbehitched then
+        inst.components.hitchable:Unhitch()
+    end
+end
+local function OnHitchTo(inst, data)
+    inst.hitchingspot = data.target
+    inst:ListenForEvent("death", dobeefalounhitch)
+    inst:ListenForEvent("gotosleep", dobeefalounhitch)
+    inst:ListenForEvent("onignite", dobeefalounhitch)
+    inst:ListenForEvent("onremove", dobeefalounhitch)
+end
+
+local function OnUnhitch(inst, data)
+    print("-----musha_OnUnhitch")
+    inst:RemoveEventCallback("death", dobeefalounhitch)
+    inst:RemoveEventCallback("gotosleep", dobeefalounhitch)
+    inst:RemoveEventCallback("onignite", dobeefalounhitch)
+    inst:RemoveEventCallback("onremove", dobeefalounhitch)
+end
 local function BreedArong (inst)
 
     if inst.follow then
@@ -996,72 +1068,6 @@ local function on_wakeup(inst, data)
     end
 end
 
-local function OnDomesticationDelta(inst, data)
-    --print("-----OnDomesticationDelta")
-    inst:SetTendency()
-end
-
-local function OnHealthDelta(inst, data)
-    if data.oldpercent >= 0.2 and
-            data.newpercent < 0.2 and
-            inst.components.rideable.rider ~= nil then
-        inst.components.rideable.rider:PushEvent("mountwounded")
-    end
-end
-
-local function OnBeingRidden(inst, dt)
-    inst.components.domesticatable:DeltaTendency(TENDENCY.RIDER, TUNING.BEEFALO_RIDER_RIDDEN * dt)
-end
-
-local function OnRiderDoAttack(inst, data)
-    inst.components.domesticatable:DeltaTendency(TENDENCY.ORNERY, TUNING.BEEFALO_ORNERY_DOATTACK)
-end
-
-local function DoRiderSleep(inst, sleepiness, sleeptime)
-    inst._ridersleeptask = nil
-    inst.components.sleeper:AddSleepiness(sleepiness, sleeptime)
-end
-
-local function OnRiderChanged(inst, data)
-    if inst._bucktask ~= nil then
-        inst._bucktask:Cancel()
-        inst._bucktask = nil
-    end
-
-    if inst._ridersleeptask ~= nil then
-        inst._ridersleeptask:Cancel()
-        inst._ridersleeptask = nil
-    end
-
-    if data.newrider ~= nil then
-        if inst.components.sleeper ~= nil then
-            inst.components.sleeper:WakeUp()
-        end
-        inst._bucktask = inst:DoTaskInTime(CalculateBuckDelay(inst), OnBuckTime)
-        inst.components.knownlocations:RememberLocation("loiteranchor", inst:GetPosition())
-    elseif inst.components.health:IsDead() then
-        if inst.sg.currentstate.name ~= "death" then
-            inst.sg:GoToState("death")
-        end
-    elseif inst.components.sleeper ~= nil then
-        inst.components.sleeper:StartTesting()
-        if inst._ridersleep ~= nil then
-            local sleeptime = inst._ridersleep.sleeptime + inst._ridersleep.time - GetTime()
-            if sleeptime > 2 then
-                inst._ridersleeptask = inst:DoTaskInTime(0, DoRiderSleep, inst._ridersleep.sleepiness, sleeptime)
-            end
-            inst._ridersleep = nil
-        end
-    end
-end
-
-local function OnSaddleChanged(inst, data)
-    --[[if data.saddle ~= nil then
-        inst:AddTag("companion")
-    else
-        inst:RemoveTag("companion")
-    end]]
-end
 
 local function ShouldWakeUp(inst)
     return
@@ -1070,25 +1076,6 @@ local function ArongSleepTest(inst)
     --return not inst.components.rideable:IsBeingRidden() and DefaultSleepTest(inst)
     return not inst.components.rideable:IsBeingRidden() and inst.onsleep and inst.sleep_on
 
-end
-
-local function _OnRefuseRider(inst)
-    if inst.components.sleeper:IsAsleep() and not inst.components.health:IsDead() then
-        -- this needs to happen after the stategraph
-        inst.components.sleeper:WakeUp()
-    end
-end
-
-local function OnRefuseRider(inst, data)
-    inst:DoTaskInTime(0, _OnRefuseRider)
-end
-
-local function OnRiderSleep(inst, data)
-    inst._ridersleep = inst.components.rideable:IsBeingRidden() and {
-        time = GetTime(),
-        sleepiness = data.sleepiness,
-        sleeptime = data.sleeptime,
-    } or nil
 end
 
 local function MountSleepTest(inst)
@@ -1314,6 +1301,7 @@ local function arong()
 
     inst:AddComponent("rideable")
     inst.components.rideable:SetRequiredObedience(0)
+    inst.components.rideable:SetCustomRiderTest(PotentialRiderTest)
     inst:ListenForEvent("saddlechanged", OnSaddleChanged)
     inst:ListenForEvent("refusedrider", OnRefuseRider)
 

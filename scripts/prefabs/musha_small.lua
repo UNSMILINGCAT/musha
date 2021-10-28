@@ -206,7 +206,7 @@ end
 
 ---生成水花
 local function DoRipple(inst)
-    print(string.format("-----musha_small %d-----DoRipple  inst = " .. tostring(inst), debug.getinfo(1).currentline))
+    --print(string.format("-----musha_small %d-----DoRipple  inst = " .. tostring(inst), debug.getinfo(1).currentline))
 
     if inst.components.drownable ~= nil and inst.components.drownable:IsOverWater() then
         if inst.sg:HasStateTag("moving") then
@@ -834,7 +834,16 @@ end
 
 local function OnPutInInventory_Yamche(inst)
 
-    print(string.format("----------musha_small %d OnPutInInventory_Yamche-----", debug.getinfo(1).currentline))
+    local grantowner = inst.components.inventoryitem:GetGrandOwner()
+    --print("-----grantowner = " .. tostring(grantowner))
+    if not inst.share_item and grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
+        grantowner:DoTaskInTime(
+                0.5,
+                function()
+                    grantowner.components.inventory:DropItem(inst)
+                end
+        )
+    end
     inst.components.follower:SetLeader(nil)
     inst.house = true
     if inst.components.inventory then
@@ -2204,7 +2213,7 @@ local function OnClose(inst)
 
             if item.prefab == "cristal" then
                 yamche_firecoldchange(inst)
-                yamche_container(inst)
+                --yamche_container(inst)
             end
         end
     end
@@ -2997,13 +3006,13 @@ local function Peace(inst)
             inst.fightn = false
             inst.campfire = false
             if inst.onsleep then
-                print(string.format("-----musha_small %d-----", debug.getinfo(1).currentline))
+                --print(string.format("-----musha_small %d-----", debug.getinfo(1).currentline))
                 local random2 = 0.2
                 if math.random() < random2 then
                     inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_1)
                 elseif math.random() < random2 then
                     inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_2)
-                    print(string.format("-----musha_small %d-----", debug.getinfo(1).currentline))
+                    --print(string.format("-----musha_small %d-----", debug.getinfo(1).currentline))
                 elseif math.random() < random2 then
                     inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_3)
                 elseif math.random() < random2 then
@@ -3031,7 +3040,7 @@ local function Peace(inst)
         --end
         if inst.sleepn then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEPY .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(0)")
-            print(string.format("----------musha_small %d-----", debug.getinfo(1).currentline))
+            --print(string.format("----------musha_small %d-----", debug.getinfo(1).currentline))
             inst.sleepn = false
         end
         inst.fightn = true
@@ -3637,7 +3646,7 @@ local function onpreload(inst, data)
                 inst.iceyamche = data.iceyamche
                 yamche_campfire(inst)
                 if inst.level8 then
-                    yamche_container(inst)
+                    --yamche_container(inst)
                 end
             end
         end
@@ -5051,14 +5060,14 @@ local function create_rpice_teen()
     if not TheWorld.ismastersim then
         inst:ListenForEvent("yamche_container_change", setyamchecontainer)
         inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche_ice5")
+            inst.replica.container:WidgetSetup("chest_yamche5")
         end
         return inst
     end
     --	inst.entity:SetPristine()
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche_ice5")
+    inst.components.container:WidgetSetup("chest_yamche5")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

@@ -1,23 +1,21 @@
-local assets =
-{
+local assets = {
     Asset("ANIM", "anim/cowbell.zip"),
 
     Asset("INV_IMAGE", "beef_bell"),
     Asset("INV_IMAGE", "beef_bell_linked"),
 }
 
-local prefabs =
-{
+local prefabs = {
     "spawn_fx_medium",
 }
 
-local TWEEN_TARGET = {0, 0, 0, 1}
+local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 local function on_player_despawned(inst)
     for beef, _ in pairs(inst.components.leader.followers) do
         local fx = SpawnPrefab("spawn_fx_medium")
         fx.Transform:SetPosition(beef.Transform:GetWorldPosition())
-
+        --print("-----musha_on_player_despawned beef = " .. tostring(beef))
         beef:PushEvent("despawn")
     end
 end
@@ -61,6 +59,7 @@ local function cleanup_bell(inst)
 end
 
 local function on_beef_disappeared(inst, beef)
+    --print("-----musha_on_beef_disappeared")
     cleanup_bell(inst)
 
     inst.components.useabletargeteditem:StopUsingItem()
@@ -99,7 +98,7 @@ local function on_used_on_beefalo(inst, target, user)
         if failreason == nil then
             return beef_set_successful
         else
-            local full_failreason = string.upper(inst.prefab).."_"..failreason
+            local full_failreason = string.upper(inst.prefab) .. "_" .. failreason
             return beef_set_successful, full_failreason
         end
     else
@@ -109,33 +108,25 @@ end
 
 local function on_stop_use(inst)
     -- drop skins.
-    if inst:GetBeefalo() then
-        --inst:GetBeefalo():UnSkin()
-    end
-
     inst.components.leader:RemoveAllFollowers()
 
     cleanup_bell(inst)
 end
 
 local function on_bell_save(inst, data)
+    --print("-----musha_on_bell_save")
     for beef, _ in pairs(inst.components.leader.followers) do
-        data.clothing = (beef.components.skinner_beefalo
-                and beef.components.skinner_beefalo.clothing)
-                or nil
         data.beef_record = beef:GetSaveRecord()
         break
     end
 end
 
 local function on_bell_load(inst, data)
+    --print("-----musha_on_bell_load")
     if data and data.beef_record then
         local beef = SpawnSaveRecord(data.beef_record)
         if beef ~= nil then
             inst.components.useabletargeteditem:StartUsingItem(beef)
-            if data.clothing then
-                beef.components.skinner_beefalo:reloadclothing(data.clothing)
-            end
         end
     end
 end

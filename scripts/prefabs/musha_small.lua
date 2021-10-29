@@ -2016,9 +2016,7 @@ local function OnOpen(inst)
         end
 
         if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.campfire = false
+            inst.components.fueled:MakeEmpty()
             if not inst.components.follower.leader then
                 local x, y, z = inst.Transform:GetWorldPosition()
                 local ents = TheSim:FindEntities(x, y, z, 3, { "musha" })
@@ -2042,7 +2040,8 @@ end
 
 ---凤凰冰火切换添加对应营火组件
 local function yamche_campfire(inst)
-    if inst.components.burnable then
+    if inst.components.burnable and inst.components.fueled then
+        inst.components.fueled:MakeEmpty()
         inst:RemoveComponent("burnable")
     end
     inst:AddComponent("burnable")
@@ -2082,16 +2081,19 @@ local function yamche_campfire(inst)
 
         inst.components.fueled:SetSectionCallback(
                 function(section)
-                    if section == 0 then
-                        inst.components.burnable:Extinguish()
-                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                        inst.campfire = false
-                    else
-                        if not inst.components.burnable:IsBurning() then
-                            inst.components.burnable:Ignite()
+                    if inst.components.burnable then
+                        if section == 0 then
+                            inst.components.burnable:Extinguish()
+                            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                            inst.campfire = false
+                        else
+                            if not inst.components.burnable:IsBurning() then
+                                inst.components.burnable:Ignite()
+                            end
+
+                            inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
                         end
 
-                        inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
                     end
                 end
         )
@@ -2129,7 +2131,6 @@ local function yamche_firecoldchange(inst)
     if inst.iceyamche then
         inst.changed = true
         inst.iceyamche = false
-        inst:RemoveComponent("burnable")
         yamche_campfire(inst)
         --inst:RemoveTag("fridge")
         if inst.changed then
@@ -2164,8 +2165,6 @@ local function yamche_firecoldchange(inst)
     else
         inst.changed = true
         inst.iceyamche = true
-
-        inst:RemoveComponent("burnable")
         yamche_campfire(inst)
         inst.doctor = false
         if inst.changed then
@@ -3956,7 +3955,6 @@ local function create_common(inst)
     inst.components.machine.cooldowntime = 0
 	]]
     ----------------------------------------------------
-    inst:AddComponent("burnable")
     --MakeSmallBurnableCharacter(inst, "head")
     --inst.components.burnable:SetBurnTime(1)
     yamche_campfire(inst)

@@ -85,12 +85,6 @@ local function levelexp(inst, data)
     inst.components.health:SetPercent(health_percent)
 end
 
-
-
--- This takes an anim state so that it can apply to itself, or to its rider
-
-
-
 ----------
 
 local function on_close(inst)
@@ -217,6 +211,7 @@ local function OnLeaveMood(inst)
     end
 end
 
+-- This takes an anim state so that it can apply to itself, or to its rider
 local function ApplyBuildOverrides(inst, animstate)
     --  local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
     local basebuild = (inst:HasTag("baby") and "arong_baby_build")
@@ -809,13 +804,7 @@ local function PotentialRiderTest(inst, potential_rider)
     local leader_owner = leader.components.inventoryitem:GetGrandOwner()
     return (leader_owner == nil or leader_owner == potential_rider)
 end
-local function OnSaddleChanged(inst, data)
-    --[[if data.saddle ~= nil then
-        inst:AddTag("companion")
-    else
-        inst:RemoveTag("companion")
-    end]]
-end
+
 local function _OnRefuseRider(inst)
     if inst.components.sleeper:IsAsleep() and not inst.components.health:IsDead() then
         -- this needs to happen after the stategraph
@@ -1068,7 +1057,6 @@ local function on_wakeup(inst, data)
     end
 end
 
-
 local function ShouldWakeUp(inst)
     return
 end
@@ -1302,7 +1290,6 @@ local function arong()
     inst:AddComponent("rideable")
     inst.components.rideable:SetRequiredObedience(0)
     inst.components.rideable:SetCustomRiderTest(PotentialRiderTest)
-    inst:ListenForEvent("saddlechanged", OnSaddleChanged)
     inst:ListenForEvent("refusedrider", OnRefuseRider)
 
     inst:AddComponent("trader")

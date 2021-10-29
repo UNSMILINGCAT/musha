@@ -366,18 +366,45 @@ ACTIONS.PICKUP.fn = function(act)
     end
 end
 
-
-
 function new_pickable_Pick(self)
     local oldPick = self.Pick
     self.Pick = function(self, picker)
         if picker and picker:HasTag("yamcheb") then
-            return pickable.Pick(self,picker)
+            return pickable.Pick(self, picker)
         else
-            return oldPick(self,picker)
+            return oldPick(self, picker)
         end
     end
 end
 AddComponentPostInit("pickable", new_pickable_Pick)
+
+function new_rider(self)
+    --print("-----musha_new_rider self = " .. tostring(self))
+    --print("------self.SetSaddle = " .. tostring(oldSetSaddle))
+    self.inst.replica.rider.SetSaddle = function(self, saddle)
+        --print("-----musha_SetSaddle")
+        if self.classified ~= nil and saddle ~= self.classified.ridersaddle:value() then
+            local old = self.classified.ridersaddle:value()
+            if old ~= nil then
+                assert(not old.components.inventoryitem:IsHeld())
+                if old.components.inventoryitem ~= nil then
+                    old.replica.inventoryitem:SetOwner(nil)
+                else
+                    old.Network:SetClassifiedTarget(nil)
+                end
+            end
+            if saddle ~= nil then
+                assert(not saddle.components.inventoryitem:IsHeld())
+                if saddle.components.inventoryitem ~= nil and saddle.replica.inventoryitem ~= nil then
+                    saddle.replica.inventoryitem:SetOwner(self.inst)
+                else
+                    saddle.Network:SetClassifiedTarget(self.inst)
+                end
+            end
+            self.classified.ridersaddle:set(saddle)
+        end
+    end
+end
+AddComponentPostInit("rider", new_rider)
 
 --AddComponentPostInit("drownable",)

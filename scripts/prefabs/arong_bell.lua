@@ -12,10 +12,10 @@ local prefabs = {
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 local function on_player_despawned(inst)
+    --print("-----arong_bell_on_player_despawned")
     for beef, _ in pairs(inst.components.leader.followers) do
         local fx = SpawnPrefab("spawn_fx_medium")
         fx.Transform:SetPosition(beef.Transform:GetWorldPosition())
-        --print("-----musha_on_player_despawned beef = " .. tostring(beef))
         beef:PushEvent("despawn")
     end
 end
@@ -114,7 +114,7 @@ local function on_stop_use(inst)
 end
 
 local function on_bell_save(inst, data)
-    --print("-----musha_on_bell_save")
+    --print("-----arong_bell_on_bell_save")
     for beef, _ in pairs(inst.components.leader.followers) do
         data.beef_record = beef:GetSaveRecord()
         break
@@ -122,7 +122,7 @@ local function on_bell_save(inst, data)
 end
 
 local function on_bell_load(inst, data)
-    --print("-----musha_on_bell_load")
+    --print("-----arong_bell_on_bell_load")
     if data and data.beef_record then
         local beef = SpawnSaveRecord(data.beef_record)
         if beef ~= nil then

@@ -1,3 +1,4 @@
+local fns = {} -- a table to store local functions in so that we don't hit the 60 upvalues limit
 require "brains/mushasmallbrain"
 local brain = require "brains/mushasmallbrain"
 require "stategraphs/SGmusha_small"
@@ -3659,6 +3660,13 @@ local function onpreload(inst, data)
     end
 end
 
+local TWEEN_TARGET = { 0, 0, 0, 1 }
+local TWEEN_TIME = 13 * FRAMES
+fns.OnDespawnRequest = function(inst)
+    inst._marked_for_despawn = true
+    inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
+end
+
 local function onsave(inst, data)
     data.level = inst.level
     data.picked = inst.picked
@@ -4058,6 +4066,9 @@ end]]
     --inst:ListenForEvent("entity_death", function(wrld, data) onkilll(inst, data) end, TheWorld)
     inst:ListenForEvent("killed", onkilll)
     inst:ListenForEvent("levelup", levelexp)
+    inst:ListenForEvent("despawn", fns.OnDespawnRequest)
+
+    inst:AddComponent("colourtweener")
 
     inst:WatchWorldState("isnight", OnIsNight)
     inst:WatchWorldState("isday", OnIsDay)

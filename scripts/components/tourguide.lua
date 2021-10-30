@@ -22,9 +22,15 @@ local function getFloorSpawnPoint(inst)
     return nil
 end
 
+local function on_player_despawned(inst)
+    --print("-----tourguide_on_player_despawned inst = " .. tostring(inst))
+    local followers = inst.components.leader.followers
+    inst.components.tourguide:BackupTourists(followers)
+end
+
 function TourGuide:Setup()
     local inst = self.inst
-
+    inst:ListenForEvent("player_despawn", on_player_despawned)
     -- override inst.OnSave
     local old_OnSave = inst.OnSave
     inst.OnSave = function(inst, data)
@@ -32,7 +38,7 @@ function TourGuide:Setup()
             --print("-----old_OnSave")
             old_OnSave(inst, data)
         end
-        --print("-----OnSave")
+        --print("-----tourguide_OnSave")
         inst.components.tourguide:inst_OnSave(inst, data)
     end
 
@@ -43,36 +49,23 @@ function TourGuide:Setup()
             --print("-----old_OnLoad")
             old_OnLoad(inst, data)
         end
-        --print("-----OnLoad")
+        --print("-----tourguide_OnLoad")
         inst.components.tourguide:inst_OnLoad(inst, data)
-    end
-    local old_OnDespawn = inst.OnDespawn
-    inst.OnDespawn = function(inst)
-        if old_OnDespawn then
-            --print("-----old_OnDespawn")
-            old_OnDespawn(inst)
-        end
-        --print("-----OnDespawn")
-        inst.components.tourguide:DespawnAllTourist()
-    end
-    local old_RemoveAllFollowers = inst.components.leader.RemoveAllFollowers
-    function inst.components.leader:RemoveAllFollowers()
-        --print("---- RemoveAllFollowers()")
-        self.inst.components.tourguide:BackupTourists(self.followers)
-        old_RemoveAllFollowers(self)
     end
 end
 
 function TourGuide:BackupTourists(followers)
-    --    print("---- TourGuide:BackupTourists()")
+    --print("---- TourGuide:BackupTourists()")
     self.tourists = {}
     for follower, valid in pairs(followers) do
         if valid then
             for prefab, _ in pairs(self.touristList) do
                 if follower.prefab == prefab then
+                    follower:PushEvent("despawn")
                     self.tourists[follower] = true
                     local record = follower:GetSaveRecord() or nil
                     table.insert(self.records, record)
+                    follower:Remove()
                     break
                 end
             end
@@ -93,16 +86,6 @@ function TourGuide:SaveTourist(tourist, data)
     --end
 end
 
-function TourGuide:LoadTourist(record)
-    local inst = self.inst
-    local tourist = SpawnSaveRecord(record) or nil
-    if tourist then
-        local pos = getFloorSpawnPoint(inst) or Point(inst.Transform:GetWorldPosition())
-        tourist.Physics:Teleport(pos.x, pos.y, pos.z) --x,y,z
-        inst.components.leader:AddFollower(tourist)
-    end
-end
-
 function TourGuide:inst_OnSave(inst, data)
     --    print("---- TourGuide:inst_OnSave()")
     --for tourist, _ in pairs(self.tourists) do
@@ -111,6 +94,16 @@ function TourGuide:inst_OnSave(inst, data)
     --end
     if data then
         data.tourists = self.records
+    end
+end
+
+function TourGuide:LoadTourist(record)
+    local inst = self.inst
+    local tourist = SpawnSaveRecord(record) or nil
+    if tourist then
+        local pos = getFloorSpawnPoint(inst) or Point(inst.Transform:GetWorldPosition())
+        tourist.Physics:Teleport(pos.x, pos.y, pos.z) --x,y,z
+        inst.components.leader:AddFollower(tourist)
     end
 end
 
@@ -124,14 +117,5 @@ function TourGuide:inst_OnLoad(inst, data)
         end
     end
 end
-
-function TourGuide:DespawnAllTourist()
-    --print("---- TourGuide:DespawnAllTourist()")
-    for tourist, _ in pairs(self.tourists) do
-        tourist:Remove()
-    end
-end
-
-TourGuide.OnRemoveEntity = TourGuide.DespawnAllTourist
 
 return TourGuide

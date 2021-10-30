@@ -1066,6 +1066,14 @@ local function ArongSleepTest(inst)
 
 end
 
+local TWEEN_TARGET = { 0, 0, 0, 1 }
+local TWEEN_TIME = 13 * FRAMES
+fns.OnDespawnRequest = function(inst)
+    print("-----arong_OnDespawnRequest")
+    inst._marked_for_despawn = true
+    inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
+end
+
 local function MountSleepTest(inst)
     return not inst.components.rideable:IsBeingRidden() and DefaultSleepTest(inst)
 end
@@ -1098,7 +1106,7 @@ local function onpreload(inst, data)
 end
 
 local function OnSave(inst, data)
-    --print("-----musha_OnSave")
+    --print("-----arong_OnSave")
     data.clothing = (inst.components.skinner_beefalo
             and inst.components.skinner_beefalo.clothing)
             or nil
@@ -1107,7 +1115,7 @@ local function OnSave(inst, data)
 end
 
 local function OnLoad(inst, data)
-
+    --print("-----arong_OnLoad")
     if data and data.tendency then
         inst.tendency = data.tendency
     end
@@ -1385,10 +1393,14 @@ local function arong()
 
     inst:ListenForEvent("hitchto", OnHitchTo)
     inst:ListenForEvent("unhitch", OnUnhitch)
+    inst:ListenForEvent("despawn", fns.OnDespawnRequest)
     inst:ListenForEvent("stopfollowing", fns.ClearBellOwner)
     inst:AddComponent("skinner_beefalo")
     inst:ListenForEvent("onclothingchanged", onclothingchanged)
+
     inst:AddComponent("hitchable")
+    inst:AddComponent("colourtweener")
+
     MakeHauntablePanic(inst)
     AddHauntableCustomReaction(inst, CustomOnHaunt, true, false, true)
 

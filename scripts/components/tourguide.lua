@@ -1,8 +1,5 @@
 local TourGuide = Class(function(self, inst)
     self.inst = inst
-    self.touristList = {}
-    self.tourists = {}
-    self.records = {}
     self:Setup()
 end)
 
@@ -24,12 +21,16 @@ end
 
 local function on_player_despawned(inst)
     --print("-----tourguide_on_player_despawned inst = " .. tostring(inst))
-    local followers = inst.components.leader.followers
-    inst.components.tourguide:BackupTourists(followers)
+    for k, v in pairs(inst.musha_pet) do
+        if v then
+            v:PushEvent("despawn")
+        end
+    end
 end
 
 function TourGuide:Setup()
     local inst = self.inst
+    inst.musha_pet = {}
     inst:ListenForEvent("player_despawn", on_player_despawned)
     -- override inst.OnSave
     local old_OnSave = inst.OnSave
@@ -39,7 +40,7 @@ function TourGuide:Setup()
             old_OnSave(inst, data)
         end
         --print("-----tourguide_OnSave")
-        inst.components.tourguide:inst_OnSave(inst, data)
+        inst.components.tourguide:OnSave(inst, data)
     end
 
     -- oberride inst.inst.OnLoad
@@ -50,50 +51,19 @@ function TourGuide:Setup()
             old_OnLoad(inst, data)
         end
         --print("-----tourguide_OnLoad")
-        inst.components.tourguide:inst_OnLoad(inst, data)
+        inst.components.tourguide:OnLoad(inst, data)
     end
 end
 
-function TourGuide:BackupTourists(followers)
-    --print("---- TourGuide:BackupTourists()")
-    self.tourists = {}
-    for follower, valid in pairs(followers) do
-        if valid then
-            for prefab, _ in pairs(self.touristList) do
-                if follower.prefab == prefab then
-                    follower:PushEvent("despawn")
-                    self.tourists[follower] = true
-                    local record = follower:GetSaveRecord() or nil
-                    table.insert(self.records, record)
-                    follower:Remove()
-                    break
-                end
+function TourGuide:OnSave(inst, data)
+    if data then
+        data.musha_pet = {}
+        for k, v in pairs(inst.musha_pet) do
+            if v then
+                data.musha_pet[k] = v:GetSaveRecord() or nil
+                --print("-----TourGuide:inst_OnSave inst = " .. tostring(v) .. "   " .. tostring(data.musha_pet))
             end
         end
-    end
-end
-
-function TourGuide:AddPrefabToList(prefab)
-    self.touristList[prefab] = true
-end
-
-function TourGuide:SaveTourist(tourist, data)
-    --    print("---- TourGuide:SaveTourist()")
-    --if data then
-    --    data.tourists = data.tourists or {}
-    --    local record = tourist:GetSaveRecord() or nil
-    --    table.insert(data.tourists, record)
-    --end
-end
-
-function TourGuide:inst_OnSave(inst, data)
-    --    print("---- TourGuide:inst_OnSave()")
-    --for tourist, _ in pairs(self.tourists) do
-    --    self:SaveTourist(tourist, data)
-    --    --        tourist:Remove() debug
-    --end
-    if data then
-        data.tourists = self.records
     end
 end
 
@@ -104,16 +74,31 @@ function TourGuide:LoadTourist(record)
         local pos = getFloorSpawnPoint(inst) or Point(inst.Transform:GetWorldPosition())
         tourist.Physics:Teleport(pos.x, pos.y, pos.z) --x,y,z
         inst.components.leader:AddFollower(tourist)
+        if tourist.prefab == "arong" then
+            inst.musha_pet.arong = tourist
+        else
+            inst.musha_pet.yamche = tourist
+        end
     end
 end
 
-function TourGuide:inst_OnLoad(inst, data)
+function TourGuide:OnLoad(inst, data)
     if data and data.tourists then
         for k, record in pairs(data.tourists) do
-            --            self:LoadTourist(record)
             inst:DoTaskInTime(0.5, function()
                 self:LoadTourist(record)
             end)
+        end
+    end
+    if data and data.musha_pet then
+        for k, v in pairs(data.musha_pet) do
+            --print("-----TourGuide:inst_OnLoad inst = " .. tostring(data.musha_pet[k]))
+            if not inst.musha_pet[k] and data.musha_pet[k] then
+                inst.musha_pet[k] = SpawnSaveRecord(v) or nil
+                inst.components.leader:AddFollower(inst.musha_pet[k])
+                inst.musha_pet[k].components.colourtweener:StartTween({ 1, 1, 1, 1 }, 19 * FRAMES)
+                --print("-----TourGuide:SpawnSaveRecord inst = " .. tostring(inst.musha_pet[k]))
+            end
         end
     end
 end

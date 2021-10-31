@@ -47,73 +47,54 @@ local function aaa(inst)
     inst:DoTaskInTime(0, init)
 end
 
-function yamche_update(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
-    for k, v in pairs(ents) do
-        if not v.house and not v.hat then
-            if inst.follow and v.components.follower and not v.components.follower.leader and not inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("yamcheb") == 0 then
+---命令凤凰
+function order_yamche(inst)
+    if inst.musha_pet.yamche then
+        if inst:HasTag("playerghost") then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STAY)
+        end
+        inst.musha_pet.yamche.sleepn = true
+        inst.musha_pet.yamche.yamche = true
+        inst.musha_pet.yamche.fightn = true
+        inst.musha_pet.yamche.slave = false
+        inst.musha_pet.yamche.active_hunt = false
+        inst:DoTaskInTime(0, init)
+        inst.MiniMapEntity:SetDrawOverFogOfWar(true)
+        if inst.musha_pet.yamche.pick1 then
+            inst.musha_pet.yamche.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
+            inst.musha_pet.yamche.pick1 = false
+            inst.musha_pet.yamche.working_food = false
+        end
+        inst.components.leader:RemoveFollowersByTag("yamcheb")
+        inst.musha_pet.yamche = nil
+        return
+    else
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
+        for k, v in pairs(ents) do
+            if v.components.follower and not v.components.follower.leader then
+                if inst:HasTag("playerghost") then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
+                else
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_FOLLOW)
+                end
                 inst.components.leader:AddFollower(v)
-                --on_yamche(inst)
+                inst.musha_pet.yamche = v
                 v.yamche = true
                 v.sleepn = false
                 v.fightn = false
                 v.slave = true
                 inst:DoTaskInTime(0, init)
                 inst.MiniMapEntity:SetDrawOverFogOfWar(true)
-            elseif not inst.follow and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("yamcheb") == 1 then
-                v.sleepn = true
-                v.yamche = true
-                v.fightn = true
-                v.slave = false
-                v.active_hunt = false
-                inst.components.leader:RemoveFollowersByTag("yamcheb")
-                inst:DoTaskInTime(0, init)
-                inst.MiniMapEntity:SetDrawOverFogOfWar(true)
-                if v.pick1 then
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
-                    v.pick1 = false
-                    v.working_food = false
-                end
+                return
             end
         end
-    end
-end
-
----命令凤凰
-function order_yamche(inst)
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing and not inst.hat and not inst.house then
-        if inst.yamche_follow and not inst.follow and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_FOLLOW)
-            inst.follow = true
-            --master_yamche(inst)
-            yamche_update(inst)
-        elseif inst.yamche_follow and inst.follow and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STAY)
-            inst.follow = false
-            inst.yamche_follow = false
-            --master_yamche(inst)
-            yamche_update(inst)
-        elseif not inst.yamche_follow and not inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LOST)
-
-        elseif inst.yamche_follow and not inst.follow and inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
-            inst.follow = true
-            yamche_update(inst)
-        elseif inst.yamche_follow and inst.follow and inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
-            inst.follow = false
-            inst.yamche_follow = false
-            yamche_update(inst)
-        elseif not inst.yamche_follow and inst:HasTag("playerghost") then
+        if inst:HasTag("playerghost") then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LOST)
         end
     end
 end

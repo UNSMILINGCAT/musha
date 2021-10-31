@@ -1069,7 +1069,7 @@ end
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
-    print("-----arong_OnDespawnRequest")
+    --print("-----arong-OnDespawnRequest")
     inst._marked_for_despawn = true
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
@@ -1432,6 +1432,30 @@ local function arong()
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
     inst.OnPreLoad = onpreload
+
+    local old_Remove = inst.Remove
+    inst.Remove = function(inst)
+        --print("-----arong_Remove inst = " .. tostring(inst))
+        old_Remove(inst)
+    end
+
+    local old_SetLeader = inst.components.follower.SetLeader
+    function inst.components.follower:SetLeader(musha)
+        --print("-----arong-SetLeader  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
+        if musha ~= nil then
+            local inst = self.inst
+            local ents = musha.components.leader.followers or {}
+            for e, _ in pairs(ents) do
+                if e ~= inst and e.prefab == inst.prefab then
+                    inst:DoTaskInTime(0, function(inst)
+                        inst:Remove()
+                    end)
+                    return
+                end
+            end
+        end
+        old_SetLeader(self, musha)
+    end
 
     return inst
 end

@@ -238,6 +238,9 @@ function INFO(inst)
                 end
         )
         ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        for k, v in pairs(inst.musha_pet) do
+            print(tostring(k) .. "  =  " .. tostring(v))
+        end
     end
 end
 AddModRPCHandler("musha", "INFO", INFO)
@@ -2870,9 +2873,6 @@ function dall_update(inst)
     for k, v in pairs(ents) do
         if inst.follow_dall and v.components.follower and not v.components.follower.leader and not inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("dall") == 0 then
             if not v.onsleep then
-                --			if emote ~= nil then
-                --				MushaCommands.RunTextUserCommand(emote, inst, false)
-                --			end
                 inst.components.leader:AddFollower(v)
                 v.yamche = true
                 v.sleep_on = false
@@ -2931,62 +2931,45 @@ AddModRPCHandler("musha", "dall", order_dall)
 
 ---------------------arong
 
-function arong_update(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, { "Arongb" })
-    for k, v in pairs(ents) do
-        if inst.follow_arong and v.components.follower and not v.components.follower.leader and not inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("Arongb") == 0 then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_FOLLOW)
-            local emote = "happy"
-            --			if emote ~= nil then
-            --				MushaCommands.RunTextUserCommand(emote, inst, false)
-            --			end
-            inst.components.leader:AddFollower(v)
-            v.yamche = true
-            v.mount = true
-            v.sleep_on = false
-            v.follow = true
-        elseif not inst.follow_arong and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("Arongb") == 1 then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_STAY)
-
-            v.yamche = true
-            v.active_hunt = false
-            v.mount = false
-            v.sleep_on = true
-            v.follow = false
-            inst.components.leader:RemoveFollowersByTag("Arongb")
-        end
-    end
-end
-
 function order_arong(inst)
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing then
-        if inst.arong_follow and not inst.follow_arong and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
-            inst.follow_arong = true
-            arong_update(inst)
-        elseif inst.arong_follow and inst.follow_arong and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
-            inst.follow_arong = false
-            inst.arong_follow = false
-            arong_update(inst)
-        elseif not inst.arong_follow and not inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_LOST)
-        elseif inst.arong_follow and not inst.follow_arong and inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
-            inst.follow_arong = true
-            arong_update(inst)
-        elseif inst.arong_follow and inst.follow_arong and inst:HasTag("playerghost") then
+    if inst.musha_pet.arong then
+        if inst:HasTag("playerghost") then
+
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
-            inst.follow_arong = false
-            inst.arong_follow = false
-            arong_update(inst)
-        elseif not inst.arong_follow and inst:HasTag("playerghost") then
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_STAY)
+        end
+        inst.musha_pet.arong.yamche = true
+        inst.musha_pet.arong.active_hunt = false
+        inst.musha_pet.arong.mount = false
+        inst.musha_pet.arong.sleep_on = true
+        inst.musha_pet.arong.follow = false
+        inst.components.leader:RemoveFollowersByTag("Arongb")
+        inst.musha_pet.arong = nil
+        return
+    else
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local ents = TheSim:FindEntities(x, y, z, 25, { "Arongb" })
+        for k, v in pairs(ents) do
+            if v.components.follower and not v.components.follower.leader then
+                if inst:HasTag("playerghost") then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
+                else
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_FOLLOW)
+                end
+                inst.components.leader:AddFollower(v)
+                inst.musha_pet.arong = v
+                v.yamche = true
+                v.mount = true
+                v.sleep_on = false
+                v.follow = true
+                return
+            end
+        end
+        if inst:HasTag("playerghost") then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_LOST)
         end
     end
 end
@@ -3266,7 +3249,7 @@ local function BabyPostInit(inst)
 
 	return inst
 end
-AddPrefabPostInit("musha_small", BabyPostInit) 
+AddPrefabPostInit("musha_small", BabyPostInit)
 ]]
 -----------------------------------------------
 -----------------------------------------------
@@ -4390,64 +4373,6 @@ local function mushaPostInit(inst)
 
     if not inst.components.tourguide then
         inst:AddComponent("tourguide")
-    end
-    local yamche_table = {
-        "musha_small",
-        "musha_teen",
-        "musha_teenr1",
-        "musha_teenr2",
-        "musha_teenr3",
-        "musha_teenr4",
-        "musha_teenice",
-        "musha_tall",
-        "musha_tallr1",
-        "musha_tallr2",
-        "musha_tallr3",
-        "musha_tallr4",
-        "musha_tallrice",
-        "musha_tall2",
-        "musha_tallrr1",
-        "musha_tallrr2",
-        "musha_tallrr3",
-        "musha_tallrr4",
-        "musha_tallrr5",
-        "musha_tallrrice",
-        "musha_tall3",
-        "musha_tallrrr1",
-        "musha_tallrrr2",
-        "musha_tallrrr3",
-        "musha_tallrrr4",
-        "musha_tallrrr5",
-        "musha_tallrrrice",
-        "musha_tall4",
-        "musha_tallrrrr1",
-        "musha_tallrrrr2",
-        "musha_tallrrrr3",
-        "musha_tallrrrr4",
-        "musha_tallrrrr5",
-        "musha_tallrrrr6",
-        "musha_tallrrrrice",
-        "musha_tall5",
-        "musha_tallrrrrr1",
-        "musha_tallrrrrr2",
-        "musha_tallrrrrr3",
-        "musha_tallrrrrr4",
-        "musha_tallrrrrr5",
-        "musha_tallrrrrr6",
-        "musha_tallrrrrrice",
-        "musha_rp1",
-        "musha_rp2",
-        "musha_rp3",
-        "musha_rp4",
-        "musha_rp5",
-        "musha_rp6",
-        "musha_rp7",
-        "musha_rpice",
-        "musha_small_super",
-        "arong"
-    }
-    for _, yamche in pairs(yamche_table) do
-        inst.components.tourguide:AddPrefabToList(yamche)
     end
 end
 AddPrefabPostInit("musha", mushaPostInit)

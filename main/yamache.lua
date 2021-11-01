@@ -74,7 +74,7 @@ function order_yamche(inst)
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
         for k, v in pairs(ents) do
-            if v.components.follower and not v.components.follower.leader then
+            if not v.house and v.components.follower and not v.components.follower.leader then
                 if inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
                 else

@@ -526,7 +526,10 @@ local function OnDeath(inst, data)
         inst.components.container:DropEverything()
     end
     poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-
+    local leader = inst.components.follower.leader
+    if leader and leader:HasTag("musha") then
+        leader.musha_pet.arong = nil
+    end
 end
 
 local function DomesticationTriggerFn(inst)

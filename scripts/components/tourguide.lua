@@ -99,6 +99,7 @@ function TourGuide:OnLoad(inst, data)
             if not inst.musha_pet[k] and data.musha_pet[k] then
                 inst.musha_pet[k] = SpawnSaveRecord(v) or nil
                 inst.components.leader:AddFollower(inst.musha_pet[k])
+                inst.musha_pet[k].isremove = true
                 inst.musha_pet[k].components.colourtweener:StartTween({ 1, 1, 1, 1 }, 19 * FRAMES)
                 --print("-----TourGuide:SpawnSaveRecord inst = " .. tostring(inst.musha_pet[k]))
             end

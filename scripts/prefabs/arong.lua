@@ -1013,18 +1013,6 @@ local function on_follow(inst, data)
         inst.sleep_on = true
         InShadow(inst)
     end
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 10, { "musha" })
-    for k, v in pairs(ents) do
-        if not v.arong_follow then
-            v.arong_follow = true
-        end
-        --Checklevel
-        if inst.yamcheinfo then
-            inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
-            inst.yamcheinfo = false
-        end
-    end
 
     if inst.components.follower and inst.components.follower.leader then
         local leader = inst.components.follower.leader
@@ -1072,7 +1060,8 @@ end
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
-    --print("-----arong-OnDespawnRequest")
+    --print("-----arong玩家消失监听事件 inst = " .. tostring(inst))
+    inst.isremove = true
     inst._marked_for_despawn = true
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
@@ -1109,12 +1098,13 @@ local function onpreload(inst, data)
 end
 
 local function OnSave(inst, data)
-    --print("-----arong_OnSave")
+    --print("-----arong保存数据 inst = " .. tostring(inst) .. " isremove = " .. tostring(inst.isremove))
     data.clothing = (inst.components.skinner_beefalo
             and inst.components.skinner_beefalo.clothing)
             or nil
     data.tendency = inst.tendency
     data.level = inst.level
+    data.isremove = inst.isremove
 end
 
 local function OnLoad(inst, data)
@@ -1124,6 +1114,10 @@ local function OnLoad(inst, data)
     end
     if data.clothing then
         inst.components.skinner_beefalo:reloadclothing(data.clothing)
+    end
+    --print("-----arong是否应该移除 inst = " .. tostring(inst) .. "  isremove = " .. tostring(data.isremove))
+    if data.isremove then
+        inst:Remove()
     end
 end
 
@@ -1438,28 +1432,16 @@ local function arong()
 
     local old_Remove = inst.Remove
     inst.Remove = function(inst)
-        --print("-----arong_Remove inst = " .. tostring(inst))
+        --print("-----arong移除 inst = " .. tostring(inst))
         old_Remove(inst)
     end
 
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(musha)
-        --print("-----arong-SetLeader  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
-        if musha ~= nil then
-            local inst = self.inst
-            local ents = musha.components.leader.followers or {}
-            for e, _ in pairs(ents) do
-                if e ~= inst and e.prefab == inst.prefab then
-                    inst:DoTaskInTime(0, function(inst)
-                        inst:Remove()
-                    end)
-                    return
-                end
-            end
-        end
+        --print("-----arong设置跟随者  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
         old_SetLeader(self, musha)
     end
-
+    --print("-----创建arong实例 inst = " .. tostring(inst))
     return inst
 end
 

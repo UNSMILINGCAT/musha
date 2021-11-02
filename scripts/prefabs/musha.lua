@@ -5887,7 +5887,7 @@ local function onload(inst)
     end
 end
 
-function onpreload(inst, data)
+local function onpreload(inst, data)
     if data ~= nil then
         if data.yamche_egg_hunted ~= nil then
             inst.yamche_egg_hunted = true
@@ -5923,7 +5923,7 @@ function onpreload(inst, data)
     end
 end
 
-function onsave(inst, data)
+local function onsave(inst, data)
     data.level = inst.level > 0 and inst.level or nil
     data.music = inst.music or nil
     data.count_w = inst.count_w or nil

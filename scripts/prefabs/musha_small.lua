@@ -3667,7 +3667,7 @@ end
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
-    --print("-----yamche-OnDespawnRequest")
+    --print("-----凤凰人物消失监听事件")
     inst.isremove = true
     inst._marked_for_despawn = true
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)

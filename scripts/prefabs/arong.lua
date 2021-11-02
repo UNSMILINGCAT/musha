@@ -1061,7 +1061,6 @@ local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----arong玩家消失监听事件 inst = " .. tostring(inst))
-    inst.isremove = true
     inst._marked_for_despawn = true
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
@@ -1108,7 +1107,6 @@ local function OnSave(inst, data)
 end
 
 local function OnLoad(inst, data)
-    --print("-----arong_OnLoad")
     if data and data.tendency then
         inst.tendency = data.tendency
     end

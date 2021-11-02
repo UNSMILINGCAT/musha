@@ -20,7 +20,7 @@ local function getFloorSpawnPoint(inst)
 end
 
 local function on_player_despawned(inst)
-    --print("-----tourguide_on_player_despawned inst = " .. tostring(inst))
+    --print("-----玩家消失回调函数 inst = " .. tostring(inst))
     for k, v in pairs(inst.musha_pet) do
         if v then
             v:PushEvent("despawn")
@@ -60,7 +60,10 @@ function TourGuide:OnSave(inst, data)
         data.musha_pet = {}
         for k, v in pairs(inst.musha_pet) do
             if v then
+                --print("-----如果玩家离开游戏，保存记录，并移除实体")
+                v.isremove = false
                 data.musha_pet[k] = v:GetSaveRecord() or nil
+                v.isremove = true
                 --print("-----TourGuide:inst_OnSave inst = " .. tostring(v) .. "   " .. tostring(data.musha_pet))
             end
         end

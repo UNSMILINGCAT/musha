@@ -783,12 +783,12 @@ local function yamchehatchange(inst)
 end
 
 local function OnIsNight(inst, isnight)
-    print(string.format("-----musha_small %d OnIsNight isnight = " .. tostring(isnight), debug.getinfo(1).currentline))
+    --print(string.format("-----musha_small %d OnIsNight isnight = " .. tostring(isnight), debug.getinfo(1).currentline))
     yamchehatchange(inst)
 end
 
 local function OnIsDay(inst, isday)
-    print(string.format("-----musha_small %d OnIsDay isday = " .. tostring(isday), debug.getinfo(1).currentline))
+    --print(string.format("-----musha_small %d OnIsDay isday = " .. tostring(isday), debug.getinfo(1).currentline))
     yamchehatchange(inst)
 end
 
@@ -824,6 +824,7 @@ local function Dropped_Yamche(inst)
         if v.components.leader:CountFollowers("yamcheb") == 0 then
             inst.components.follower:SetLeader(v)
             v.musha_pet.yamche = inst
+            inst.isremove = true
             inst.sleepn = false
             inst.fightn = false
             inst.slave = true
@@ -2111,13 +2112,13 @@ local function yamche_container(inst)
             if inst.components.container then
                 --inst.components.container:WidgetSetup("chest_yamche5")
                 inst.yamchecheststate:set(true)
-                print(string.format("----------musha_small %d yamche_container-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+                --print(string.format("----------musha_small %d yamche_container-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
             end
         else
             if inst.components.container then
                 --inst.components.container:WidgetSetup("chest_yamche_ice5")
                 inst.yamchecheststate:set(false)
-                print(string.format("----------musha_small %d yamche_container iceyamche-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
+                --print(string.format("----------musha_small %d yamche_container iceyamche-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
             end
         end
     end
@@ -2129,7 +2130,7 @@ local function setyamchecontainer(inst)
     elseif inst.yamchecheststate:value() == true then
         inst.replica.container:WidgetSetup("chest_yamche5")
     end
-    print(string.format("----------musha_small %d setyamchecontainer -----inst = " .. tostring(inst) .. " inst.animbuild = " .. tostring(inst.replica.container:GetWidget().animbuild), debug.getinfo(1).currentline))
+    --print(string.format("----------musha_small %d setyamchecontainer -----inst = " .. tostring(inst) .. " inst.animbuild = " .. tostring(inst.replica.container:GetWidget().animbuild), debug.getinfo(1).currentline))
 end
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
@@ -3656,20 +3657,30 @@ local function onpreload(inst, data)
     end
 end
 
+local function OnLoad(inst, data)
+    --print("-----凤凰是否应该移除 inst = " .. tostring(inst) .. "  isremove = " .. tostring(data.isremove))
+    if data.isremove then
+        inst:Remove()
+    end
+end
+
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----yamche-OnDespawnRequest")
+    inst.isremove = true
     inst._marked_for_despawn = true
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
 
 local function onsave(inst, data)
+    --print("-----凤凰保存数据 inst = " .. tostring(inst) .. "  isremove = " .. tostring(inst.isremove))
     data.level = inst.level
     data.picked = inst.picked
     data.iceyamche = inst.iceyamche
     --data.doctor = inst.doctor
     data.singleton_id = inst.singleton_id -- duplication bug fix, when a game starts.
+    data.isremove = inst.isremove
 end
 
 local function GetTheWorldPlayerById(id)
@@ -4047,6 +4058,7 @@ end]]
         if v.components.leader:CountFollowers("yamcheb") == 0 then
             inst.components.follower:SetLeader(v)
             v.musha_pet.yamche = inst
+            inst.isremove = true
             inst.sleepn = false
             inst.fightn = false
             inst.slave = true
@@ -4073,9 +4085,10 @@ end]]
 
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
+    inst.OnLoad = OnLoad
     local old_Remove = inst.Remove
     inst.Remove = function(inst)
-        --print("-----yamche_Remove inst = " .. tostring(inst))
+        --print("-----凤凰移除 inst = " .. tostring(inst))
         old_Remove(inst)
     end
     -- duplication bug fix, when a game starts.
@@ -4083,20 +4096,9 @@ end]]
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(musha)
         --print("-----yamche_SetLeader  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
-        if musha ~= nil then
-            local inst = self.inst
-            local ents = musha.components.leader.followers or {}
-            for e, _ in pairs(ents) do
-                if e ~= inst and e.singleton_id == inst.singleton_id then
-                    inst:DoTaskInTime(0, function(inst)
-                        inst:Remove()
-                    end)
-                    return
-                end
-            end
-        end
         old_SetLeader(self, musha)
     end
+    --print("-----创建凤凰实例 inst = " .. tostring(inst))
     SetWereDrowning(inst)
     Yamche_wing(inst)
     return inst

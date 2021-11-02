@@ -157,6 +157,7 @@ AddModRecipe("musha_egg8", { Ingredient("musha_egg3", 1, "images/inventoryimages
 --musha_book
 
 --Leave it to Kiel, we shouldn't add too many recipes here, it looks crowded.
-AddRecipe("arong_bell", { Ingredient("goldnugget", 3), Ingredient("flint", 1) }, RECIPETABS["MUSHA"], TECH.SCIENCE_ONE, nil, nil, nil, 1, "musha", "images/arong_bell.xml")
+AddRecipe("arong_bell", { Ingredient("goldnugget", 3), Ingredient("flint", 1) }, RECIPETABS["MUSHA"], TECH.SCIENCE_ONE, nil, nil, nil, 1, "musha", "images/inventoryimages1.xml", "beef_bell.tex", nil)
+AddRecipe("shadowmusha", { Ingredient(GLOBAL.CHARACTER_INGREDIENT.SANITY, 50) }, RECIPETABS["MUSHA"], TECH.NONE, nil, nil, nil, nil, "musha", "images/inventoryimages.xml", "waxwelljournal.tex", nil)
 AddRecipe("Musha_book_gardening", { Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1) }, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha", nil, nil, nil, "book_gardening")
 --AddRecipe("musha_shadowbook", {Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1)}, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha")

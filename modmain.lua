@@ -109,6 +109,9 @@ function on_yamcheinfo(inst)
             v.yamcheinfo = true
         end
     end
+    if inst.musha_pet.arong then
+        inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
+    end
 end
 function on_critterinfo(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
@@ -2945,6 +2948,7 @@ function order_arong(inst)
         inst.musha_pet.arong.sleep_on = true
         inst.musha_pet.arong.follow = false
         inst.components.leader:RemoveFollowersByTag("Arongb")
+        inst.musha_pet.arong.isremove = false
         inst.musha_pet.arong = nil
         return
     else
@@ -2959,6 +2963,7 @@ function order_arong(inst)
                 end
                 inst.components.leader:AddFollower(v)
                 inst.musha_pet.arong = v
+                v.isremove = true
                 v.yamche = true
                 v.mount = true
                 v.sleep_on = false

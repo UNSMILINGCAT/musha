@@ -119,8 +119,8 @@ local function onsave(inst, data)
     data.timeleft = (inst.lifetime - inst:GetTimeAlive())
 end
 
-local function KeepTarget(isnt, target)
-    return target and target:IsValid()
+local function KeepTarget(inst, target)
+    return inst.components.combat:CanTarget(target)
 end
 
 local function onload(inst, data)

@@ -201,24 +201,24 @@ function Pickable:GetDebugString()
     local time = GetTime()
     local str = ""
     if self.caninteractwith then
-        str = str.."caninteractwith "
+        str = str .. "caninteractwith "
     end
     if self.paused then
-        str = str.."paused "
+        str = str .. "paused "
         if self.pause_time ~= nil then
-            str = str..string.format("%2.2f ", self.pause_time)
+            str = str .. string.format("%2.2f ", self.pause_time)
         end
     end
     if not self.transplanted then
-        str = str.."Not transplanted "
+        str = str .. "Not transplanted "
     elseif self.max_cycles ~= nil and self.cycles_left ~= nil then
-        str = str..string.format("transplated; cycles: %d/%d ", self.cycles_left, self.max_cycles)
+        str = str .. string.format("transplated; cycles: %d/%d ", self.cycles_left, self.max_cycles)
     end
     if self.protected_cycles ~= nil and self.protected_cycles > 0 then
-        str = str..string.format("protected cycles: %d ", self.protected_cycles)
+        str = str .. string.format("protected cycles: %d ", self.protected_cycles)
     end
     if self.targettime ~= nil and self.targettime > time then
-        str = str..string.format("Regen in: %.2f ", self.targettime - time)
+        str = str .. string.format("Regen in: %.2f ", self.targettime - time)
     end
     return str
 end
@@ -297,8 +297,7 @@ function Pickable:Fertilize(fertilizer, doer)
 end
 
 function Pickable:OnSave()
-    local data =
-    {
+    local data = {
         protected_cycles = self.protected_cycles,
         picked = not self.canbepicked and true or nil,
         transplanted = self.transplanted and true or nil,
@@ -472,7 +471,7 @@ function Pickable:Pick(picker)
         end
 
         local loot = nil
-        if picker ~= nil and (picker.components.inventory ~= nil or picker.components.container ~=nil) and (self.product ~= nil or self.use_lootdropper_for_product ~= nil) then
+        if picker ~= nil and (picker.components.inventory ~= nil or picker.components.container ~= nil) and (self.product ~= nil or self.use_lootdropper_for_product ~= nil) then
             if self.droppicked and self.inst.components.lootdropper ~= nil then
                 local pt = self.inst:GetPosition()
                 pt.y = pt.y + (self.dropheight or 0)

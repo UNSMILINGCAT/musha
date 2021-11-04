@@ -3699,7 +3699,7 @@ local function FollowPlayer(inst)
     for k, v in pairs(ents) do
         if v.components.leader:CountFollowers("yamcheb") == 0 then
             inst.components.follower:SetLeader(v)
-            v.components.leader:AddFollower(inst)
+            v.musha_pet.yamche = inst
             inst.sleepn = false
             inst.fightn = false
             inst.slave = true
@@ -4052,19 +4052,6 @@ end]]
 	inst.sg:GoToState("sleep")
 	inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON.."")
 	end]]
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 3, { "musha" })
-    for k, v in pairs(ents) do
-        if v.components.leader:CountFollowers("yamcheb") == 0 then
-            inst.components.follower:SetLeader(v)
-            v.musha_pet.yamche = inst
-            inst.isremove = true
-            inst.sleepn = false
-            inst.fightn = false
-            inst.slave = true
-            v.follow = true
-        end
-    end
 
     ----------------------------------------------------
     inst.Light:Enable(false)

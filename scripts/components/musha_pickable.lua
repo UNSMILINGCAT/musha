@@ -495,7 +495,10 @@ function Pickable:Pick(picker)
                     end
                     for i, item in ipairs(loot) do
                         if item.components.inventoryitem ~= nil then
-                            picker.components.inventory:GiveItem(item, nil, self.inst:GetPosition())
+                            local inv = picker.components.inventory or picker.components.container
+                            if inv then
+                                inv:GiveItem(item, nil, self.inst:GetPosition())
+                            end
                         end
                     end
                 else

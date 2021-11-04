@@ -605,7 +605,6 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/arongbaby.xml"),
     Asset("IMAGE", "images/inventoryimages/musha_moon_tree.tex"),
     Asset("ATLAS", "images/inventoryimages/musha_moon_tree.xml"),
-    Asset("ATLAS", "images/arong_bell.xml"),
 }
 
 AddMinimapAtlas("images/inventoryimages/hat_mwildcat.xml")

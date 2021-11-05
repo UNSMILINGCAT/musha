@@ -493,22 +493,6 @@ function mushasmallbrain:OnStart()
                 --WhileNode( function() return self.inst.components.follower.leader and self.inst.follow end, self.inst.components.combat:GiveUp()),
                 FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
 
-                -- when starving prefer finding food over fighting
-                SequenceNode {
-                    ConditionNode(function()
-                        return IsStarving(self.inst) and CanSeeFood(self.inst)
-                    end, "SeesFoodToEat"),
-                    ParallelNodeAny {
-                        WaitNode(math.random() * .4),
-                        PriorityNode {
-                            StandStill(self.inst, ShouldStandStill),
-                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
-                        },
-                    },
-                    DoAction(self.inst, function()
-                        return FindFoodAction(self.inst)
-                    end), },
-
                 -- RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
 
                 RunAway(self.inst, "epic", 8, 12, function(target)
@@ -553,6 +537,28 @@ function mushasmallbrain:OnStart()
                             return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
                         end)),
 
+
+                WhileNode(function()
+                    return IsHungry2(self.inst)
+                end, "Should Eat",
+                        DoAction(self.inst, EatFoodAction)),
+
+                -- when starving prefer finding food over fighting
+                SequenceNode {
+                    ConditionNode(function()
+                        return IsStarving(self.inst) and CanSeeFood(self.inst)
+                    end, "SeesFoodToEat"),
+                    ParallelNodeAny {
+                        WaitNode(math.random() * .4),
+                        PriorityNode {
+                            StandStill(self.inst, ShouldStandStill),
+                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+                        },
+                    },
+                    DoAction(self.inst, function()
+                        return FindFoodAction(self.inst)
+                    end), },
+
                 SequenceNode {
                     ConditionNode(function()
                         return IsHungry(self.inst) and CanSeeFood(self.inst)
@@ -566,12 +572,6 @@ function mushasmallbrain:OnStart()
                     DoAction(self.inst, function()
                         return FindFoodAction(self.inst)
                     end), },
-
-                WhileNode(function()
-                    return IsHungry2(self.inst)
-                end, "Should Eat",
-                        DoAction(self.inst, EatFoodAction)),
-
 
                 SequenceNode {
                     ConditionNode(function()

@@ -3778,7 +3778,7 @@ local function create_common(inst)
     inst:ListenForEvent("onhitother", OnPower)
     inst:ListenForEvent("death", ondeath)
     inst:ListenForEvent("attacked", flower_shield)
-    inst.growup_check = inst:DoPeriodicTask(5, growup_check)
+    --inst.growup_check = inst:DoPeriodicTask(5, growup_check)
 
     inst.Take_order = inst:DoPeriodicTask(1, Take_order)
     inst.Peaceful = inst:DoPeriodicTask(0, Peace)

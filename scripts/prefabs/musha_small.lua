@@ -511,12 +511,6 @@ local function ystarve(inst)
                 inst.components.hunger:SetRate(0.075)
             end
         end
-    elseif inst.house then
-        if not inst.baby_light_on then
-            inst.components.hunger:SetRate(0.015)
-        elseif inst.baby_light_on then
-            inst.components.hunger:SetRate(0.03)
-        end
     end
 
     if inst.components.health and not inst.open and not inst.campfire then
@@ -850,6 +844,7 @@ local function OnPutInInventory_Yamche(inst)
                 end
         )
     end
+    inst.components.hunger:SetRate(0)
     inst.components.follower:SetLeader(nil)
     inst.house = true
     if inst.components.inventory then
@@ -878,7 +873,7 @@ local function onyamche_house(inst, owner)
                 end
         )
     end
-
+    inst.components.hunger:SetRate(0.015)
     if inst.components.equippable then
         inst.components.equippable.dapperness = TUNING.DAPPERNESS_TINY
     end

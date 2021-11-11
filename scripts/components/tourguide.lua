@@ -61,9 +61,7 @@ function TourGuide:OnSave(inst, data)
         for k, v in pairs(inst.musha_pet) do
             if v then
                 --print("-----如果玩家离开游戏，保存记录，并移除实体")
-                v.isremove = false
                 data.musha_pet[k] = v:GetSaveRecord() or nil
-                v.isremove = true
                 --print("-----TourGuide:inst_OnSave inst = " .. tostring(v) .. "   " .. tostring(data.musha_pet))
             end
         end
@@ -99,7 +97,7 @@ function TourGuide:OnLoad(inst, data)
             if not inst.musha_pet[k] and data.musha_pet[k] then
                 inst.musha_pet[k] = SpawnSaveRecord(v) or nil
                 inst.components.leader:AddFollower(inst.musha_pet[k])
-                inst.musha_pet[k].isremove = true
+                inst.musha_pet[k].persists = false
                 inst.musha_pet[k].components.colourtweener:StartTween({ 1, 1, 1, 1 }, 19 * FRAMES)
                 --print("-----TourGuide:SpawnSaveRecord inst = " .. tostring(inst.musha_pet[k]))
             end

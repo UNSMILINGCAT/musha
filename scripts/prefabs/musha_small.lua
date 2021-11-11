@@ -812,19 +812,7 @@ local function Dropped_Yamche(inst)
         --inst.components.growable:StartGrowing()
     end
 
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 3, { "musha" })
-    for k, v in pairs(ents) do
-        if v.components.leader:CountFollowers("yamcheb") == 0 then
-            inst.components.follower:SetLeader(v)
-            v.musha_pet.yamche = inst
-            inst.isremove = true
-            inst.sleepn = false
-            inst.fightn = false
-            inst.slave = true
-            v.follow = true
-        end
-    end
+    inst.userfunctions.FollowPlayer(inst)
 
     if inst.components.burnable and inst.components.burnable:IsBurning() then
         inst.components.burnable:Extinguish()
@@ -3628,11 +3616,6 @@ local function onpreload(inst, data)
             inst.picked = data.picked
         end
 
-        -- duplication bug fix, when a game starts.
-        if data.singleton_id then
-            inst.singleton_id = data.singleton_id
-        end
-
         if data.iceyamche ~= nil then
             if inst.iceyamche ~= data.iceyamche then
                 inst.iceyamche = data.iceyamche
@@ -3652,30 +3635,20 @@ local function onpreload(inst, data)
     end
 end
 
-local function OnLoad(inst, data)
-    --print("-----凤凰是否应该移除 inst = " .. tostring(inst) .. "  isremove = " .. tostring(data.isremove))
-    if data.isremove then
-        inst:Remove()
-    end
-end
-
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----凤凰人物消失监听事件")
-    inst.isremove = true
     inst.PushEvent("player_despawn")
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
 
 local function onsave(inst, data)
-    --print("-----凤凰保存数据 inst = " .. tostring(inst) .. "  isremove = " .. tostring(inst.isremove))
+    --print("-----凤凰保存数据 inst = " .. tostring(inst))
     data.level = inst.level
     data.picked = inst.picked
     data.iceyamche = inst.iceyamche
     --data.doctor = inst.doctor
-    data.singleton_id = inst.singleton_id -- duplication bug fix, when a game starts.
-    data.isremove = inst.isremove
 end
 
 local function GetTheWorldPlayerById(id)
@@ -3695,6 +3668,7 @@ local function FollowPlayer(inst)
         if v.components.leader:CountFollowers("yamcheb") == 0 then
             inst.components.follower:SetLeader(v)
             v.musha_pet.yamche = inst
+            inst.persists = false
             inst.sleepn = false
             inst.fightn = false
             inst.slave = true
@@ -4067,14 +4041,11 @@ end]]
 
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
-    inst.OnLoad = OnLoad
     local old_Remove = inst.Remove
     inst.Remove = function(inst)
         --print("-----凤凰移除 inst = " .. tostring(inst))
         old_Remove(inst)
     end
-    -- duplication bug fix, when a game starts.
-    inst.singleton_id = math.random()
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(musha)
         --print("-----yamche_SetLeader  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))

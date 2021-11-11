@@ -2948,7 +2948,7 @@ function order_arong(inst)
         inst.musha_pet.arong.sleep_on = true
         inst.musha_pet.arong.follow = false
         inst.components.leader:RemoveFollowersByTag("Arongb")
-        inst.musha_pet.arong.isremove = false
+        inst.musha_pet.arong.persists = true
         inst.musha_pet.arong = nil
         return
     else
@@ -2963,7 +2963,7 @@ function order_arong(inst)
                 end
                 inst.components.leader:AddFollower(v)
                 inst.musha_pet.arong = v
-                v.isremove = true
+                v.persists = false
                 v.yamche = true
                 v.mount = true
                 v.sleep_on = false

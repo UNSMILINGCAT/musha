@@ -1098,13 +1098,12 @@ local function onpreload(inst, data)
 end
 
 local function OnSave(inst, data)
-    --print("-----arong保存数据 inst = " .. tostring(inst) .. " isremove = " .. tostring(inst.isremove))
+    --print("-----arong保存数据 inst = " .. tostring(inst))
     data.clothing = (inst.components.skinner_beefalo
             and inst.components.skinner_beefalo.clothing)
             or nil
     data.tendency = inst.tendency
     data.level = inst.level
-    data.isremove = inst.isremove
 end
 
 local function OnLoad(inst, data)
@@ -1113,10 +1112,6 @@ local function OnLoad(inst, data)
     end
     if data.clothing then
         inst.components.skinner_beefalo:reloadclothing(data.clothing)
-    end
-    --print("-----arong是否应该移除 inst = " .. tostring(inst) .. "  isremove = " .. tostring(data.isremove))
-    if data.isremove then
-        inst:Remove()
     end
 end
 

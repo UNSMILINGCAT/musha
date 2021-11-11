@@ -68,7 +68,7 @@ function order_yamche(inst)
             inst.musha_pet.yamche.working_food = false
         end
         inst.components.leader:RemoveFollowersByTag("yamcheb")
-        inst.musha_pet.yamche.isremove = false
+        inst.musha_pet.yamche.persists = true
         inst.musha_pet.yamche = nil
         return
     else
@@ -83,7 +83,7 @@ function order_yamche(inst)
                 end
                 inst.components.leader:AddFollower(v)
                 inst.musha_pet.yamche = v
-                v.isremove = true
+                v.persists = false
                 v.yamche = true
                 v.sleepn = false
                 v.fightn = false

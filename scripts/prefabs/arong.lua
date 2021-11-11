@@ -1062,6 +1062,7 @@ local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----arong玩家消失监听事件 inst = " .. tostring(inst))
     inst._marked_for_despawn = true
+    inst.PushEvent("player_despawn")
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
 

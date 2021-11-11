@@ -4601,7 +4601,7 @@ local function expeat(inst, food)
 
     --force berserk
     if food.components.edible and string.find(tostring(food), "monster") then
-        if inst.princess_taste then
+        if inst.princess_taste and not inst.components.health:IsDead() then
             inst:DoTaskInTime(
                     0.7,
                     function()

@@ -93,6 +93,15 @@ local function on_used_on_beefalo(inst, target, user)
             inst.components.inventoryitem:ChangeImageName("beef_bell_linked")
             inst.AnimState:PlayAnimation("idle2", true)
             inst:AddTag("nobundling")
+            local grantowner = inst.components.inventoryitem:GetGrandOwner()
+            if grantowner and grantowner:HasTag("arongb") and grantowner.components.container then
+                grantowner:DoTaskInTime(
+                        0.5,
+                        function()
+                            grantowner.components.container:DropItem(inst)
+                        end
+                )
+            end
         end
 
         if failreason == nil then
@@ -114,7 +123,7 @@ local function on_stop_use(inst)
 end
 
 local function on_bell_save(inst, data)
-    --print("-----arong_bell_on_bell_save")
+    --print("-----arong_bell_on_bell_save owner = " .. tostring(inst))
     for beef, _ in pairs(inst.components.leader.followers) do
         data.beef_record = beef:GetSaveRecord()
         break
@@ -122,7 +131,7 @@ local function on_bell_save(inst, data)
 end
 
 local function on_bell_load(inst, data)
-    --print("-----arong_bell_on_bell_load")
+    --print("-----arong_bell_on_bell_load inst = " .. tostring(inst))
     if data and data.beef_record then
         local beef = SpawnSaveRecord(data.beef_record)
         if beef ~= nil then
@@ -177,7 +186,7 @@ local function fn()
     inst.OnLoad = on_bell_load
 
     inst:ListenForEvent("player_despawn", on_player_despawned)
-
+    --print("-----创建arong_bell实例 inst = " .. tostring(inst))
     return inst
 end
 

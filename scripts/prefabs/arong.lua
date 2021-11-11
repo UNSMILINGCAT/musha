@@ -1222,7 +1222,7 @@ local function arong()
     end
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
+    inst.components.container:WidgetSetup("chest_arong")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

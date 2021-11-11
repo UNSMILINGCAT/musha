@@ -193,6 +193,33 @@ for y = 4, 0, -1 do
     end
 end
 
+params.chest_arong = params.chest_yamche5
+
+function params.chest_arong.itemtestfn(container, item, slot)
+    print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
+    --if item and item.components.leader then
+    --    print("物品检查 leader = " .. tostring(container.inst.components.leader:CountFollowers()) .. " container.inst = " .. tostring(container.inst))
+    --    return not item._HasBeefalo(item)
+    --end
+    return not item:HasTag("nobundling")
+end
+
+params.chest_yamche_ice5 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chester_shadow_3x4",
+        animbuild = "ui_chester_shadow_yamche_5x4",
+        pos = GLOBAL.Vector3(-90, 180, 0),
+        side_align_tip = 160,
+    },
+    type = "chest",
+}
+for y = 4, 0, -1 do
+    for x = 0, 3 do
+        table.insert(params.chest_yamche_ice5.widget.slotpos, Vector3(62 * (x - 2) + 175, 62 * (y - 2) - 12, 0))
+    end
+end
+
 params.chest_yamche6 = {
     widget = {
         slotpos = {},

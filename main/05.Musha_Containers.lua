@@ -196,11 +196,7 @@ end
 params.chest_arong = params.chest_yamche5
 
 function params.chest_arong.itemtestfn(container, item, slot)
-    print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
-    --if item and item.components.leader then
-    --    print("物品检查 leader = " .. tostring(container.inst.components.leader:CountFollowers()) .. " container.inst = " .. tostring(container.inst))
-    --    return not item._HasBeefalo(item)
-    --end
+    --print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
     return not item:HasTag("nobundling")
 end
 

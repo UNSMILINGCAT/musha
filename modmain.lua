@@ -4205,98 +4205,103 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
             "widgets/hoverer",
             "HoverText",
             function(self)
+                local old_OnUpdate = self.OnUpdate
                 self.OnUpdate = function(self)
-                    local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
-                    if using_mouse ~= self.shown then
-                        if using_mouse then
-                            self:Show()
-                        else
-                            self:Hide()
+                    if self.owner and self.owner.prefab == "musha" then
+                        local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
+                        if using_mouse ~= self.shown then
+                            if using_mouse then
+                                self:Show()
+                            else
+                                self:Hide()
+                            end
                         end
-                    end
-                    if not self.shown then
-                        return
-                    end
-                    local str = nil
-                    if self.isFE == false then
-                        str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
-                    else
-                        str = self.owner:GetTooltip()
-                    end
-                    local secondarystr = nil
-                    local lmb = nil
-                    if not str and self.isFE == false then
-                        lmb = self.owner.components.playercontroller:GetLeftMouseAction()
-                        if lmb then
-                            str = lmb:GetActionString()
-                            if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
-                                local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
-                                if name then
-                                    local adjective = lmb.target:GetAdjective()
-                                    if adjective then
-                                        str = str .. " " .. adjective .. " " .. name
+                        if not self.shown then
+                            return
+                        end
+                        local str = nil
+                        if self.isFE == false then
+                            str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
+                        else
+                            str = self.owner:GetTooltip()
+                        end
+                        local secondarystr = nil
+                        local lmb = nil
+                        if not str and self.isFE == false then
+                            lmb = self.owner.components.playercontroller:GetLeftMouseAction()
+                            if lmb then
+                                str = lmb:GetActionString()
+                                if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
+                                    local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
+                                    if name then
+                                        local adjective = lmb.target:GetAdjective()
+                                        if adjective then
+                                            str = str .. " " .. adjective .. " " .. name
+                                        else
+                                            str = str .. " " .. name
+                                        end
+                                        if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
+                                            str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
+                                        end
+                                        if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
+                                            GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
+                                        end
+                                    end
+                                end
+                                if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= "" then
+                                    local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
+                                    local i, j = string.find(str, " " .. name, nil, true)
+                                    if i ~= nil and i > 1 then
+                                        str = string.sub(str, 1, (i - 1))
+                                    end
+                                    str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
+                                end
+                            end
+                            local rmb = self.owner.components.playercontroller:GetRightMouseAction()
+                            if rmb then
+                                secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
+                            end
+                        end
+                        if str then
+                            if self.strFrames == nil then
+                                self.strFrames = 1
+                            end
+                            if self.str ~= self.lastStr then
+                                --print("new string")
+                                self.lastStr = self.str
+                                self.strFrames = SHOW_DELAY
+                            else
+                                self.strFrames = self.strFrames - 1
+                                if self.strFrames <= 0 then
+                                    if lmb and lmb.target and lmb.target:HasTag("player") then
+                                        self.text:SetColour(lmb.target.playercolour)
                                     else
-                                        str = str .. " " .. name
+                                        self.text:SetColour(1, 1, 1, 1)
                                     end
-                                    if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
-                                        str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
-                                    end
-                                    if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
-                                        GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
-                                    end
+                                    self.text:SetString(str)
+                                    self.text:Show()
                                 end
                             end
-                            if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= "" then
-                                local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
-                                local i, j = string.find(str, " " .. name, nil, true)
-                                if i ~= nil and i > 1 then
-                                    str = string.sub(str, 1, (i - 1))
-                                end
-                                str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
-                            end
-                        end
-                        local rmb = self.owner.components.playercontroller:GetRightMouseAction()
-                        if rmb then
-                            secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
-                        end
-                    end
-                    if str then
-                        if self.strFrames == nil then
-                            self.strFrames = 1
-                        end
-                        if self.str ~= self.lastStr then
-                            --print("new string")
-                            self.lastStr = self.str
-                            self.strFrames = SHOW_DELAY
                         else
-                            self.strFrames = self.strFrames - 1
-                            if self.strFrames <= 0 then
-                                if lmb and lmb.target and lmb.target:HasTag("player") then
-                                    self.text:SetColour(lmb.target.playercolour)
-                                else
-                                    self.text:SetColour(1, 1, 1, 1)
-                                end
-                                self.text:SetString(str)
-                                self.text:Show()
-                            end
+                            self.text:Hide()
+                        end
+                        if secondarystr then
+                            YOFFSETUP = -80
+                            YOFFSETDOWN = -50
+                            self.secondarytext:SetString(secondarystr)
+                            self.secondarytext:Show()
+                        else
+                            self.secondarytext:Hide()
+                        end
+                        local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
+                        self.str = str
+                        self.secondarystr = secondarystr
+                        if changed then
+                            local pos = TheInput:GetScreenPosition()
+                            self:UpdatePosition(pos.x, pos.y)
                         end
                     else
-                        self.text:Hide()
-                    end
-                    if secondarystr then
-                        YOFFSETUP = -80
-                        YOFFSETDOWN = -50
-                        self.secondarytext:SetString(secondarystr)
-                        self.secondarytext:Show()
-                    else
-                        self.secondarytext:Hide()
-                    end
-                    local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
-                    self.str = str
-                    self.secondarystr = secondarystr
-                    if changed then
-                        local pos = TheInput:GetScreenPosition()
-                        self:UpdatePosition(pos.x, pos.y)
+                        old_OnUpdate(self)
                     end
                 end
             end

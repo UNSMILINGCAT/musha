@@ -191,7 +191,7 @@ function CropQWQ(self)
 end
 --AddComponentPostInit("crop",CropQWQ)
 
-function DryerQAQ(self)
+local function DryerQAQ(self)
     local olddryerHarvest = self.Harvest
     self.Harvest = function(self, harvester, ...)
         if harvester and harvester:HasTag("yamcheb") then
@@ -237,7 +237,7 @@ AddComponentPostInit("dryer", DryerQAQ)  --不可以收肉架 因为里面有个
 
 
 
-function StewerQVQ(self)
+local function StewerQVQ(self)
     local oldStewerHarvest = self.Harvest
     self.Harvest = function(self, harvester, ...)
         if harvester and harvester:HasTag("yamcheb") then
@@ -293,53 +293,9 @@ AddComponentPostInit("stewer", StewerQVQ)
 
 
 -- --拾取组件  太长不看了
+local old_PICKUP_fn = ACTIONS.PICKUP.fn
 ACTIONS.PICKUP.fn = function(act)
-    if not act.doer:HasTag("yamcheb") then
-        if act.doer.components.inventory ~= nil and
-                act.target ~= nil and
-                act.target.components.inventoryitem ~= nil and
-                (act.target.components.inventoryitem.canbepickedup or
-                        (act.target.components.inventoryitem.canbepickedupalive and not act.doer:HasTag("player"))) and
-                not (act.target:IsInLimbo() or
-                        (act.target.components.burnable ~= nil and act.target.components.burnable:IsBurning()) or
-                        (act.target.components.projectile ~= nil and act.target.components.projectile:IsThrown())) then
-
-            if act.doer.components.itemtyperestrictions ~= nil and not act.doer.components.itemtyperestrictions:IsAllowed(act.target) then
-                return false, "restriction"
-            elseif act.target.components.container ~= nil and act.target.components.container:IsOpen() and not act.target.components.container:IsOpenedBy(act.doer) then
-                return false, "inuse"
-            end
-
-            act.doer:PushEvent("onpickupitem", { item = act.target })
-
-            if act.target.components.equippable ~= nil and not act.target.components.equippable:IsRestricted(act.doer) then
-                local equip = act.doer.components.inventory:GetEquippedItem(act.target.components.equippable.equipslot)
-                if equip ~= nil and not act.target.components.inventoryitem.cangoincontainer then
-                    --special case for trying to carry two backpacks
-                    if equip.components.inventoryitem ~= nil and equip.components.inventoryitem.cangoincontainer then
-                        --act.doer.components.inventory:SelectActiveItemFromEquipSlot(act.target.components.equippable.equipslot)
-                        act.doer.components.inventory:GiveItem(act.doer.components.inventory:Unequip(act.target.components.equippable.equipslot))
-                    else
-                        act.doer.components.inventory:DropItem(equip)
-                    end
-                    act.doer.components.inventory:Equip(act.target)
-                    return true
-                elseif act.doer:HasTag("player") then
-                    if equip == nil or act.doer.components.inventory:GetNumSlots() <= 0 then
-                        act.doer.components.inventory:Equip(act.target)
-                        return true
-                    elseif GetGameModeProperty("non_item_equips") then
-                        act.doer.components.inventory:DropItem(equip)
-                        act.doer.components.inventory:Equip(act.target)
-                        return true
-                    end
-                end
-            end
-
-            act.doer.components.inventory:GiveItem(act.target, nil, act.target:GetPosition())
-            return true
-        end
-    elseif act.doer:HasTag("yamcheb") then
+    if act.doer:HasTag("yamcheb") then
         if act.doer.components.container ~= nil and
                 act.target ~= nil and
                 act.target.components.inventoryitem ~= nil and
@@ -363,10 +319,12 @@ ACTIONS.PICKUP.fn = function(act)
             return true
 
         end
+    else
+        return old_PICKUP_fn(act)
     end
 end
 
-function new_pickable_Pick(self)
+local function new_pickable_Pick(self)
     local oldPick = self.Pick
     self.Pick = function(self, picker)
         if picker and picker:HasTag("yamcheb") then
@@ -378,7 +336,7 @@ function new_pickable_Pick(self)
 end
 AddComponentPostInit("pickable", new_pickable_Pick)
 
-function new_rider(self)
+local function new_rider(self)
     --print("-----musha_new_rider self = " .. tostring(self))
     --print("------self.SetSaddle = " .. tostring(oldSetSaddle))
     self.inst.replica.rider.SetSaddle = function(self, saddle)

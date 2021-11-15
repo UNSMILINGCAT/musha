@@ -1062,8 +1062,7 @@ local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----arong玩家消失监听事件 inst = " .. tostring(inst))
     local rider = inst.components.rideable:GetRider()
-    local leader = inst.components.follower.leader
-    if rider and leader.prefab ~= "arong_bell" and rider ~= leader then
+    if rider then
         rider.components.rider:ActualDismount()
     end
     inst._marked_for_despawn = true

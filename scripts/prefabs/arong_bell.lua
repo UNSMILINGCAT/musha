@@ -23,11 +23,11 @@ end
 local function get_other_player_linked_bell(inst, other)
     if other.components.inventory ~= nil then
         return other.components.inventory:FindItem(function(item)
-            return (item ~= inst) and (item.prefab == "beef_bell") and item:_HasBeefalo()
+            return (item ~= inst) and (item.prefab == "arong_bell") and item:_HasBeefalo()
         end)
     elseif other.components.container ~= nil then
         return other.components.container:FindItem(function(item)
-            return (item ~= inst) and (item.prefab == "beef_bell") and item:_HasBeefalo()
+            return (item ~= inst) and (item.prefab == "arong_bell") and item:_HasBeefalo()
         end)
     else
         return nil

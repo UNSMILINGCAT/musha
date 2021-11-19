@@ -2,7 +2,7 @@ local function OnRegen(inst)
     inst.components.pickable:Regen()
 end
 
-function musha_Pick(self, picker)
+local function MushaPick(self, picker)
     if self.canbepicked and self.caninteractwith then
         if self.transplanted and self.cycles_left ~= nil then
             self.cycles_left = math.max(0, self.cycles_left - 1)
@@ -95,3 +95,4 @@ function musha_Pick(self, picker)
         return true
     end
 end
+return MushaPick

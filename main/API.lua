@@ -4,7 +4,7 @@ local GetTime = GLOBAL.GetTime
 local require = GLOBAL.require
 local Crop = require "components/crop"
 local Harvestable = require "components/harvestable"
-require "components/musha_pickable"
+local MushaPick = require "components/musha_pickable"
 local Stewer = require "components/stewer"
 local inventory = require "components/inventory"
 local cooking = require "cooking"
@@ -328,7 +328,7 @@ local function new_pickable_Pick(self)
     local oldPick = self.Pick
     self.Pick = function(self, picker)
         if picker and picker:HasTag("yamcheb") then
-            return musha_Pick(self, picker)
+            return MushaPick(self, picker)
         else
             return oldPick(self, picker)
         end

@@ -977,7 +977,7 @@ local YH_MUST_TAGS1 = { "hostile" }
 local YH_MUST_TAGS2 = { "locomotor" }
 local YH_CANT_TAGS0 = { "INLIMBO" }
 local YH_CANT_TAGS1 = { "INLIMBO", "musha", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "webber", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "lureplant" }
-local YH_CANT_TAGS2 = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "beefalo", "koalefant", "arongb", "pig", "bee", "rocky", "webber", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "animal", "lightflier" }
+local YH_CANT_TAGS2 = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "beefalo", "koalefant", "arongb", "pig", "bee", "rocky", "webber", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "animal", "lightflier", "raindonate" }
 local YH_DIST = 20
 local function yh_can_target(guy, inst)
     return inst.components.combat:CanTarget(guy)

@@ -41,7 +41,7 @@ local function MushaPick(self, picker)
                         picker:PushEvent("picksomething", { object = self.inst, loot = loot })
                     end
                     for i, item in ipairs(loot) do
-                        if item.components.inventoryitem ~= nil then
+                        if item.components.inventoryitem ~= nil and item:IsValid() then
                             local inv = picker.components.inventory or picker.components.container
                             if inv then
                                 inv:GiveItem(item, nil, self.inst:GetPosition())

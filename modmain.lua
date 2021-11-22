@@ -110,7 +110,7 @@ function on_yamcheinfo(inst)
         end
     end
     if inst.musha_pet.arong then
-        inst.musha_pet.arong.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
+        inst.musha_pet.arong.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.musha_pet.arong.level + 600))
     end
 end
 function on_critterinfo(inst)

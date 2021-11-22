@@ -13,7 +13,7 @@ local assets = {
     Asset("ANIM", "anim/musha_hunger.zip"),
     Asset("ANIM", "anim/ghost_musha_build.zip"),
     Asset("IMAGE", "images/names_musha.tex"),
-    Asset("IMAGE", "images/names_musha.tex"),
+    Asset("ATLAS", "images/names_musha.xml"),
     Asset("IMAGE", "bigportraits/musha.tex"),
     Asset("ATLAS", "bigportraits/musha.xml"),
     Asset("IMAGE", "bigportraits/musha_none.tex"),

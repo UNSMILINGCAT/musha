@@ -4,6 +4,7 @@ STRINGS.NAMES.MUSHA = "Musha"
 STRINGS.CHARACTER_TITLES.musha = "精灵公主Musha"
 STRINGS.CHARACTER_NAMES.musha = "Musha"
 STRINGS.CHARACTER_DESCRIPTIONS.musha = "[升级能解锁技能]\n状态(L) 技能(K) 外貌(P)\n女武神(R) 影子(G) 护盾(C) 音乐(X) 睡觉(T) Yamche(Z,V,B)"
+STRINGS.CHARACTER_SURVIVABILITY.musha = "严峻"
 STRINGS.CHARACTER_QUOTES.musha = " 我是真正的公主！ "
 
 STRINGS.CHARACTERS.WICKERBOTTOM.DESCRIBE.MUSHA = ("也许，她可以加入我的读书俱乐部。")

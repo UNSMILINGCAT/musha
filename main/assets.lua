@@ -3,7 +3,6 @@ PrefabFiles = {
 
     "arong_bell",
     --musha
-    "musha_reskin_tool",
     "musha", --musha原型
     "assasin_wilson",
     --armor                    护甲
@@ -118,10 +117,6 @@ PrefabFiles = {
 Assets = {
     --	Asset( "IMAGE", "images/musha_name.tex" ),
     --    Asset( "ATLAS", "images/name_musha.xml" ),
-
-    Asset("ANIM", "anim/musha_reskin_tool.zip"),
-    Asset("ANIM", "anim/musha_swap_reskin_tool.zip"),
-    Asset("ANIM", "anim/musha_reskin_tool_fx.zip"),
 
     Asset("SOUNDPACKAGE", "sound/bowm.fev"),
     Asset("SOUND", "sound/bowm_sounds.fsb"),

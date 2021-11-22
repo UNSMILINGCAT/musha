@@ -17,7 +17,6 @@ ACTIONS.USEITEM.priority = 2
 --Mod setting
 --local Modlanguage = GetModConfigData("modlanguage")
 local Uapi = GetModConfigData("Uapi")
-print(string.format("-----modmain %d-----Uapi = " .. tostring(Uapi), debug.getinfo(1).currentline))
 
 modimport "main/optimize"
 -----------Load game start-----------
@@ -83,10 +82,8 @@ GLOBAL.TUNING.MUSHA.KEY16 = GetModConfigData("key16") or 285 --F3
 
 -- the information for character selection
 --STRINGS.NAMES.MUSHA = "Musha"
-STRINGS.CHARACTER_TITLES.musha = "Musha"
 --STRINGS.CHARACTER_NAMES.musha = "Musha"
-STRINGS.CHARACTER_SURVIVABILITY.musha = "Complicated"
-TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.MUSHA = {}
+--TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.MUSHA = {}
 TUNING.MUSHA_HEALTH = 80
 TUNING.MUSHA_HUNGER = 200
 TUNING.MUSHA_SANITY = 80

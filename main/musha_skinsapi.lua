@@ -85,32 +85,6 @@ mt.__index.CheckClientOwnership = function(i, userid, name, ...)
     end
 end
 
-AddClassPostConstruct("widgets/recipepopup", function(self)
-    local oldfn = self.GetSkinOptions
-    function self.GetSkinOptions(s, ...)
-        local ret = oldfn(s, ...)
-        if ret then
-            if ret[1] and ret[1].image then
-                if s.recipe and s.recipe.product and itembaseimage[s.recipe.product] then
-                    ret[1].image = itembaseimage[s.recipe.product]
-                end
-            end
-            for k, v in pairs(s.skins_list) do
-                if ret[k + 1] and ret[k + 1].image and v and v.item and itemskins[v.item] and (itemskins[v.item].atlas or itemskins[v.item].image) then
-
-                    local image = itemskins[v.item].image or v.item .. ".tex"
-                    if image:sub(-4) ~= ".tex" then
-                        image = image .. ".tex"
-                    end
-                    local atlas = itemskins[v.item].atlas or GetInventoryItemAtlas(image)
-                    ret[k + 1].image = { atlas, image, "default.tex" }
-
-                end
-            end
-        end
-        return ret
-    end
-end)
 function basic_skininit_fn(inst, skinname)
     if inst.components.placer == nil and not TheWorld.ismastersim then
         return

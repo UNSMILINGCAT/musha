@@ -459,7 +459,7 @@ local function off_shield(inst)
 end
 --------------Shield hat
 local function stopusingshield(inst, data)
-    local hat = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
+    local hat = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK)
     if hat and not (data.statename == "shell_idle" or data.statename == "shell_hit" or data.statename == "shell_enter") then
         inst.shield = false
         hat.components.useableitem:StopUsingItem()

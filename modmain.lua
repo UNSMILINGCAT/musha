@@ -33,6 +33,8 @@ modimport "main/03.Musha_Recipes"
 --Yamache、bird、phoenix‘s dst Compatibility code(And patch)
 modimport "main/yamache"
 
+modimport "main/musha_other_yamche"
+
 --Any containers setting
 modimport "main/05.Musha_Containers"
 --Musha components
@@ -106,7 +108,7 @@ function on_yamcheinfo(inst)
             v.yamcheinfo = true
         end
     end
-    if inst.musha_pet.arong then
+    if inst.musha_pet.arong and inst.musha_pet.arong.components.talker then
         inst.musha_pet.arong.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.musha_pet.arong.level + 600))
     end
 end

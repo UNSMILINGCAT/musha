@@ -149,7 +149,7 @@ local ValidItems = {
     "arrowm", "arrowm_broken", "moonglass",
     "goldnugget", "rocks", "cutstone", "nitre", "flint", "thulecite", "thulecite_pieces", "marble", "redgem", "purplegem", "bluegem", "yellowgem", "greengem", "orangegem", "log", "boards", "cutgrass", "dug_berrybush", "dug_berrybush2", "dug_grass", "rope", "twigs", "dug_sapling", "gears", "spidergland", "healingsalve", "mosquitosack", "silk", "spidereggsack", "ash", "poop", "guano", "charcoal", "beefalowool", "cutreeds", "houndstooth", "ice", "stinger", "livinglog", "lightbulb", "slurper_pelt", "honeycomb", "berry_bush",
     "turf_road", "turf_rocky", "turf_forest", "turf_marsh", "turf_grass", "turf_savanna", "turf_dirt", "turf_woodfloor", "turf_carpetfloor", "turf_checkerfloor", "turf_cave", "turf_fungus", "turf_fungus_red", "turf_fungus_green", "turf_sinkhole", "turf_underrock", "turf_mud",
-    "walrus_tusk", "houndstooth", "wormlight_lesser", "wormlight", "nightmarefuel", "manrabbit_tail", "beardhair", "trinket_1", "trinket_2", "trinket_3", "trinket_4", "trinket_5", "trinket_6", "trinket_7", "trinket_8", "trinket_9", "trinket_10", "trinket_11", "trinket_12", "coontail", "tentaclespots", "beefalowool", "horn", "feather_robin", "feather_robin_winter", "feather_crow", "feather_canary", "boneshard", "transistor", "boomerang", "goose_feather", "drumstick",
+    "walrus_tusk", "houndstooth", "wormlight_lesser", "wormlight", "nightmarefuel", "manrabbit_tail", "beardhair", "trinket_1", "trinket_2", "trinket_3", "trinket_4", "trinket_5", "trinket_6", "trinket_7", "trinket_8", "trinket_9", "trinket_10", "trinket_11", "trinket_12", "coontail", "tentaclespots", "beefalowool", "feather_robin", "feather_robin_winter", "feather_crow", "feather_canary", "boneshard", "transistor", "goose_feather", "drumstick",
     "bearger_fur", "dragon_scales", "furtuft",
     "acorn", "pinecone", "pigskin", "marblebean", "steelwool", "phlegm", "mandrake",
 
@@ -180,7 +180,7 @@ local function Item_1(inst)
 end
 local function Item_2(inst)
     local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
-        return inst.components.eater:CanEat(item) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+        return inst.components.eater:CanEat(item) and item.prefab ~= "minotaurhorn" and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
     end)
     if target and not inst.item_max_full then
     end

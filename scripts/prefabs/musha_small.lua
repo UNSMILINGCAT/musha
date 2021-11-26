@@ -1758,13 +1758,13 @@ local function cure1_proc(inst)
                 fx:RemoveEventCallback("blocked", fx_hitanim, inst)
                 if inst:IsValid() then
                     fx.kill_fx(fx)
-                    inst.components.health:SetAbsorptionAmount(0.35)
+                    inst.components.health:SetAbsorptionAmount(0.7)
                     if inst.peace then
                         inst.components.health:SetAbsorptionAmount(0.95)
                     elseif not inst.peace and not inst.fightn and not inst.active_hunt then
-                        inst.components.health:SetAbsorptionAmount(0.5)
+                        inst.components.health:SetAbsorptionAmount(0.8)
                     elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                        inst.components.health:SetAbsorptionAmount(0.35)
+                        inst.components.health:SetAbsorptionAmount(0.7)
                     end
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
                     inst:DoTaskInTime --[[Cooldown]](
@@ -3066,9 +3066,9 @@ local function Peace(inst)
                         inst.components.combat:GiveUp()
                         inst.components.health:SetAbsorptionAmount(0.9)
                     elseif not inst.peace and not inst.fightn and not inst.active_hunt then
-                        inst.components.health:SetAbsorptionAmount(0.5)
+                        inst.components.health:SetAbsorptionAmount(0.8)
                     elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                        inst.components.health:SetAbsorptionAmount(0.35)
+                        inst.components.health:SetAbsorptionAmount(0.7)
                     elseif inst.fightn then
                         inst.components.health:SetAbsorptionAmount(0.9)
                         inst.components.combat:GiveUp()
@@ -3713,7 +3713,7 @@ local function create_common(inst)
     inst:AddComponent("health")
     inst.components.health.fire_damage_scale = 0
     inst.components.health.canmurder = false
-    inst.components.health:SetAbsorptionAmount(0.5)
+    inst.components.health:SetAbsorptionAmount(0.7)
     inst.components.health:SetAbsorptionAmountFromPlayer(1)
 
     inst:AddComponent("hunger")

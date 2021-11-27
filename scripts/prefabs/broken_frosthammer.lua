@@ -1,3 +1,4 @@
+local Musha_Armor_SetCondition = require "musha_armor"
 local assets = {
     Asset("ANIM", "anim/swap_frostpocket.zip"),
     Asset("ANIM", "anim/swap_frostback.zip"),
@@ -104,115 +105,115 @@ local function UpgradeArmor(inst, data)
 
     if inst.broken then
         inst.components.fueled:StopConsuming()
-        inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0)
+        inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
 
     elseif not inst.broken and not inst.shield then
 
         if inst.level >= 0 and inst.level < 10 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.03)
+            inst.components.armor:SetAbsorption(0.03)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV1)\n" .. STRINGS.MUSHA_ARMOR .. "(3)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.06)
+            inst.components.armor:SetAbsorption(0.06)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV2)\n" .. STRINGS.MUSHA_ARMOR .. "(6)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.09)
+            inst.components.armor:SetAbsorption(0.09)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV3)\n" .. STRINGS.MUSHA_ARMOR .. "(9)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.12)
+            inst.components.armor:SetAbsorption(0.12)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV4)\n" .. STRINGS.MUSHA_ARMOR .. "(12)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.15)
+            inst.components.armor:SetAbsorption(0.15)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV5)\n" .. STRINGS.MUSHA_ARMOR .. "(15)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.18)
+            inst.components.armor:SetAbsorption(0.18)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV6)\n" .. STRINGS.MUSHA_ARMOR .. "(18)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.21)
+            inst.components.armor:SetAbsorption(0.21)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV7)\n" .. STRINGS.MUSHA_ARMOR .. "(21)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.24)
+            inst.components.armor:SetAbsorption(0.24)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV8)\n" .. STRINGS.MUSHA_ARMOR .. "(24)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.27)
+            inst.components.armor:SetAbsorption(0.27)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV9)\n" .. STRINGS.MUSHA_ARMOR .. "(27)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
         elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.3)
+            inst.components.armor:SetAbsorption(0.3)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV10)\n" .. STRINGS.MUSHA_ARMOR .. "(30)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
         elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.33)
+            inst.components.armor:SetAbsorption(0.33)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV11)\n" .. STRINGS.MUSHA_ARMOR .. "(33)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
         elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.36)
+            inst.components.armor:SetAbsorption(0.36)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV12)\n" .. STRINGS.MUSHA_ARMOR .. "(36)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
         elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.39)
+            inst.components.armor:SetAbsorption(0.39)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV13)\n" .. STRINGS.MUSHA_ARMOR .. "(39)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
         elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.42)
+            inst.components.armor:SetAbsorption(0.42)
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV14)\n" .. STRINGS.MUSHA_ARMOR .. "(42)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
         elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.45)
+            inst.components.armor:SetAbsorption(0.45)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV15)\n" .. STRINGS.MUSHA_ARMOR .. "(45)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.48)
+            inst.components.armor:SetAbsorption(0.48)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV16)\n" .. STRINGS.MUSHA_ARMOR .. "(48)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.51)
+            inst.components.armor:SetAbsorption(0.51)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV17)\n" .. STRINGS.MUSHA_ARMOR .. "(51)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.54)
+            inst.components.armor:SetAbsorption(0.54)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV18)\n" .. STRINGS.MUSHA_ARMOR .. "(54)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.57)
+            inst.components.armor:SetAbsorption(0.57)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV19)\n" .. STRINGS.MUSHA_ARMOR .. "(57)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.60)
+            inst.components.armor:SetAbsorption(0.60)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV20)\n" .. STRINGS.MUSHA_ARMOR .. "(60)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.63)
+            inst.components.armor:SetAbsorption(0.63)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV21)\n" .. STRINGS.MUSHA_ARMOR .. "(63)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.66)
+            inst.components.armor:SetAbsorption(0.66)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV22)\n" .. STRINGS.MUSHA_ARMOR .. "(66)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.69)
+            inst.components.armor:SetAbsorption(0.69)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV23)\n" .. STRINGS.MUSHA_ARMOR .. "(69)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.72)
+            inst.components.armor:SetAbsorption(0.72)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV24)\n" .. STRINGS.MUSHA_ARMOR .. "(72)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.75)
+            inst.components.armor:SetAbsorption(0.75)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV25)\n" .. STRINGS.MUSHA_ARMOR .. "(75)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.78)
+            inst.components.armor:SetAbsorption(0.78)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV26)\n" .. STRINGS.MUSHA_ARMOR .. "(78)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.80)
+            inst.components.armor:SetAbsorption(0.80)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV27)\n" .. STRINGS.MUSHA_ARMOR .. "(80)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.82)
+            inst.components.armor:SetAbsorption(0.82)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV28)\n" .. STRINGS.MUSHA_ARMOR .. "(82)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.84)
+            inst.components.armor:SetAbsorption(0.84)
             --inst.components.equippable.walkspeedmult = 1.08
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV29)\n" .. STRINGS.MUSHA_ARMOR .. "(84)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         elseif inst.level >= 4000 then
-            inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.85)
+            inst.components.armor:SetAbsorption(0.85)
             --inst.components.equippable.walkspeedmult = 1.1
             inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV30)\n" .. STRINGS.MUSHA_ARMOR .. "(85)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
         end
@@ -241,14 +242,18 @@ local function forgelab(inst, data)
     end
 end
 -------- --------
-local function TakeItem(inst, item, data)
+local function TakeItem(inst, fuelvalue)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(5000000)
+    inst.components.fueled:DoDelta(500)
+    inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
     inst.broken = false
+    if inst.components.equippable:IsEquipped() and not inst.components.fueled.consuming then
+        inst.components.fueled:StartConsuming()
+    end
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -416,10 +421,17 @@ end
 local function OnPutInInventory(inst)
     UpgradeArmor(inst)
 end
+
+local function OnTakeDamage(inst, damage_amount)
+    if inst.components.fueled then
+        inst.components.fueled:DoDelta(-damage_amount)
+    end
+end
+
 ---------------------------------------shield on
 local function consume(inst, owner)
     if not inst.broken and inst.shield then
-        inst.components.fueled:DoDelta(-20000)
+        OnTakeDamage(inst, 1)
     end
     if inst.broken and inst.shield then
         inst.components.fueled:DoDelta(0)
@@ -429,14 +441,14 @@ end
 local function on_shield(inst, owner)
     if inst.shield and not inst.broken then
         inst.components.talker:Say(STRINGS.MUSHA_ITEM_SHIELD .. "\n" .. STRINGS.MUSHA_ARMOR .. "(100)\n" .. STRINGS.MUSHA_ITEM_COOL)
-        inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 1)
+        inst.components.armor:SetAbsorption(1)
         inst.consume = inst:DoPeriodicTask(1, function()
             consume(inst, owner)
         end)
 
     elseif inst.shield and inst.broken then
         inst.components.talker:Say(STRINGS.MUSHA_ITEM_SHIELD_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. "(0)")
-        inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0)
+        inst.components.armor:SetAbsorption(0)
         if inst.consume then
             inst.consume:Cancel()
             inst.consume = nil
@@ -467,6 +479,13 @@ local function stopusingshield(inst, data)
     --[[if inst.components.container ~= nil then
     inst.components.container:Open(owner)
     end]]
+end
+
+---燃料持续消耗更新函数
+local function UpDateFn(inst)
+    --print("-----fueled更新")
+    local armor = inst.components.armor
+    armor:SetCondition(inst.components.fueled.currentfuel)
 end
 
 local function onequip(inst, owner)
@@ -510,50 +529,6 @@ local function onequip(inst, owner)
         local damagedur2 = 0.5
         local damagedur3 = 0.7
         local damagedur4 = 1
-
-        if data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 10 then
-            inst.components.fueled:DoDelta(-50000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 10 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 20 then
-            inst.components.fueled:DoDelta(-80000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 20 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 30 then
-            inst.components.fueled:DoDelta(-110000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 30 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 40 then
-            inst.components.fueled:DoDelta(-140000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 40 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 50 then
-            inst.components.fueled:DoDelta(-170000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 50 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 60 then
-            inst.components.fueled:DoDelta(-300000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 60 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 70 then
-            inst.components.fueled:DoDelta(-330000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 70 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 60 then
-            inst.components.fueled:DoDelta(-360000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 70 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 80 then
-            inst.components.fueled:DoDelta(-390000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 80 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 90 then
-            inst.components.fueled:DoDelta(-450000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 90 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 100 then
-            inst.components.fueled:DoDelta(-600000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 100 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 100 then
-            inst.components.fueled:DoDelta(-850000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 100 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 150 then
-            inst.components.fueled:DoDelta(-1000000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 150 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 200 then
-            inst.components.fueled:DoDelta(-1400000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 200 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 250 then
-            inst.components.fueled:DoDelta(-1800000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 250 and data.attacker.components.combat and data.attacker.components.combat.defaultdamage <= 300 then
-            inst.components.fueled:DoDelta(-2600000)
-        elseif data and data.attacker and data.attacker.components.combat and data.attacker.components.combat.defaultdamage > 300 then
-            inst.components.fueled:DoDelta(-3000000)
-        end
-
-        if data and data.attacker and math.random() < damagedur1 then
-            inst.components.fueled:DoDelta(-50000)
-        elseif data and data.attacker and math.random() < damagedur2 then
-            inst.components.fueled:DoDelta(-30000)
-        elseif data and data.attacker and math.random() < damagedur3 then
-            inst.components.fueled:DoDelta(-10000)
-        end
 
         if data and data.attacker and math.random() < expchance and inst.level < 4010 then
             inst.level = inst.level + 1
@@ -707,8 +682,11 @@ local function fn()
     inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory)
     inst.components.inventoryitem.atlasname = "images/inventoryimages/broken_frosthammer.xml"
     --  inst.components.inventoryitem.cangoincontainer = false
+
     inst:AddComponent("armor")
-    inst.components.armor:InitCondition(99999999999999999999999999999999999999999999999999, 0.03)
+    inst.components.armor:InitCondition(2000, 0.03)
+    inst.components.armor.ontakedamage = OnTakeDamage
+    inst.components.armor.SetCondition = Musha_Armor_SetCondition
 
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK
@@ -735,12 +713,14 @@ local function fn()
     inst.components.waterproofer.effectiveness = 0
 
     inst:AddComponent("fueled")
+    inst.components.fueled.rate = 0.1
     inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(30000000)
+    inst.components.fueled:InitializeFuelLevel(2000)
+    inst.components.fueled:SetUpdateFn(UpDateFn)
     inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled.ontakefuelfn = TakeItem
+    inst.components.fueled:SetTakeFuelFn(TakeItem)
     inst.components.fueled.accepting = true
-    inst.components.fueled:StartConsuming()
+    inst.components.fueled:StopConsuming()
 
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)

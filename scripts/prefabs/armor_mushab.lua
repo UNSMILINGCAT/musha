@@ -255,13 +255,13 @@ local function forgelab(inst, data)
     end
 end
 -------- --------
-local function TakeItem(inst, item, data)
+local function TakeItem(inst, fuelvalue)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
     inst.components.fueled:DoDelta(500)
-    inst.components.armor:Repair(500)
+    inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
     inst.broken = false
     if inst.components.equippable:IsEquipped() and not inst.components.fueled.consuming then
@@ -345,12 +345,13 @@ end
 
 ---燃料持续消耗更新函数
 local function UpDateFn(inst)
-    --print("-----fueled更新")
+    --print("-----fueled更新 " .. tostring(inst.components.fueled:IsEmpty()))
     local armor = inst.components.armor
     armor:SetCondition(inst.components.fueled.currentfuel)
 end
 
 local function onequip(inst, owner)
+    --print("-----装备")
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
         owner.components.inventory:Unequip(EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK, true)
         owner:DoTaskInTime(0.5, function()
@@ -446,6 +447,7 @@ local function onequip(inst, owner)
 end
 
 local function onunequip(inst, owner)
+    --print("-----卸下装备")
     inst:RemoveEventCallback("blocked", OnBlocked, owner)
     inst.components.fueled:StopConsuming()
     UpgradeArmor(inst)

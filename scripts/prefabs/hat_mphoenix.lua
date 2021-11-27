@@ -647,6 +647,7 @@ local function onunequip(inst, owner)
     inst:RemoveEventCallback("attacked", inst.gasfn, owner)
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
 
+    owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")

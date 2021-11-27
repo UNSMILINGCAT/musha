@@ -505,6 +505,7 @@ local function onunequip(inst, owner)
         inst.task = nil
     end
 
+    owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")

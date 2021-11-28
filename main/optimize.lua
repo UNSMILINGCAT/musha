@@ -8,6 +8,7 @@
 
 --The fixes failed, and I don't think I can simplify them
 --State
+require "musha_share"
 local IsServer = GLOBAL.TheNet:GetIsServer()
 local health = GetModConfigData("difficulthealth")
 local sanity = GetModConfigData("difficultsanity")
@@ -339,6 +340,7 @@ function share_items(inst)
         end
         if share_item == 1 then
             inst.share_item = true
+            setmushashare(true)
         end
     end
 end

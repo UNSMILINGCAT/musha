@@ -320,6 +320,9 @@ ACTIONS.PICKUP.fn = function(act)
 
         end
     else
+        if (act.target:HasTag("yamche") or act.target:HasTag("musha_items")) and not getmushashare() and not act.doer:HasTag("musha") then
+            return false, "NOTMINE_YOTC"
+        end
         return old_PICKUP_fn(act)
     end
 end
@@ -364,5 +367,3 @@ local function new_rider(self)
     end
 end
 AddComponentPostInit("rider", new_rider)
-
---AddComponentPostInit("drownable",)

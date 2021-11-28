@@ -12,12 +12,6 @@ local assets=
 local prefabs = 
 {
 	"musha_tall4",
-	"musha_tallrrrr1",
-	"musha_tallrrrr2",
-	"musha_tallrrrr3",
-	"musha_tallrrrr4",
-	"musha_tallrrrr5",
-	"musha_tallrrrr6",
 
 	"musha_egg_cracked2",
 }
@@ -59,112 +53,13 @@ local function Hatch1(inst)
 	if not inst.cooking_born then	green_apple(inst)	end
     inst:Remove()
 end
-local function Hatch2(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp2= SpawnPrefab("musha_tallrrrr1")
-    rp2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp2.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch3(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp3= SpawnPrefab("musha_tallrrrr2")
-    rp3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp3.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch4(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp4= SpawnPrefab("musha_tallrrrr3")
-    rp4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp4.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch5(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp5= SpawnPrefab("musha_tallrrrr4")
-    rp5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp5.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch6(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp6= SpawnPrefab("musha_tallrrrr5")
-    rp6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp6.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch7(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp7= SpawnPrefab("musha_tallrrrr6")
-    rp7.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp7.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-
-
 
 local function CheckHatch(inst)
    --print("tallbirdegg - CheckHatch")
 local random = 0.1
 local last = 1
 if inst.components.hatchable.state == "hatch" then
-	
-    if math.random() < random then
         Hatch1(inst)
-    elseif math.random() < random then
-        Hatch2(inst)
-    elseif math.random() < random then
-        Hatch3(inst)
-    elseif math.random() < random then
-        Hatch4(inst)
-    elseif math.random() < random then
-        Hatch5(inst)
-    elseif math.random() < random then
-        Hatch6(inst)
-    elseif math.random() < random then
-        Hatch7(inst)
-    elseif math.random() < random then
-        Hatch6(inst)
-    elseif math.random() < random then
-        Hatch5(inst)
-    elseif math.random() < random then
-        Hatch4(inst)
-    elseif math.random() < random then
-        Hatch3(inst)
-    elseif math.random() < random then
-        Hatch2(inst)
-    elseif math.random() < random then
-        Hatch1(inst)
-    elseif math.random() < random then
-        Hatch2(inst)
-    elseif math.random() < random then
-        Hatch3(inst)
-    elseif math.random() < random then
-        Hatch4(inst)
-    elseif math.random() < random then
-        Hatch5(inst)
-    elseif math.random() < random then
-        Hatch6(inst)
-    elseif math.random() < random then
-        Hatch7(inst)
-
-    else
-        Hatch1(inst)
-	
-    end
 end
 end
 

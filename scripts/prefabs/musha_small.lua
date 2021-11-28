@@ -25,105 +25,19 @@ local assets = {
     Asset("SOUND", "sound/tallbird.fsb"),
     Asset("IMAGE", "images/inventoryimages/musha_small.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_teen.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_teenr1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_teenr2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_teenr3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_teenr4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_teenice.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallr1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallr2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallr3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallr4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrice.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrr1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrr2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrr3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrr4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrr5.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrice.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrr1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrr2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrr3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrr4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrr5.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrice.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrr1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrr2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrr3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrr4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrr5.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrr6.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrice.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall5.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrr1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrr2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrr3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrr4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrr5.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrr6.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_tallrrrrrice.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp4.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp5.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp6.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_rp7.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_rpice.tex"),
     Asset("ATLAS", "images/inventoryimages/musha_small.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_teen.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_teenr1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_teenr2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_teenr3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_teenr4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_teenice.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallr1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallr2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallr3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallr4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrice.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrr1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrr2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrr3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrr4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrr5.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrice.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrr1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrr2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrr3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrr4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrr5.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrice.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrr1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrr2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrr3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrr4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrr5.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrr6.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrice.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall5.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrr1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrr2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrr3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrr4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrr5.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrr6.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_tallrrrrrice.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp4.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp5.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp6.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_rp7.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_rpice.xml"),
     Asset("IMAGE", "images/inventoryimages/musha_small_super.tex"),
     Asset("ATLAS", "images/inventoryimages/musha_small_super.xml")
@@ -168,7 +82,8 @@ local function ondeath(inst)
         --elseif inst.ndie then
         --inst.ndie = false
     end
-    if inst.components.follower.leader then
+    local leader = inst.components.follower.leader
+    if leader and leader.musha_pet.yamche == inst then
         inst.components.follower.leader.musha_pet.yamche = nil
     end
 end
@@ -221,6 +136,7 @@ local function DoRipple(inst)
     end
 end
 
+---无视地图边界
 local function SetWereDrowning(inst)
     if TheWorld and not TheWorld:HasTag("cave") then
         if inst.components.drownable ~= nil then
@@ -824,7 +740,7 @@ local function OnPutInInventory_Yamche(inst)
 
     local grantowner = inst.components.inventoryitem:GetGrandOwner()
     --print("-----grantowner = " .. tostring(grantowner))
-    if not inst.share_item and grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
+    if not getmushashare() and grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
         grantowner:DoTaskInTime(
                 0.5,
                 function()
@@ -852,7 +768,7 @@ end
 
 local function onyamche_house(inst, owner)
     inst.house = true
-    if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
+    if not getmushashare() and owner and not owner:HasTag("musha") and owner.components.inventory then
         owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
         owner:DoTaskInTime(
                 0.5,
@@ -899,6 +815,7 @@ local function onyamche_house(inst, owner)
 end
 
 local function offyamche_house(inst, owner)
+    owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")
@@ -3320,10 +3237,19 @@ local function SetTeen(inst)
     inst.sg:GoToState("growup") -- calls back to SpawnTeen
 end
 
+---凤凰成长设置跟随者宠物
+local function SpawnSetLeader(inst, new_yamche)
+    local leader = inst.components.follower.leader
+    if leader and leader.musha_pet then
+        leader.musha_pet.yamche = new_yamche
+    end
+end
+
 local function SpawnTeen(inst)
-    local musha_5 = SpawnPrefab("musha_teenice")
+    local musha_5 = SpawnPrefab("musha_teen")
     musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
     musha_5.sg:GoToState("walk")
+    SpawnSetLeader(inst, musha_5)
     musha_5.components.follower:SetLeader(inst.components.follower.leader)
     if not inst.light_on then
         inst.AnimState:SetBloomEffectHandle("")
@@ -3345,9 +3271,10 @@ local function SetAdult(inst)
 end
 
 local function SpawnAdult(inst)
-    local musha_5 = SpawnPrefab("musha_tallrice")
+    local musha_5 = SpawnPrefab("musha_tall")
     musha_5.Transform:SetPosition(inst.Transform:GetWorldPosition())
     musha_5.sg:GoToState("walk")
+    SpawnSetLeader(inst, musha_5)
     musha_5.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
@@ -3361,21 +3288,11 @@ local function SpawnAdult(inst)
     inst:Remove()
 end
 
-local function SetAdult2(inst)
-    --print("smallbird - SetAdult")
-    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-    end
-    inst.sg:GoToState("growup") -- calls back to SpawnAdult
-end
-
 local function SpawnAdult2(inst)
-    local musha_6 = SpawnPrefab("musha_tallrrice")
+    local musha_6 = SpawnPrefab("musha_tall2")
     musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
     musha_6.sg:GoToState("walk")
+    SpawnSetLeader(inst, musha_6)
     musha_6.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
@@ -3387,22 +3304,13 @@ local function SpawnAdult2(inst)
     inst.components.health:SetInvincible(false)
     ndie(inst)
     inst:Remove()
-end
-local function SetAdult3(inst)
-    --print("smallbird - SetAdult")
-    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-    end
-    inst.sg:GoToState("growup") -- calls back to SpawnAdult
 end
 
 local function SpawnAdult3(inst)
-    local musha_6 = SpawnPrefab("musha_tallrrrice")
+    local musha_6 = SpawnPrefab("musha_tall3")
     musha_6.Transform:SetPosition(inst.Transform:GetWorldPosition())
     musha_6.sg:GoToState("walk")
+    SpawnSetLeader(inst, musha_6)
     musha_6.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
@@ -3415,21 +3323,12 @@ local function SpawnAdult3(inst)
     ndie(inst)
     inst:Remove()
 end
-local function SetAdult4(inst)
-    --print("smallbird - SetAdult")
-    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-    end
-    inst.sg:GoToState("growup") -- calls back to SpawnAdult
-end
 
 local function SpawnAdult4(inst)
-    local musha_7 = SpawnPrefab("musha_tallrrrrice")
+    local musha_7 = SpawnPrefab("musha_tall4")
     musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
     musha_7.sg:GoToState("walk")
+    SpawnSetLeader(inst, musha_7)
     musha_7.components.follower:SetLeader(inst.components.follower.leader)
 
     if inst.components.container then
@@ -3442,23 +3341,13 @@ local function SpawnAdult4(inst)
     ndie(inst)
     inst:Remove()
 end
-local function SetAdult5(inst)
-    --print("smallbird - SetAdult")
-    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-    end
-    inst.sg:GoToState("growup") -- calls back to SpawnAdult
-end
 
 local function SpawnAdult5(inst)
-    local musha_7 = SpawnPrefab("musha_tallrrrrrice")
+    local musha_7 = SpawnPrefab("musha_tall5")
     musha_7.Transform:SetPosition(inst.Transform:GetWorldPosition())
     musha_7.sg:GoToState("walk")
     musha_7.components.follower:SetLeader(inst.components.follower.leader)
-
+    SpawnSetLeader(inst, musha_7)
     if inst.components.container then
         inst.components.container:DropEverything()
     end
@@ -3529,22 +3418,6 @@ local function GetTall6GrowTime(inst)
     --return 4600
 end
 --
-
---[[
-local function GetTallGrowTime(inst)
-	return TUNING.TEENBIRD_GROW_TIME
-end
-]] -- local function Activateicon(inst)
--- local minimap = TheWorld.minimap.MiniMap
--- inst.activatetask = nil
---	minimap:DrawForgottenFogOfWar(true)
--- if not inst.components.maprevealer then
--- inst:AddComponent("maprevealer")
--- end
--- inst.components.maprevealer.revealperiod = 0.5
--- inst.components.maprevealer:Start()
-
--- end
 
 
 
@@ -3877,8 +3750,8 @@ local function create_common(inst)
             inst.components.inventoryitem:ChangeImageName("musha_tall5")
             inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_tall5.xml"
         elseif inst.level8 then
-            inst.components.inventoryitem:ChangeImageName("musha_rp3")
-            inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_rp3.xml"
+            inst.components.inventoryitem:ChangeImageName("musha_rpice")
+            inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_rpice.xml"
         elseif inst.super_baby then
             inst.components.equippable.walkspeedmult = 1.25
             inst.components.equippable.runspeedmult = 1.25
@@ -3930,97 +3803,9 @@ local function create_common(inst)
     inst.components.periodicspawner:SetRandomTimes(450, 900)
 
     inst.components.periodicspawner:Start()
-    --[[
-    inst:AddComponent("heater")
-    inst.components.heater.heat = 0
 
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = onuseyamche
-    inst.components.machine.turnofffn = offuseyamche
-    inst.components.machine.cooldowntime = 0
-	]]
-    ----------------------------------------------------
-    --MakeSmallBurnableCharacter(inst, "head")
-    --inst.components.burnable:SetBurnTime(1)
     yamche_campfire(inst)
-    --[[if not inst.iceyamche then
-   inst.components.burnable:AddBurnFX("campfirefire", Vector3(0,.9,0) )
 
- 	inst:ListenForEvent("onextinguish", onextinguish)
-    inst:ListenForEvent("onignite", onignite)
-
-    inst:AddComponent("fueled")
-    inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
-    inst.components.fueled.accepting = true
-	inst.components.fueled.bonusmult = 2
-    inst.components.fueled:SetSections(6)
-    inst.components.fueled.ontakefuelfn = function() inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel") end
-   inst.components.fueled:SetUpdateFn( function()
-       local fueled = inst.components.fueled
-
-    fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
-
-    if inst.components.burnable ~= nil then
-        inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
-    end
-    end)
-
-    inst.components.fueled:SetSectionCallback( function(section)
-        if section == 0 then
-            inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-				inst.campfire = false
-        else
-            if not inst.components.burnable:IsBurning() then
-                inst.components.burnable:Ignite()
-            end
-
-            inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-
-        end
-    end)
-
-else
-    inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0,0.5,0) )
-   -------------------------
-  	inst:ListenForEvent("onextinguish", onextinguish)
-    inst:ListenForEvent("onignite", onignite)
-
-    inst:AddComponent("fueled")
-    inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
-    inst.components.fueled.accepting = true
-	inst.components.fueled.bonusmult = 2
-    inst.components.fueled:SetSections(6)
-    inst.components.fueled.ontakefuelfn = function() inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel") end
-   inst.components.fueled:SetUpdateFn( function()
-        local fueled = inst.components.fueled
-
-    fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
-
-    if inst.components.burnable ~= nil then
-        inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
-    end
-    end)
-
-    inst.components.fueled:SetSectionCallback( function(section)
-        if section == 0 then
-            inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-				inst.campfire = false
-        else
-            if not inst.components.burnable:IsBurning() then
-                inst.components.burnable:Ignite()
-            end
-
-            inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-
-        end
-    end)
-
-end]]
-    --[[if not inst.campfire and inst.components.burnable:IsBurning() then
-    inst.campfire = true
-	inst.sg:GoToState("sleep")
-	inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON.."")
-	end]]
 
     ----------------------------------------------------
     inst.Light:Enable(false)
@@ -4639,7 +4424,7 @@ local function create_yamche4_ice_teen()
     local growth_stages = {
         { name = "tall2", time = GetTall3GrowTime, fn = function()
         end },
-        { name = "adult2", fn = SetAdult2 }
+        { name = "adult2", fn = SetAdult }
     }
 
     inst:AddComponent("growable")
@@ -4748,7 +4533,7 @@ local function create_yamche5_ice_teen()
     local growth_stages = {
         { name = "tall3", time = GetTall4GrowTime, fn = function()
         end },
-        { name = "adult3", fn = SetAdult3 }
+        { name = "adult3", fn = SetAdult }
     }
 
     inst:AddComponent("growable")
@@ -4859,7 +4644,7 @@ local function create_yamche6_ice_teen()
     local growth_stages = {
         { name = "tall4", time = GetTall5GrowTime, fn = function()
         end },
-        { name = "adult4", fn = SetAdult4 }
+        { name = "adult4", fn = SetAdult }
     }
 
     inst:AddComponent("growable")
@@ -4983,7 +4768,7 @@ local function create_yamche7_ice_teen()
     local growth_stages = {
         { name = "tall5", time = GetTall6GrowTime, fn = function()
         end },
-        { name = "adult5", fn = SetAdult5 }
+        { name = "adult5", fn = SetAdult }
     }
 
     inst:AddComponent("growable")
@@ -5080,53 +4865,10 @@ end
 
 return Prefab("musha_small", create_smallbird, assets),
 Prefab("musha_teen", create_yamche2_ice_smallbird, assets),
-Prefab("musha_teenr1", create_yamche2_ice_smallbird, assets),
-Prefab("musha_teenr2", create_yamche2_ice_smallbird, assets),
-Prefab("musha_teenr3", create_yamche2_ice_smallbird, assets),
-Prefab("musha_teenr4", create_yamche2_ice_smallbird, assets),
-Prefab("musha_teenice", create_yamche2_ice_smallbird, assets),
 Prefab("musha_tall", create_yamche3_ice_teen, assets),
-Prefab("musha_tallr1", create_yamche3_ice_teen, assets),
-Prefab("musha_tallr2", create_yamche3_ice_teen, assets),
-Prefab("musha_tallr3", create_yamche3_ice_teen, assets),
-Prefab("musha_tallr4", create_yamche3_ice_teen, assets),
-Prefab("musha_tallrice", create_yamche3_ice_teen, assets),
 Prefab("musha_tall2", create_yamche4_ice_teen, assets),
-Prefab("musha_tallrr1", create_yamche4_ice_teen, assets),
-Prefab("musha_tallrr2", create_yamche4_ice_teen, assets),
-Prefab("musha_tallrr3", create_yamche4_ice_teen, assets),
-Prefab("musha_tallrr4", create_yamche4_ice_teen, assets),
-Prefab("musha_tallrr5", create_yamche4_ice_teen, assets),
-Prefab("musha_tallrrice", create_yamche4_ice_teen, assets),
 Prefab("musha_tall3", create_yamche5_ice_teen, assets),
-Prefab("musha_tallrrr1", create_yamche5_ice_teen, assets),
-Prefab("musha_tallrrr2", create_yamche5_ice_teen, assets),
-Prefab("musha_tallrrr3", create_yamche5_ice_teen, assets),
-Prefab("musha_tallrrr4", create_yamche5_ice_teen, assets),
-Prefab("musha_tallrrr5", create_yamche5_ice_teen, assets),
-Prefab("musha_tallrrrice", create_yamche5_ice_teen, assets),
 Prefab("musha_tall4", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrr1", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrr2", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrr3", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrr4", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrr5", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrr6", create_yamche6_ice_teen, assets),
-Prefab("musha_tallrrrrice", create_yamche6_ice_teen, assets),
 Prefab("musha_tall5", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrr1", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrr2", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrr3", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrr4", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrr5", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrr6", create_yamche7_ice_teen, assets),
-Prefab("musha_tallrrrrrice", create_yamche7_ice_teen, assets),
-Prefab("musha_rp1", create_rpice_teen, assets),
-Prefab("musha_rp2", create_rpice_teen, assets),
-Prefab("musha_rp3", create_rpice_teen, assets),
-Prefab("musha_rp4", create_rpice_teen, assets),
-Prefab("musha_rp5", create_rpice_teen, assets),
-Prefab("musha_rp6", create_rpice_teen, assets),
-Prefab("musha_rp7", create_rpice_teen, assets),
 Prefab("musha_rpice", create_rpice_teen, assets),
 Prefab("musha_small_super", create_smallbird_super, assets)

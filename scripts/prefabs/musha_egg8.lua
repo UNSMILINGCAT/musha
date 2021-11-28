@@ -9,13 +9,6 @@ local assets = {
 }
 
 local prefabs = {
-    "musha_rp1",
-    "musha_rp2",
-    "musha_rp3",
-    "musha_rp4",
-    "musha_rp5",
-    "musha_rp6",
-    "musha_rp7",
     "musha_rpice",
 
     "musha_egg_cracked8",

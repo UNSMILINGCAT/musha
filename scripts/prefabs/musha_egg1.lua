@@ -9,24 +9,19 @@ local assets=
 
 }
 
-local prefabs = 
+local prefabs =
 {
 	"musha_tall3",
-	"musha_tallrrr1",
-	"musha_tallrrr2",
-	"musha_tallrrr3",
-	"musha_tallrrr4",
-	"musha_tallrrr5",
 
 	"musha_egg_cracked1",
 }
 
-local loot_hot = 
+local loot_hot =
 {
    -- "musha_egg1",
 }
 
-local loot_cold = 
+local loot_cold =
 {
   --  "musha_egg1",
 }
@@ -40,116 +35,33 @@ local minimap = TheWorld.minimap.MiniMap
 	end
 	inst.components.maprevealer.revealperiod = 1
 	inst.components.maprevealer:Start()
-		
+
 end
 local function green_apple(inst)
-inst:DoTaskInTime( 1, function() 
+inst:DoTaskInTime( 1, function()
 local apple = SpawnPrefab("green_apple_plant")
-apple.Transform:SetPosition(inst:GetPosition():Get()) 
-SpawnPrefab("pine_needles").Transform:SetPosition(apple:GetPosition():Get()) 
+apple.Transform:SetPosition(inst:GetPosition():Get())
+SpawnPrefab("pine_needles").Transform:SetPosition(apple:GetPosition():Get())
 apple.AnimState:PlayAnimation("grow") end)
 end
 
 local function Hatch1(inst)
     --print("tallbirdegg - Hatch")
-   
+
     local rp1= SpawnPrefab("musha_tall3")
     rp1.Transform:SetPosition(inst.Transform:GetWorldPosition())
     rp1.sg:GoToState("hatch")
 	if not inst.cooking_born then	green_apple(inst)	end
     inst:Remove()
 end
-local function Hatch2(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp2= SpawnPrefab("musha_tallrrr1")
-    rp2.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp2.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch3(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp3= SpawnPrefab("musha_tallrrr2")
-    rp3.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp3.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch4(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp4= SpawnPrefab("musha_tallrrr3")
-    rp4.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp4.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch5(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp5= SpawnPrefab("musha_tallrrr4")
-    rp5.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp5.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-local function Hatch6(inst)
-    --print("tallbirdegg - Hatch")
-   
-    local rp6= SpawnPrefab("musha_tallrrr5")
-    rp6.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp6.sg:GoToState("hatch")
-	if not inst.cooking_born then	green_apple(inst)	end
-    inst:Remove()
-end
-
 
 local function CheckHatch(inst)
    --print("tallbirdegg - CheckHatch")
 local random = 0.1
 local last = 1
-	
-if inst.components.hatchable.state == "hatch" then
-	
-    if math.random() < random then
-        Hatch1(inst)
-    elseif math.random() < random then
-        Hatch2(inst)
-    elseif math.random() < random then
-        Hatch3(inst)
-    elseif math.random() < random then
-        Hatch4(inst)
-    elseif math.random() < random then
-        Hatch5(inst)
-    elseif math.random() < random then
-        Hatch6(inst)
-    elseif math.random() < random then
-        Hatch5(inst)
-    elseif math.random() < random then
-        Hatch4(inst)
-    elseif math.random() < random then
-        Hatch3(inst)
-    elseif math.random() < random then
-        Hatch2(inst)
-    elseif math.random() < random then
-        Hatch1(inst)
-    elseif math.random() < random then
-        Hatch2(inst)
-    elseif math.random() < random then
-        Hatch3(inst)
-    elseif math.random() < random then
-        Hatch4(inst)
-    elseif math.random() < random then
-        Hatch5(inst)
-    elseif math.random() < random then
-        Hatch6(inst)
-    else
-        Hatch1(inst)
 
-    
-	end
+if inst.components.hatchable.state == "hatch" then
+        Hatch1(inst)
 end
 end
 
@@ -215,7 +127,7 @@ local function GetStatus(inst)
 end
 
 local function DropLoot(inst)
-     
+
     inst:AddComponent("lootdropper")
     if inst.components.hatchable.toohot then
 
@@ -287,7 +199,7 @@ local inst = CreateEntity()
     inst.AnimState:SetBuild("musha_egg1")
     inst.AnimState:SetBank("egg")
     inst.AnimState:PlayAnimation("egg")
-	
+
 	inst.entity:AddLight()
 	inst.Light:SetRadius(1)
     inst.Light:SetFalloff(.7)
@@ -295,16 +207,16 @@ local inst = CreateEntity()
     inst.Light:SetColour(150/255, 150/255, 150/255)
 	inst.AnimState:SetBloomEffectHandle( "shaders/anim.ksh" )
 	inst.Light:Enable(true)
-	
+
 	inst.entity:AddMiniMapEntity()
 	inst.MiniMapEntity:SetIcon( "musha_egg1.tex" )
 	inst.MiniMapEntity:SetDrawOverFogOfWar(true)
-	
+
 	if cookable then
         --cookable (from cookable component) added to pristine state for optimization
         inst:AddTag("cookable")
     end
-	
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
@@ -320,21 +232,21 @@ local inst = CreateEntity()
         inst:AddComponent("cookable")
         inst.components.cookable.product = "musha_egg_cooked1"
     end
-	
-	inst:AddComponent("characterspecific_musha")	
+
+	inst:AddComponent("characterspecific_musha")
 	inst.components.characterspecific_musha:SetOwner("musha")
 	inst.components.characterspecific_musha:SetStorable(false)
-	
+
     return inst
 end
 
 local function defaultfn(anim)
 	local inst = commonfn(anim, true, true)
-		
+
  	if not TheWorld.ismastersim then
         return inst
     end
-	
+
     inst:AddComponent("hatchable")
     inst.components.hatchable:SetOnState(OnHatchState)
     inst.components.hatchable:SetCrackTime(1)
@@ -342,8 +254,8 @@ local function defaultfn(anim)
     inst.components.hatchable:SetHatchFailTime(TUNING.SMALLBIRD_HATCH_TIME * 900000000000)
     inst.components.hatchable:SetHeaterPrefs(false, nil, true)
 	inst.components.hatchable:StartUpdating()
-	
-	--inst:AddComponent("characterspecific_musha")	
+
+	--inst:AddComponent("characterspecific_musha")
 	--inst.components.characterspecific_musha:SetOwner("musha")
 	--inst.components.characterspecific_musha:SetStorable(false)
 
@@ -353,15 +265,15 @@ local function defaultfn(anim)
     inst.components.inspectable.getstatus = GetStatus
 
     inst.OnLoadPostPass = OnLoadPostPass
- 
+
 	inst.activatetask = inst:DoTaskInTime(0.1, Activateicon)
-	
+
 	return inst
 end
 
 local function normalfn()
 	return defaultfn("egg")
-	
+
 end
 
 local function crackedfn()
@@ -375,30 +287,30 @@ local function crackedfn()
 	inst:RemoveTag("cookable")
     inst:RemoveComponent("cookable")
     end]]
-	
+
     inst.components.hatchable.state = "comfy"
 
 	inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_cracked1.xml"
-	
+
 	inst.components.hatchable:StartUpdating()
-	
+
     inst:AddComponent("playerprox")
     inst.components.playerprox:SetDist(6, 6)
     inst.components.playerprox:SetOnPlayerNear(OnNear)
     --inst.components.playerprox:SetOnPlayerFar(OnFar)
-	
+
     return inst
 end
 
 local function cookedfn()
 	local inst = commonfn("idle_happy", true, true)
-  
+
     if not TheWorld.ismastersim then
         return inst
     end
 
 	inst.cooking_born = true
-	
+
 	inst:AddComponent("hatchable")
     inst.components.hatchable:SetOnState(OnHatchState)
     inst.components.hatchable:SetCrackTime(0)
@@ -406,8 +318,8 @@ local function cookedfn()
     inst.components.hatchable:SetHatchFailTime(TUNING.SMALLBIRD_HATCH_TIME * 9999999999999999999)
     inst.components.hatchable:SetHeaterPrefs(false, nil, true)
 	inst.components.hatchable:StartUpdating()
-	
-	inst:AddComponent("characterspecific_musha")	
+
+	inst:AddComponent("characterspecific_musha")
 	inst.components.characterspecific_musha:SetOwner("musha")
 	inst.components.characterspecific_musha:SetStorable(false)
 
@@ -417,23 +329,23 @@ local function cookedfn()
     inst.components.inspectable.getstatus = GetStatus
 
     inst.OnLoadPostPass = OnLoadPostPass
- 
-	
+
+
     inst.components.hatchable.state = "comfy"
 inst.components.inventoryitem:ChangeImageName("musha_egg_cracked1")
 	inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_cracked1.xml"
-	
+
 	inst.components.hatchable:StartUpdating()
-	
+
     inst:AddComponent("playerprox")
     inst.components.playerprox:SetDist(6, 6)
     inst.components.playerprox:SetOnPlayerNear(OnNear)
     --inst.components.playerprox:SetOnPlayerFar(OnFar)
 
-		inst:DoTaskInTime( 1, function() 
+		inst:DoTaskInTime( 1, function()
 inst.components.hatchable.state = "hatch"
 CheckHatch(inst) end)
-	
+
 	return inst
 end
 

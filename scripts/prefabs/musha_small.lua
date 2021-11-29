@@ -3596,6 +3596,17 @@ local function create_common(inst)
     inst:AddComponent("combat")
 
     inst.components.combat.playerdamagepercent = 0
+
+    local old_GetAttacked = inst.components.combat.GetAttacked
+    function inst.components.combat:GetAttacked(attacker, damage, weapon, stimuli)
+        attacker = attacker or inst.components.combat.lastattacker
+        if attacker and attacker:HasTag("player") then
+            old_GetAttacked(self, attacker, 0, weapon, stimuli)
+        else
+            old_GetAttacked(self, attacker, damage, weapon, stimuli)
+        end
+    end
+
     inst:ListenForEvent("attacked", OnAttacked)
     inst.procfn = function()
         tryproc(inst)
@@ -3805,7 +3816,6 @@ local function create_common(inst)
     inst.components.periodicspawner:Start()
 
     yamche_campfire(inst)
-
 
     ----------------------------------------------------
     inst.Light:Enable(false)

@@ -49,7 +49,8 @@ end
 
 ---命令凤凰
 function order_yamche(inst)
-    if inst.musha_pet.yamche then
+    local v = inst.musha_pet.yamche
+    if v and v:IsValid() then
         if inst:HasTag("playerghost") then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
         else
@@ -71,7 +72,7 @@ function order_yamche(inst)
         inst.musha_pet.yamche.persists = true
         inst.musha_pet.yamche = nil
         return
-    else
+    elseif not v then
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
         for k, v in pairs(ents) do

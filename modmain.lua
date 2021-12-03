@@ -124,11 +124,6 @@ end
 function INFO(inst)
     --Active info level?
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         local TheInput = TheInput
         local max_exp = 999997000
@@ -251,11 +246,6 @@ AddModRPCHandler("musha", "INFO", INFO)
 --active skill?  --skill_info
 function INFO2(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         local TheInput = TheInput
         local max_exp = 999997000
@@ -1096,11 +1086,6 @@ end
 
 function Lightning_a(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if inst.sneaka then
         --inst.components.talker:Say("Be quiet..")
         if not inst.poison_sneaka then
@@ -1753,11 +1738,6 @@ function shieldgo(inst)
 end
 function on_shield_act(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         if inst.components.health ~= nil and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
             ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
@@ -2674,11 +2654,6 @@ end
 
 function on_buff_act(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         local performance0 = 1
         local performance1 = 0.25
@@ -2730,11 +2705,6 @@ AddModRPCHandler("musha", "buff", on_buff_act)
 
 function on_sleeping(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
         if TheWorld.state.isday and not inst.tiny_sleep then
             if math.random() < 0.2 then
@@ -2898,11 +2868,6 @@ end
 
 function order_dall(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         if inst.dall_follow and not inst.follow_dall and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
             inst.follow_dall = true
@@ -3260,11 +3225,6 @@ AddPrefabPostInit("musha_small", BabyPostInit)
 local function visual_cos(inst)
     ----------------------------------------------
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing and not inst.visual_cos then
         inst.musha_full = false
         inst.musha_normal = false
@@ -3311,13 +3271,7 @@ AddModRPCHandler("musha", "visual_human", visual_human)
 -----------------------------------------------
 local function visual_hold(inst)
     ----------------------------------------------
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing and not inst:HasTag("playerghost") then
+    if  not inst:HasTag("playerghost") then
         if not inst.visual_cos then
             inst.musha_full = false
             inst.musha_normal = false
@@ -3882,83 +3836,72 @@ AddModRPCHandler("musha", "visual_hold", visual_hold)
 
 ---命令
 local function yamche2(inst)
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing then
-        --hunt --defense --avoid
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, { "yamche" })
-        for k, v in pairs(ents) do
-            if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
-            elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
-                    --v.components.talker:Say("[Aggressive]\nArmor:40")
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
-                    v.peace = false
-                    v.active_hunt = true
-                    v.defense = false
-                    v.crazyness = false
-                end
-            elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and v.active_hunt and not v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
-                    --v.components.talker:Say("[Avoidance]\nArmor:95")
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                    v.peace = true
-                    v.active_hunt = false
-                    v.defense = true
-                    v.crazyness = true
-                end
-            elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.peace and not v.active_hunt and v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
-                    --v.components.talker:Say("[Defensive]\nArmor:60")
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                    v.peace = false
-                    v.active_hunt = false
-                    v.defense = false
-                    v.crazyness = false
-                end
-            elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK)
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                    v.peace = true
-                    v.active_hunt = false
-                    v.defense = true
-                    v.crazyness = true
-                end
-            elseif v.components.follower and v.components.follower.leader and not v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST)
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                    v.peace = true
-                    v.active_hunt = false
-                    v.defense = true
-                    v.crazyness = false
-                end
-            elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOHHHH)
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                    v.peace = false
-                    v.active_hunt = false
-                    v.defense = false
-                    v.crazyness = false
-                end
-                ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+    local v = inst.musha_pet.yamche
+    if v and v:IsValid() then
+        if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
+                --v.components.talker:Say("[Aggressive]\nArmor:40")
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
+                v.peace = false
+                v.active_hunt = true
+                v.defense = false
+                v.crazyness = false
+            end
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and v.active_hunt and not v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
+                --v.components.talker:Say("[Avoidance]\nArmor:95")
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                v.peace = true
+                v.active_hunt = false
+                v.defense = true
+                v.crazyness = true
+            end
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.peace and not v.active_hunt and v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
+                --v.components.talker:Say("[Defensive]\nArmor:60")
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
+                v.peace = false
+                v.active_hunt = false
+                v.defense = false
+                v.crazyness = false
+            end
+        elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK)
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                v.peace = true
+                v.active_hunt = false
+                v.defense = true
+                v.crazyness = true
+            end
+        elseif v.components.follower and v.components.follower.leader and not v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST)
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                v.peace = true
+                v.active_hunt = false
+                v.defense = true
+                v.crazyness = false
+            end
+        elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOHHHH)
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
+                v.peace = false
+                v.active_hunt = false
+                v.defense = false
+                v.crazyness = false
             end
         end
     end
@@ -3966,165 +3909,76 @@ end
 AddModRPCHandler("musha", "yamche2", yamche2)
 
 local function yamche3(inst)
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing then
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
-        for k, v in pairs(ents) do
-            if not v.removinv then
-                if v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.level1 then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LEVEL1)
-                    v.yamche = true
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.components.container and v.item_max_full then
-                    v.working_food = false
-                    v.pick1 = false
-                    v.drop = true
-                    v.item_1 = false
-                    v.item_ready_drop = false
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHOWME)
-                    v.yamche = true
+    local v = inst.musha_pet.yamche
+    if v and v:IsValid() and not v.removinv then
+        if v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.level1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LEVEL1)
+            v.yamche = true
+        elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.components.container and v.item_max_full then
+            v.working_food = false
+            v.pick1 = false
+            v.drop = true
+            v.item_1 = false
+            v.item_ready_drop = false
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHOWME)
+            v.yamche = true
 
-                    SpawnPrefab("dr_warm_loop_2").Transform:SetPosition(v:GetPosition():Get())
-                    if not v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                    elseif v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
-                    end
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and not inst:HasTag("playerghost") and not v.item_max_full then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER)
-                    local emote = "cheer"
-                    if emote ~= nil then
-                        MushaCommands.RunTextUserCommand(emote, inst, false)
-                    end
-                    v.working_food = true
-                    v.pick1 = true
-                    v.drop = false
-                    v.yamche = true
-
-                    if not v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x6)")
-                    elseif v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "+" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
-                    end
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.pick1 and not inst:HasTag("playerghost") and not v.item_max_full then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
-                    v.working_food = false
-                    v.pick1 = false
-                    v.drop = true
-                    v.yamche = true
-                    if not v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                    elseif v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
-                    end
-                elseif not v.level1 and not inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_EGG)
-                elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and inst:HasTag("playerghost") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_GATHER)
-                    v.working_food = true
-                    v.pick1 = true
-                    v.drop = false
-                    v.yamche = true
-
-                    if not v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x6)")
-                    elseif v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "+" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
-                    end
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.pick1 and inst:HasTag("playerghost") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STOP)
-                    v.working_food = false
-                    v.pick1 = false
-                    v.drop = true
-                    if not v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                    elseif v.light_on then
-                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
-                    end
-                end
-                ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+            SpawnPrefab("dr_warm_loop_2").Transform:SetPosition(v:GetPosition():Get())
+            if not v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
+            elseif v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
             end
-        end
-        --
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local critter = TheSim:FindEntities(x, y, z, 25, { "critter" })
-        for k, v in pairs(critter) do
-            if v.components.follower.leader and inst.components.leader:IsFollower(v) and v.components.container ~= nil and v.critter_musha and inst.components.leader:CountFollowers("yamcheb") == 0 then
-                --v.pet_mood_check = true
-                if v.components.container:IsFull() then
-                    if v.components.locomotor ~= nil then
-                        v.components.locomotor:StopMoving()
-                    end
-                    local emote = "annoyed"
-                    if emote ~= nil then
-                        MushaCommands.RunTextUserCommand(emote, inst, false)
-                    end
-                    v.AnimState:PlayAnimation("distress")
-                    v.components.machine:TurnOff()
-                    v.working_on = false
-                    v.item_ready_drop = false
-                    v.working_food = false
-                    v.pick1 = false
-                    v.collect_off = true
-                else
-                    if not v.pick1 and not v.working_food then
-                        if v.components.container ~= nil then
-                            v.components.container:Close()
-                            v.collect_work = true
-                        end
+        elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and not inst:HasTag("playerghost") and not v.item_max_full then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER)
+            local emote = "cheer"
+            if emote ~= nil then
+                MushaCommands.RunTextUserCommand(emote, inst, false)
+            end
+            v.working_food = true
+            v.pick1 = true
+            v.drop = false
+            v.yamche = true
 
-                        inst.components.talker:Say(STRINGS.CRITTER_GATHERING)
-                        local emote = "cheer"
-                        if emote ~= nil then
-                            MushaCommands.RunTextUserCommand(emote, inst, false)
-                        end
-                        v.components.machine:TurnOn()
-                        v.working_on = true
-                        v.item_ready_drop = true
-                        if v.components.locomotor ~= nil then
-                            v.components.locomotor:StopMoving()
-                        end
-                        local random_ani = math.random(1, 2)
-                        if random_ani == 1 then
-                            v.sg:GoToState("playful")
-                        else
-                            v.AnimState:PlayAnimation("emote_nuzzle")
-                        end
+            if not v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x6)")
+            elseif v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "+" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
+            end
+        elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.pick1 and not inst:HasTag("playerghost") and not v.item_max_full then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
+            v.working_food = false
+            v.pick1 = false
+            v.drop = true
+            v.yamche = true
+            if not v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
+            elseif v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
+            end
+        elseif not v.level1 and not inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_EGG)
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and inst:HasTag("playerghost") then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_GATHER)
+            v.working_food = true
+            v.pick1 = true
+            v.drop = false
+            v.yamche = true
 
-                        v.item_ready_drop = true
-                        v.working_food = true
-                        v.pick1 = true
-                    elseif v.pick1 or v.working_food then
-                        if v.components.container ~= nil then
-                            v.collect_work = false
-                        end
-
-                        inst.components.talker:Say(STRINGS.CRITTER_STOP_GATHER)
-                        v.components.machine:TurnOff()
-                        v.working_on = false
-
-                        if v.components.locomotor ~= nil then
-                            v.components.locomotor:StopMoving()
-                        end
-                        if v.prefab == "critter_lamb" then
-                            v.AnimState:PlayAnimation("distress")
-                            v.SoundEmitter:PlaySound("dontstarve/creatures/together/sheepington/yell")
-                        else
-                            v.sg:GoToState("emote_cute")
-                        end
-
-                        v.item_ready_drop = false
-                        v.working_food = false
-                        v.pick1 = false
-                    end
-                end
-            elseif v.components.follower.leader and inst.components.leader:IsFollower(v) and v.components.container ~= nil and v.critter_musha and inst.components.leader:CountFollowers("yamcheb") >= 1 then
-                v.follow_yamche = true
+            if not v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x6)")
+            elseif v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "+" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
+            end
+        elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.pick1 and inst:HasTag("playerghost") then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STOP)
+            v.working_food = false
+            v.pick1 = false
+            v.drop = true
+            if not v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
+            elseif v.light_on then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
             end
         end
     end
@@ -4134,11 +3988,6 @@ AddModRPCHandler("musha", "yamche3", yamche3)
 
 local function ydebug(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         if not inst.sleepbadge_off then
             inst.sleepbadge_off = true

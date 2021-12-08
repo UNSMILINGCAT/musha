@@ -1,24 +1,27 @@
 local assets = {
-    Asset("ANIM", "anim/musha_eggs1.zip"),
-    Asset("ATLAS", "images/inventoryimages/musha_eggs1.xml"),
-    Asset("IMAGE", "images/inventoryimages/musha_eggs1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_crackeds1.tex"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_crackeds1.xml"),
+    Asset("ANIM", "anim/musha_egg8.zip"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg8.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg8.tex"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked8.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked8.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cooked.xml"),
 
 }
 
 local prefabs = {
-    "musha_teen",
-    "musha_egg_crackeds1",
+    "musha_rpice",
+
+    "musha_egg_cracked8",
+    --"musha_egg_cooked",
+    --"spoiled_food",
 }
 
 local loot_hot = {
-    --  "musha_eggs1",
+    -- "musha_egg8",
 }
 
 local loot_cold = {
-    --  "musha_eggs1",
+    -- "musha_egg8",
 }
 ----------------
 local function Activateicon(inst)
@@ -41,12 +44,13 @@ local function green_apple(inst)
     end)
 end
 
-local function Hatch1(inst)
-    --print("tallbirdegg - Hatch")
+---冰凤凰
+local function Hatch(inst)
 
-    local rp1 = SpawnPrefab("musha_teen")
-    rp1.Transform:SetPosition(inst.Transform:GetWorldPosition())
-    rp1.sg:GoToState("hatch")
+
+    local rp8 = SpawnPrefab("musha_rpice")
+    rp8.Transform:SetPosition(inst.Transform:GetWorldPosition())
+    rp8.sg:GoToState("hatch")
     if not inst.cooking_born then
         green_apple(inst)
     end
@@ -58,7 +62,7 @@ local function CheckHatch(inst)
     local random = 0.1
     local last = 1
     if inst.components.hatchable.state == "hatch" then
-        Hatch1(inst)
+        Hatch(inst)
     end
 end
 
@@ -141,7 +145,7 @@ local function OnHatchState(inst, state)
     inst.SoundEmitter:KillSound("uncomfy")
 
     if state == "crack" then
-        local cracked = SpawnPrefab("musha_egg_crackeds1")
+        local cracked = SpawnPrefab("musha_egg_cracked8")
         cracked.Transform:SetPosition(inst.Transform:GetWorldPosition())
         cracked.AnimState:PlayAnimation("crack")
         cracked.AnimState:PushAnimation("idle_happy", true)
@@ -192,7 +196,7 @@ local function commonfn(anim, withsound, cookable)
 
     MakeInventoryPhysics(inst)
 
-    inst.AnimState:SetBuild("musha_eggs1")
+    inst.AnimState:SetBuild("musha_egg8")
     inst.AnimState:SetBank("egg")
     inst.AnimState:PlayAnimation("egg")
 
@@ -205,7 +209,7 @@ local function commonfn(anim, withsound, cookable)
     inst.Light:Enable(true)
 
     inst.entity:AddMiniMapEntity()
-    inst.MiniMapEntity:SetIcon("musha_eggs1.tex")
+    inst.MiniMapEntity:SetIcon("musha_egg8.tex")
     inst.MiniMapEntity:SetDrawOverFogOfWar(true)
 
     if cookable then
@@ -224,9 +228,9 @@ local function commonfn(anim, withsound, cookable)
     inst:AddComponent("inventoryitem")
 
     if cookable then
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_eggs1.xml"
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg8.xml"
         inst:AddComponent("cookable")
-        inst.components.cookable.product = "musha_egg_cookeds1"
+        inst.components.cookable.product = "musha_egg_cooked8"
     end
 
     inst:AddComponent("characterspecific_musha")
@@ -286,7 +290,7 @@ local function crackedfn()
 
     inst.components.hatchable.state = "comfy"
 
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_crackeds1.xml"
+    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_cracked8.xml"
 
     inst.components.hatchable:StartUpdating()
 
@@ -327,13 +331,13 @@ local function cookedfn()
     inst.OnLoadPostPass = OnLoadPostPass
 
     inst.components.hatchable.state = "comfy"
-    inst.components.inventoryitem:ChangeImageName("musha_egg_crackeds1")
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_crackeds1.xml"
+    inst.components.inventoryitem:ChangeImageName("musha_egg_cracked8")
+    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_cracked8.xml"
 
     inst.components.hatchable:StartUpdating()
 
     inst:AddComponent("playerprox")
-    inst.components.playerprox:SetDist(4, 6)
+    inst.components.playerprox:SetDist(6, 6)
     inst.components.playerprox:SetOnPlayerNear(OnNear)
     --inst.components.playerprox:SetOnPlayerFar(OnFar)
 
@@ -345,6 +349,6 @@ local function cookedfn()
     return inst
 end
 
-return Prefab("common/inventory/musha_eggs1", normalfn, assets, prefabs),
-Prefab("common/inventory/musha_egg_crackeds1", crackedfn, assets),
-Prefab("musha_egg_cookeds1", cookedfn, assets)
+return Prefab("common/inventory/musha_egg7", normalfn, assets, prefabs),
+Prefab("common/inventory/musha_egg_cracked7", crackedfn, assets),
+Prefab("musha_egg_cooked7", cookedfn, assets)

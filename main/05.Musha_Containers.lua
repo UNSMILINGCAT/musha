@@ -92,7 +92,20 @@ for y = 2, 0, -1 do
 end
 
 ---pill_bottle_gourd
-params.chest_yamche0 = {
+
+params.chest_yamche1 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_yamche",
+        pos = GLOBAL.Vector3(0, 150, 0),
+        side_align_tip = 160,
+    },
+    type = "chest",
+}
+
+---2
+params.chest_yamche2 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
@@ -110,10 +123,11 @@ params.chest_yamche0 = {
 -- table.insert(params.chest_yamche0.widget.slotpos, Vector3(-162 + 75, -75 * y + 114, 0))
 -- end
 for y = 1, 0, -1 do
-    table.insert(params.chest_yamche0.widget.slotpos, Vector3(74 * y - 74 * 2 + 70, 0))
+    table.insert(params.chest_yamche2.widget.slotpos, Vector3(74 * y - 74 * 2 + 70, 0))
 end
 
-params.chest_yamche1 = {
+---4
+params.chest_yamche3 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
@@ -125,11 +139,12 @@ params.chest_yamche1 = {
 }
 for y = 1, 0, -1 do
     for x = 0, 1 do
-        table.insert(params.chest_yamche1.widget.slotpos, Vector3(80 * x - 80 * 2 + 78, 80 * y - 80 * 2 + 80, 0))
+        table.insert(params.chest_yamche3.widget.slotpos, Vector3(80 * x - 80 * 2 + 78, 80 * y - 80 * 2 + 80, 0))
     end
 end
 
-params.chest_yamche2 = {
+---6
+params.chest_yamche4 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
@@ -141,31 +156,33 @@ params.chest_yamche2 = {
 }
 for y = 2, 0, -1 do
     for x = 0, 1 do
-        table.insert(params.chest_yamche2.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
+        table.insert(params.chest_yamche4.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
     end
 end
 
-params.chest_yamche3 = {
+---9
+params.chest_yamche5 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_yamche3",
+        animbuild = "ui_chest_3x3",
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
     type = "chest",
 }
 for y = 2, 0, -1 do
-    for x = 0, 1 do
-        table.insert(params.chest_yamche3.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
+    for x = 0, 2 do
+        table.insert(params.chest_yamche5.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
     end
 end
 
-params.chest_yamche4 = {
+---16
+params.chest_yamche6 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_yamche4",
+        animbuild = "ui_chest_3x3",
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
@@ -173,11 +190,12 @@ params.chest_yamche4 = {
 }
 for y = 3, 0, -1 do
     for x = 0, 3 do
-        table.insert(params.chest_yamche4.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
+        table.insert(params.chest_yamche6.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
     end
 end
 
-params.chest_yamche5 = {
+---20
+params.chest_yamche7 = {
     widget = {
         slotpos = {},
         animbank = "ui_chester_shadow_3x4",
@@ -189,10 +207,11 @@ params.chest_yamche5 = {
 }
 for y = 4, 0, -1 do
     for x = 0, 3 do
-        table.insert(params.chest_yamche5.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
+        table.insert(params.chest_yamche7.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
     end
 end
 
+params.chest_yamche8 = params.chest_yamche7
 params.chest_arong = params.chest_yamche5
 
 function params.chest_arong.itemtestfn(container, item, slot)
@@ -216,7 +235,7 @@ for y = 4, 0, -1 do
     end
 end
 
-params.chest_yamche6 = {
+params.chest_moon = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
@@ -228,7 +247,7 @@ params.chest_yamche6 = {
 }
 for y = 5, 0, -1 do
     for x = 0, 14 do
-        table.insert(params.chest_yamche6.widget.slotpos, Vector3(60 * x - 60 * 2 + -150, 60 * y - 60 * 2 + 10, 0))
+        table.insert(params.chest_moon.widget.slotpos, Vector3(60 * x - 60 * 2 + -150, 60 * y - 60 * 2 + 10, 0))
     end
 end
 

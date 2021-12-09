@@ -699,6 +699,7 @@ local function Yamche_Hat(inst)
             if inst.lv and inst.lv == 1 then
                 inst.components.equippable.walkspeedmult = 1.25
                 inst.components.equippable.runspeedmult = 1.25
+                inst.components.inventoryitem:ChangeImageName("musha_small")
                 inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small.xml"
                 if not inst.components.insulator then
                     inst:AddComponent("insulator")
@@ -3183,7 +3184,7 @@ local function create_common(inst)
         inst.components.equippable:SetOnEquip(onyamche_house)
         inst.components.equippable:SetOnUnequip(offyamche_house)
 
-        if inst.level1 then
+        if inst.level1 or inst.lv == 1 then
             inst.components.equippable.walkspeedmult = 1.25
             inst.components.equippable.runspeedmult = 1.25
             inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small.xml"

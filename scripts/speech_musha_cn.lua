@@ -367,21 +367,21 @@ return {
         --adds 5 end (DESCRIBE)
 
         MUSHA_EGG = "像是一只非常小的花芽.",
-        MUSHA_EGGS1 = "Yamche已经准备好和我一起冒险了.",
-        MUSHA_EGGS2 = "Yamache，我的伙伴.",
-        MUSHA_EGGS3 = "现在它正在成长.",
-        MUSHA_EGG1 = "现在它很强壮！",
-        MUSHA_EGG2 = "它现在已经长大了.",
-        MUSHA_EGG3 = "哦，但愿它能睡个好觉.",
-        MUSHA_EGG8 = "没有人可以阻拦我们!",
+        MUSHA_EGG1 = "Yamche已经准备好和我一起冒险了.",
+        MUSHA_EGG2 = "Yamache，我的伙伴.",
+        MUSHA_EGG3 = "现在它正在成长.",
+        MUSHA_EGG4 = "现在它很强壮！",
+        MUSHA_EGG5 = "它现在已经长大了.",
+        MUSHA_EGG6 = "哦，但愿它能睡个好觉.",
+        MUSHA_EGG7 = "没有人可以阻拦我们!",
         MUSHA_EGG_CRACKED = "像是一只非常小的花芽.",
-        MUSHA_EGG_CRACKEDS1 = "Musha正在等你,Yamche!",
-        MUSHA_EGG_CRACKEDS2 = "它正在成长，不是吗?",
-        MUSHA_EGG_CRACKEDS3 = "它是Musha最好的伙伴.",
-        MUSHA_EGG_CRACKED1 = "快点!",
-        MUSHA_EGG_CRACKED2 = "非常强壮.",
-        MUSHA_EGG_CRACKED3 = "它正在醒来!",
-        MUSHA_EGG_CRACKED8 = "Musha正在等你!",
+        MUSHA_EGG_CRACKED1 = "Musha正在等你,Yamche!",
+        MUSHA_EGG_CRACKED2 = "它正在成长，不是吗?",
+        MUSHA_EGG_CRACKED3 = "它是Musha最好的伙伴.",
+        MUSHA_EGG_CRACKED4 = "快点!",
+        MUSHA_EGG_CRACKED5 = "非常强壮.",
+        MUSHA_EGG_CRACKED6 = "它正在醒来!",
+        MUSHA_EGG_CRACKED7 = "Musha正在等你!",
         MUSHA_SMALL = "哇，太可爱了!\n 命令(Z,V,B)",
         MUSHA_TEEN = "Yamache虽然还很年轻，但是它是一只勇敢的鸟！\n命令：(Z,V,B)",
         MUSHA_TEENR1 = "Yamache虽然还很年轻，但是它是一只勇敢的鸟！\n命令：(Z,V,B)",
@@ -1399,7 +1399,7 @@ return {
         },
         ROBOT_PUPPET = "没有人能逃脱死亡。",
         ROCK_LIGHT = {
-             -- what the flame blast?
+            -- what the flame blast?
             GENERIC = "Musha不知道为什么会发生。",
             OUT = "不亮了。",
             LOW = "岩浆在冷却。",
@@ -1545,29 +1545,29 @@ return {
         TRAP_TEETH = "用来杀猎犬，企鹅和鹅的。",
         TRAP_TEETH_MAXWELL = "那是什么？地雷？\n 那对Musha危险吗？",
         TRINKET_1 = "这不会给怪物造成太多伤害。\n 有人感兴趣吗？",
-         -- Melty Marbles
+        -- Melty Marbles
         TRINKET_10 = "牙齿？不能用来咬。",
-         -- Second-hand Dentures
+        -- Second-hand Dentures
         TRINKET_11 = "玩具！",
-         -- Lying Robot
+        -- Lying Robot
         TRINKET_12 = "那个触手太硬了，吃不动。",
-         --Dessicated Tentacle
+        --Dessicated Tentacle
         TRINKET_13 = "有人喜欢这个，不过Musha不喜欢。",
         TRINKET_2 = "风笛...什么？Musha不会吹",
-         --Fake Kazoo
+        --Fake Kazoo
         TRINKET_3 = "很难解开那个结，剪掉吧。",
-         --Gord's Knot
+        --Gord's Knot
         TRINKET_4 = "格罗姆 格罗姆 格罗姆~ 小小格罗姆~",
-         --Gnome
+        --Gnome
         TRINKET_5 = "侦测到核弹发射？什么意思？", --starcraft
         TRINKET_6 = "暗杀？用线？这些线？\n Musha没兴趣。",
-         --Frazzled Wires
+        --Frazzled Wires
         TRINKET_7 = "试试抓一下杯子里的球！",
-         -- Ball and Cup
+        -- Ball and Cup
         TRINKET_8 = "Musha知道这是什么...额，它是小枷锁的部件。",
-         -- Hardened Rubber Bung
+        -- Hardened Rubber Bung
         TRINKET_9 = "Musha会用这些纽扣装饰雕像！",
-         --Mismatched Buttons
+        --Mismatched Buttons
         --adds 3 start
         TRINKET_10 = "它们很快就成了维斯最喜欢的道具.", --Dentures
         TRINKET_11 = "对Musha来说这是个美丽的谎言.", --Lying Robot
@@ -1661,10 +1661,10 @@ return {
         WAFFLES = "嗨，华夫饼！是时候吃你了！",
         WALL_HAY_ITEM = "唔。我在担心它很容易烧起来。",
         WALL_STONE = "这就安全了..",
-         --0
+        --0
         WALL_STONE_ITEM = "看着很重，不过Musha不在乎。",
         WALL_RUINS = "石墙！",
-         --0
+        --0
         WALL_RUINS_ITEM = "看着很重，不过Musha不在乎。",
         WALL_WOOD_ITEM = "木墙。比草要好点。",
         WALRUS = "靠近点！它只有吹箭！",

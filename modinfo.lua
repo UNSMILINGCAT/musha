@@ -10,7 +10,7 @@ end
 author = "Sunnyyyyholic, temiruya"
 
 --MOD Version
-version = "1.158"
+version = "1.176"
 
 --MOD Description
 if isCh then

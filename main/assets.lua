@@ -44,16 +44,15 @@ PrefabFiles = {
     "ghosthound", --大猎犬
     "ghosthound2", --小猎犬
     "shadowmusha", --musha之影
-    ----yamache          --凤凰
     "musha_small", --小凤凰
     "musha_egg",
     "musha_egg1",
     "musha_egg2",
     "musha_egg3",
-    "musha_eggs1",
-    "musha_eggs2",
-    "musha_eggs3",
-    "musha_egg8",
+    "musha_egg4",
+    "musha_egg5",
+    "musha_egg6",
+    "musha_egg7",
     "musha_egg_random", --随机蛋
     --musha's build       建筑
     "tent_musha", --musha帐篷
@@ -117,6 +116,19 @@ PrefabFiles = {
 Assets = {
     --	Asset( "IMAGE", "images/musha_name.tex" ),
     --    Asset( "ATLAS", "images/name_musha.xml" ),
+
+    Asset("IMAGE", "images/inventoryimages/musha_yamche.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_yamche.xml"),
+
+    --musha的蛋相关贴图
+    Asset("IMAGE", "images/inventoryimages/musha_egg4.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg4.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg5.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg5.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg6.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg6.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg7.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg7.xml"),
 
     Asset("SOUNDPACKAGE", "sound/bowm.fev"),
     Asset("SOUND", "sound/bowm_sounds.fsb"),
@@ -378,20 +390,17 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/musha_egg1.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg2.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_eggs1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_eggs2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_eggs3.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg_random_cracked.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg_cracked.tex"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked4.tex"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked5.tex"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked6.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg_cracked1.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg_cracked2.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg_cracked3.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_crackeds1.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_crackeds2.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_crackeds3.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg_cooked.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg8.tex"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked8.tex"),
+    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked7.tex"),
     Asset("IMAGE", "images/inventoryimages/frosthammer.tex"),
     Asset("IMAGE", "images/inventoryimages/broken_frosthammer.tex"),
     Asset("IMAGE", "images/inventoryimages/frostback.tex"),
@@ -471,7 +480,7 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/blade_3.xml"),
     --Asset("ATLAS", "images/inventoryimages/blade_4.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg8.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked8.xml"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked7.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_random.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg1.xml"),
@@ -479,16 +488,13 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/musha_egg3.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_random_cracked.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cracked.xml"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked4.xml"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked5.xml"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked6.xml"),
+    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cracked1.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cracked2.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cracked3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_eggs1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_eggs2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_eggs3.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_crackeds1.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_crackeds2.xml"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_crackeds3.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cooked.xml"),
     Asset("ATLAS", "images/inventoryimages/glowdust.xml"),
     Asset("ATLAS", "images/inventoryimages/cristal.xml"),
@@ -528,22 +534,24 @@ AddMinimapAtlas("images/mushas.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_random.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_random_cracked.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg8.xml")
-AddMinimapAtlas("images/inventoryimages/musha_egg_cracked8.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg_cracked7.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_cracked.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg_cracked4.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg_cracked5.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg_cracked6.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg1.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_cracked1.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg2.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_cracked2.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg3.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg4.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg5.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg6.xml")
+AddMinimapAtlas("images/inventoryimages/musha_egg7.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_cracked3.xml")
-AddMinimapAtlas("images/inventoryimages/musha_eggs1.xml")
-AddMinimapAtlas("images/inventoryimages/musha_egg_crackeds1.xml")
-AddMinimapAtlas("images/inventoryimages/musha_eggs2.xml")
-AddMinimapAtlas("images/inventoryimages/musha_egg_crackeds2.xml")
-AddMinimapAtlas("images/inventoryimages/musha_eggs3.xml")
-AddMinimapAtlas("images/inventoryimages/musha_egg_crackeds3.xml")
 AddMinimapAtlas("images/inventoryimages/musha_small.xml")
+AddMinimapAtlas("images/inventoryimages/musha_yamche.xml")
 AddMinimapAtlas("images/inventoryimages/musha_teen.xml")
 AddMinimapAtlas("images/inventoryimages/musha_tall.xml")
 AddMinimapAtlas("images/inventoryimages/frosthammer.xml")

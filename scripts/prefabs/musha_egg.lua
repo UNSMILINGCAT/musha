@@ -44,7 +44,7 @@ apple.AnimState:PlayAnimation("grow") end)
 end
 
 local function Hatch(inst)
-    local yamchebird = SpawnPrefab("musha_small")
+    local yamchebird = SpawnPrefab("musha_yamche")
     yamchebird.Transform:SetPosition(inst.Transform:GetWorldPosition())
     yamchebird.sg:GoToState("hatch")
 	if not inst.cooking_born then

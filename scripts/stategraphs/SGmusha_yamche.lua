@@ -435,6 +435,7 @@ local states = {
         events = {
             EventHandler("animover", function(inst)
                 inst.userfunctions.GrowupYamche(inst)
+                inst.sg:GoToState("walk")
             end),
         },
     },

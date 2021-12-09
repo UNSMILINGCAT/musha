@@ -146,13 +146,13 @@ AddModRecipe("musha_egg_arong", Arong_Egg_Recipe, TECH.SCIENCE_ONE)
 AddModRecipe("musha_egg_random", { Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("glowdust", NC, "images/inventoryimages/glowdust.xml") }, TECH.NONE)
 
 AddModRecipe("musha_egg", { Ingredient("amulet", 1), Ingredient("redgem", NJ), Ingredient("bluegem", NJ) }, TECH.NONE)
-AddModRecipe("musha_eggs1", { Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("goldnugget", NC), glowdust01 }, TECH.NONE)
-AddModRecipe("musha_eggs2", { Ingredient("musha_eggs1", 1, "images/inventoryimages/musha_eggs1.xml"), Ingredient("goldnugget", NG), glowdust01 }, TECH.SCIENCE_TWO)
-AddModRecipe("musha_eggs3", { Ingredient("musha_eggs2", 1, "images/inventoryimages/musha_eggs2.xml"), Ingredient("goldnugget", NK), glowdust01 }, TECH.SCIENCE_TWO)
-AddModRecipe("musha_egg1", { Ingredient("musha_eggs3", 1, "images/inventoryimages/musha_eggs3.xml"), Ingredient("goldnugget", NM), Ingredient("glowdust", NC, "images/inventoryimages/glowdust.xml") }, TECH.SCIENCE_TWO)
-AddModRecipe("musha_egg2", { Ingredient("musha_egg1", 1, "images/inventoryimages/musha_egg1.xml"), Ingredient("goldnugget", NN), Ingredient("purplegem", 1), Ingredient("glowdust", NG, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_TWO)
-AddModRecipe("musha_egg3", { Ingredient("musha_egg2", 1, "images/inventoryimages/musha_egg2.xml"), Ingredient("goldnugget", NO), Ingredient("purplegem", ND), Ingredient("glowdust", NJ, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_TWO)
-AddModRecipe("musha_egg8", { Ingredient("musha_egg3", 1, "images/inventoryimages/musha_egg3.xml"), Ingredient("goldnugget", NP), Ingredient("purplegem", NG), Ingredient("glowdust", NK, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_THREE)
+AddModRecipe("musha_egg1", { Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("goldnugget", NC), glowdust01 }, TECH.NONE)
+AddModRecipe("musha_egg2", { Ingredient("musha_egg1", 1, "images/inventoryimages/musha_egg1.xml"), Ingredient("goldnugget", NG), glowdust01 }, TECH.SCIENCE_TWO)
+AddModRecipe("musha_egg3", { Ingredient("musha_egg2", 1, "images/inventoryimages/musha_egg2.xml"), Ingredient("goldnugget", NK), glowdust01 }, TECH.SCIENCE_TWO)
+AddModRecipe("musha_egg4", { Ingredient("musha_egg3", 1, "images/inventoryimages/musha_egg3.xml"), Ingredient("goldnugget", NM), Ingredient("glowdust", NC, "images/inventoryimages/glowdust.xml") }, TECH.SCIENCE_TWO)
+AddModRecipe("musha_egg5", { Ingredient("musha_egg4", 1, "images/inventoryimages/musha_egg4.xml"), Ingredient("goldnugget", NN), Ingredient("purplegem", 1), Ingredient("glowdust", NG, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_TWO)
+AddModRecipe("musha_egg6", { Ingredient("musha_egg5", 1, "images/inventoryimages/musha_egg5.xml"), Ingredient("goldnugget", NO), Ingredient("purplegem", ND), Ingredient("glowdust", NJ, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_TWO)
+AddModRecipe("musha_egg7", { Ingredient("musha_egg6", 1, "images/inventoryimages/musha_egg6.xml"), Ingredient("goldnugget", NP), Ingredient("purplegem", NG), Ingredient("glowdust", NK, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_THREE)
 
 --musha_book
 

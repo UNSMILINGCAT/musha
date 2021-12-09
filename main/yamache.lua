@@ -37,7 +37,9 @@ local function aaa(inst)
     end
     inst:AddTag("compassbearer")
     inst:AddTag("maprevealer")
-    inst:AddComponent("maprevealer")
+    if not inst.components.maprevealer then
+        inst:AddComponent("maprevealer")
+    end
     if inst.components.maprevealable ~= nil then
         inst.components.maprevealable:AddRevealSource(inst, "compassbearer")
     end
@@ -112,6 +114,7 @@ AddPrefabPostInit("musha_tall3", aaa)
 AddPrefabPostInit("musha_tall4", aaa)
 AddPrefabPostInit("musha_tall5", aaa)
 AddPrefabPostInit("musha_rpice", aaa)
+AddPrefabPostInit("musha_yamche", aaa)
 --AddPrefabPostInit( "arong", aaa)
 --AddPrefabPostInit( "arom", aaa)
 

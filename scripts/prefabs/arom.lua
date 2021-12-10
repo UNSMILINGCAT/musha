@@ -1137,13 +1137,13 @@ local function arom()
 
     if not TheWorld.ismastersim then
         inst:DoTaskInTime(0, function()
-            inst.replica.container:WidgetSetup("chest_yamche5")
+            inst.replica.container:WidgetSetup("chest_arong")
         end)
         return inst
     end
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
+    inst.components.container:WidgetSetup("chest_arong")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

@@ -212,7 +212,7 @@ for y = 4, 0, -1 do
 end
 
 params.chest_yamche8 = params.chest_yamche7
-params.chest_arong = params.chest_yamche5
+params.chest_arong = params.chest_yamche7
 
 function params.chest_arong.itemtestfn(container, item, slot)
     --print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))

@@ -515,13 +515,25 @@ STRINGS.CHARACTERS.GENERIC.DESCRIBE.MOONNUTDRAKE2 = "他们来自哪儿？"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MOONLIGHT_PLANT = "颜色漂亮！味道很差。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_SMALL = "一只小鸟！"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_SMALL_SUPER = "一只小鸟！"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_TEEN = "他不能睡在我头上.. \n但他挺可爱的。"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_TALL = "Yamche什么能都吃。真开心。"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_TALL2 = "Ymache是Musha最好的伙伴！"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_TALL3 = "Yamche不只是只小鸟。他是我的朋友。"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_TALL4 = "是的。我同意。我们是一家人。"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_TALL5 = "一起旅行。真棒。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_RPICE = "别让同伴饿着。"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_YAMCHE = {
+    "哇，太可爱了!\n 命令(Z,V,B)",
+    "Yamache虽然还很年轻，但是它是一只勇敢的鸟！\n命令：(Z,V,B)",
+    "Yamche正在成长，它会拥有自己的力量。\n命令：(Z,V,B)",
+    "谁更强？Yamche还是牛牛？\n命令：(Z,V,B)",
+    "Yamche是Musha最好的伙伴！\n命令：(Z,V,B)",
+    "Yamche有最强的力量！\n命令：(Z,V,B)",
+    "没有任何人能够阻挡我们！\n命令：(Z,V,B)",
+    "一只小鸟！",
+    "他不能睡在我头上.. \n但他挺可爱的。",
+    "Yamche什么能都吃。真开心。",
+    "Ymache是Musha最好的伙伴！",
+    "Yamche不只是只小鸟。他是我的朋友。",
+    "是的。我同意。我们是一家人。",
+    "一起旅行。真棒。",
+    "别让同伴饿着。"
+}
+
 STRINGS.NAMES.GHOSTHOUND = "幽灵猎犬"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.GHOSTHOUND = "Musha召唤了一只远古幽灵。"
 STRINGS.NAMES.GHOSTHOUND2 = "小幽灵猎犬"

@@ -1476,11 +1476,6 @@ local function setyamchecontainer(inst)
     if numsolt and numsolt > 1 then
         inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
     end
-    --if inst.yamchecheststate:value() == 9 then
-    --    inst.replica.container:WidgetSetup("chest_yamche_ice5")
-    --elseif inst.yamchecheststate:value() == 8 then
-    --    inst.replica.container:WidgetSetup("chest_yamche5")
-    --end
 end
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
@@ -2597,14 +2592,6 @@ local function SetTeen(inst)
     inst.sg:GoToState("growup") -- calls back to SpawnTeen
 end
 
----凤凰成长设置跟随者宠物
-local function SpawnSetLeader(inst, new_yamche)
-    local leader = inst.components.follower.leader
-    if leader and leader.musha_pet then
-        leader.musha_pet.yamche = new_yamche
-    end
-end
-
 local function growup_set(inst)
     inst.components.growable:SetStage(1)
     inst.components.growable:StopGrowing()
@@ -3173,14 +3160,14 @@ local function create_rpice_teen()
     if not TheWorld.ismastersim then
         --inst:ListenForEvent("yamche_container_change", setyamchecontainer)
         inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche5")
+            inst.replica.container:WidgetSetup("chest_yamche8")
         end
         return inst
     end
     --	inst.entity:SetPristine()
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
+    inst.components.container:WidgetSetup("chest_yamche8")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

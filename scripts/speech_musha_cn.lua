@@ -433,6 +433,7 @@ return {
         MUSHA_RP6 = "没有任何人能够阻挡我们！\n命令：(Z,V,B)",
         MUSHA_RP7 = "没有任何人能够阻挡我们！\n命令：(Z,V,B)",
         MUSHA_RPICE = "没有任何人能够阻挡我们！\n命令：(Z,V,B)",
+        MUSHA_YAMCHE = "哇，太可爱了!\n 命令(Z,V,B)",
         GHOSTHOUND = "一起行动吧，伙计！",
         GHOSTHOUND2 = "喔，Musha不是故意的。",
         SHADOWMUSHA = "喔，Musha的影子要觉醒了！",

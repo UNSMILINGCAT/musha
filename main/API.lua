@@ -191,6 +191,21 @@ function CropQWQ(self)
 end
 --AddComponentPostInit("crop",CropQWQ)
 
+local function OnIsRaining(self, israining)
+    if israining then
+        self:Pause()
+    else
+        self:Resume()
+    end
+end
+
+local function StopWatchingRain(self)
+    if self.watchingrain then
+        self.watchingrain = nil
+        self:StopWatchingWorldState("israining", OnIsRaining)
+    end
+end
+
 local function DryerQAQ(self)
     local olddryerHarvest = self.Harvest
     self.Harvest = function(self, harvester, ...)
@@ -200,7 +215,7 @@ local function DryerQAQ(self)
             end
 
             local loot = SpawnPrefab(self.product)
-            if loot ~= nil then
+            if loot ~= nil and loot:IsValid() then
                 if loot.components.perishable ~= nil then
                     loot.components.perishable:SetPercent(self:GetTimeToSpoil() / TUNING.PERISH_PRESERVED)
                     loot.components.perishable:StartPerishing()
@@ -208,11 +223,12 @@ local function DryerQAQ(self)
                 if loot.components.inventoryitem ~= nil and not self.protectedfromrain then
                     loot.components.inventoryitem:InheritMoisture(TheWorld.state.wetness, TheWorld.state.iswet)
                 end
-                harvester.components.container:GiveItem(loot)
+                harvester.components.container:GiveItem(loot, nil, self.inst:GetPosition())
             end
 
             self.ingredient = nil
             self.buildfile = nil
+            self.dried_buildfile = nil
             self.product = nil
             self.foodtype = nil
             self.remainingtime = nil
@@ -221,7 +237,7 @@ local function DryerQAQ(self)
                 self.task:Cancel()
                 self.task = nil
             end
-            --StopWatchingRain(self)
+            StopWatchingRain(self)
 
             if self.onharvest ~= nil then
                 self.onharvest(self.inst)

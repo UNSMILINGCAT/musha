@@ -106,13 +106,6 @@ end
 
 AddModRPCHandler("musha", "yamche", order_yamche)
 
-AddPrefabPostInit("musha_small", aaa)
-AddPrefabPostInit("musha_teen", aaa)
-AddPrefabPostInit("musha_tall", aaa)
-AddPrefabPostInit("musha_tall2", aaa)
-AddPrefabPostInit("musha_tall3", aaa)
-AddPrefabPostInit("musha_tall4", aaa)
-AddPrefabPostInit("musha_tall5", aaa)
 AddPrefabPostInit("musha_rpice", aaa)
 AddPrefabPostInit("musha_yamche", aaa)
 --AddPrefabPostInit( "arong", aaa)

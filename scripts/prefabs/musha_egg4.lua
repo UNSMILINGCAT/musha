@@ -50,7 +50,7 @@ local function Hatch1(inst)
 
     local rp1= SpawnPrefab("musha_yamche")
     rp1.lv = 4
-    print("生成4级凤凰")
+    --print("生成4级凤凰")
     rp1.userfunctions.GrowupYamche(rp1)
     rp1.Transform:SetPosition(inst.Transform:GetWorldPosition())
     rp1.sg:GoToState("hatch")
@@ -275,7 +275,7 @@ local function defaultfn(anim)
 end
 
 local function normalfn()
-    print("----egg4")
+    --print("----egg4")
     return defaultfn("egg")
 
 end

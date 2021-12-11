@@ -331,6 +331,9 @@ function bodyguardwilson(inst)
 end
 AddPrefabPostInit("musha", bodyguardwilson)
 --share
+if share_item == 1 then
+    setmushashare(true)
+end
 function share_items(inst)
     if IsServer then
         if share_item == 0 then
@@ -340,7 +343,6 @@ function share_items(inst)
         end
         if share_item == 1 then
             inst.share_item = true
-            setmushashare(true)
         end
     end
 end

@@ -14,7 +14,7 @@ local function Musha_Armor_SetCondition(self, amount)
 
     if self.condition <= 0 then
         self.condition = 0
-        print("----护甲耐久没了 燃料还有 = " .. tostring(self.inst.components.fueled.currentfuel))
+        --print("----护甲耐久没了 燃料还有 = " .. tostring(self.inst.components.fueled.currentfuel))
         --ProfileStatsSet("armor_broke_" .. self.inst.prefab, true)
         --ProfileStatsSet("armor", self.inst.prefab)
 

@@ -88,7 +88,7 @@ end
 
 ---凤凰升级
 local function stop_working(inst)
-    print("-----凤凰升级")
+    --print("-----凤凰升级")
     if inst.components.inventory then
         if inst.pick1 then
             inst.pick1 = false
@@ -155,7 +155,7 @@ local function levelexp(inst)
     local health_percent = inst.components.health:GetPercent()
 
     inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP_NEXT)
-    print("  增加经验 inst = " .. tostring(inst) .. " inst.lv = " .. tostring(inst.lv))
+    --print("  增加经验 inst = " .. tostring(inst) .. " inst.lv = " .. tostring(inst.lv))
     if inst.super_baby then
         inst.components.health.maxhealth = math.ceil(300 + exp * 1)
         inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 300))
@@ -167,7 +167,7 @@ local function levelexp(inst)
         elseif inst.lv < 8 then
             local cur = math.pow(2, inst.lv - 1) * 10
             local pre = inst.lv - 2 < 0 and 0 or cur * .5
-            print("-----cur = " .. tostring(cur) .. " pre = " .. tostring(pre))
+            --print("-----cur = " .. tostring(cur) .. " pre = " .. tostring(pre))
             if inst.level > pre and inst.level < cur then
                 inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. cur)
             elseif inst.level >= cur then
@@ -553,7 +553,7 @@ end
 ---------hat
 
 local function Dropped_Yamche(inst)
-    print(string.format("-----musha_small %d Dropped_Yamche", debug.getinfo(1).currentline))
+    --print(string.format("-----musha_small %d Dropped_Yamche", debug.getinfo(1).currentline))
     inst.house = false
 
     if inst.components.inventoryitem ~= nil and inst.components.follower.leader then
@@ -1471,7 +1471,7 @@ local function yamche_container(inst)
 end
 
 local function setyamchecontainer(inst)
-    print("-------改变容器 -----inst = " .. tostring(inst) .. " inst.yamchecheststate:value() = " .. tostring(inst.yamchecheststate:value()))
+    --print("-------改变容器 -----inst = " .. tostring(inst) .. " inst.yamchecheststate:value() = " .. tostring(inst.yamchecheststate:value()))
     local numsolt = inst.yamchecheststate:value()
     if numsolt and numsolt > 1 then
         inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
@@ -2601,9 +2601,9 @@ local function growup_set(inst)
     inst.components.health:SetInvincible(false)
     inst.components.container:WidgetSetup("chest_yamche" .. inst.lv)
     inst.components.container.canbeopened = true
-    print("-----设置网络变量 = " .. tostring(inst.yamchecheststate:value()))
+    --print("-----设置网络变量 = " .. tostring(inst.yamchecheststate:value()))
     inst.yamchecheststate:set(inst.lv)
-    print("-----设置网络变量 = " .. tostring(inst.yamchecheststate:value()))
+    --print("-----设置网络变量 = " .. tostring(inst.yamchecheststate:value()))
 end
 
 local function growup(inst, lv)
@@ -2620,7 +2620,7 @@ local function growup(inst, lv)
 end
 
 local function GrowupYamche(inst)
-    print("-----成长 inst = " .. tostring(inst) .. " lv = " .. tostring(inst.lv))
+    --print("-----成长 inst = " .. tostring(inst) .. " lv = " .. tostring(inst.lv))
     if inst.lv < 8 then
         inst.lv = inst.lv + 1
     end
@@ -2693,7 +2693,7 @@ end
 local function onpreload(inst, data)
     if data then
         if data.lv then
-            print(" 凤凰加载-----inst = " .. tostring(inst) .. " data.lv = " .. tostring(data.lv))
+            --print(" 凤凰加载-----inst = " .. tostring(inst) .. " data.lv = " .. tostring(data.lv))
             inst.lv = data.lv
             growup(inst, inst.lv)
         end

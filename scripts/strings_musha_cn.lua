@@ -517,13 +517,13 @@ STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_SMALL = "一只小鸟！"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_SMALL_SUPER = "一只小鸟！"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_RPICE = "别让同伴饿着。"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_YAMCHE = {
-    "哇，太可爱了!\n 命令(Z,V,B)",
-    "Yamache虽然还很年轻，但是它是一只勇敢的鸟！\n命令：(Z,V,B)",
-    "Yamche正在成长，它会拥有自己的力量。\n命令：(Z,V,B)",
-    "谁更强？Yamche还是牛牛？\n命令：(Z,V,B)",
-    "Yamche是Musha最好的伙伴！\n命令：(Z,V,B)",
-    "Yamche有最强的力量！\n命令：(Z,V,B)",
-    "没有任何人能够阻挡我们！\n命令：(Z,V,B)",
+    "哇，太可爱了!",
+    "Yamache虽然还很年轻，但是它是一只勇敢的鸟！",
+    "Yamche正在成长，它会拥有自己的力量。",
+    "谁更强？Yamche还是牛牛？",
+    "Yamche是Musha最好的伙伴！",
+    "Yamche有最强的力量！",
+    "没有任何人能够阻挡我们！",
     "一只小鸟！",
     "他不能睡在我头上.. \n但他挺可爱的。",
     "Yamche什么能都吃。真开心。",
@@ -531,7 +531,8 @@ STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_YAMCHE = {
     "Yamche不只是只小鸟。他是我的朋友。",
     "是的。我同意。我们是一家人。",
     "一起旅行。真棒。",
-    "别让同伴饿着。"
+    "别让同伴饿着。",
+    "命令(Z,V,B)"
 }
 
 STRINGS.NAMES.GHOSTHOUND = "幽灵猎犬"

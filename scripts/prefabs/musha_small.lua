@@ -117,24 +117,6 @@ local function DoRipple(inst)
     end
 end
 
----无视地图边界
-local function SetWereDrowning(inst)
-    if TheWorld and not TheWorld:HasTag("cave") then
-        if inst.components.drownable ~= nil then
-            if inst.components.drownable.enabled ~= false then
-                inst.components.drownable.enabled = false
-                inst.Physics:ClearCollisionMask()
-                inst.Physics:CollidesWith(COLLISION.GROUND)
-                inst.Physics:CollidesWith(COLLISION.OBSTACLES)
-                inst.Physics:CollidesWith(COLLISION.SMALLOBSTACLES)
-                inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-                inst.Physics:CollidesWith(COLLISION.GIANTS)
-                inst.Physics:Teleport(inst.Transform:GetWorldPosition())
-            end
-        end
-    end
-end
-
 ----凤凰踏水
 local function Yamche_wing(inst)
     --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
@@ -2646,11 +2628,10 @@ local function create_base(inst, physicscylinder)
 
     inst.Physics:SetDontRemoveOnSleep(true)
 
-    inst.Physics:SetCollisionGroup(COLLISION.CHARACTERS)
     inst.Physics:ClearCollisionMask()
-    inst.Physics:CollidesWith(COLLISION.WORLD)
-    inst.Physics:CollidesWith(COLLISION.OBSTACLES)
+    inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
     inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+    inst.Physics:CollidesWith(COLLISION.GIANTS)
 
     if physicscylinder then
         inst.Physics:SetCylinder(.5, 1)
@@ -3048,7 +3029,6 @@ local function create_common(inst)
         old_SetLeader(self, musha)
     end
     --print("-----创建凤凰实例 inst = " .. tostring(inst))
-    SetWereDrowning(inst)
     Yamche_wing(inst)
     return inst
 end

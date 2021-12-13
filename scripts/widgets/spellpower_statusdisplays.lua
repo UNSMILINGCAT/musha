@@ -5,7 +5,7 @@ local function Spellpower_statusdisplays(self)
         self.owner.spellpowerbadge = self.spellpower
         self._custombadge = self.spellpower
 
-        local badge_brain = self.brain:GetPosition()
+        local boatmeterpos = self.boatmeter:GetPosition()
         local AlwaysOnStatus = false
         for k, v in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
             local Mod = GLOBAL.KnownModIndex:GetModInfo(v).name
@@ -14,15 +14,15 @@ local function Spellpower_statusdisplays(self)
             end
         end
         if AlwaysOnStatus and not self.owner:HasTag("bearded") then
-            self.spellpower:SetPosition(-60, -54, 0)
+            self.spellpower:SetPosition(boatmeterpos.x - 60, boatmeterpos.y, 0)
         elseif AlwaysOnStatus and self.owner:HasTag("bearded") then
             self.spellpower:SetPosition(-125, -54, 0)
         elseif not AlwaysOnStatus and self.owner:HasTag("bearded") then
             self.spellpower:SetPosition(-125, 19, 0)
 
         else
-            self.spellpower:SetPosition(-40, -50, 0)
-            self.brain:SetPosition(badge_brain.x + 40, badge_brain.y - 10, 0)
+            self.spellpower:SetPosition(boatmeterpos.x, boatmeterpos.y, 0)
+            self.boatmeter:SetPosition(boatmeterpos.x - 80, boatmeterpos.y, 0)
         end
 
         local function OnSetPlayerMode(self)

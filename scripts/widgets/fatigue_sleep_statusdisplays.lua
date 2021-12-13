@@ -6,6 +6,7 @@ local function Fatigue_sleep_statusdisplays(self)
         self._custombadge = self.fatigue_sleep
 
         local AlwaysOnStatus = false
+        local stomachpos = self.stomach:GetPosition()
         for k, v in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
             local Mod = GLOBAL.KnownModIndex:GetModInfo(v).name
             if Mod == "Combined Status" then
@@ -13,7 +14,7 @@ local function Fatigue_sleep_statusdisplays(self)
             end
         end
         if AlwaysOnStatus and not self.owner:HasTag("bearded") then
-            self.fatigue_sleep:SetPosition(-115, -15, 0)
+            self.fatigue_sleep:SetPosition(stomachpos.x - 60, stomachpos.y, 0)
         elseif AlwaysOnStatus and self.owner:HasTag("bearded") then
             self.fatigue_sleep:SetPosition(-165, 19, 0)
         elseif not AlwaysOnStatus and self.owner:HasTag("bearded") then
@@ -21,7 +22,7 @@ local function Fatigue_sleep_statusdisplays(self)
         end
 
         if not AlwaysOnStatus and not self.owner:HasTag("bearded") then
-            self.fatigue_sleep:SetPosition(-100, -15, 0)
+            self.fatigue_sleep:SetPosition(stomachpos.x - 80, stomachpos.y, 0)
         end
 
         local function OnSetPlayerMode(self)

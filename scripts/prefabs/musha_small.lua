@@ -170,6 +170,7 @@ local normalchance = 0.9
 
 ---杀怪获得经验
 local function onkilll(inst, data)
+    mushaprint("-----onkilll = " .. tostring(inst) .. " victim = " .. tostring(data.victim))
     local victim = data.victim
     if not victim:HasTag("smashable") then
         if not (victim:HasTag("prey") or victim:HasTag("veggie") or victim:HasTag("eyeplant") or victim:HasTag("insect") or victim:HasTag("structure")) then
@@ -2618,6 +2619,7 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("yamche")
     inst:AddTag("yamcheb")
     inst:AddTag("scarytoprey")
+    inst:AddTag("NOBLOCK")
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_small.tex")
     inst.MiniMapEntity:SetCanUseCache(false)
@@ -2918,6 +2920,7 @@ local function create_common(inst)
 
     inst:ListenForEvent("attacked", inst.on_shard_reflect, inst)
     --------------------------------------------------------------------------
+    inst:AddComponent("sharekilled")
 
     inst:AddComponent("inventoryitem")
     inst:AddComponent("equippable")
@@ -3109,89 +3112,6 @@ local function create_smallbird_super()
     return inst
 end
 
----旧的8级凤凰
-local function create_rpice_teen()
-    --print("tallbird -  create_tall_teen")
-
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_ice")
-    inst.AnimState:PlayAnimation("idle")
-    inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    --inst:AddTag("fridge")
-    create_base(inst)
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
-    --inst.yamchecheststate = net_tinybyte(inst.GUID, "yamchecheststate", "yamche_container_change")
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        --inst:ListenForEvent("yamche_container_change", setyamchecontainer)
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche8")
-        end
-        return inst
-    end
-    --	inst.entity:SetPristine()
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche8")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    -----------------------
-    -----------------------
-
-    -------------------------------------
-
-    inst.lv = 8
-    inst.level8 = true
-    inst.baby = false
-    inst.level1 = false
-    inst.level2 = false
-    inst.level3 = false
-    inst.level4 = false
-    inst.level5 = false
-    inst.level6 = false
-    inst.level7 = false
-    inst.iceyamche = true
-
-    inst.darkyamche = false
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_tall6")
-
-    inst.Transform:SetScale(0.75, 0.75, 0.75)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(1.1, 0.8)
-
-    inst.components.health:SetMaxHealth(800)
-
-    inst.components.hunger:SetMax(120)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(40)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-
-    return inst
-end
-
 local function create_musha_yamche()
     --print("tallbird -  create_tall_teen")
 
@@ -3281,6 +3201,6 @@ local function create_musha_yamche()
     return inst
 end
 
-return Prefab("musha_rpice", create_rpice_teen, assets),
+return Prefab("musha_rpice", create_musha_yamche, assets),
 Prefab("musha_yamche", create_musha_yamche, assets),
 Prefab("musha_small_super", create_smallbird_super, assets)

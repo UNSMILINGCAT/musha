@@ -16,6 +16,7 @@ function TourGuide:Setup()
     local inst = self.inst
     inst.musha_pet = {}
     inst:ListenForEvent("player_despawn", on_player_despawned)
+    inst:AddComponent("sharekilled")
     -- override inst.OnSave
     local old_OnSave = inst.OnSave
     inst.OnSave = function(inst, data)

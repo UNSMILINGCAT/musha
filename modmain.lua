@@ -60,6 +60,7 @@ modimport("scripts/widgets/spellpower_statusdisplays.lua")
 modimport("scripts/widgets/fatigue_sleep_statusdisplays.lua")
 modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
 modimport("scripts/difficulty_monster_dst.lua")
+modimport("scripts/musha_debug.lua")
 
 local MushaCommands = GLOBAL.require("usercommands")
 
@@ -3271,7 +3272,7 @@ AddModRPCHandler("musha", "visual_human", visual_human)
 -----------------------------------------------
 local function visual_hold(inst)
     ----------------------------------------------
-    if  not inst:HasTag("playerghost") then
+    if not inst:HasTag("playerghost") then
         if not inst.visual_cos then
             inst.musha_full = false
             inst.musha_normal = false
@@ -4092,12 +4093,3 @@ AddComponentPostInit("combat", function(self)
         end
     end
 end)
-
-
--- Moving boat HP indicator on display
-local function StatusPostConstruct_musha(self)
-    if self.owner:HasTag("musha") then
-        self.boatmeter:SetPosition(-168, -40, 0)
-    end
-end
-AddClassPostConstruct("widgets/statusdisplays", StatusPostConstruct_musha)

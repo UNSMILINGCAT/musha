@@ -62,9 +62,9 @@ function order_yamche(inst)
         inst.musha_pet.yamche.yamche = true
         inst.musha_pet.yamche.fightn = true
         inst.musha_pet.yamche.slave = false
-        inst.musha_pet.yamche.active_hunt = false
-        inst:DoTaskInTime(0, init)
-        inst.MiniMapEntity:SetDrawOverFogOfWar(true)
+        --inst.musha_pet.yamche.active_hunt = false
+        --inst:DoTaskInTime(0, init)
+        --inst.MiniMapEntity:SetDrawOverFogOfWar(true)
         if inst.musha_pet.yamche.pick1 then
             inst.musha_pet.yamche.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
             inst.musha_pet.yamche.pick1 = false
@@ -91,8 +91,8 @@ function order_yamche(inst)
                 v.sleepn = false
                 v.fightn = false
                 v.slave = true
-                inst:DoTaskInTime(0, init)
-                inst.MiniMapEntity:SetDrawOverFogOfWar(true)
+                --inst:DoTaskInTime(0, init)
+                --inst.MiniMapEntity:SetDrawOverFogOfWar(true)
                 return
             end
         end

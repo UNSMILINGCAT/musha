@@ -34,6 +34,19 @@ function TourGuide:Setup()
         end
         inst.components.tourguide:OnLoad(inst, data)
     end
+    local OldSaveForReroll = inst.SaveForReroll
+    inst.SaveForReroll = function(inst)
+        mushaprint("-----SaveForReroll = inst = " .. tostring(inst))
+        local data = OldSaveForReroll ~= nil and OldSaveForReroll(inst) or nil
+        inst.components.tourguide:OnSave(inst, data)
+        return next(data) ~= nil and data or nil
+    end
+    local OldLoadForReroll = inst.LoadForReroll
+    inst.LoadForReroll = function(inst, data)
+        mushaprint("-----LoadForReroll inst = " .. tostring(inst) .. " data.musha_pet = " .. tostring(data.musha_pet))
+        inst.components.tourguide:OnLoad(inst, data)
+        OldLoadForReroll(inst, data)
+    end
 end
 
 function TourGuide:OnSave(inst, data)

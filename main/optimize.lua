@@ -575,7 +575,9 @@ AddPrefabPostInit("tentacle_pillar_arm", tentacle_arm)
 
 --Set fuel
 local function elemental(inst)
-    inst:AddComponent("fuel")
+    if not inst.components.fuel then
+        inst:AddComponent("fuel")
+    end
     inst.components.fuel.fuelvalue = TUNING.SMALL_FUEL
     --inst.components.fuel.fuelvalue = TUNING.MED_LARGE_FUEL
     inst.components.fuel.fueltype = "CHEMICAL"

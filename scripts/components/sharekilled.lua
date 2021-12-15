@@ -27,8 +27,12 @@ local function onhitexp(inst, data)
         return
     end
     if target.components.health and target.components.health:IsDead() then
-        local inv = inst.components.follower and inst.components.follower.leader or inst.musha_pet and inst.musha_pet.yamche
+        local leader = inst.components.follower and inst.components.follower.leader or nil
+        local inv = leader or inst.musha_pet and inst.musha_pet.yamche
         if inv and (target.sharecombat and not target.sharecombat[inv.GUID] or not target.sharecombat) then
+            if leader then
+                inv:PushEvent("onhitother", data)
+            end
             inv:PushEvent("killed", { victim = target })
         end
     else
@@ -38,10 +42,6 @@ local function onhitexp(inst, data)
         end
         if not target.sharecombat[inst.GUID] then
             target.sharecombat[inst.GUID] = inst
-            local leader = inst.components.follower and inst.components.follower.leader or nil
-            if leader then
-                leader:PushEvent("onhitother", data)
-            end
         end
     end
 end

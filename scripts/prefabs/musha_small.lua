@@ -730,6 +730,10 @@ local YH_CANT_TAGS1 = { "INLIMBO", "musha", "houndmound", "structure", "companio
 local YH_CANT_TAGS2 = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "beefalo", "koalefant", "arongb", "pig", "bee", "rocky", "webber", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "animal", "lightflier", "raindonate" }
 local YH_DIST = 20
 local function yh_can_target(guy, inst)
+    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
+    if leader and leader:HasTag("player") then
+        return false
+    end
     return inst.components.combat:CanTarget(guy)
 end
 local function yamche_hunt(inst)

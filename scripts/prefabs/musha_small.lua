@@ -1058,6 +1058,14 @@ end]]
     end
 end
 
+---防止棱镜的虫子无法冰冻
+local function OnAttackOtherFreeze(inst, data)
+    local other = data.target
+    if inst.iceyamche and other and other.components.health and other.components.health.invincible then
+        OnHitfreeze(inst, data)
+    end
+end
+
 ---吸血
 local function OnHitvampire(inst, data)
     local other = data.target
@@ -2811,7 +2819,7 @@ local function create_common(inst)
         tryproc(inst)
     end
     inst:ListenForEvent("attacked", inst.procfn)
-
+    inst:ListenForEvent("onattackother", OnAttackOtherFreeze)
     --inst:ListenForEvent("hungerdelta", Checklevel)
     inst:ListenForEvent("healthdelta", resist)
     inst.ystarve = inst:DoPeriodicTask(1, ystarve)

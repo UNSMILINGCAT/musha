@@ -2869,6 +2869,8 @@ local function create_common(inst)
     inst:AddComponent("follower")
     inst.components.follower:KeepLeaderOnAttacked()
     inst.components.follower.keepdeadleader = true
+    inst.components.follower.keepleaderduringminigame = true
+
     inst:AddComponent("leader")
     inst.taunting = inst:DoPeriodicTask(8, taunting)
     --------------------------------------------------------------------------

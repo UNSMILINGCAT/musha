@@ -4140,3 +4140,69 @@ if actionqueuer_status then
         AddActionQueuerAction("rightclick", "MUSHA_DISMANTLE", true)
     end
 end
+
+---兼容能力勋章可被赋予不朽之力
+if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
+    AddPrefabPostInit("musha_chest", function(inst)
+        --赋予不朽之力
+        local function setImmortal(inst)
+            inst:AddTag("keepfresh")
+            if inst.components.preserver == nil then
+                inst:AddComponent("preserver")
+            end
+            inst.components.preserver:SetPerishRateMultiplier(function(inst, item)
+                return (item ~= nil and not (item:HasTag("fish") or item.components.health ~= nil)) and 0 or nil
+            end)
+            inst.immortalchangename:set(true)--修改名字
+        end
+
+        --名字加上不朽前缀
+        local function setNewName(inst)
+            inst.immortalchangename = net_bool(inst.GUID, "immortalchangename", "immortalchangenamedirty")
+            inst:ListenForEvent("immortalchangenamedirty", function(inst)
+                if inst:HasTag("keepfresh") then
+                    if inst.immortalchangename:value() then
+                        --加上不朽前缀
+                        inst.displaynamefn = function(aaa)
+                            return subfmt(STRINGS.NAMES["IMMORTAL_BACKPACK"], { backpack = STRINGS.NAMES[string.upper(inst.prefab)] })
+                        end
+                    end
+                end
+            end)
+        end
+
+        inst:AddTag("canbeimmortal")--可以被赋予不朽之力
+        setNewName(inst)
+
+        if not TheWorld.ismastersim then
+            return inst
+        end
+
+        --赋予不朽之力
+        inst.setImmortal = setImmortal
+
+        --保存函数
+        local old_OnSave = inst.OnSave
+
+        inst.OnSave = function(inst, data)
+            if old_OnSave then
+                old_OnSave(inst, data)
+            end
+            if inst:HasTag("keepfresh") then
+                data.immortal = true
+            end
+        end
+        --加载函数
+        local old_OnLoad = inst.OnLoad
+        inst.OnLoad = function(inst, data)
+            if old_OnLoad then
+                old_OnLoad(inst, data)
+            end
+            if data ~= nil and data.immortal then
+                if inst.setImmortal then
+                    inst.setImmortal(inst)
+                end
+            end
+        end
+    end)
+end

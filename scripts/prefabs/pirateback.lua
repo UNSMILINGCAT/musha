@@ -147,6 +147,13 @@ local function transformItem(inst, chest)
             end
         end
     end
+
+    --同步不朽之力
+    if inst:HasTag("keepfresh") then
+        if chest.setImmortal then
+            chest.setImmortal(chest)
+        end
+    end
 end
 
 local function ondeploy(inst, pt, deployer)

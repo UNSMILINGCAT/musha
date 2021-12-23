@@ -2065,5 +2065,5 @@ local function common_fn(build)
 end
 
 return Prefab("musha_moon_tree", common_fn, assets, prefabs),
-MakePlacer("musha_moon_tree_placer", "leif", "leif_moon_build", "idle")
+MakePlacer("musha_moon_tree_placer", "evergreen_short", "evergreen_new_2", "idle_normal")
   

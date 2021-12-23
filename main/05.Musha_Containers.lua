@@ -68,9 +68,9 @@ params.pirateback = {
     issidewidget = true,
     type = "pirateback",
 }
-for y = -1, 5 do
-    table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162, -75 * y + 170, 0))
-    table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162 + 75, -75 * y + 170, 0))
+for y = -1, 6 do
+    table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162, -65 * y + 175, 0))
+    table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162 + 75, -65 * y + 175, 0))
 end
 
 --super bird
@@ -213,6 +213,7 @@ end
 
 params.chest_yamche8 = params.chest_yamche7
 params.chest_arong = params.chest_yamche7
+params.musha_chest = params.chest_yamche6
 
 function params.chest_arong.itemtestfn(container, item, slot)
     --print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
@@ -250,6 +251,21 @@ for y = 5, 0, -1 do
         table.insert(params.chest_moon.widget.slotpos, Vector3(60 * x - 60 * 2 + -150, 60 * y - 60 * 2 + 10, 0))
     end
 end
+
+---兼容show me的绿色索引，代码来自风铃草大佬的穹妹
+for k, mod in pairs(ModManager.mods) do
+    --遍历已开启的mod
+    if mod and mod.SHOWME_STRINGS then
+        --因为showme的modmain的全局变量里有 SHOWME_STRINGS 所以有这个变量的应该就是showme
+        if mod.postinitfns and mod.postinitfns.PrefabPostInit and mod.postinitfns.PrefabPostInit.treasurechest then
+            --是的 箱子的寻物已经加上去了
+            mod.postinitfns.PrefabPostInit.musha_chest = mod.postinitfns.PrefabPostInit.treasurechest --musha的箱子
+        end
+    end
+end
+---如果他优先级比我低 那下面这一段生效
+TUNING.MONITOR_CHESTS = TUNING.MONITOR_CHESTS or {}
+TUNING.MONITOR_CHESTS.musha_chest = true    --musha的箱子
 
 --从beta版本抄过来的代码
 local containers = require "containers"

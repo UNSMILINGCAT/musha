@@ -4093,3 +4093,50 @@ AddComponentPostInit("combat", function(self)
         end
     end
 end)
+
+---代码参考神话书说mod
+AddComponentPostInit("playeractionpicker", function(self)
+    local old_GetInventoryActions = self.GetInventoryActions
+    function self:GetInventoryActions(item, ...)
+        local result = old_GetInventoryActions(self, item, ...)
+        local equipitem = self.inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
+        if item and item.prefab == 'pirateback' and equipitem then
+            local ret = {}
+            for i, v in ipairs(result) do
+                if v.action ~= ACTIONS.EQUIP then
+                    table.insert(ret, v)
+                end
+            end
+            return ret
+        end
+        return result
+    end
+end)
+
+AddAction("MUSHA_DISMANTLE", STRINGS.MUSHA_DISMANTLE, function(act)
+    if act.doer ~= nil and act.target ~= nil and act.doer:HasTag("player") and act.target:HasTag("musha_chest") then
+        if act.target.components.portablestructure then
+            act.target.components.portablestructure:Dismantle(act.doer)
+        end
+        return true
+    else
+        return false
+    end
+end)
+AddComponentAction("SCENE", "portablestructure", function(inst, doer, actions, right)
+    if right then
+        if inst:HasTag("musha_chest") and doer:HasTag("player") then
+            table.insert(actions, GLOBAL.ACTIONS.MUSHA_DISMANTLE)
+        end
+    end
+end)
+AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
+AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
+
+--动作兼容行为排队论
+local actionqueuer_status, actionqueuer_data = pcall(require, "components/actionqueuer")
+if actionqueuer_status then
+    if AddActionQueuerAction then
+        AddActionQueuerAction("rightclick", "MUSHA_DISMANTLE", true)
+    end
+end

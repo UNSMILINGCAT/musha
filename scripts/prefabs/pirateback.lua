@@ -56,7 +56,7 @@ local function onequip(inst, owner)
     end
     inst:ListenForEvent("blocked", OnBlocked, owner)
     if inst.components.container ~= nil then
-        --inst.components.container:Open(owner)
+        inst.components.container:Open(owner)
     end
 
     if inst.Pirate then

@@ -6,8 +6,6 @@ local assets = {
 
 local assets_item = {
     Asset("ANIM", "anim/musha_chest.zip"),
-    Asset("ATLAS", "images/inventoryimages/musha_chest.xml"),
-    Asset("IMAGE", "images/inventoryimages/musha_chest.tex"),
 }
 --------
 local function SpawnGold(inst, owner)
@@ -58,7 +56,7 @@ local function onequip(inst, owner)
     end
     inst:ListenForEvent("blocked", OnBlocked, owner)
     if inst.components.container ~= nil then
-        inst.components.container:Open(owner)
+        --inst.components.container:Open(owner)
     end
 
     if inst.Pirate then
@@ -190,6 +188,7 @@ local function fn()
     inst:AddTag("musha_items")
     inst:AddTag("aquatic")
     inst:AddTag("portableitem")
+    inst:AddTag("musha_backpack")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("pirateback.tex")

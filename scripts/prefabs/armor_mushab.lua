@@ -486,6 +486,7 @@ local function fn()
     inst:AddTag("backpack")
     inst:AddTag("waterproofer")
     inst:AddTag("aquatic")
+    inst:AddTag("musha_backpack")
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("armor_mushab.tex")
 

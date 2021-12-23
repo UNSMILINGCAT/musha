@@ -252,6 +252,59 @@ for y = 5, 0, -1 do
     end
 end
 
+---修改背包布局
+AddClassPostConstruct("screens/playerhud", function(self)
+    local ContainerWidget = require("widgets/containerwidget")
+    local oldOpenContainer = self.OpenContainer
+    local oldCloseContainer = self.CloseContainer
+
+    local function OpenContainerWidget(self, container, side)
+        local containerwidget = ContainerWidget(self.owner)
+        local parent = side and self.controls.containerroot_side
+                or (container.replica.container ~= nil and container.replica.container.type == "hand_inv") and self.controls.inv.hand_inv
+                or self.controls.containerroot
+
+        parent:AddChild(containerwidget)
+
+        containerwidget:MoveToBack()
+        containerwidget:Open(container, self.owner)
+        self.controls.containers[container] = containerwidget
+    end
+
+    --打开容器
+    self.OpenContainer = function(self, container, side)
+        if container == nil then
+            return
+        end
+        if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
+            local equipitem = self.owner.replica.inventory and self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
+            if equipitem and equipitem ~= container then
+                container.replica.container.is_side = true
+                OpenContainerWidget(self, container, true)
+                return
+            end
+        end
+        oldOpenContainer(self, container, side)
+    end
+    --关闭容器
+    self.CloseContainer = function(self, container, side)
+        if container == nil then
+            return
+        end
+        if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
+            local isequ = container.replica.equippable and container.replica.equippable:IsEquipped()
+            if container.replica.container.is_side then
+                if isequ and container.replica.container.is_side then
+                    oldCloseContainer(self, container, side)
+                end
+                container.replica.container.is_side = false
+                side = false
+            end
+        end
+        oldCloseContainer(self, container, side)
+    end
+end)
+
 ---兼容show me的绿色索引，代码来自风铃草大佬的穹妹
 for k, mod in pairs(ModManager.mods) do
     --遍历已开启的mod

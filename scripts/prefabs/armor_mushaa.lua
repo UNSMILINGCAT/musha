@@ -413,7 +413,7 @@ local function fn()
     inst:AddTag("musha_items")
     inst:AddTag("waterproofer")
     inst:AddTag("aquatic")
-
+    inst:AddTag("musha_backpack")
     inst:AddTag("ruins")
     inst:AddTag("metal")
 

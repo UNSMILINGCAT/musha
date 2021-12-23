@@ -4,7 +4,7 @@
 --- DateTime: 2021/12/14 10:44
 ---
 
-local isdebug = true
+local isdebug = false
 function mushaprint(pr)
     if isdebug then
         print(pr)

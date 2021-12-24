@@ -347,7 +347,7 @@ end
 --获取拖拽坐标
 local function GetDragTypePos(dragtype)
     local medaldargpos = nil
-    if ThePlayer and ThePlayer.medal_drag_pos then
+    if ThePlayer and ThePlayer.musha_drag_pos then
         medaldargpos = ThePlayer.musha_drag_pos:value()
     end
     if medaldargpos == nil then
@@ -520,6 +520,7 @@ end
 
 if not TUNING.MEDAL_CONTAINERDRAG_SWITCH then
     AddClassPostConstruct("widgets/containerwidget", newcontainerwidget)
+
     AddPlayerPostInit(function(inst)
         --拖拽后坐标
         inst.musha_drag_pos = GLOBAL.net_string(inst.GUID, "musha_drag_pos", "musha_drag_posdirty")
@@ -546,28 +547,31 @@ if not TUNING.MEDAL_CONTAINERDRAG_SWITCH then
 
     end
     )
-end
 
---重置拖拽坐标
-local function MuhsaResetMedalUIPos()
-    dragpos = {}
-    SendModRPCToServer(MOD_RPC.musha_DragPos.SetDragPos, "")
-end
-GLOBAL.mushaResetMedalUIPos = MuhsaResetMedalUIPos
---存储容器坐标RPC
-AddModRPCHandler(
-        "musha_DragPos",
-        "SetDragPos",
-        function(player, musha_drag_pos)
-            player.musha_drag_pos:set(musha_drag_pos)
-            --重置容器位置
-            if musha_drag_pos == "" and player.components.inventory and player.components.inventory.opencontainers then
-                for k, v in pairs(player.components.inventory.opencontainers) do
-                    if k.components.container then
-                        k.components.container:Close()
-                        k.components.container:Open(player)
+    --重置拖拽坐标
+    local function MuhsaResetMedalUIPos()
+        dragpos = {}
+        SendModRPCToServer(MOD_RPC.musha_DragPos.SetDragPos, "")
+    end
+    GLOBAL.mushaResetMedalUIPos = MuhsaResetMedalUIPos
+
+    --存储容器坐标RPC
+    AddModRPCHandler(
+            "musha_DragPos",
+            "SetDragPos",
+            function(player, musha_drag_pos)
+                player.musha_drag_pos:set(musha_drag_pos)
+                --重置容器位置
+                if musha_drag_pos == "" and player.components.inventory and player.components.inventory.opencontainers then
+                    for k, v in pairs(player.components.inventory.opencontainers) do
+                        if k.components.container then
+                            k.components.container:Close()
+                            k.components.container:Open(player)
+                        end
                     end
                 end
             end
-        end
-)
+    )
+
+end
+

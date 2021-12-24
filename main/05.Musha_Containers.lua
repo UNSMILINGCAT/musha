@@ -7,6 +7,7 @@ GLOBAL.setmetatable(
         }
 )
 
+local _scrnw, _scrnh = TheSim:GetScreenSize()--屏幕宽高
 local params = {}
 ---pill_bottle_gourd
 params.armor_mushaa = {
@@ -62,10 +63,10 @@ params.pirateback = {
         slotpos = {},
         animbank = "ui_krampusbag_2x8",
         animbuild = "ui_krampusbag_2x8",
-        pos = GLOBAL.Vector3(-5, -80, 0),
+        pos = GLOBAL.Vector3(_scrnw / 2 - 150, -80, 0),
         side_align_tip = 160,
     },
-    issidewidget = true,
+    --issidewidget = true,
     type = "pirateback",
 }
 for y = -1, 6 do
@@ -339,3 +340,234 @@ function containers.widgetsetup(container, prefab, data, ...)
         return oldwidgetsetup(container, prefab, data, ...)
     end
 end
+
+---------------------------------------------------------------------------------------------------------
+----------------------------------------------容器拖拽代码来自能力勋章---------------------------------------------------
+---------------------------------------------------------------------------------------------------------
+--获取拖拽坐标
+local function GetDragTypePos(dragtype)
+    local medaldargpos = nil
+    if ThePlayer and ThePlayer.medal_drag_pos then
+        medaldargpos = ThePlayer.musha_drag_pos:value()
+    end
+    if medaldargpos == nil then
+        return
+    end
+    local i = string.find(medaldargpos, dragtype, 1, true)
+    if i == nil then
+        return
+    end
+    local allpos = string.split(medaldargpos, ";")--所有坐标
+    for _, v in ipairs(allpos) do
+        if string.find(v, dragtype, 1, true) then
+            local posinfo = string.split(v, ",")--坐标信息
+            return Vector3(posinfo[2], posinfo[3], posinfo[4])
+        end
+    end
+    return
+end
+--拖拽坐标，局部变量存储，减少主客交互
+local dragpos = {}
+--更新同步拖拽坐标(如果容器没打开过，那么存储的坐标信息就没被赋值到dragpos里，这时候直接去存储就会导致之前存储的数据缺失，所以要主动取一下数据存到dragpos里)
+local function RefreshDragPos()
+    local medaldargpos = nil
+    if ThePlayer and ThePlayer.medal_drag_pos then
+        medaldargpos = ThePlayer.musha_drag_pos:value()
+    end
+    if medaldargpos and medaldargpos ~= "" then
+        -- print(medaldargpos)
+        local allpos = string.split(medaldargpos, ";")--所有坐标
+        for _, v in ipairs(allpos) do
+            local posinfo = string.split(v, ",")--坐标信息
+            if posinfo[1] and dragpos[posinfo[1]] == nil then
+                dragpos[posinfo[1]] = Vector3(posinfo[2], posinfo[3], posinfo[4])
+            end
+        end
+    end
+
+end
+--记录拖拽坐标
+local function SetDragTypePos()
+    RefreshDragPos()
+    local medal_drag_pos = ""
+    if next(dragpos) then
+        for k, v in pairs(dragpos) do
+            medal_drag_pos = medal_drag_pos .. k .. "," .. v.x .. "," .. v.y .. "," .. v.z .. ";"
+        end
+    end
+    if medal_drag_pos ~= "" then
+        medal_drag_pos = string.sub(medal_drag_pos, 1, -2)
+        SendModRPCToServer(MOD_RPC.musha_DragPos.SetDragPos, medal_drag_pos)
+    end
+end
+
+--设置UI可拖拽
+local function MakeMedalDragableUI(self, dragtype)
+    --添加拖拽提示
+    if self.bganim then
+        self.bganim:SetTooltip("按住F1拖拽")
+    end
+
+    --修改鼠标控制
+    local oldOnControl = self.OnControl
+    self.OnControl = function(self, control, down)
+        -- 按下热键可拖动
+        if TheInput:IsKeyDown(GLOBAL[TUNING.MEDAL_CONTAINERDRAG_SWITCH or "KEY_F1"]) then
+            self:Passive_OnControl(control, down)
+        end
+        return oldOnControl(self, control, down)
+    end
+
+    self:MoveToBack()
+    --被控制(控制状态，是否按下)
+    function self:Passive_OnControl(control, down)
+        if control == CONTROL_ACCEPT then
+            if down then
+                self:StartDrag()
+            else
+                self:EndDrag()
+            end
+        end
+    end
+    --设置拖拽坐标
+    function self:SetDragPosition(x, y, z)
+        local pos
+        if type(x) == "number" then
+            pos = Vector3(x, y, z)
+        else
+            pos = x
+        end
+        self:SetPosition(pos + self.dragPosDiff)
+        if dragtype then
+            dragpos[dragtype] = pos + self.dragPosDiff--记录记录拖拽后坐标
+        end
+    end
+
+    --开始拖动
+    function self:StartDrag()
+        if not self.followhandler then
+            local mousepos = TheInput:GetScreenPosition()
+            self.dragPosDiff = self:GetPosition() - mousepos
+            self.followhandler = TheInput:AddMoveHandler(function(x, y)
+                self:SetDragPosition(x, y, 0)
+                --松开按键停止拖拽
+                if not TheInput:IsKeyDown(GLOBAL[TUNING.MEDAL_CONTAINERDRAG_SWITCH or "KEY_F1"]) then
+                    self:EndDrag()
+                end
+            end)
+            self:SetDragPosition(mousepos)
+        end
+    end
+    --停止拖动
+    function self:EndDrag()
+        if self.followhandler then
+            self.followhandler:Remove()
+        end
+        self.followhandler = nil
+        self.dragPosDiff = nil
+        self:MoveToBack()
+        SetDragTypePos()--保存坐标
+    end
+
+    function self:Scale_DoDelta(delta)
+        self.scale = math.max(self.scale + delta, 0.1)
+        self:SetScale(self.scale, self.scale, self.scale)
+        self:MoveToBack()
+    end
+end
+
+GLOBAL.MakeMedalDragableUI = MakeMedalDragableUI
+
+--给容器添加拖拽功能
+local function newcontainerwidget(self)
+    local oldOpen = self.Open
+    self.Open = function(self, ...)
+        oldOpen(self, ...)
+        if self.container and self.container.replica.container then
+            local widget = self.container.replica.container:GetWidget()
+            if widget then
+                --拖拽坐标标签，有则用标签，无则用容器名
+                local dragname = widget.dragtype or (self.container and self.container.prefab)
+                if dragname then
+                    --设置容器坐标(可装备的容器第一次打开做个延迟，不然加载游戏进来位置读不到)
+                    if self.container:HasTag("_equippable") and not self.container.isopended then
+                        self.container:DoTaskInTime(0, function()
+                            if dragpos[dragname] == nil then
+                                dragpos[dragname] = GetDragTypePos(dragname)
+                            end
+                            local newpos = dragpos[dragname]
+                            if newpos then
+                                self:SetPosition(newpos)
+                            end
+                        end)
+                        self.container.isopended = true
+                    else
+                        if dragpos[dragname] == nil then
+                            dragpos[dragname] = GetDragTypePos(dragname)
+                        end
+                        local newpos = dragpos[dragname]
+                        if newpos then
+                            self:SetPosition(newpos)
+                        end
+                    end
+                    --设置可拖拽
+                    MakeMedalDragableUI(self, dragname)
+                end
+            end
+        end
+    end
+end
+
+if not TUNING.MEDAL_CONTAINERDRAG_SWITCH then
+    AddClassPostConstruct("widgets/containerwidget", newcontainerwidget)
+    AddPlayerPostInit(function(inst)
+        --拖拽后坐标
+        inst.musha_drag_pos = GLOBAL.net_string(inst.GUID, "musha_drag_pos", "musha_drag_posdirty")
+
+        if GLOBAL.TheWorld.ismastersim then
+            --存储拖拽坐标数据
+            local oldOnSaveFn = inst.OnSave
+            local oldOnLoadFn = inst.OnLoad
+            inst.OnSave = function(inst, data)
+                data.dragtypepos = inst.musha_drag_pos:value()
+                if oldOnSaveFn then
+                    oldOnSaveFn(inst, data)
+                end
+            end
+            inst.OnLoad = function(inst, data)
+                if data.dragtypepos then
+                    inst.musha_drag_pos:set(data.dragtypepos)
+                end
+                if oldOnLoadFn then
+                    oldOnLoadFn(inst, data)
+                end
+            end
+        end
+
+    end
+    )
+end
+
+--重置拖拽坐标
+local function MuhsaResetMedalUIPos()
+    dragpos = {}
+    SendModRPCToServer(MOD_RPC.musha_DragPos.SetDragPos, "")
+end
+GLOBAL.mushaResetMedalUIPos = MuhsaResetMedalUIPos
+--存储容器坐标RPC
+AddModRPCHandler(
+        "musha_DragPos",
+        "SetDragPos",
+        function(player, musha_drag_pos)
+            player.musha_drag_pos:set(musha_drag_pos)
+            --重置容器位置
+            if musha_drag_pos == "" and player.components.inventory and player.components.inventory.opencontainers then
+                for k, v in pairs(player.components.inventory.opencontainers) do
+                    if k.components.container then
+                        k.components.container:Close()
+                        k.components.container:Open(player)
+                    end
+                end
+            end
+        end
+)

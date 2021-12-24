@@ -580,12 +580,9 @@ end
 if true then
 
     local InvSlot = require "widgets/invslot"
-    local Inv = require "widgets/inventorybar"
-    local Widget = require "widgets/widget"
     local Image = require "widgets/image"
     local HUD_ATLAS = "images/hud.xml"
     local ItemTile = require "widgets/itemtile"
-    local EquipSlot = require "widgets/equipslot"
 
     local W = 68
     local SEP = 12

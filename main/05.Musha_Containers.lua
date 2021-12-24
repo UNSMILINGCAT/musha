@@ -625,15 +625,6 @@ if true then
 
         local x = (W - total_w) * .5 + num_slots * W + (num_slots - num_slotintersep) * SEP + num_slotintersep * INTERSEP
         for k, v in ipairs(self.equipslotinfo) do
-            --local slot = EquipSlot(v.slot, v.atlas, v.image, self.owner)
-            --self.equip[v.slot] = self.toprow:AddChild(slot)
-            --slot:SetPosition(x, 0, 0)
-            --table.insert(eslot_order, slot)
-
-            --local item = inventory:GetEquippedItem(v.slot)
-            --if item ~= nil then
-            --    slot:SetTile(ItemTile(item))
-            --end
 
             if v.slot == EQUIPSLOTS.HANDS then
                 self.hudcompass:SetPosition(x, do_integrated_backpack and 80 or 40, 0)
@@ -643,65 +634,12 @@ if true then
             x = x + W + SEP
         end
 
-        x = (W - total_w) * .5
-        --for k = 1, num_slots do
-        --    local slot = InvSlot(k, HUD_ATLAS, "inv_slot.tex", self.owner, self.owner.replica.inventory)
-        --    self.inv[k] = self.toprow:AddChild(slot)
-        --    slot:SetPosition(x, 0, 0)
-        --    slot.top_align_tip = W * .5 + YSEP
-        --
-        --    local item = inventory:GetItemInSlot(k)
-        --    if item ~= nil then
-        --        slot:SetTile(ItemTile(item))
-        --    end
-        --
-        --    x = x + W + (k % 5 == 0 and INTERSEP or SEP)
-        --end
-
-        --local owner_prefab = self.owner.prefab
-        --local image_name = "self_inspect_" .. owner_prefab .. ".tex"
-        --local atlas_name = "images/avatars/self_inspect_" .. owner_prefab .. ".xml"
-        --if softresolvefilepath(atlas_name) == nil then
-        --    atlas_name = HUD_CHARACTERS[owner_prefab] or HUD_ATLAS
-        --end
-
-        --if do_self_inspect then
-        --    self.bg:SetScale(1.22, 1, 1)
-        --    self.bgcover:SetScale(1.22, 1, 1)
-        --
-        --    self.inspectcontrol = self.toprow:AddChild(TEMPLATES.IconButton(atlas_name, image_name, STRINGS.UI.HUD.INSPECT_SELF, false, false, function()
-        --        self.owner.HUD:InspectSelf()
-        --    end, nil, "self_inspect_mod.tex"))
-        --    self.inspectcontrol.icon:SetScale(.7)
-        --    self.inspectcontrol.icon:SetPosition(-4, 6)
-        --    self.inspectcontrol:SetScale(1.25)
-        --    self.inspectcontrol:SetPosition((total_w - W) * .5 + 3, -7, 0)
-        --else
-        --    self.bg:SetScale(1.15, 1, 1)
-        --    self.bgcover:SetScale(1.15, 1, 1)
-        --
-        --    if self.inspectcontrol ~= nil then
-        --        self.inspectcontrol:Kill()
-        --        self.inspectcontrol = nil
-        --    end
-        --end
-
-        --local hadbackpack = self.backpack ~= nil
-        --if hadbackpack then
-        --    self.inst:RemoveEventCallback("itemget", BackpackGet, self.backpack)
-        --    self.inst:RemoveEventCallback("itemlose", BackpackLose, self.backpack)
-        --    self.backpack = nil
-        --end
         if do_integrated_backpack then
             local num = overflow:GetNumSlots()
-            local x = -(num * (W + SEP) / 2)
-            --local offset = #self.inv >= num and 1 or 0 --math.ceil((#self.inv - num)/2)
             local offset = 1 + #self.inv - num
-            --local offset = 0
 
             self.integrated_arrow = self.bottomrow:AddChild(Image(HUD_ATLAS, "inventory_bg_arrow.tex"))
             self.integrated_arrow:SetPosition(self.inv[#self.inv]:GetPosition().x + W * 0.5 + INTERSEP + 61, 8)
-            mushaprint("-----#self.inv = " .. tostring(#self.inv))
             for k = 1, num do
                 local slot = InvSlot(k, HUD_ATLAS, "inv_slot.tex", self.owner, overflow)
                 self.backpackinv[k] = self.bottomrow:AddChild(slot)
@@ -717,12 +655,9 @@ if true then
                         local num = k - #self.inv
                         if num <= #self.equipslotinfo then
                             local equipslotinfo = self.equipslotinfo[num]
-                            local slot = EquipSlot(equipslotinfo.slot, equipslotinfo.atlas, equipslotinfo.image, self.owner)
-                            mushaprint("----- self.equip = " .. tostring(self.equip[equipslotinfo.slot]:GetPosition()) .. " self.equip[num] = " .. tostring(self.equip[1]))
-                            --slot:SetPosition(self.equipslotinfo[num].slot:GetPosition().x, 0, 0)
+                            slot:SetPosition(self.equip[equipslotinfo.slot]:GetPosition().x, 0, 0)
                         end
                     end
-                    x = x + W + SEP
                 end
 
                 local item = overflow:GetItemInSlot(k)
@@ -735,16 +670,6 @@ if true then
             self.inst:ListenForEvent("itemget", BackpackGet, self.backpack)
             self.inst:ListenForEvent("itemlose", BackpackLose, self.backpack)
         end
-
-        --if hadbackpack and self.backpack == nil then
-        --    self:SelectDefaultSlot()
-        --    self.current_list = self.inv
-        --end
-
-        --if self.bg.Flow ~= nil then
-        --    -- note: Flow is a 3-slice function
-        --    self.bg:Flow(total_w + 60, 256, true)
-        --end
 
         if TheNet:GetServerGameMode() == "lavaarena" then
         elseif do_integrated_backpack then
@@ -760,19 +685,6 @@ if true then
             else
                 self.root:MoveTo(self.out_pos, self.in_pos, .5)
             end
-        else
-            --self.bg:SetPosition(0, -64)
-            --self.bgcover:SetPosition(0, -100)
-            --self.toprow:SetPosition(0, 0)
-            --self.bottomrow:SetPosition(0, 0)
-            --
-            --if do_integrated_backpack and not self.rebuild_snapping then
-            --    self.root:MoveTo(self.in_pos, self.out_pos, .2)
-            --else
-            --    self.root:CancelMoveTo()
-            --    self.root:SetPosition(self.out_pos)
-            --    self:UpdatePosition()
-            --end
         end
     end
 

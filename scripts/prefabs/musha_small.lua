@@ -716,8 +716,6 @@ local function hunting(inst)
     if inst.active_hunt then
         if math.random() < random then
             inst.yamche_lightning = true
-            inst.hunt:Cancel()
-            inst.hunt = nil
         end
     end
 end

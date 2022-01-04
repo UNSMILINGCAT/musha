@@ -313,7 +313,7 @@ local old_PICKUP_fn = ACTIONS.PICKUP.fn
 ACTIONS.PICKUP.fn = function(act)
     if act.doer:HasTag("yamcheb") then
         if act.doer.components.container ~= nil and
-                act.target ~= nil and
+                act.target ~= nil and act.target:IsValid() and
                 act.target.components.inventoryitem ~= nil and
                 (act.target.components.inventoryitem.canbepickedup or
                         (act.target.components.inventoryitem.canbepickedupalive and not act.doer:HasTag("player"))) and
@@ -324,7 +324,7 @@ ACTIONS.PICKUP.fn = function(act)
             if act.doer.components.itemtyperestrictions ~= nil and not act.doer.components.itemtyperestrictions:IsAllowed(act.target) then
                 return false, "restriction"
             elseif act.target.components.container ~= nil and act.target.components.container:IsOpen() and not act.target.components.container:IsOpenedBy(act.doer) then
-                return false, "inuse"
+                return false, "INUSE"
             end
 
             act.doer:PushEvent("onpickupitem", { item = act.target })

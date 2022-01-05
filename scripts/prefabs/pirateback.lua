@@ -175,6 +175,10 @@ local function OnDismantle(inst)
     inst:Remove()
 end
 
+local function onhammered(inst)
+    OnDismantle(inst)
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -279,6 +283,12 @@ local function chestfn()
 
     inst:AddComponent("portablestructure")
     inst.components.portablestructure:SetOnDismantleFn(OnDismantle)
+
+    inst:AddComponent("lootdropper")
+    inst:AddComponent("workable")
+    --inst.components.workable:SetWorkAction(ACTIONS.HAMMER)
+    inst.components.workable:SetWorkLeft(1)
+    inst.components.workable:SetOnFinishCallback(onhammered)
 
     inst:ListenForEvent("onbuilt", onbuilt)
 

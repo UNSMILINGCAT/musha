@@ -120,11 +120,11 @@ end
 ----凤凰踏水
 local function Yamche_wing(inst)
     --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
-    if inst.medal_moving_task == nil and not inst.house then
-        inst.medal_moving_task = inst:DoPeriodicTask(.7, DoRipple, FRAMES)
-    elseif inst.medal_moving_task ~= nil then
-        inst.medal_moving_task:Cancel()
-        inst.medal_moving_task = nil
+    if inst.yamche_moving_task == nil and not inst.house then
+        inst.yamche_moving_task = inst:DoPeriodicTask(.7, DoRipple, FRAMES)
+    elseif inst.yamche_moving_task ~= nil then
+        inst.yamche_moving_task:Cancel()
+        inst.yamche_moving_task = nil
     end
 
 end
@@ -151,7 +151,7 @@ local function levelexp(inst)
             local pre = inst.lv - 2 < 0 and 0 or cur * .5
             --print("-----cur = " .. tostring(cur) .. " pre = " .. tostring(pre))
             if inst.level > pre and inst.level < cur then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. cur)
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
             elseif inst.level >= cur then
                 stop_working(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
@@ -1217,14 +1217,6 @@ local function onignite(inst)
             InShadow(inst)
             inst.sg:GoToState("sleep")
             inst.campfire = true
-            local leader = inst.components.follower.leader
-            if leader then
-                leader.follow = false
-                leader.yamche_follow = false
-            end
-
-            --营火状态不取消跟随者
-            --inst.components.follower:SetLeader(nil)
             if not inst.iceyamche then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_WARM)
             elseif inst.iceyamche then
@@ -1676,23 +1668,9 @@ local function OnEat(inst, food)
             inst.components.hunger:DoDelta(150)
             inst.components.talker:Say(" ★ \n" .. STRINGS.MUSHA_LEVEL_EXP .. " + 80 ")
         else
-            if food.components.edible and food.components.edible.hungervalue >= 75 or food.components.edible.healthvalue >= 40 then
-                inst.level = inst.level + 3
-                levelexp(inst)
-            elseif food.components.edible and food.components.edible.hungervalue < 75 and food.components.edible.hungervalue >= 40 then
-                inst.level = inst.level + 2
-                levelexp(inst)
-            elseif food.components.edible and food.components.edible.hungervalue < 40 and food.components.edible.hungervalue >= 25 then
-                inst.level = inst.level + 1
-                levelexp(inst)
-            elseif food.components.edible and food.components.edible.hungervalue < 25 and food.components.edible.hungervalue >= 12 and math.random() < 0.5 then
-                inst.level = inst.level + 1
-                levelexp(inst)
-            elseif food.components.edible and food.components.edible.hungervalue < 12 and food.components.edible.hungervalue >= 9 and math.random() < 0.25 then
-                inst.level = inst.level + 1
-                levelexp(inst)
-            elseif food.components.edible and food.components.edible.hungervalue < 9 and math.random() < 0.1 then
-                inst.level = inst.level + 1
+            if food.components.edible then
+                local maxnum = math.ceil(math.max(food.components.edible.hungervalue, food.components.edible.healthvalue) * 0.02)
+                inst.level = inst.level + maxnum
                 levelexp(inst)
             end
         end

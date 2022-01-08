@@ -286,7 +286,7 @@ local function chestfn()
 
     inst:AddComponent("lootdropper")
     inst:AddComponent("workable")
-    --inst.components.workable:SetWorkAction(ACTIONS.HAMMER)
+    inst.components.workable:SetWorkAction(ACTIONS.MUSHA_DISMANTLE)
     inst.components.workable:SetWorkLeft(1)
     inst.components.workable:SetOnFinishCallback(onhammered)
 

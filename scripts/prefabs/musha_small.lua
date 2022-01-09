@@ -2701,7 +2701,17 @@ local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----凤凰人物消失监听事件")
-    inst.PushEvent("player_despawn")
+    inst:PushEvent("player_despawn")
+    if inst.components.container ~= nil then
+        inst.components.container:Close()
+        inst.components.container.canbeopened = false
+
+        if GetGameModeProperty("drop_everything_on_despawn") then
+            inst.components.container:DropEverything()
+        else
+            inst.components.container:DropEverythingWithTag("irreplaceable")
+        end
+    end
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
 

@@ -5877,6 +5877,7 @@ local function onbecameghost(inst)
 end
 
 local function onload(inst)
+    mushaprint("----- musha onload")
     inst:ListenForEvent("ms_respawnedfromghost", onbecamehuman)
     inst:ListenForEvent("ms_becameghost", onbecameghost)
 
@@ -5888,6 +5889,7 @@ local function onload(inst)
 end
 
 local function onpreload(inst, data)
+    mushaprint("------musha onpreload")
     if data ~= nil then
         if data.yamche_egg_hunted ~= nil then
             inst.yamche_egg_hunted = true
@@ -6908,7 +6910,7 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
     levelexp(inst)
     --stamina_sleep(inst)
     --fatigue_sleep(inst)
-
+    inst.musha_levelexp = levelexp
     inst.OnLoad = onload
     inst.OnNewSpawn = onload
 

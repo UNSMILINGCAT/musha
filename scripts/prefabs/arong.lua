@@ -1066,7 +1066,17 @@ fns.OnDespawnRequest = function(inst)
         rider.components.rider:ActualDismount()
     end
     inst._marked_for_despawn = true
-    inst.PushEvent("player_despawn")
+    if inst.components.container ~= nil then
+        inst.components.container:Close()
+        inst.components.container.canbeopened = false
+
+        if GetGameModeProperty("drop_everything_on_despawn") then
+            inst.components.container:DropEverything()
+        else
+            inst.components.container:DropEverythingWithTag("irreplaceable")
+        end
+    end
+    inst:PushEvent("player_despawn")
     inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
 end
 

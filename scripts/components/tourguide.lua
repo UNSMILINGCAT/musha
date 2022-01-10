@@ -23,6 +23,9 @@ function TourGuide:Setup()
         if old_OnSave then
             old_OnSave(inst, data)
         end
+        if inst.musha_level then
+            data.musha_level = inst.musha_level
+        end
         inst.components.tourguide:OnSave(inst, data)
     end
 
@@ -32,6 +35,9 @@ function TourGuide:Setup()
         if old_OnLoad then
             old_OnLoad(inst, data)
         end
+        if data.musha_level then
+            inst.musha_level = data.musha_level
+        end
         inst.components.tourguide:OnLoad(inst, data)
     end
     local OldSaveForReroll = inst.SaveForReroll
@@ -39,14 +45,22 @@ function TourGuide:Setup()
         mushaprint("-----SaveForReroll = inst = " .. tostring(inst))
         local data = OldSaveForReroll ~= nil and OldSaveForReroll(inst) or nil
         inst.components.tourguide:OnSave(inst, data)
-        data.level = inst.level
+        if inst.prefab == "musha" then
+            data.musha_level = inst.level
+        else
+            data.musha_level = inst.musha_level
+        end
         return next(data) ~= nil and data or nil
     end
     local OldLoadForReroll = inst.LoadForReroll
     inst.LoadForReroll = function(inst, data)
         mushaprint("-----LoadForReroll inst = " .. tostring(inst) .. " data.musha_pet = " .. tostring(data.musha_pet))
         inst.components.tourguide:OnLoad(inst, data)
-        inst.level = type(data.level) == "number" and data.level or nil
+        if inst.prefab == "musha" then
+            inst.level = type(data.musha_level) == "number" and data.musha_level or 0
+        else
+            inst.musha_level = type(data.musha_level) == "number" and data.musha_level or 0
+        end
         if inst.level and inst.musha_levelexp and type(inst.musha_levelexp) == "function" then
             inst.musha_levelexp(inst)
         end

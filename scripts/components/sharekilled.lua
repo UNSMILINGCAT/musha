@@ -9,7 +9,7 @@
 require("musha_debug")
 local function ondeathexp(inst, data)
     mushaprint("-----ondeathexp isnt = " .. tostring(inst) .. " target = " .. tostring(data))
-    local afflicter = data.afflicter
+    local afflicter = data and data.afflicter
     if inst.sharecombat then
         for k, v in pairs(inst.sharecombat) do
             if v and v:IsValid() and v ~= afflicter then

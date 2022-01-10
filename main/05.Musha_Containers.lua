@@ -577,6 +577,7 @@ if not TUNING.MEDAL_CONTAINERDRAG_SWITCH and false then
 
 end
 
+-----调整融合背包布局下,大于14格的排列
 if true then
 
     local W = 68

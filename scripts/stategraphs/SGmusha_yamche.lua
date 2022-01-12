@@ -9,6 +9,7 @@ local actionhandlers = {
     ActionHandler(ACTIONS.STEAL, "action"),
     ActionHandler(ACTIONS.PICK, "action"),
     ActionHandler(ACTIONS.HARVEST, "action"),
+    ActionHandler(ACTIONS.MUSHA_HARVEST, "action"),
     --ActionHandler(ACTIONS.ATTACK, "throw"),
 
     ActionHandler(ACTIONS.CHOP,

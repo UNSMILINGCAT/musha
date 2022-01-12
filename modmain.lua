@@ -52,6 +52,8 @@ modimport "scripts/musha_states"
 --translation 语言翻译 --check language
 modimport("main/06.Musha_Language")
 
+modimport "scripts/musha_actions"
+
 --postinit_IA SW
 modimport "main/SW.lua"
 --

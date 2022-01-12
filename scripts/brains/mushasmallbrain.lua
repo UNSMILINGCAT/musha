@@ -293,11 +293,11 @@ local function Working_food(inst)
                 break
             elseif item.components.dryer and item.components.dryer:IsDone() and (not inst:HasTag("fire")) then
                 target = item
-                break
+                return BufferedAction(inst, target, ACTIONS.MUSHA_HARVEST)
+                --break
             elseif item.components.stewer and item.components.stewer:IsDone() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
                 break
-
             end
         end
     end

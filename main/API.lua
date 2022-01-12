@@ -207,45 +207,40 @@ local function StopWatchingRain(self)
 end
 
 local function DryerQAQ(self)
-    local olddryerHarvest = self.Harvest
-    self.Harvest = function(self, harvester, ...)
-        if harvester and harvester:HasTag("yamcheb") then
-            if not self:IsDone() or harvester == nil or harvester.components.container == nil then
-                return false
-            end
-
-            local loot = SpawnPrefab(self.product)
-            if loot ~= nil and loot:IsValid() then
-                if loot.components.perishable ~= nil then
-                    loot.components.perishable:SetPercent(self:GetTimeToSpoil() / TUNING.PERISH_PRESERVED)
-                    loot.components.perishable:StartPerishing()
-                end
-                if loot.components.inventoryitem ~= nil and not self.protectedfromrain then
-                    loot.components.inventoryitem:InheritMoisture(TheWorld.state.wetness, TheWorld.state.iswet)
-                end
-                harvester.components.container:GiveItem(loot, nil, self.inst:GetPosition())
-            end
-
-            self.ingredient = nil
-            self.buildfile = nil
-            self.dried_buildfile = nil
-            self.product = nil
-            self.foodtype = nil
-            self.remainingtime = nil
-            self.tasktotime = nil
-            if self.task ~= nil then
-                self.task:Cancel()
-                self.task = nil
-            end
-            StopWatchingRain(self)
-
-            if self.onharvest ~= nil then
-                self.onharvest(self.inst)
-            end
-            return true
-        else
-            return olddryerHarvest(self, harvester, ...)
+    self.Musha_Harvest = function(self, harvester, ...)
+        if not self:IsDone() or harvester == nil or harvester.components.container == nil then
+            return false
         end
+
+        local loot = SpawnPrefab(self.product)
+        if loot ~= nil and loot:IsValid() then
+            if loot.components.perishable ~= nil then
+                loot.components.perishable:SetPercent(self:GetTimeToSpoil() / TUNING.PERISH_PRESERVED)
+                loot.components.perishable:StartPerishing()
+            end
+            if loot.components.inventoryitem ~= nil and not self.protectedfromrain then
+                loot.components.inventoryitem:InheritMoisture(TheWorld.state.wetness, TheWorld.state.iswet)
+            end
+            harvester.components.container:GiveItem(loot, nil, self.inst:GetPosition())
+        end
+
+        self.ingredient = nil
+        self.buildfile = nil
+        self.dried_buildfile = nil
+        self.product = nil
+        self.foodtype = nil
+        self.remainingtime = nil
+        self.tasktotime = nil
+        if self.task ~= nil then
+            self.task:Cancel()
+            self.task = nil
+        end
+        StopWatchingRain(self)
+
+        if self.onharvest ~= nil then
+            self.onharvest(self.inst)
+        end
+        return true
     end
 end
 

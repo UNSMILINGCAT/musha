@@ -4,7 +4,7 @@
 --- DateTime: 2022/1/12 10:33
 ---
 
-AddAction("MUSHA_HARVEST", STRINGS.MUSHA_YAMCHE_HARVEST, function(act)
+AddAction("MUSHA_HARVEST", STRINGS.MUSHA_HARVEST, function(act)
     if act.target.components.dryer ~= nil then
         return act.target.components.dryer:Musha_Harvest(act.doer)
     end

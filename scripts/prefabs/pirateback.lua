@@ -6,6 +6,8 @@ local assets = {
 
 local assets_item = {
     Asset("ANIM", "anim/musha_chest.zip"),
+    Asset("ATLAS", "images/inventoryimages/musha_chest.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_chest.tex"),
 }
 --------
 local function SpawnGold(inst, owner)

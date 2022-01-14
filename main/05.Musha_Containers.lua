@@ -343,6 +343,31 @@ function containers.widgetsetup(container, prefab, data, ...)
     end
 end
 
+--睡觉等特殊情况不关闭亡灵宝藏
+AddComponentPostInit("inventory", function(self)
+    local old_hide = self.Hide
+    self.Hide = function(self)
+        local musha_pirateback = {}
+        for k, v in pairs(self.opencontainers) do
+            if k.prefab == "pirateback" then
+                table.insert(musha_pirateback, k)
+            end
+        end
+
+        if old_hide then
+            old_hide(self)
+        end
+
+        if #musha_pirateback > 0 then
+            for k, v in ipairs(musha_pirateback) do
+                if not v.components.container:IsOpen() then
+                    v.components.container:Open(self.inst)
+                end
+            end
+        end
+
+    end
+end)
 ---------------------------------------------------------------------------------------------------------
 ----------------------------------------------容器拖拽代码来自能力勋章---------------------------------------------------
 ---------------------------------------------------------------------------------------------------------

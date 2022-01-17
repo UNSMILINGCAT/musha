@@ -1651,7 +1651,6 @@ local function OnEat(inst, food)
             --inst.sg:GoToState("refuse")
             inst.components.talker:Say("foo? food?")
             inst.components.hunger:DoDelta(18)
-            inst.sg:GoToState("refuse")
         end
 
         if food.components.edible then
@@ -1722,37 +1721,30 @@ local function OnEat(inst, food)
                             local poo = SpawnPrefab("goldnugget")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < rebackchance then
                             local poo = SpawnPrefab("redgem")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < rebackchance then
                             local poo = SpawnPrefab("bluegem")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < tynychance then
                             local poo = SpawnPrefab("purplegem")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < tynyychance then
                             local poo = SpawnPrefab("greengem")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < tynyychance then
                             local poo = SpawnPrefab("yellowgem")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < tynyychance then
                             local poo = SpawnPrefab("orangegem")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                             poo.Transform:SetScale(0.5, 0.5, 0.5)
-                            levelexp(inst)
                         elseif math.random() < tynychance then
                             local poo = SpawnPrefab("wormlight_lesser")
                             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())

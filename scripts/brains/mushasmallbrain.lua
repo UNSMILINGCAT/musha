@@ -107,12 +107,19 @@ local function CanStandStill(inst)
     return inst.components.hunger and inst.components.hunger:IsStarving() and inst:HasTag("animals") and inst:HasTag("never")
 end
 local function CanSeeFood(inst)
-    local target = FindEntity(inst, SEE_FOOD_DIST, function(item)
-        return inst.components.eater:CanEat(item) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and item.prefab ~= "cristal"
-    end)
+    local target = nil
+    if inst.components.container and inst.components.eater then
 
-    if target then
-        --print("CanSeeFood", inst.name, target.name)
+        target = inst.components.container:FindItem(function(item)
+            if item.prefab ~= "cristal" then
+                return inst.components.eater:CanEat(item)
+            end
+        end)
+    end
+    if not target then
+        target = FindEntity(inst, SEE_FOOD_DIST, function(item)
+            return inst.components.eater:CanEat(item) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and item.prefab ~= "cristal"
+        end)
     end
     return target
 end
@@ -207,25 +214,6 @@ local function EatFoodAction(inst)
 
     local target = nil
 
-    --[[if inst.sg:HasStateTag("busy") or 
-    (inst.components.inventory and inst.components.inventory:IsFull()) or
-    math.random() < 0.75 then
-        return
-    end]]
-
-    if inst.components.container and inst.components.eater then
-
-        target = inst.components.container:FindItem(function(item)
-            if item.prefab ~= "cristal" then
-                return inst.components.eater:CanEat(item)
-            end
-        end)
-
-        if target then
-            return BufferedAction(inst, target, ACTIONS.EAT)
-        end
-    end
-
     local pt = inst:GetPosition()
     local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
 
@@ -254,10 +242,6 @@ local function EatFoodAction(inst)
 
     if target then
         return BufferedAction(inst, target, ACTIONS.HARVEST)
-    end
-
-    if inst.components.combat.target then
-        return
     end
 end
 
@@ -304,10 +288,6 @@ local function Working_food(inst)
 
     if target then
         return BufferedAction(inst, target, ACTIONS.HARVEST)
-    end
-
-    if inst.components.combat.target then
-        return
     end
 end
 
@@ -540,21 +520,14 @@ function mushasmallbrain:OnStart()
                             return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
                         end)),
 
-
-                WhileNode(function()
-                    return IsHungry2(self.inst)
-                end, "Should Eat",
-                        DoAction(self.inst, EatFoodAction)),
-
                 -- when starving prefer finding food over fighting
                 SequenceNode {
                     ConditionNode(function()
-                        return IsStarving(self.inst) and CanSeeFood(self.inst)
+                        return IsHungry(self.inst) and CanSeeFood(self.inst)
                     end, "SeesFoodToEat"),
                     ParallelNodeAny {
-                        WaitNode(math.random() * .4),
+                        WaitNode(1 + math.random() * 2),
                         PriorityNode {
-                            StandStill(self.inst, ShouldStandStill),
                             Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
                         },
                     },
@@ -564,16 +537,17 @@ function mushasmallbrain:OnStart()
 
                 SequenceNode {
                     ConditionNode(function()
-                        return IsHungry(self.inst) and CanSeeFood(self.inst)
+                        return IsStarving(self.inst)
                     end, "SeesFoodToEat"),
                     ParallelNodeAny {
-                        WaitNode(1 + math.random() * 2),
-                        --[[  PriorityNode {
-                              StandStill(self.inst, ShouldStandStill),
-                              Follow(self.inst, function() return self.inst.components.follower.leader end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),},]]
+                        WaitNode(math.random() * .4),
+                        PriorityNode {
+                            StandStill(self.inst, ShouldStandStill),
+                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+                        },
                     },
                     DoAction(self.inst, function()
-                        return FindFoodAction(self.inst)
+                        return EatFoodAction(self.inst)
                     end), },
 
                 SequenceNode {

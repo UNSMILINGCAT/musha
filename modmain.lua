@@ -4118,6 +4118,7 @@ end)
 AddAction("MUSHA_DISMANTLE", STRINGS.MUSHA_DISMANTLE, function(act)
     if act.doer ~= nil and act.target ~= nil and act.doer:HasTag("player") and act.target:HasTag("musha_chest") then
         if act.target.components.portablestructure then
+            print("----- (" .. tostring(act.doer.userid) .. ") " .. tostring(act.doer:GetDisplayName()) .. " 收回了亡灵宝藏")
             act.target.components.portablestructure:Dismantle(act.doer)
         end
         return true

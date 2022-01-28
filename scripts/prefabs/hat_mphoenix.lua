@@ -756,6 +756,7 @@ local function fn()
     inst:AddComponent("insulator")
 
     inst:AddComponent("fueled")
+    inst.components.fueled.rate = 0.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetUpdateFn(UpDateFn)

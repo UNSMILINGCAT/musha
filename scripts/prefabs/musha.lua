@@ -71,7 +71,7 @@ local function guardian_proc(inst, data)
         local offset = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
         local x, y, z = inst.Transform:GetWorldPosition()
         pop.Transform:SetScale(1.25, 1.25, 1.25)
-        assasin.Transform:SetPosition(x + offset.x, y + offset.y, z + offset.z)
+        assasin.Transform:SetPosition(x + (offset and offset.x or 0), y + (offset and offset.y or 0), z + (offset and offset.z or 0))
         pop.Transform:SetPosition(assasin:GetPosition():Get())
         SpawnPrefab("statue_transition_2").Transform:SetPosition(assasin:GetPosition():Get())
         if inst.loud_3 then

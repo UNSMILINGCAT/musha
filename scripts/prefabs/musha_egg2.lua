@@ -225,6 +225,9 @@ local function commonfn(anim, withsound, cookable)
         inst:AddTag("cookable")
     end
 
+    --添加水面漂浮动画
+    MakeInventoryFloatable(inst)
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then

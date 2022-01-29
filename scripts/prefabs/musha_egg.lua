@@ -206,7 +206,10 @@ local inst = CreateEntity()
         --cookable (from cookable component) added to pristine state for optimization
         inst:AddTag("cookable")
     end
-	
+
+    --添加水面漂浮动画
+    MakeInventoryFloatable(inst)
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then

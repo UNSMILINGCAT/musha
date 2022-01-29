@@ -44,7 +44,10 @@ local function UpdatePositionYamche(inst)
 end
 
 local function Hatch(inst)
-    local yamchebird = SpawnPrefab("musha_small_super")
+    local yamchebird = SpawnPrefab("musha_yamche")
+    yamchebird.super_baby = true
+    yamchebird.lv = 5
+    yamchebird.userfunctions.GrowupYamche(yamchebird)
     yamchebird.Transform:SetPosition(inst.Transform:GetWorldPosition())
     yamchebird.sg:GoToState("hatch")
     if not inst.cooking_born then
@@ -217,6 +220,10 @@ local function commonfn(anim, withsound, cookable)
         --cookable (from cookable component) added to pristine state for optimization
         inst:AddTag("cookable")
     end
+
+    --添加水面漂浮动画
+    MakeInventoryFloatable(inst)
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then

@@ -1382,6 +1382,7 @@ local function arong()
 
     inst:AddComponent("uniqueid")
     inst:AddComponent("beefalometrics")
+    inst:AddComponent("drownable")
 
     inst:ListenForEvent("attacked", flower_shield)
     inst.on_follow = inst:DoPeriodicTask(1, on_follow)

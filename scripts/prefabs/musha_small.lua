@@ -44,15 +44,10 @@ local function ondeath(inst)
     local dark2 = SpawnPrefab("statue_transition_2")
     local pos = Vector3(inst.Transform:GetWorldPosition())
     dark2.Transform:SetPosition(pos:Get())
-    if inst.components.container and not inst.level1 then
+    if inst.components.container then
         inst.components.container:DropEverything()
     end
-    if inst.components.inventory and not inst.level1 then
-        inst.components.inventory:DropEverything()
-        inst:RemoveComponent("inventory")
-    end
-
-    if inst.lv and not inst.ndie then
+    if inst.lv and not inst.ndie and not inst.super_baby then
         local cur = inst.lv - 2
         if cur < 1 then
             local poo = SpawnPrefab("musha_egg")
@@ -131,35 +126,22 @@ end
 
 ---------------------------
 local function levelexp(inst)
-    local max_exp = 99999999999999993000
+    local max_exp = 999999999
     local exp = math.min(inst.level, max_exp)
-    local hunger_percent = inst.components.hunger:GetPercent()
-    local health_percent = inst.components.health:GetPercent()
-
     inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP_NEXT)
-    --print("  增加经验 inst = " .. tostring(inst) .. " inst.lv = " .. tostring(inst.lv))
-    if inst.super_baby then
-        inst.components.health.maxhealth = math.ceil(300 + exp * 1)
-        inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 300))
-    else
-        if inst.lv == 8 then
-            --inst.components.hunger.max = math.ceil (130 + exp* 1)
-            inst.components.health.maxhealth = math.ceil(800 + exp * 1)
-            inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 800))
-        elseif inst.lv < 8 then
-            local cur = math.pow(2, inst.lv - 1) * 10
-            local pre = inst.lv - 2 < 0 and 0 or cur * .5
-            --print("-----cur = " .. tostring(cur) .. " pre = " .. tostring(pre))
-            if inst.level > pre and inst.level < cur then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
-            elseif inst.level >= cur then
-                stop_working(inst)
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
-            end
+    inst.components.health.maxhealth = math.ceil(inst.lv * 100 + exp)
+    inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.components.health.maxhealth))
+    if inst.lv < 8 and not inst.super_baby then
+        local cur = math.pow(2, inst.lv - 1) * 10
+        local pre = inst.lv - 2 < 0 and 0 or cur * .5
+        --print("-----cur = " .. tostring(cur) .. " pre = " .. tostring(pre))
+        if inst.level > pre and inst.level < cur then
+            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
+        elseif inst.level >= cur then
+            stop_working(inst)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
         end
     end
-    inst.components.hunger:SetPercent(hunger_percent)
-    inst.components.health:SetPercent(health_percent)
 end
 
 local function growup_check(inst)
@@ -651,7 +633,6 @@ local function offyamche_house(inst, owner)
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")
     owner.AnimState:Show("HAIR")
-    --if inst.level1 or inst.super_baby then
     inst.baby = false
     inst.light_on = false
     inst.Light:Enable(false)
@@ -673,20 +654,11 @@ local function Yamche_Hat(inst)
             inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
             inst.components.equippable:SetOnEquip(onyamche_house)
             inst.components.equippable:SetOnUnequip(offyamche_house)
-            if inst.lv and inst.lv == 1 then
+            if inst.lv and inst.lv == 1 or inst.super_baby then
                 inst.components.equippable.walkspeedmult = 1.25
                 inst.components.equippable.runspeedmult = 1.25
                 inst.components.inventoryitem:ChangeImageName("musha_small")
                 inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small.xml"
-                if not inst.components.insulator then
-                    inst:AddComponent("insulator")
-                    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-                end
-            end
-            if inst.super_baby then
-                inst.components.equippable.walkspeedmult = 1.25
-                inst.components.equippable.runspeedmult = 1.25
-                inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small_super.xml"
                 if not inst.components.insulator then
                     inst:AddComponent("insulator")
                     inst.components.insulator.insulation = TUNING.INSULATION_LARGE
@@ -751,8 +723,6 @@ end
 local function OnPower(inst, data)
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        local misschance = 0.7
-
         if inst.ranger2 then
             local shocking = SpawnPrefab("musha_spin_fx")
             shocking.Transform:SetScale(0.6, 0.6, 0.6)
@@ -764,26 +734,27 @@ local function OnPower(inst, data)
         end
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(inst.lv * -15)
+            other.components.health:DoDelta(inst.components.combat.defaultdamage * -3)
             inst.components.health:DoDelta(inst.lv * -2)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
-            SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-        elseif other and inst.super_baby and inst.ranger2 then
-            SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(-40)
-            inst.components.health:DoDelta(-6)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. " -6")
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
 
             inst.ranger2 = false
             inst.yamche_lightning = false
             inst.components.combat:SetRange(2, 3)
+            inst:DoTaskInTime(
+                    8 - inst.lv,
+                    function()
+                        inst.yamche_lightning = true
+                    end
+            )
         end
     end
 end
 
 ---检查是否开启闪电攻击
 local function Power_check(inst)
+    mushaprint("---检查是否开启闪电攻击")
     if inst.yamche_lightning and inst.components.health:GetPercent() >= 0.3 then
         inst.ranger2 = true
         inst.bloom2 = true
@@ -848,17 +819,17 @@ local function OnAttacked(inst, data)
         inst.components.combat:SetTarget(nil)
         inst.components.combat:GiveUp()
         --[[
-    inst.components.follower:SetLeader(nil)
-    inst.sleepn = true
-    inst.yamche = true
-    inst.fightn = true
-    inst.active_hunt = false
-    inst.slave = false
+        inst.components.follower:SetLeader(nil)
+        inst.sleepn = true
+        inst.yamche = true
+        inst.fightn = true
+        inst.active_hunt = false
+        inst.slave = false
 
-     data.attacker.follow = false
-     data.attacker.yamche_follow = false
+        data.attacker.follow = false
+        data.attacker.yamche_follow = false
 
-    mistake_hit(inst)]]
+        mistake_hit(inst)]]
     end
     if inst.sleep_on then
         InShadow(inst)
@@ -988,7 +959,7 @@ local function OnHitfire(inst, data)
                 if not other:HasTag("buzzard") then
                     other.components.burnable:Ignite()
                     --[[elseif other:HasTag("buzzard") and math.random() < 0.1 then
-            other.components.burnable:Ignite()]]
+                    other.components.burnable:Ignite()]]
                 end
                 if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
                     SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
@@ -999,7 +970,7 @@ local function OnHitfire(inst, data)
                 if not other:HasTag("buzzard") then
                     other.components.burnable:Ignite()
                     --[[elseif other:HasTag("buzzard") and math.random() < 0.1 then
-            other.components.burnable:Ignite()]]
+                    other.components.burnable:Ignite()]]
                 end
                 if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
                     SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
@@ -1009,7 +980,7 @@ local function OnHitfire(inst, data)
                 if not other:HasTag("buzzard") then
                     other.components.burnable:Ignite()
                     --[[elseif other:HasTag("buzzard") and math.random() < 0.1 then
-            other.components.burnable:Ignite()]]
+                    other.components.burnable:Ignite()]]
                 end
                 if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
                     SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
@@ -1052,8 +1023,8 @@ local function OnHitfreeze(inst, data)
             inst.components.combat:GiveUp()
         end
         --[[if other.components.freezable and other.components.freezable:IsFrozen() and other:HasTag("dragonfly") then
-      inst:DoTaskInTime( 1.5, function()  other.components.freezable:Unfreeze() end)
-end]]
+        inst:DoTaskInTime( 1.5, function()  other.components.freezable:Unfreeze() end)
+        end]]
         if other.components.burnable and other.components.burnable:IsBurning() then
             other.components.burnable:Extinguish()
         end
@@ -1434,24 +1405,6 @@ local function yamche_campfire(inst)
                     end
                 end
         )
-    end
-end
-
-local function yamche_container(inst)
-    if inst.level8 then
-        if not inst.iceyamche then
-            if inst.components.container then
-                --inst.components.container:WidgetSetup("chest_yamche5")
-                inst.yamchecheststate:set(true)
-                --print(string.format("----------musha_small %d yamche_container-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
-            end
-        else
-            if inst.components.container then
-                --inst.components.container:WidgetSetup("chest_yamche_ice5")
-                inst.yamchecheststate:set(false)
-                --print(string.format("----------musha_small %d yamche_container iceyamche-----widget.build = " .. tostring(inst.components.container:GetWidget().animbuild) .. " inst = " .. tostring(inst), debug.getinfo(1).currentline))
-            end
-        end
     end
 end
 
@@ -2005,14 +1958,14 @@ end
 
 local function on_follow(inst)
     --Checklevel
-    if inst.yamcheinfo and inst.lv and inst.lv < 8 then
+    if inst.yamcheinfo and inst.super_baby then
+        inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " Super Baby\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 300) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 9")
+        inst.yamcheinfo = false
+    elseif inst.yamcheinfo and inst.lv and inst.lv < 8 then
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " " .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. math.pow(2, inst.lv - 1) * 10 .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": " .. inst.components.container.numslots)
         inst.yamcheinfo = false
     elseif inst.yamcheinfo and inst.lv and inst.lv == 8 then
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 8\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 800) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 20")
-        inst.yamcheinfo = false
-    elseif inst.yamcheinfo and inst.super_baby then
-        inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " Super Baby\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 300) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 9")
         inst.yamcheinfo = false
     end
 
@@ -2112,15 +2065,15 @@ local function on_wakeup(inst)
     end
 
     --[[if not inst.components.follower:IsNearLeader(6) then
-		if inst.campfire and inst.components.sleeper:IsAsleep() then
-		inst.components.sleeper:WakeUp()
-		inst.campfire = false
-			if inst.components.burnable:IsBurning() then
-			inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-			inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
-			end
-		end
-end]]
+        if inst.campfire and inst.components.sleeper:IsAsleep() then
+        inst.components.sleeper:WakeUp()
+        inst.campfire = false
+            if inst.components.burnable:IsBurning() then
+            inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
+            end
+        end
+    end]]
 end
 
 local function updatestats(inst, data)
@@ -2356,22 +2309,22 @@ local function Take_order(inst)
     end
 
     --[[if inst.pick1 then
-inst.droping = false
+    inst.droping = false
 
-end
-if not inst.house and inst.drop then
+    end
+    if not inst.house and inst.drop then
 
-	if inst.components.inventory then
-	inst.components.inventory:DropEverything(true)
-	end
-inst.item_max_full = false
-inst.item_1 = false
+    if inst.components.inventory then
+    inst.components.inventory:DropEverything(true)
+    end
+    inst.item_max_full = false
+    inst.item_1 = false
 
-if not inst.droping then
-inst.sg:GoToState("command")
-inst.droping = true
-end
-end ]]
+    if not inst.droping then
+    inst.sg:GoToState("command")
+    inst.droping = true
+    end
+    end ]]
 end
 
 ---凤凰饿了的叫声
@@ -2502,10 +2455,10 @@ end
 local function OnHaunt(inst, haunter)
     local owner = inst.components.follower.leader
     if owner == nil then
-        if haunter:HasTag("musha") and inst.level1 then
+        if haunter:HasTag("musha") and inst.lv == 1 then
             haunter.components.talker:Say(STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D)
             inst.sg:GoToState("command")
-        elseif haunter:HasTag("musha") and not inst.level1 then
+        elseif haunter:HasTag("musha") and inst.lv ~= 1 then
             inst.components.hauntable:SetOnHauntFn()
             inst.sg:GoToState("command")
             inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_7)
@@ -2516,7 +2469,7 @@ local function OnHaunt(inst, haunter)
                     end
             )
             inst.components.locomotor.walkspeed = 0
-            if inst.components.container and not inst.level1 then
+            if inst.components.container and inst.lv ~= 1 then
                 inst.components.container:DropEverything()
             end
             inst:DoTaskInTime(
@@ -2572,10 +2525,12 @@ end
 local function growup(inst, lv)
     if not lv then
         return
-    elseif lv > 1 and not inst.level8 then
-        inst.Transform:SetScale(0.35 + lv * .05, 0.35 + lv * .05, 0.35 + lv * .05)
-        inst.DynamicShadow:SetSize(0.9 + lv * .05, .2 + lv * .1)
-        inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level * 1))
+    elseif lv > 1 then
+        if not inst.super_baby then
+            inst.Transform:SetScale(0.35 + lv * .05, 0.35 + lv * .05, 0.35 + lv * .05)
+            inst.DynamicShadow:SetSize(0.9 + lv * .05, .2 + lv * .1)
+        end
+        inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
         inst.components.hunger:SetMax(40 + lv * 10)
         inst.components.combat:SetDefaultDamage(5 + lv * 5)
         growup_set(inst)
@@ -2584,7 +2539,7 @@ end
 
 local function GrowupYamche(inst)
     --print("-----成长 inst = " .. tostring(inst) .. " lv = " .. tostring(inst.lv))
-    if inst.lv < 8 then
+    if inst.lv < 8 and not inst.super_baby then
         inst.lv = inst.lv + 1
     end
     growup(inst, inst.lv)
@@ -2655,6 +2610,9 @@ end
 
 local function onpreload(inst, data)
     if data then
+        if data.super_baby then
+            inst.super_baby = data.super_baby
+        end
         if data.lv then
             --print(" 凤凰加载-----inst = " .. tostring(inst) .. " data.lv = " .. tostring(data.lv))
             inst.lv = data.lv
@@ -2709,6 +2667,7 @@ end
 
 local function onsave(inst, data)
     --print("-----凤凰保存数据 inst = " .. tostring(inst))
+    data.super_baby = inst.super_baby
     data.lv = inst.lv
     data.level = inst.level
     data.picked = inst.picked
@@ -2917,31 +2876,18 @@ local function create_common(inst)
     inst:AddComponent("inventoryitem")
     inst:AddComponent("equippable")
     if inst.components.inventoryitem ~= nil and inst.components.equippable then
-        --if not inst.level1 then
         inst.components.inventoryitem.cangoincontainer = true
-        --end
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
         inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
         inst.components.equippable:SetOnEquip(onyamche_house)
         inst.components.equippable:SetOnUnequip(offyamche_house)
 
-        if inst.level1 or inst.lv == 1 then
+        if inst.lv == 1 or inst.super_baby then
             inst.components.equippable.walkspeedmult = 1.25
             inst.components.equippable.runspeedmult = 1.25
+            inst.components.inventoryitem:ChangeImageName("musha_yamche")
             inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
-            if not inst.components.insulator then
-                inst:AddComponent("insulator")
-                inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-            end
-        elseif inst.level8 then
-            inst.components.inventoryitem:ChangeImageName("musha_rpice")
-            inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_rpice.xml"
-        elseif inst.super_baby then
-            inst.components.equippable.walkspeedmult = 1.25
-            inst.components.equippable.runspeedmult = 1.25
-            inst.components.inventoryitem:ChangeImageName("musha_small_super")
-            inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small_super.xml"
             if not inst.components.insulator then
                 inst:AddComponent("insulator")
                 inst.components.insulator.insulation = TUNING.INSULATION_LARGE
@@ -2969,6 +2915,7 @@ local function create_common(inst)
 
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
     inst.components.locomotor.walkspeed = 8
+    inst.components.locomotor.pathcaps = { allowocean = true }
     --inst.components.locomotor:SetAllowPlatformHopping(true)
 
     --inst:AddComponent("embarker")   --添加上船组件
@@ -3029,81 +2976,6 @@ local function create_common(inst)
 end
 
 -----------super baby yamche
-local function create_smallbird_super()
-    local inst = CreateEntity()
-    inst.entity:AddTransform()
-    inst.entity:AddAnimState()
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-    inst.entity:AddNetwork()
-    inst.entity:AddMiniMapEntity()
-
-
-    --MakeInventoryPhysics(inst, 1,1)
-    create_base(inst)
-    inst.AnimState:SetBank("smallbird")
-    inst.AnimState:SetBuild("musha_small")
-    inst.AnimState:PlayAnimation("idle")
-
-    ------------------------
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(.3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(10/255,125/255,125/255)
-    -----inst.Light:Enable(true)
-    -----------------------
-    --The BUG!They all thought the bird had a container, but it didn't!
-    inst.entity:SetPristine()
-    if not TheWorld.ismastersim then
-        inst:DoTaskInTime(
-                0,
-                function()
-                    inst.replica.container:WidgetSetup("chester")
-                end
-        )
-        return inst
-    end
-
-    create_chester(inst)
-
-    inst.doctor = true
-    inst.super_baby = true
-    -------------------------------------
-
-    create_common(inst)
-    inst:SetStateGraph("SGmusha_small")
-    inst.Transform:SetScale(0.4, 0.4, 0.4)
-
-    inst.DynamicShadow:SetSize(0.8, .3)
-
-    inst.components.locomotor.walkspeed = 18
-
-    inst.components.health:SetMaxHealth(300)
-
-    inst.components.hunger:SetMax(90)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(30)
-
-
-
-    --inst.components.eater.foodprefs = { "MEAT", "VEGGIE", "INSECT", "SEEDS", "GENERIC", "CRISTAL", "EXP", }
-
-    --[[local growth_stages = {
-        {name="small", time = GetTeenGrowTime, fn = function() end },
-        {name="tall", fn = SetTeen}
-    }
-
-	inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()]]
-    --print("smallbird - create_smallbird END")
-    return inst
-end
-
 local function create_musha_yamche()
     --print("tallbird -  create_tall_teen")
 
@@ -3193,6 +3065,4 @@ local function create_musha_yamche()
     return inst
 end
 
-return Prefab("musha_rpice", create_musha_yamche, assets),
-Prefab("musha_yamche", create_musha_yamche, assets),
-Prefab("musha_small_super", create_smallbird_super, assets)
+return Prefab("musha_yamche", create_musha_yamche, assets)

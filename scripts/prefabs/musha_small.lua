@@ -688,6 +688,10 @@ local function hunting(inst)
     if inst.active_hunt then
         if math.random() < random then
             inst.yamche_lightning = true
+            if inst.hunt then
+                inst.hunt:Cancel()
+                inst.hunt = nil
+            end
         end
     end
 end
@@ -738,13 +742,14 @@ local function OnPower(inst, data)
             inst.components.health:DoDelta(inst.lv * -2)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-
+            mushaprint("-----技能进入冷却")
             inst.ranger2 = false
             inst.yamche_lightning = false
             inst.components.combat:SetRange(2, 3)
             inst:DoTaskInTime(
-                    8 - inst.lv,
+                    (8 - inst.lv) * 2,
                     function()
+                        mushaprint("-----技能冷却完成")
                         inst.yamche_lightning = true
                     end
             )
@@ -754,7 +759,6 @@ end
 
 ---检查是否开启闪电攻击
 local function Power_check(inst)
-    mushaprint("---检查是否开启闪电攻击")
     if inst.yamche_lightning and inst.components.health:GetPercent() >= 0.3 then
         inst.ranger2 = true
         inst.bloom2 = true
@@ -3065,4 +3069,5 @@ local function create_musha_yamche()
     return inst
 end
 
-return Prefab("musha_yamche", create_musha_yamche, assets)
+return Prefab("musha_yamche", create_musha_yamche, assets),
+Prefab("musha_small_super", create_musha_yamche, assets)

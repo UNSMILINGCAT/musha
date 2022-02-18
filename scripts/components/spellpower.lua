@@ -17,7 +17,7 @@ local Spellpower = Class(function(self, inst)
 
 	local period = 1
 	self.inst:DoPeriodicTask(period, OnTaskTick, nil, self, period)
-	self.inst:DoPeriodicTask(5, function() self:Spelllevels() end)
+	--self.inst:DoPeriodicTask(5, function() self:Spelllevels() end)
 
 end,
 nil,
@@ -81,10 +81,20 @@ end
 
 
 local function Sleeping(inst)
-	return inst:HasTag("sleeping") or inst.sleep_on or inst.tiny_sleep
+	return --[[inst:HasTag("sleeping")]]inst.sleep_on
 end
+local function JustSleep(inst)
+	return  inst.tiny_sleep
+end
+
 local function Valkyrie(inst)
 	return inst.active_valkyrie
+end
+local function Berserk(inst)
+	return inst.berserks or inst.fberserk
+end
+local function Normal(inst)
+	return (inst.strength == "full" or inst.strength == "normal")
 end
 
 local function Mana_regen_veasy(inst)
@@ -103,55 +113,110 @@ local function Mana_regen_hardcore(inst)
 	return inst.dmana_hardcore
 end
 
+local function Mana_shield_check(inst)
+return inst.forcefields
+end
+
+local function temp_bad_cold(inst)
+return inst.components.temperature ~= nil and inst:IsFreezing() and inst.components.temperature:GetCurrent() < 0
+end
+local function temp_bad_hot(inst)
+return inst.components.temperature ~= nil and inst:IsOverheating() and inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP
+end
+
+local function temp_good(inst)
+return inst.components.temperature ~= nil --[[and not inst:IsFreezing() and not inst:IsOverheating()]] and inst.components.temperature:GetCurrent() >= 0 and inst.components.temperature:GetCurrent() <= TUNING.OVERHEAT_TEMP
+end
+
+local function unstable_mana(inst)
+return inst.unstable_mana
+end
+
+
+
 function Spellpower:DoRegen(dt)
     local old = self.current
 	
-	local regen = 0.05
-if self.current < 100 then 
-	if Sleeping(self.inst) then
-			if Mana_regen_veasy(self.inst) then
-			regen = 2
-			elseif Mana_regen_easy(self.inst) then
-			regen = 1
-			elseif Mana_regen_normal(self.inst) then
-			regen = 0.5
-			elseif Mana_regen_hard(self.inst) then
-			regen = 0.25
-			elseif Mana_regen_hardcore(self.inst) then
-			regen = 0.1
-			end
-	else
-		if Valkyrie(self.inst) then
-			if Mana_regen_veasy(self.inst) then
-			regen = 0.4
-			elseif Mana_regen_easy(self.inst) then
-			regen = 0.2
-			elseif Mana_regen_normal(self.inst) then
-			regen = 0.1
-			elseif Mana_regen_hard(self.inst) then
-			regen = 0.05
-			elseif Mana_regen_hardcore(self.inst) then
-			regen = 0.025
-			end
+	local regen = 0.01
+	
+if unstable_mana(self.inst) then
+	if self.current > 0 then 
+		if Mana_shield_check then
+		regen = -1
 		else
-			if Mana_regen_veasy(self.inst) then
-			regen = 0.2
-			elseif Mana_regen_easy(self.inst) then
-			regen = 0.1
-			elseif Mana_regen_normal(self.inst) then
-			regen = 0.05
-			elseif Mana_regen_hard(self.inst) then
-			regen = 0.025
-			elseif Mana_regen_hardcore(self.inst) then
-			regen = 0.01
-			end
+		regen = 0.0
 		end
 	end
-end	
+
+else
+	if self.current < 100 then 
+	if Sleeping(self.inst) then
+			if Mana_regen_veasy(self.inst) then
+			regen = 4
+			elseif Mana_regen_easy(self.inst) then
+			regen = 3
+			elseif Mana_regen_normal(self.inst) then
+			regen = 2
+			elseif Mana_regen_hard(self.inst) then
+			regen = 1
+			elseif Mana_regen_hardcore(self.inst) then
+			regen = 0.5
+			end
+	elseif JustSleep(self.inst) then
+			if Mana_regen_veasy(self.inst) then
+			regen = 1
+			elseif Mana_regen_easy(self.inst) then
+			regen = 0.5
+			elseif Mana_regen_normal(self.inst) then
+			regen = 0.25
+			elseif Mana_regen_hard(self.inst) then
+			regen = 0.1
+			elseif Mana_regen_hardcore(self.inst) then
+			regen = 0.1
+			end		
+	elseif Valkyrie(self.inst) then
+			if Mana_regen_veasy(self.inst) then
+			regen = 0.3
+			elseif Mana_regen_easy(self.inst) then
+			regen = 0.2
+			elseif Mana_regen_normal(self.inst) then
+			regen = 0.1
+			elseif Mana_regen_hard(self.inst) then
+			regen = 0.05
+			elseif Mana_regen_hardcore(self.inst) then
+			regen = 0.025
+			end
+	elseif Berserk(self.inst) then
+			if Mana_regen_veasy(self.inst) then
+			regen = 0.6
+			elseif Mana_regen_easy(self.inst) then
+			regen = 0.4
+			elseif Mana_regen_normal(self.inst) then
+			regen = 0.2
+			elseif Mana_regen_hard(self.inst) then
+			regen = 0.1
+			elseif Mana_regen_hardcore(self.inst) then
+			regen = 0.1
+			end	
+	elseif Normal(self.inst) then
+			if Mana_regen_veasy(self.inst) then
+			regen = 0.1
+			elseif Mana_regen_easy(self.inst) then
+			regen = 0.05
+			elseif Mana_regen_normal(self.inst) then
+			regen = 0.01
+			elseif Mana_regen_hard(self.inst) then
+			regen = 0.0
+			elseif Mana_regen_hardcore(self.inst) then
+			regen = 0.0
+			end
+	end
+	end	
+end
 	self:DoDelta((dt * regen), true)
 
-end
 
+end
 
 function Spellpower:Spelllevels()
 

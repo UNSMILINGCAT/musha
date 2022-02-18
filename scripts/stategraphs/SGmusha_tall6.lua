@@ -606,7 +606,26 @@ CommonStates.AddWalkStates(states,
 
             },
         }, nil, true)
-
+CommonStates.AddRunStates(states,
+        {
+            runtimeline = {
+                TimeEvent(1 * FRAMES, function(inst)
+                    inst.SoundEmitter:PlaySound("dontstarve/creatures/together/perdling/walk")
+                end),
+                TimeEvent(2 * FRAMES, function(inst)
+                    inst.SoundEmitter:PlaySound("dontstarve/creatures/together/perdling/wingflap")
+                end),
+                TimeEvent(4 * FRAMES, function(inst)
+                    inst.SoundEmitter:PlaySound("dontstarve/creatures/together/perdling/wingflap")
+                end),
+                TimeEvent(6 * FRAMES, function(inst)
+                    inst.SoundEmitter:PlaySound("dontstarve/creatures/together/perdling/wingflap")
+                end),
+                TimeEvent(8 * FRAMES, function(inst)
+                    inst.SoundEmitter:PlaySound("dontstarve/creatures/together/perdling/wingflap")
+                end),
+            },
+        }, nil, true)
 CommonStates.AddSleepStates(states,
         {
             starttimeline = {

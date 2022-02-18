@@ -4513,7 +4513,7 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
                     if self.str ~= self.lastStr then
                         --print("new string")
                         self.lastStr = self.str
-                        self.strFrames = SHOW_DELAY
+                        self.strFrames = 0
                     else
                         self.strFrames = self.strFrames - 1
                         if self.strFrames <= 0 then

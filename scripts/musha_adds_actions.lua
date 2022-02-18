@@ -10,3 +10,24 @@ AddAction("MUSHA_HARVEST", STRINGS.MUSHA_HARVEST, function(act)
     end
     return false
 end)
+
+AddAction("MUSHA_DISMANTLE", STRINGS.MUSHA_DISMANTLE, function(act)
+    if act.doer ~= nil and act.target ~= nil and act.doer:HasTag("player") and act.target:HasTag("musha_chest") then
+        if act.target.components.portablestructure then
+            print("----- (" .. tostring(act.doer.userid) .. ") " .. tostring(act.doer:GetDisplayName()) .. " 收回了亡灵宝藏")
+            act.target.components.portablestructure:Dismantle(act.doer)
+        end
+        return true
+    else
+        return false
+    end
+end)
+AddComponentAction("SCENE", "portablestructure", function(inst, doer, actions, right)
+    if right then
+        if inst:HasTag("musha_chest") and doer:HasTag("player") then
+            table.insert(actions, GLOBAL.ACTIONS.MUSHA_DISMANTLE)
+        end
+    end
+end)
+AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
+AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))

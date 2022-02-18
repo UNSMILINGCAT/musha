@@ -1,50 +1,21 @@
+
 PrefabFiles = {
-    --不要直接抄代码说明！！要么你就直接把出处作者都标明了！！
-
-    "arong_bell",
-    --musha
-    "musha", --musha原型
-    "assasin_wilson",
-    --armor                    护甲
-    "armor_mushaa", --原型护甲
-    "armor_mushab", --公主铠甲
-    "broken_frosthammer", --寒冰护甲
-    "pirateback", --亡灵宝藏
-    --weapon
-    "mushasword_base", --损坏的剑
-    "mushasword", --原型剑
-    "mushasword_frost", --冰霜凤凰剑
-    "mushasword4", --凤凰长剑
-    "frosthammer", --冰霜之锤
-    "bowm", --凤凰弓
-    "phoenixspear", --凤凰斧
-    "arrowm", --弓箭
-    "arrowm_broken", --损坏的弓箭
-    --hat                  头盔
-    "hat_mprincess", --公主皇冠
-    "hat_mbunny", --兔子侦察帽
-    "hat_mphoenix", --公主头盔
-    "hat_mwildcat", --钢铁猫头盔
-    "hat_mbunnya", --钢铁兔子帽
-    --shadowpower
-    --"musha_shadowbook",
-
-    --item                 物品
-    "musha_flute", --治疗之笛
-    "cristal", --水晶
-    --"exp",            --经验值
-    --"musha_apple",          --苹果
-    "portion_e", --能量饮料
-    "glowdust", --光尘
-    "tunacan",
-    "tunacan_musha",
-    --followers                --追随者
-    "tentacle_frost", --冰霜触手
+    "musha",
+    "mushasword_frost",
+    "mushasword_base",
+    "mushasword",
+    "frosthammer",
+    "tentacle_frost",
     "tentacle_shadow",
-    "ghosthound", --大猎犬
-    "ghosthound2", --小猎犬
-    "shadowmusha", --musha之影
-    "musha_small", --小凤凰
+    "broken_frosthammer",
+    "armor_mushaa",
+    "armor_mushab",
+    "hat_mprincess",
+    "hat_mbunny",
+    "hat_mphoenix",
+    "musha_flute",
+
+    "musha_small",
     "musha_egg",
     "musha_egg1",
     "musha_egg2",
@@ -53,64 +24,76 @@ PrefabFiles = {
     "musha_egg5",
     "musha_egg6",
     "musha_egg7",
-    "musha_egg_random", --随机蛋
-    --musha's build       建筑
-    "tent_musha", --musha帐篷
-    "forge_musha", --熔炉
-    --"musha_hut",        --musha雨棚
-    "musha_oven", --青蛙烤箱
-    --musha's arong we think not need this,And dettle it.beacso kiel have this.
-    "musha_egg_arong", --musha牛蛋
-    "arong_baby", --牛宝宝
-    "arong", --成年的牛
-    "arom", --？？？这啥牛，看上去很厉害
-    --Moontree and his followers
-    "musha_moon_tree", --月之树人
+
+    "ghosthound",
+    "ghosthound2",
+    "shadowmusha",
+
+    "cristal",
+    "forcefieldfxx",
+    "forcefield2",
+    "lightning2",
+    "lightning_blue",
+    "glowdust",
+    "exp",
+
+    "tent_musha",
+
+    "musha_egg_arong",
+    "arong",
+    "arom",
+    "arong_baby",
+    "moontree_musha",
     "moonnutdrake",
     "moonnutdrake2",
-    "moonbush", --浆果从
-    "moonlight_plant", --浆果树
-    --The special effects
-    "forcefieldfxx",
-    --护盾
-    "lightning2", --闪电
-    "lightning_blue", --闪电
-    "musha_ovenfire", --凤凰火焰
-    "musha_ovenfire_cold",
-    --凤凰冷火
-    "musha_treasure2",
-    --宝藏脚印
-    "bowm_projectile",
-    --飞行中的弓箭
-    "poisonbubble2", --中毒
-    "musha_debuff",
-    "musha_ferns",
-    "musha_spin_fx", --特效闪电
-    "stalker_shield_musha",
-    --特效黑暗护盾
-    ---start treasure
-    "musha_hidden_egg",
-    --隐藏的凤凰蛋 初始宝藏
-    --Custom plants
-    "green_apple_plant",
-    --苹果树
-    "musha_berry", --地下浆果
-    "musha_bulb", --荧光花
-    "apple_berry", --不一样的苹果树
-    --Custom monster
-    --"monster",
-    "greenworm",
-    -----? i don't know what's this 我不明白他们是什么
+    "moonbush",
+    "moonlight_plant",
+    "musha_egg_random",
+    "forge_musha",
+    "mushasword4",
+
     "musha_spores",
     "musha_spores2",
     "musha_spores_fire",
+    "pirateback",
+    "musha_hut",
+    "assasin_wilson",
+
+    "musha_oven",
+    "musha_ovenfire",
+    "musha_ovenfire_cold",
+
+    "musha_treasure2",
+    "musha_hidden_egg",
+
+    "green_apple_plant",
+    "green_fruit",
+    "greenworm",
+    "tunacan",
+    "tunacan_musha", -- for compatible with other mods
+    "bowm",
+    "arrowm",
+    "poisonbubble2",
+    "debuff",
+    "phoenixspear",
+    "hat_mwildcat",
     "green_ferns",
     "light_ferns",
+    "musha_ferns",
+    "apple_berry",
+    "musha_spin_fx",
+    "musha_berry",
+    "musha_bulb",
+    "hat_mbunnya",
+    "stalker_shield_musha",
+    "portion_e",
     "musha_debuff",
     "sporecloud2",
     "splash_water_yamche",
-    "debuff",
-    "green_fruit"
+    "lantern_winter_fx_2",
+    "arong_dog",
+    "musha_nametag",
+    --"yamchae",
 }
 
 Assets = {
@@ -132,30 +115,32 @@ Assets = {
 
     Asset("SOUNDPACKAGE", "sound/bowm.fev"),
     Asset("SOUND", "sound/bowm_sounds.fsb"),
+
     Asset("ANIM", "anim/swap_sailface_musha.zip"),
-    -- Asset( "ANIM", "anim/willow.zip"),
-    -- Asset( "ANIM", "anim/wathgrithr.zip"),
-    Asset("ANIM", "anim/musha_spin_fx.zip"),
-    Asset("ANIM", "anim/spellpower.zip"),
-    Asset("ANIM", "anim/stamina.zip"),
-    Asset("ANIM", "anim/fatigue.zip"),
-    Asset("ANIM", "anim/musha_normal.zip"),
-    Asset("ANIM", "anim/musha_battle.zip"),
-    Asset("ANIM", "anim/musha.zip"),
-    Asset("ANIM", "anim/musha_hunger.zip"),
-    Asset("ANIM", "anim/musha_full_sw2.zip"),
-    Asset("ANIM", "anim/musha_normal_sw2.zip"),
-    Asset("ANIM", "anim/musha_battle_sw2.zip"),
-    Asset("ANIM", "anim/musha_hunger_sw2.zip"),
+    Asset( "ANIM", "anim/musha_spin_fx.zip"),
+
+    Asset( "ANIM", "anim/spellpower.zip" ),
+    Asset( "ANIM", "anim/stamina.zip" ),
+    Asset( "ANIM", "anim/fatigue.zip" ),
+
+    Asset( "ANIM", "anim/musha_normal.zip"),
+    Asset( "ANIM", "anim/musha_battle.zip"),
+    Asset( "ANIM", "anim/musha.zip"),
+    Asset( "ANIM", "anim/musha_hunger.zip"),
+
+    Asset( "ANIM", "anim/musha_full_sw2.zip"),
+    Asset( "ANIM", "anim/musha_normal_sw2.zip"),
+    Asset( "ANIM", "anim/musha_battle_sw2.zip"),
+    Asset( "ANIM", "anim/musha_hunger_sw2.zip"),
     ----
-    Asset("ANIM", "anim/musha_normal_k.zip"),
-    Asset("ANIM", "anim/musha_battle_k.zip"),
-    Asset("ANIM", "anim/musha_full_k.zip"),
-    Asset("ANIM", "anim/musha_hunger_k.zip"),
-    Asset("ANIM", "anim/musha_old.zip"),
-    Asset("ANIM", "anim/musha_normal_old.zip"),
-    Asset("ANIM", "anim/musha_battle_old.zip"),
-    Asset("ANIM", "anim/musha_hunger_old.zip"),
+    Asset( "ANIM", "anim/musha_normal_k.zip"),
+    Asset( "ANIM", "anim/musha_battle_k.zip"),
+    Asset( "ANIM", "anim/musha_full_k.zip"),
+    Asset( "ANIM", "anim/musha_hunger_k.zip"),
+    Asset( "ANIM", "anim/musha_old.zip"),
+    Asset( "ANIM", "anim/musha_normal_old.zip"),
+    Asset( "ANIM", "anim/musha_battle_old.zip"),
+    Asset( "ANIM", "anim/musha_hunger_old.zip"),
     --Asset( "ANIM", "anim/musha_full_p_old.zip"),
     --Asset( "ANIM", "anim/musha_normal_p_old.zip"),
     --Asset( "ANIM", "anim/musha_battle_p_old.zip"),
@@ -165,7 +150,8 @@ Assets = {
     Asset("ANIM", "anim/player_actions_uniqueitem_2.zip"),
     Asset("ANIM", "anim/swap_telescope.zip"),
     Asset("ANIM", "anim/messagebottle.zip"),
-    Asset("ANIM", "anim/player_actions_speargun.zip"),
+    Asset( "ANIM", "anim/player_actions_speargun.zip" ),
+
     --bow
     Asset("ANIM", "anim/arrowm.zip"),
     Asset("ANIM", "anim/bowm.zip"),
@@ -189,6 +175,7 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/dummy_arrow4.tex"),
     Asset("ATLAS", "images/inventoryimages/arrowm_broken.xml"),
     Asset("IMAGE", "images/inventoryimages/arrowm_broken.tex"),
+
     Asset("ANIM", "anim/poison.zip"),
     Asset("ANIM", "anim/debuff_spark.zip"),
     Asset("ANIM", "anim/debuff_frozen.zip"),
@@ -221,6 +208,7 @@ Assets = {
     Asset("ANIM", "anim/musha_tall3.zip"),
     Asset("ANIM", "anim/musha_tall4.zip"),
     Asset("ANIM", "anim/musha_tall5.zip"),
+
     Asset("ANIM", "anim/frosthammer.zip"),
     Asset("ANIM", "anim/swap_frosthammer.zip"),
     Asset("ANIM", "anim/swap_frosthammer2.zip"),
@@ -242,25 +230,32 @@ Assets = {
     Asset("ANIM", "anim/ghosthound.zip"),
     Asset("ANIM", "anim/armor_mushaa.zip"),
     Asset("ANIM", "anim/armor_mushab.zip"),
-    Asset("ANIM", "anim/tent_musha.zip"),
-    Asset("ANIM", "anim/tent_musha_on.zip"),
-    Asset("ANIM", "anim/tent_musha_broken.zip"),
-    Asset("ANIM", "anim/forge_musha.zip"),
-    Asset("ANIM", "anim/forge_musha_on.zip"),
-    Asset("ANIM", "anim/forge_musha_broken.zip"),
-    Asset("ANIM", "anim/armor_butterfly_s.zip"),
-    Asset("ANIM", "anim/armor_butterfly.zip"),
-    Asset("ANIM", "anim/armor_butterfly_blue_s.zip"),
-    Asset("ANIM", "anim/armor_butterfly_blue.zip"),
-    Asset("ANIM", "anim/armor_butterfly_green_s.zip"),
-    Asset("ANIM", "anim/armor_butterfly_pink_s.zip"),
-    Asset("ANIM", "anim/musha_backpack.zip"),
-    Asset("ANIM", "anim/musha_backpack2.zip"),
-    Asset("ANIM", "anim/musha_backpack3.zip"),
-    Asset("ANIM", "anim/musha_backpack4_mini.zip"),
-    Asset("ANIM", "anim/musha_backpack5_mini.zip"),
-    Asset("ANIM", "anim/armor_frostar.zip"),
-    Asset("ANIM", "anim/armor_pirate.zip"),
+
+    Asset( "ANIM", "anim/tent_musha.zip"),
+    Asset( "ANIM", "anim/tent_musha_on.zip"),
+    Asset( "ANIM", "anim/tent_musha_broken.zip"),
+
+    Asset( "ANIM", "anim/forge_musha.zip"),
+    Asset( "ANIM", "anim/forge_musha_on.zip"),
+    Asset( "ANIM", "anim/forge_musha_broken.zip"),
+
+    Asset( "ANIM", "anim/musha_hut.zip"),
+    Asset( "ANIM", "anim/musha_hut_shdw.zip"),
+
+    Asset( "ANIM", "anim/armor_butterfly_s.zip"),
+    Asset( "ANIM", "anim/armor_butterfly.zip"),
+    Asset( "ANIM", "anim/armor_butterfly_blue_s.zip"),
+    Asset( "ANIM", "anim/armor_butterfly_blue.zip"),
+    Asset( "ANIM", "anim/armor_butterfly_green_s.zip"),
+    Asset( "ANIM", "anim/armor_butterfly_pink_s.zip"),
+    Asset( "ANIM", "anim/musha_backpack.zip"),
+    Asset( "ANIM", "anim/musha_backpack2.zip"),
+    Asset( "ANIM", "anim/musha_backpack3.zip"),
+    Asset( "ANIM", "anim/musha_backpack4_mini.zip"),
+    Asset( "ANIM", "anim/musha_backpack5_mini.zip"),
+    Asset( "ANIM", "anim/armor_frostar.zip"),
+    Asset( "ANIM", "anim/armor_pirate.zip"),
+
     Asset("ANIM", "anim/ui_chest_yamche0.zip"),
     Asset("ANIM", "anim/ui_chest_yamche1.zip"),
     Asset("ANIM", "anim/ui_chest_yamche2.zip"),
@@ -271,12 +266,13 @@ Assets = {
     Asset("ANIM", "anim/ui_chest_frosthammer.zip"),
     Asset("ANIM", "anim/ui_chest_frosthammer2.zip"),
     Asset("ANIM", "anim/ui_mushab_2x3.zip"),
+
     Asset("ANIM", "anim/lightning_blue.zip"),
     Asset("ANIM", "anim/forcefieldx.zip"),
     Asset("ANIM", "anim/glowdust.zip"),
     Asset("ANIM", "anim/portion_e.zip"),
     Asset("ANIM", "anim/cristal.zip"),
-    --Asset("ANIM", "anim/exp.zip"),
+    Asset("ANIM", "anim/exp.zip"),
     Asset("ANIM", "anim/musha_flute.zip"),
     Asset("ANIM", "anim/mushasword_base.zip"),
     Asset("ANIM", "anim/mushasword_frost.zip"),
@@ -300,6 +296,7 @@ Assets = {
     Asset("ANIM", "anim/swap_phoenixspear_2r.zip"),
     Asset("ANIM", "anim/swap_phoenixspear_broken.zip"),
     Asset("ANIM", "anim/tentacle_frost.zip"),
+
     Asset("ANIM", "anim/swap_mushasword_frost1_boost.zip"),
     Asset("ANIM", "anim/swap_mushasword_frost2_boost.zip"),
     Asset("ANIM", "anim/swap_mushasword_frost3_boost.zip"),
@@ -307,9 +304,12 @@ Assets = {
     Asset("ANIM", "anim/swap_mushasword_boost.zip"),
     Asset("ANIM", "anim/swap_mushasword2_boost.zip"),
     Asset("ANIM", "anim/swap_mushasword3_boost.zip"),
+
+    Asset("ANIM", "anim/arong_big_build.zip"),
     Asset("ANIM", "anim/arong_build.zip"),
     Asset("ANIM", "anim/arom_build.zip"),
     Asset("ANIM", "anim/musha_egg_arong.zip"),
+
     Asset("ANIM", "anim/arong_baby_build.zip"),
     Asset("ANIM", "anim/arong_mini1_build.zip"),
     Asset("ANIM", "anim/arong_mini2_build.zip"),
@@ -318,31 +318,38 @@ Assets = {
     Asset("ANIM", "anim/arong_mini4_v_build.zip"),
     Asset("ANIM", "anim/arong_grow1_v_build.zip"),
     Asset("ANIM", "anim/arong_grow1_build.zip"),
+
     Asset("ANIM", "anim/arom_personality_pudgy.zip"),
     Asset("ANIM", "anim/arom_personality_ornery.zip"),
     Asset("ANIM", "anim/arom_personality_docile.zip"),
+
     Asset("ANIM", "anim/arong_personality_pudgy.zip"),
     Asset("ANIM", "anim/arong_personality_ornery.zip"),
     Asset("ANIM", "anim/arong_personality_docile.zip"),
+
     Asset("ANIM", "anim/leif_moon_spring_build.zip"),
     Asset("ANIM", "anim/leif_moon_build.zip"),
     Asset("ANIM", "anim/leif_moon_fall_build.zip"),
     Asset("ANIM", "anim/leif_moon_winter_build.zip"),
+
     Asset("ANIM", "anim/apple_glowberry.zip"),
     Asset("ANIM", "anim/green_ferns.zip"),
     Asset("ANIM", "anim/light_ferns.zip"),
     Asset("ANIM", "anim/moonbush.zip"),
     Asset("ANIM", "anim/moondrake_build.zip"),
     Asset("ANIM", "anim/moondrake2_build.zip"),
+
     Asset("ANIM", "anim/swap_pirate_booty_bag.zip"),
     Asset("ANIM", "anim/swap_pirate_musha_bag.zip"),
-    Asset("IMAGE", "images/inventoryimages/pirateback.tex"),
-    Asset("ATLAS", "images/inventoryimages/pirateback.xml"),
+    Asset( "IMAGE", "images/inventoryimages/pirateback.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/pirateback.xml" ),
+
     Asset("ANIM", "anim/musha_oven.zip"),
     Asset("ANIM", "anim/musha_oven_open.zip"),
     Asset("ANIM", "anim/musha_oven_fire.zip"),
     Asset("ANIM", "anim/musha_oven_fire_cold.zip"),
     Asset("ATLAS", "images/inventoryimages/musha_oven.xml"),
+
     Asset("ANIM", "anim/x_marks_spot.zip"),
     Asset("IMAGE", "images/inventoryimages/x_mark.tex"),
     Asset("ATLAS", "images/inventoryimages/x_mark.xml"),
@@ -367,7 +374,9 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/tunacan_musha.xml"),
     Asset("IMAGE", "images/inventoryimages/tunacan_open.tex"),
     Asset("ATLAS", "images/inventoryimages/tunacan_open.xml"),
+
     --yamche
+    Asset("ANIM", "anim/splash_water_drop.zip"),
     Asset("IMAGE", "images/inventoryimages/musha_small.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_teen.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall.tex"),
@@ -376,6 +385,7 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/musha_tall4.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall5.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_rpice.tex"),
+
     Asset("ATLAS", "images/inventoryimages/musha_small.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_teen.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall.xml"),
@@ -384,6 +394,7 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/musha_tall4.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_tall5.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_rpice.xml"),
+
     -------------------------------musha_egg_random
     Asset("IMAGE", "images/inventoryimages/musha_egg_random.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_egg.tex"),
@@ -430,7 +441,7 @@ Assets = {
     Asset("IMAGE", "images/inventoryimages/portion_e.tex"),
     Asset("ATLAS", "images/inventoryimages/portion_e.xml"),
     Asset("IMAGE", "images/inventoryimages/cristal.tex"),
-    --Asset("IMAGE", "images/inventoryimages/exp.tex"),
+    Asset("IMAGE", "images/inventoryimages/exp.tex"),
     Asset("IMAGE", "images/mushatab.tex"),
     Asset("ATLAS", "images/mushatab.xml"),
     Asset("ATLAS", "images/inventoryimages/frosthammer.xml"),
@@ -457,7 +468,7 @@ Assets = {
     --Asset( "ATLAS", "images/saveslot_portraits/musha.xml" ),
     --Asset( "ATLAS", "images/selectscreen_portraits/musha.xml" ),
     --Asset( "ATLAS", "images/selectscreen_portraits/musha_silho.xml" ),
-    Asset("ATLAS", "bigportraits/musha.xml"),
+    Asset( "ATLAS", "bigportraits/musha.xml" ),
     Asset("ATLAS", "images/inventoryimages/frosthammer.xml"),
     Asset("ATLAS", "images/inventoryimages/broken_frosthammer.xml"),
     Asset("ATLAS", "images/inventoryimages/frostback.xml"),
@@ -496,30 +507,45 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/musha_egg_cracked2.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cracked3.xml"),
     Asset("ATLAS", "images/inventoryimages/musha_egg_cooked.xml"),
+
     Asset("ATLAS", "images/inventoryimages/glowdust.xml"),
     Asset("ATLAS", "images/inventoryimages/cristal.xml"),
-    --Asset("ATLAS", "images/inventoryimages/exp.xml"),
+    Asset("ATLAS", "images/inventoryimages/exp.xml"),
     Asset("ATLAS", "images/inventoryimages/tent_musha.xml"),
     Asset("ATLAS", "images/inventoryimages/forge_musha.xml"),
+    Asset("ATLAS", "images/inventoryimages/musha_hut.xml"),
     -----------------
-    Asset("IMAGE", "images/saveslot_portraits/musha.tex"),
-    Asset("ATLAS", "images/saveslot_portraits/musha.xml"),
-    Asset("IMAGE", "images/saveslot_portraits/musha.tex"),
-    Asset("ATLAS", "images/saveslot_portraits/musha.xml"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_arong.tex"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_arong.xml"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_cracked_arong.tex"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_cracked_arong.xml"),
-    Asset("IMAGE", "images/inventoryimages/musha_egg_arong_cooked.tex"),
-    Asset("ATLAS", "images/inventoryimages/musha_egg_arong_cooked.xml"),
-    Asset("IMAGE", "images/inventoryimages/arong.tex"),
-    Asset("ATLAS", "images/inventoryimages/arong.xml"),
-    Asset("IMAGE", "images/inventoryimages/arom.tex"),
-    Asset("ATLAS", "images/inventoryimages/arom.xml"),
-    Asset("IMAGE", "images/inventoryimages/arongbaby.tex"),
-    Asset("ATLAS", "images/inventoryimages/arongbaby.xml"),
-    Asset("IMAGE", "images/inventoryimages/musha_moon_tree.tex"),
-    Asset("ATLAS", "images/inventoryimages/musha_moon_tree.xml"),
+    Asset( "IMAGE", "images/saveslot_portraits/musha.tex"),
+    Asset( "ATLAS", "images/saveslot_portraits/musha.xml"),
+    Asset( "IMAGE", "images/saveslot_portraits/musha.tex" ),
+    Asset( "ATLAS", "images/saveslot_portraits/musha.xml" ),
+
+    Asset( "IMAGE", "bigportraits/musha.tex" ),
+    Asset( "ATLAS", "bigportraits/musha.xml" ),
+    Asset( "IMAGE", "images/musha.tex" ),
+    Asset( "ATLAS", "images/musha.xml" ),
+    Asset( "IMAGE", "images/musha_mapicon.tex" ),
+    Asset( "ATLAS", "images/musha_mapicon.xml" ),
+    Asset( "IMAGE", "images/avatars/avatar_musha.tex" ),
+    Asset( "ATLAS", "images/avatars/avatar_musha.xml" ),
+    Asset( "IMAGE", "images/avatars/avatar_ghost_musha.tex" ),
+    Asset( "ATLAS", "images/avatars/avatar_ghost_musha.xml" ),
+    Asset( "IMAGE", "images/avatars/self_inspect_musha.tex" ),
+    Asset( "ATLAS", "images/avatars/self_inspect_musha.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/musha_egg_arong.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/musha_egg_arong.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/musha_egg_cracked_arong.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/musha_egg_cracked_arong.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/musha_egg_arong_cooked.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/musha_egg_arong_cooked.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/arong.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/arong.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/arom.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/arom.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/arongbaby.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/arongbaby.xml" ),
+    Asset( "IMAGE", "images/inventoryimages/moontree_musha.tex" ),
+    Asset( "ATLAS", "images/inventoryimages/moontree_musha.xml" ),
 }
 
 AddMinimapAtlas("images/inventoryimages/hat_mwildcat.xml")
@@ -564,15 +590,16 @@ AddMinimapAtlas("images/inventoryimages/blade_b.xml")
 AddMinimapAtlas("images/inventoryimages/blade_1.xml")
 --AddMinimapAtlas("images/inventoryimages/blade_4.xml")
 AddMinimapAtlas("images/inventoryimages/cristal.xml")
---AddMinimapAtlas("images/inventoryimages/exp.xml")
+AddMinimapAtlas("images/inventoryimages/exp.xml")
 AddMinimapAtlas("images/inventoryimages/tent_musha.xml")
 AddMinimapAtlas("images/inventoryimages/forge_musha.xml")
 AddMinimapAtlas("images/inventoryimages/arong.xml")
 AddMinimapAtlas("images/inventoryimages/arom.xml")
 AddMinimapAtlas("images/inventoryimages/arongbaby.xml")
 AddMinimapAtlas("images/inventoryimages/musha_egg_arong.xml")
-AddMinimapAtlas("images/inventoryimages/musha_moon_tree.xml")
+AddMinimapAtlas("images/inventoryimages/moontree_musha.xml")
 AddMinimapAtlas("images/inventoryimages/pirateback.xml")
+AddMinimapAtlas("images/inventoryimages/musha_hut.xml")
 AddMinimapAtlas("images/inventoryimages/musha_oven.xml")
 AddMinimapAtlas("images/inventoryimages/x_mark.xml")
 AddMinimapAtlas("images/inventoryimages/musha_treasure2.xml")

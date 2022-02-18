@@ -569,13 +569,13 @@ local function fn(Sim)
 
     if not TheWorld.ismastersim then
         inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche0")
+            inst.replica.container:WidgetSetup("chest_yamche2")
         end
         return inst
     end
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche0")
+    inst.components.container:WidgetSetup("chest_yamche2")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

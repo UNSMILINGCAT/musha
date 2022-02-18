@@ -54,9 +54,6 @@ local function fn()
     inst.AnimState:SetBank("bulb")
     inst.AnimState:SetBuild("cristal")
     inst.AnimState:PlayAnimation("idle")
-	
-	MakeInventoryPhysics(inst)  
-	MakeInventoryFloatable(inst, nil, nil)
 
       inst.entity:AddLight()
     inst.Light:SetFalloff(0.7)

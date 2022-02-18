@@ -1,11 +1,10 @@
 require "brains/assasin_w_brain"
 local brain = require "brains/assasin_w_brain"
 require "stategraphs/SGassasin_w"
-
+require "prefabs/player_common"
 --local MakePlayerCharacter = require "prefabs/player_common"
 
 local assets = {
-    --Asset("ANIM", "anim/wilson.zip"),
     Asset("ANIM", "anim/assasin_wilson.zip"),
     Asset("SOUND", "sound/wilson.fsb"),
     ---------
@@ -73,7 +72,7 @@ local function ondeath(inst, data)
     local dark2 = SpawnPrefab("statue_transition_2")
     local pos = Vector3(inst.Transform:GetWorldPosition())
     local player = inst.components.follower.leader
-    if player then
+    if player ~= nil then
         if math.random() < 0.2 then
             player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_1)
         elseif math.random() < 0.25 then
@@ -490,45 +489,88 @@ local function OnEat(inst, food, item)
     end
 end
 
-local function Hiding(inst)
-    --inst.components.talker:Say("Hide !")
+local function byebye(inst)
+    local player = inst.components.follower.leader
+    inst.sg:GoToState("talk")
+    inst.components.locomotor:Stop()
+    inst.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_W)
+    --inst.hide = true
+    if player ~= nil then
+        player:DoTaskInTime(1, function()
+            if math.random() < 0.2 then
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_1)
+            elseif math.random() < 0.25 then
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
+            elseif math.random() < 0.3 then
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_3)
+            else
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_4)
+            end
+        end)
+    end
+    inst.bye = true
+    inst:DoTaskInTime(1.5, function()
+        SpawnPrefab("lightning2").Transform:SetPosition(inst:GetPosition():Get())
+        inst:DoTaskInTime(0.25, function()
+            SpawnPrefab("lightning2").Transform:SetPosition(inst:GetPosition():Get())
+            inst:Remove()
+        end)
+    end)
+
 end
+
+--[[local function Hiding(inst) 
+ inst.components.talker:Say("Hide !")
+end]]
 
 local function HideInShadow(inst)
     local player = inst.components.follower.leader
-    if inst.components.hunger.current <= 0 and not inst.time then
-        inst.time = true
-    end
-    if inst.time and not inst.bye then
-        inst.sg:GoToState("talk")
-        inst.components.locomotor:Stop()
-        --inst:DoTaskInTime( 2, function() inst.sg:GoToState("idle") end)
-        inst.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_W)
-        inst.hide = true
-        if player then
-            player:DoTaskInTime(1, function()
-                if math.random() < 0.2 then
-                    player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_1)
-                elseif math.random() < 0.25 then
-                    player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
-                elseif math.random() < 0.3 then
-                    player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_3)
-                else
-                    player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_4)
-                end
+    if player ~= nil then
+        if player.components.drownable ~= nil and player.components.drownable:IsOverWater() then
+            if math.random() < 0.2 then
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_1)
+            elseif math.random() < 0.25 then
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
+            elseif math.random() < 0.3 then
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_3)
+            else
+                player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_4)
+            end
+            byebye(inst)
+        end
+        if inst.components.hunger.current <= 0 and not inst.time then
+            inst.time = true
+        end
+        if inst.time and not inst.bye then
+            inst.sg:GoToState("talk")
+            inst.components.locomotor:Stop()
+            --inst:DoTaskInTime( 2, function() inst.sg:GoToState("idle") end)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_W)
+            inst.hide = true
+            if player then
+                player:DoTaskInTime(1, function()
+                    if math.random() < 0.2 then
+                        player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_1)
+                    elseif math.random() < 0.25 then
+                        player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
+                    elseif math.random() < 0.3 then
+                        player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_3)
+                    else
+                        player.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_4)
+                    end
+                end)
+            end
+            inst.bye = true
+            inst:DoTaskInTime(1.5, function()
+                SpawnPrefab("lightning2").Transform:SetPosition(inst:GetPosition():Get())
+                inst:DoTaskInTime(0.25, function()
+                    SpawnPrefab("lightning2").Transform:SetPosition(inst:GetPosition():Get())
+                    inst:Remove()
+                end)
             end)
         end
-        inst.bye = true
-        inst:DoTaskInTime(1.5, function()
-            SpawnPrefab("lightning2").Transform:SetPosition(inst:GetPosition():Get())
-            inst:DoTaskInTime(0.25, function()
-                SpawnPrefab("lightning2").Transform:SetPosition(inst:GetPosition():Get())
-                inst:Remove()
-            end)
-        end)
     end
-
-    if player and player.components.health:IsDead() and not inst.player_die then
+    if player ~= nil and player.components.health:IsDead() and not inst.player_die then
         inst.player_die = true
         inst.sg:GoToState("talk")
         inst.components.locomotor:Stop()
@@ -690,9 +732,9 @@ local function assasin_hunt(inst)
     end
 end
 
-local function sleep(inst)
+local function sleeping(inst)
     local player = inst.components.follower.leader
-    if player and player:HasTag("musha") then
+    if player ~= nil and player:HasTag("musha") then
         if player.sleep_on or player.tiny_sleep then
             inst.sleep = true
         end
@@ -761,87 +803,89 @@ local function item_set(inst)
     end
 
     local player = inst.components.follower.leader
-    if not inst.equip_set then
-        if player and player:HasTag("musha") then
-            if player.level >= 0 and player.level < 200 then
-                --1
-                inst.LV1 = true
-                inst.equipfn(inst, inst.items["SWORD1"])
-                inst.equipfn2(inst, inst.items["BODY"])
-                inst.components.combat:SetDefaultDamage(30)
-                inst.components.health:SetMaxHealth(300)
-                inst.components.health:SetAbsorptionAmount(0.15)
-            elseif player.level >= 200 and player.level < 530 then
-                --2
-                inst.LV2 = true
-                inst.equipfn(inst, inst.items["SWORD2"])
-                inst.equipfn2(inst, inst.items["BODY1"])
-                inst.components.combat:SetDefaultDamage(35)
-                inst.components.health:SetMaxHealth(500)
+    if player ~= nil then
+        if not inst.equip_set then
+            if player and player:HasTag("musha") then
+                if player.level >= 0 and player.level < 200 then
+                    --1
+                    inst.LV1 = true
+                    inst.equipfn(inst, inst.items["SWORD1"])
+                    inst.equipfn2(inst, inst.items["BODY"])
+                    inst.components.combat:SetDefaultDamage(30)
+                    inst.components.health:SetMaxHealth(300)
+                    inst.components.health:SetAbsorptionAmount(0.15)
+                elseif player.level >= 200 and player.level < 530 then
+                    --2
+                    inst.LV2 = true
+                    inst.equipfn(inst, inst.items["SWORD2"])
+                    inst.equipfn2(inst, inst.items["BODY1"])
+                    inst.components.combat:SetDefaultDamage(35)
+                    inst.components.health:SetMaxHealth(500)
 
-                inst.components.health:SetAbsorptionAmount(0.25)
+                    inst.components.health:SetAbsorptionAmount(0.25)
 
-            elseif player.level >= 530 and player.level < 1340 then
-                --3
-                inst.LV3 = true
-                inst.equipfn(inst, inst.items["SWORD3"])
-                inst.equipfn2(inst, inst.items["BODY2"])
-                inst.components.combat:SetDefaultDamage(40)
-                inst.components.health:SetMaxHealth(600)
-                inst.AnimState:OverrideSymbol("beard", "beard", "beard_short")
+                elseif player.level >= 530 and player.level < 1340 then
+                    --3
+                    inst.LV3 = true
+                    inst.equipfn(inst, inst.items["SWORD3"])
+                    inst.equipfn2(inst, inst.items["BODY2"])
+                    inst.components.combat:SetDefaultDamage(40)
+                    inst.components.health:SetMaxHealth(600)
+                    inst.AnimState:OverrideSymbol("beard", "beard", "beard_short")
 
-                inst.components.health:SetAbsorptionAmount(0.35)
+                    inst.components.health:SetAbsorptionAmount(0.35)
 
-            elseif player.level >= 1340 and player.level < 2290 then
-                --4
-                inst.LV4 = true
-                inst.equipfn(inst, inst.items["SWORD4"])
-                inst.equipfn2(inst, inst.items["BODY3"])
-                inst.components.combat:SetDefaultDamage(45)
-                inst.components.health:SetMaxHealth(700)
+                elseif player.level >= 1340 and player.level < 2290 then
+                    --4
+                    inst.LV4 = true
+                    inst.equipfn(inst, inst.items["SWORD4"])
+                    inst.equipfn2(inst, inst.items["BODY3"])
+                    inst.components.combat:SetDefaultDamage(45)
+                    inst.components.health:SetMaxHealth(700)
 
-                inst.AnimState:OverrideSymbol("beard", "beard", "beard_short")
+                    inst.AnimState:OverrideSymbol("beard", "beard", "beard_short")
 
-                inst.components.health:SetAbsorptionAmount(0.45)
+                    inst.components.health:SetAbsorptionAmount(0.45)
 
-            elseif player.level >= 2290 and player.level < 4200 then
-                --5
-                inst.LV5 = true
-                inst.equipfn(inst, inst.items["SWORD5"])
-                inst.equipfn2(inst, inst.items["BODY4"])
-                inst.components.combat:SetDefaultDamage(50)
-                inst.components.health:SetMaxHealth(800)
+                elseif player.level >= 2290 and player.level < 4200 then
+                    --5
+                    inst.LV5 = true
+                    inst.equipfn(inst, inst.items["SWORD5"])
+                    inst.equipfn2(inst, inst.items["BODY4"])
+                    inst.components.combat:SetDefaultDamage(50)
+                    inst.components.health:SetMaxHealth(800)
 
-                inst.AnimState:OverrideSymbol("beard", "beard", "beard_medium")
+                    inst.AnimState:OverrideSymbol("beard", "beard", "beard_medium")
 
-                inst.components.health:SetAbsorptionAmount(0.55)
+                    inst.components.health:SetAbsorptionAmount(0.55)
 
-            elseif player.level >= 4200 and player.level < 7000 then
-                --6
-                inst.LV6 = true
-                inst.equipfn(inst, inst.items["SWORD6"])
-                inst.equipfn2(inst, inst.items["BODY5"])
-                inst.components.combat:SetDefaultDamage(55)
-                inst.components.health:SetMaxHealth(900)
+                elseif player.level >= 4200 and player.level < 7000 then
+                    --6
+                    inst.LV6 = true
+                    inst.equipfn(inst, inst.items["SWORD6"])
+                    inst.equipfn2(inst, inst.items["BODY5"])
+                    inst.components.combat:SetDefaultDamage(55)
+                    inst.components.health:SetMaxHealth(900)
 
-                inst.AnimState:OverrideSymbol("beard", "beard", "beard_medium")
+                    inst.AnimState:OverrideSymbol("beard", "beard", "beard_medium")
 
-                inst.components.health:SetAbsorptionAmount(0.65)
+                    inst.components.health:SetAbsorptionAmount(0.65)
 
-            elseif player.level >= 7000 then
-                -- 7
-                inst.LV7 = true
-                inst.equipfn(inst, inst.items["SWORD6"])
-                inst.equipfn2(inst, inst.items["BODY6"])
-                inst.components.combat:SetDefaultDamage(60)
-                inst.components.health:SetMaxHealth(1000)
+                elseif player.level >= 7000 then
+                    -- 7
+                    inst.LV7 = true
+                    inst.equipfn(inst, inst.items["SWORD6"])
+                    inst.equipfn2(inst, inst.items["BODY6"])
+                    inst.components.combat:SetDefaultDamage(60)
+                    inst.components.health:SetMaxHealth(1000)
 
-                inst.AnimState:OverrideSymbol("beard", "beard", "beard_long")
+                    inst.AnimState:OverrideSymbol("beard", "beard", "beard_long")
 
-                inst.components.health:SetAbsorptionAmount(0.75)
+                    inst.components.health:SetAbsorptionAmount(0.75)
 
+                end
+                inst.equip_set = true
             end
-            inst.equip_set = true
         end
     end
     --if player then
@@ -881,7 +925,7 @@ local function fn()
 
     inst.Transform:SetFourFaced(inst)
 
-    MakeCharacterPhysics(inst, 1, .5)
+    MakeCharacterPhysics(inst, 75, .5)
 
     inst.AnimState:SetBank("wilson")
     inst.AnimState:SetBuild("assasin_wilson")
@@ -892,7 +936,7 @@ local function fn()
     inst.AnimState:Hide("hat_hair")
 
     inst:AddTag("scarytoprey")
-
+    inst:AddTag("crazy")
     inst.soundsname = "wilson"
     inst.talker_path_override = "dontstarve/characters/"
 
@@ -933,6 +977,8 @@ local function fn()
 
     inst:AddComponent("locomotor")
     --inst.components.locomotor.triggerscreep = false
+    --inst.components.locomotor:SetAllowPlatformHopping(true)
+    inst:AddComponent("drownable")
 
     inst:AddComponent("follower")
     inst:AddComponent("combat")
@@ -995,7 +1041,7 @@ local function fn()
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("onhitother", OnHitfreeze)
     inst.hideinshadow = inst:DoPeriodicTask(0, HideInShadow)
-    inst.sleep = inst:DoPeriodicTask(1, sleep)
+    inst.sleeping = inst:DoPeriodicTask(1, sleeping)
     inst.item_set = inst:DoPeriodicTask(2, item_set)
     inst.hunt = inst:DoPeriodicTask(16, lightning)
     inst.Power_check = inst:DoPeriodicTask(1, Power_check)

@@ -119,8 +119,8 @@ local function onsave(inst, data)
     data.timeleft = (inst.lifetime - inst:GetTimeAlive())
 end
 
-local function KeepTarget(inst, target)
-    return inst.components.combat:CanTarget(target)
+local function KeepTarget(isnt, target)
+    return target and target:IsValid()
 end
 
 local function onload(inst, data)
@@ -367,6 +367,8 @@ local function fn()
     inst:AddTag("noauradamage")
     inst:AddTag("yamche")
     inst:AddTag("musha_s2")
+    inst:AddTag("soulless")
+    inst:AddTag("crazy")
     --inst:AddTag("ghost")
     if inst.DLC2_fly then
         MakeAmphibiousCharacterPhysics(inst, 2, .5)

@@ -1,10 +1,10 @@
 local assets = {
     --  Asset("ANIM", "anim/"..bushname..".zip"),
-    Asset("ANIM", "anim/moonbush.zip")
+    Asset("ANIM", "anim/moonbush.zip"),
 }
 
 local prefabs = {
-    "berries"
+    "berries",
     --     "dug_"..bushname,
     --	"perd",
     --    "twigs",
@@ -44,7 +44,9 @@ local function pickanim(inst)
 
     --V2C: nil cycles_left means unlimited picks, so use max value for math
     local percent = inst.components.pickable.cycles_left ~= nil and inst.components.pickable.cycles_left / inst.components.pickable.max_cycles or 1
-    return (percent >= .9 and "berriesmost") or (percent >= .33 and "berriesmore") or "berries"
+    return (percent >= .9 and "berriesmost")
+            or (percent >= .33 and "berriesmore")
+            or "berries"
 end
 
 local function shake(inst)
@@ -73,19 +75,19 @@ local function onpickedfn(inst, picker)
     inst.AnimState:PushAnimation("dead", false)
 
     --[[
-    if inst.components.pickable ~= nil then
-        --V2C: nil cycles_left means unlimited picks, so use max value for math
-        local old_percent = inst.components.pickable.cycles_left ~= nil and (inst.components.pickable.cycles_left + 1) / inst.components.pickable.max_cycles or 1
-        inst.AnimState:PlayAnimation(
-            (old_percent >= .9 and "berriesmost_picked") or
-            (old_percent >= .33 and "berriesmore_picked") or
-            "berries_picked")
-        inst.AnimState:PushAnimation(
-            inst.components.pickable:IsBarren() and
-            "idle_dead" or
-            "idle")
-    end
-	]]
+        if inst.components.pickable ~= nil then
+            --V2C: nil cycles_left means unlimited picks, so use max value for math
+            local old_percent = inst.components.pickable.cycles_left ~= nil and (inst.components.pickable.cycles_left + 1) / inst.components.pickable.max_cycles or 1
+            inst.AnimState:PlayAnimation(
+                (old_percent >= .9 and "berriesmost_picked") or
+                (old_percent >= .33 and "berriesmore_picked") or
+                "berries_picked")
+            inst.AnimState:PushAnimation(
+                inst.components.pickable:IsBarren() and
+                "idle_dead" or
+                "idle")
+        end
+        ]]
 end
 
 local function getregentimefn(inst)
@@ -96,17 +98,16 @@ local function getregentimefn(inst)
     local max_cycles = inst.components.pickable.max_cycles
     local cycles_left = inst.components.pickable.cycles_left or max_cycles
     local num_cycles_passed = math.max(0, max_cycles - cycles_left)
-    return TUNING.BERRY_REGROW_TIME + TUNING.BERRY_REGROW_INCREASE * num_cycles_passed + TUNING.BERRY_REGROW_VARIANCE * math.random()
+    return TUNING.BERRY_REGROW_TIME
+            + TUNING.BERRY_REGROW_INCREASE * num_cycles_passed
+            + TUNING.BERRY_REGROW_VARIANCE * math.random()
 end
 
 local function makefullfn(inst)
     inst.AnimState:PlayAnimation("shake")
-    inst:DoTaskInTime(
-        1,
-        function()
-            inst.AnimState:PlayAnimation(pickanim(inst))
-        end
-    )
+    inst:DoTaskInTime(1, function()
+        inst.AnimState:PlayAnimation(pickanim(inst))
+    end)
 end
 
 local function dig_up(inst, chopper)
@@ -115,10 +116,12 @@ local function dig_up(inst, chopper)
             --    inst.components.lootdropper:SpawnLootPrefab("twigs")
             --   inst.components.lootdropper:SpawnLootPrefab("twigs")
         else
-            --   inst.components.lootdropper:SpawnLootPrefab("dug_"..inst.bushname)
             if inst.components.pickable and inst.components.pickable:CanBePicked() then
                 inst.components.lootdropper:SpawnLootPrefab("berries")
+
             end
+
+            --   inst.components.lootdropper:SpawnLootPrefab("dug_"..inst.bushname)
         end
     end
     inst:Remove()
@@ -143,10 +146,10 @@ local function fn()
 
     --   inst.MiniMapEntity:SetIcon(bushname..".png")
 
-    inst.AnimState:SetBank("moonbush")
+    inst.AnimState:SetBank("berrybush")
     inst.AnimState:SetBuild("moonbush")
     inst.AnimState:PlayAnimation("berriesmost", false)
-    --inst.Transform:SetScale(0.75, 0.75, 0.75)
+    inst.Transform:SetScale(0.85, 0.85, 0.85)
 
     --MakeDragonflyBait(inst, 1)
     MakeSnowCoveredPristine(inst)
@@ -176,37 +179,26 @@ local function fn()
     MakeMediumPropagator(inst)
     local leader = inst.components.follower.leader
     if not inst.components.follower.leader then
-        inst:DoTaskInTime(
-            2,
-            function()
-                if not inst.components.follower.leader then
-                    inst.AnimState:PlayAnimation("shake")
-                    inst:DoTaskInTime(
-                        1.25,
-                        function()
-                            SpawnPrefab("small_puff").Transform:SetPosition(inst:GetPosition():Get())
-                            inst:Remove()
-                        end
-                    )
-                end
+        inst:DoTaskInTime(2, function()
+            if not inst.components.follower.leader then
+                inst.AnimState:PlayAnimation("shake")
+                inst:DoTaskInTime(1.25, function()
+                    SpawnPrefab("small_puff").Transform:SetPosition(inst:GetPosition():Get())
+                    inst:Remove()
+                end)
             end
-        )
+        end)
     end
     MakeHauntableIgnite(inst)
-    AddHauntableCustomReaction(
-        inst,
-        function(inst, haunter)
-            if math.random() <= TUNING.HAUNT_CHANCE_ALWAYS then
-                shake(inst)
-                inst.components.hauntable.hauntvalue = TUNING.HAUNT_COOLDOWN_TINY
-                return true
-            end
-            return false
-        end,
-        false,
-        false,
-        true
-    )
+    AddHauntableCustomReaction(inst, function(inst, haunter)
+        if math.random() <= TUNING.HAUNT_CHANCE_ALWAYS then
+            shake(inst)
+            inst.components.hauntable.hauntvalue = TUNING.HAUNT_COOLDOWN_TINY
+            return true
+        end
+        return false
+    end, false, false, true)
+
 
     --   inst:AddComponent("lootdropper")
     --   inst:AddComponent("workable")
@@ -224,3 +216,5 @@ local function fn()
 end
 
 return Prefab("moonbush", fn, assets, prefabs)
+
+--return createbush("moonbush"), 

@@ -1,16 +1,22 @@
-local assets=
-{
-	Asset("ANIM", "anim/glowdust.zip"),
-  Asset("ATLAS", "images/inventoryimages/glowdust.xml"),
-  Asset("IMAGE", "images/inventoryimages/glowdust.tex"),
+local assets = {
+    Asset("ANIM", "anim/glowdust.zip"),
+    Asset("ATLAS", "images/inventoryimages/glowdust.xml"),
+    Asset("IMAGE", "images/inventoryimages/glowdust.tex"),
 
 }
+local prefabs = {
+    "glow_light",
+}
 
-
-local lightprefabs =
-{
+local lightprefabs = {
     "wormlight_light_fx",
 }
+
+local function GetStatus(inst)
+    return inst.components.named.name ~= nil
+            and string.gsub("REMAINS_" .. inst.components.named.name, " ", "_")
+            or nil
+end
 
 local function OnPickup(inst)
     inst.components.disappears:StopDisappear()
@@ -21,7 +27,7 @@ local function OnDropped(inst)
 end
 
 local function OnHaunt(inst)
-SpawnPrefab("musha_spore").Transform:SetPosition(inst:GetPosition():Get())
+    SpawnPrefab("musha_spore").Transform:SetPosition(inst:GetPosition():Get())
     inst.components.disappears:Disappear()
     return true
 end
@@ -49,62 +55,67 @@ local function create_light(eater, lightprefab)
 end
 
 local function item_oneaten(inst, eater)
-if eater.components.stamina_sleep then
-eater.components.fatigue_sleep:DoDelta(-20)
-eater.components.stamina_sleep:DoDelta(10)
-end
-if eater.components.spellpower then
-eater.components.spellpower:DoDelta(20)
-end
- 
-create_light(eater, "wormlight_light")
+    if eater.components.stamina_sleep then
+        eater.components.fatigue_sleep:DoDelta(-20)
+        eater.components.stamina_sleep:DoDelta(10)
+    end
+    if eater.components.spellpower then
+        eater.components.spellpower:DoDelta(20)
+    end
+
+    create_light(eater, "glow_light")
 end
 
 local function itemfn()
-	local inst = CreateEntity()
-	inst.entity:AddTransform()
-	inst.entity:AddAnimState()
-	inst.entity:AddSoundEmitter()
+    local inst = CreateEntity()
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+    inst.entity:AddSoundEmitter()
     inst.entity:AddNetwork()
-	
-	MakeInventoryPhysics(inst)  
-	MakeInventoryFloatable(inst, nil, nil)
-  
-	inst.AnimState:SetBank("ashes")
+
+    inst.AnimState:SetBank("ashes")
     inst.AnimState:SetBuild("glowdust")
     inst.AnimState:PlayAnimation("idle")
     MakeInventoryPhysics(inst)
-   local light = inst.entity:AddLight()
+    local light = inst.entity:AddLight()
     light:SetFalloff(0.7)
     light:SetIntensity(.5)
     light:SetRadius(0.5)
-    light:SetColour(69/255, 131/255, 145/255)
+    light:SetColour(69 / 255, 131 / 255, 145 / 255)
     light:Enable(true)
-    inst.AnimState:SetBloomEffectHandle( "shaders/anim.ksh" )
-	inst.Transform:SetScale(0.7,0.7,0.7)
-	
-	inst.entity:SetPristine() 
+    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    inst.Transform:SetScale(0.7, 0.7, 0.7)
 
-          	if not TheWorld.ismastersim then
-   return inst
-end	
- 
-    inst:AddComponent("inspectable")
-   inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
-    inst.components.fuel.fueltype = FUELTYPE.CAVE
+    --local swap_data = {bank = "ashes", anim = "idle"}
+    --MakeInventoryFloatable(inst, "small", 0.05, 0.80, nil, nil, swap_data)
+    MakeInventoryFloatable(inst, "small", 0.05, { 1, 1.5, 1 })
+
+    inst.entity:SetPristine()
+
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    inst:RemoveTag("_named")
+
     inst:AddComponent("disappears")
     inst.components.disappears.sound = "dontstarve/common/dust_blowaway"
     inst.components.disappears.anim = "disappear"
+
+    inst:AddComponent("inspectable")
+    inst:AddComponent("fuel")
+    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
+    inst.components.fuel.fueltype = FUELTYPE.CAVE
+
     inst:AddComponent("stackable")
-	inst.components.stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
+    inst.components.stackable.maxsize = TUNING.STACK_SIZE_SMALLITEM
     inst:AddComponent("inventoryitem")
-	inst.components.inventoryitem:SetOnPutInInventoryFn(OnPickup)
-	
+    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPickup)
+
     inst.components.inventoryitem.atlasname = "images/inventoryimages/glowdust.xml"
- 
+
     inst:AddComponent("tradable")
-    
+
     inst:AddComponent("edible")
     inst.components.edible.foodtype = FOODTYPE.SEEDS --FOODTYPE.VEGGIE
     inst.components.edible.healthvalue = 10
@@ -112,7 +123,7 @@ end
     inst.components.edible.sanityvalue = 30
     inst.components.edible:SetOnEatenFn(item_oneaten)
 
-	  inst:ListenForEvent("ondropped", OnDropped)
+    inst:ListenForEvent("ondropped", OnDropped)
     inst.components.disappears:PrepareDisappear()
 
     inst:AddComponent("hauntable")
@@ -120,7 +131,7 @@ end
     inst.components.hauntable.usefx = false
     inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
     inst.components.hauntable:SetOnHauntFn(OnHaunt)
-	
+
     return inst
 end
 
@@ -137,7 +148,6 @@ local function light_spellfn(inst, target, variables)
         inst.Transform:SetPosition(target:GetPosition():Get())
     end
 end
-
 
 local function light_ontarget(inst, target)
     if target == nil or target:HasTag("playerghost") or target:HasTag("overcharge") then
@@ -167,12 +177,12 @@ local function light_ontarget(inst, target)
         inst.persists = true
     end
 end
-	
+
 local function light_onfinish(inst)
     local target = inst.components.spell.target
     if target ~= nil then
         target.wormlight = nil
-        
+
     end
 end
 
@@ -208,8 +218,8 @@ local function light_commonfn(duration, fxprefab)
     inst.fx = SpawnPrefab(fxprefab)
     inst.OnRemoveEntity = light_onremove
 
-   return inst
-end	
+    return inst
+end
 
 local function lightfn()
     return light_commonfn(TUNING.WORMLIGHT_DURATION, "wormlight_light_fx")
@@ -218,10 +228,9 @@ end
 -----------------------------------------------------------------------
 
 local function OnUpdateLight(inst, dframes)
-    local frame =
-        inst._lightdead:value() and
-        math.ceil(inst._lightframe:value() * .9 + inst._lightmaxframe * .1) or
-        (inst._lightframe:value() + dframes)
+    local frame = inst._lightdead:value() and
+            math.ceil(inst._lightframe:value() * .9 + inst._lightmaxframe * .1) or
+            (inst._lightframe:value() + dframes)
 
     if frame >= inst._lightmaxframe then
         inst._lightframe:set_local(inst._lightmaxframe)
@@ -264,7 +273,7 @@ local function lightfx_commonfn(duration)
     inst.Light:SetRadius(0)
     inst.Light:SetIntensity(.8)
     inst.Light:SetFalloff(.5)
-    inst.Light:SetColour(169/255, 231/255, 245/255)
+    inst.Light:SetColour(169 / 255, 231 / 255, 245 / 255)
     inst.Light:Enable(true)
     inst.Light:EnableClientModulation(true)
 
@@ -289,7 +298,6 @@ local function lightfx_commonfn(duration)
     return inst
 end
 
-
-return Prefab( "common/inventory/glowdust", itemfn, assets),
-       Prefab("common/inventory/wormlight_light", lightfn, nil, lightprefabs)
+return Prefab("glowdust", itemfn, assets),
+Prefab("glow_light", lightfn, nil, lightprefabs)
  

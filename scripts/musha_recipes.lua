@@ -2,162 +2,476 @@
 GLOBAL.STRINGS.TABS.MUSHA = "musha"
 GLOBAL.RECIPETABS["MUSHA"] = {
     str = "MUSHA",
-    sort = 143,
+    sort = 12,
     icon = "mushatab.tex",
     icon_atlas = "images/mushatab.xml",
     owner_tag = "musha"
 }
+local IsServer = GLOBAL.TheNet:GetIsServer()
 
---读取配方参数
-local recipes_Normal = GetModConfigData("recipes_All")
-local recipes_gem = GetModConfigData("recipes_gem")
-local rabbit_recipe_change = GetModConfigData("rabbitrecipe")
-local Archer = GetModConfigData("BOW")
-local DLC = GetModConfigData("DLC")
+local Difficult_Recipe = GetModConfigData("difficultrecipe")
+local Gem_Recipe = GetModConfigData("craftgems")
+local Smart = GetModConfigData("smartmusha")
+---------------------------------------------------------------
+-----------[[--recipe--]]-----------
 
---atlas, image,
---增加快速写入函数
-local function AddModRecipe(prefab, ingredients, level, placer, item, ...)
-    return AddRecipe(prefab, ingredients, RECIPETABS["MUSHA"], level, placer or nil, nil, nil, nil, "musha", "images/inventoryimages/" .. prefab .. ".xml", prefab .. ".tex", nil, item or nil)
+local bladeb = Ingredient("mushasword_base", 1)
+bladeb.atlas = "images/inventoryimages/mushasword_base.xml"
+local armora = Ingredient("armor_mushaa", 1)
+armora.atlas = "images/inventoryimages/armor_mushaa.xml"
+local phoenixb = Ingredient("mushasword", 1)
+phoenixb.atlas = "images/inventoryimages/mushasword.xml"
+local phoenixf = Ingredient("mushasword_frost", 1)
+phoenixf.atlas = "images/inventoryimages/mushasword_frost.xml"
+
+local phoenix_egg = Ingredient("musha_egg", 1)
+phoenix_egg.atlas = "images/inventoryimages/musha_egg.xml"
+local phoenix_egg1 = Ingredient("musha_egg1", 1)
+phoenix_egg1.atlas = "images/inventoryimages/musha_egg1.xml"
+local phoenix_egg2 = Ingredient("musha_egg2", 1)
+phoenix_egg2.atlas = "images/inventoryimages/musha_egg2.xml"
+local phoenix_egg3 = Ingredient("musha_egg3", 1)
+phoenix_egg3.atlas = "images/inventoryimages/musha_egg3.xml"
+local phoenix_egg4 = Ingredient("musha_egg4", 1)
+phoenix_egg4.atlas = "images/inventoryimages/musha_egg4.xml"
+local phoenix_egg5 = Ingredient("musha_egg5", 1)
+phoenix_egg5.atlas = "images/inventoryimages/musha_egg5.xml"
+local phoenix_egg6 = Ingredient("musha_egg6", 1)
+phoenix_egg6.atlas = "images/inventoryimages/musha_egg6.xml"
+local phoenix_egg7 = Ingredient("musha_egg7", 1)
+phoenix_egg7.atlas = "images/inventoryimages/musha_egg7.xml"
+local arong_egg = Ingredient("musha_egg_arong", 1)
+arong_egg.atlas = "images/inventoryimages/musha_egg_arong.xml"
+local glowdust = Ingredient("glowdust", 1)
+glowdust.atlas = "images/inventoryimages/glowdust.xml"
+local glowdust2 = Ingredient("glowdust", 2)
+glowdust2.atlas = "images/inventoryimages/glowdust.xml"
+local glowdust3 = Ingredient("glowdust", 3)
+glowdust3.atlas = "images/inventoryimages/glowdust.xml"
+local glowdust5 = Ingredient("glowdust", 5)
+glowdust5.atlas = "images/inventoryimages/glowdust.xml"
+local glowdust10 = Ingredient("glowdust", 10)
+glowdust10.atlas = "images/inventoryimages/glowdust.xml"
+local glowdust15 = Ingredient("glowdust", 15)
+glowdust15.atlas = "images/inventoryimages/glowdust.xml"
+local glowdust20 = Ingredient("glowdust", 20)
+glowdust20.atlas = "images/inventoryimages/glowdust.xml"
+local crystal = Ingredient("cristal", 1)
+crystal.atlas = "images/inventoryimages/cristal.xml"
+local crystal2 = Ingredient("cristal", 2)
+crystal2.atlas = "images/inventoryimages/cristal.xml"
+local crystal3 = Ingredient("cristal", 3)
+crystal3.atlas = "images/inventoryimages/cristal.xml"
+local greenf = Ingredient("green_fruit", 1)
+greenf.atlas = "images/inventoryimages/green_fruit.xml"
+local greenfk = Ingredient("green_fruit_cooked", 1)
+greenfk.atlas = "images/inventoryimages/green_fruit_cooked.xml"
+local broken_arrow = Ingredient("arrowm_broken", 1)
+broken_arrow.atlas = "images/inventoryimages/arrowm_broken.xml"
+
+local bunny_scout = Ingredient("hat_mbunny", 1)
+bunny_scout.atlas = "images/inventoryimages/hat_mbunny.xml"
+local iron_cat = Ingredient("hat_mwildcat", 1)
+iron_cat.atlas = "images/inventoryimages/hat_mwildcat.xml"
+
+----
+
+function musha_verysmart(inst)
+    if IsServer then
+        inst.components.builder.science_bonus = 2
+    end
+end
+function musha_smart(inst)
+    if IsServer then
+        inst.components.builder.science_bonus = 1
+    end
+end
+function musha_normal(inst)
+    if IsServer then
+        inst.components.builder.science_bonus = 0
+    end
 end
 
-local function AddOriginalRecipe(name, prefab, ingredients, level, give, ...)
-    return AddRecipe(name, ingredients, RECIPETABS["MUSHA"], level, nil, nil, nil, give, "musha", nil, nil, nil, prefab)
+if Smart == "verysmart" then
+    AddPrefabPostInit("musha", musha_verysmart)
+end
+if Smart == "smart" then
+    AddPrefabPostInit("musha", musha_smart)
+end
+if Smart == "normal" then
+    AddPrefabPostInit("musha", musha_normal)
 end
 
-local function AddModRecipe_CHARACTER(prefab, ingredients, level, placer, min_spacing, ...)
-    return AddRecipe(prefab, ingredients, RECIPETABS["MUSHA"], level, placer or nil, min_spacing or nil, nil, nil, "musha", "images/inventoryimages/" .. prefab .. ".xml", prefab .. ".tex")
+if Gem_Recipe == "color" then
+    AddRecipe("bluegem", { Ingredient("redgem", 1), glowdust }, RECIPETABS.MUSHA, { SCIENCE = 0 }, nil, nil, nil, nil, "musha")
+    AddRecipe("redgem", { Ingredient("bluegem", 1), glowdust }, RECIPETABS.MUSHA, { SCIENCE = 0 }, nil, nil, nil, nil, "musha")
+    AddRecipe("greengem", { Ingredient("purplegem", 8), Ingredient("goldnugget", 15), glowdust5 }, RECIPETABS.MUSHA, { SCIENCE = 2 }, nil, nil, nil, nil, "musha")
+    AddRecipe("yellowgem", { Ingredient("purplegem", 8), Ingredient("goldnugget", 15), glowdust5 }, RECIPETABS.MUSHA, { SCIENCE = 2 }, nil, nil, nil, nil, "musha")
+    AddRecipe("orangegem", { Ingredient("purplegem", 8), Ingredient("goldnugget", 15), glowdust5 }, RECIPETABS.MUSHA, { SCIENCE = 2 }, nil, nil, nil, nil, "musha")
+end
+if Gem_Recipe == "craft_basic" then
+    AddRecipe("bluegem", { Ingredient("goldnugget", 10), Ingredient("feather_robin_winter", 2), glowdust }, RECIPETABS.MUSHA, { SCIENCE = 0 })
+    AddRecipe("redgem", { Ingredient("goldnugget", 10), Ingredient("feather_robin", 2), glowdust }, RECIPETABS.MUSHA, { SCIENCE = 0 })
 end
 
-local function AddModRecipe_Arrow(prefab, ingredients, level, give, ...)
-    return AddRecipe(prefab, ingredients, RECIPETABS["MUSHA"], level, nil, nil, nil, give, "musha", "images/inventoryimages/" .. "arrowm.xml", "arrowm.tex", nil, "arrowm")
+local musha_nametag = AddRecipe("musha_nametag", { Ingredient("charcoal", 1), Ingredient("papyrus", 1) }, RECIPETABS.SURVIVAL, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_nametag.xml", "musha_nametag.tex")
+musha_nametag.atlas = "images/inventoryimages/musha_nametag.xml"
+musha_nametag.tagneeded = false
+
+if Difficult_Recipe == "easy" then
+
+    --glowdust
+    local glowdusts = AddRecipe("glowdust", { GLOBAL.Ingredient("ash", 1), GLOBAL.Ingredient("honey", 2), greenfk }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/glowdust.xml", "glowdust.tex")
+    glowdusts.tagneeded = false
+    glowdusts.builder_tag = "musha"
+    --energy drink
+
+    local portion_e = AddRecipe("portion_e", { glowdust, GLOBAL.Ingredient("redgem", 1), GLOBAL.Ingredient("nightmarefuel", 1) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/portion_e.xml", "portion_e.tex")
+    portion_e.tagneeded = false
+    portion_e.builder_tag = "musha"
+
+
+    --arrows
+    local dummy_arrow0 = AddRecipe("dummy_arrow0", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow0.xml", "dummy_arrow0.tex")
+    dummy_arrow0.tagneeded = false
+    dummy_arrow0.builder_tag = "musha"
+    local dummy_arrow1 = AddRecipe("dummy_arrow1", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow1.xml", "dummy_arrow1.tex")
+    dummy_arrow1.tagneeded = false
+    dummy_arrow1.builder_tag = "musha"
+    local dummy_arrow2 = AddRecipe("dummy_arrow2", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin_winter", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow2.xml", "dummy_arrow2.tex")
+    dummy_arrow2.tagneeded = false
+    dummy_arrow2.builder_tag = "musha"
+    local dummy_arrow4 = AddRecipe("dummy_arrow4", { Ingredient("stinger", 3), Ingredient("twigs", 3), Ingredient("feather_canary", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow4.xml", "dummy_arrow4.tex")
+    dummy_arrow4.tagneeded = false
+    dummy_arrow4.builder_tag = "musha"
+    local dummy_arrow3 = AddRecipe("arrowm", { broken_arrow, Ingredient("twigs", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow3.xml", "dummy_arrow3.tex")
+    dummy_arrow3.tagneeded = false
+    dummy_arrow3.builder_tag = "musha"
+
+    --tuna
+    local tunacan = AddRecipe("tunacan_musha", { GLOBAL.Ingredient("fish_cooked", 1), GLOBAL.Ingredient("charcoal", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/tunacan_musha.xml", "tunacan_musha.tex")
+    tunacan.tagneeded = false
+    tunacan.builder_tag = "musha"
+    --grass hut
+    local musha_hut = AddRecipe("musha_hut", { GLOBAL.Ingredient("log", 2), Ingredient("cutgrass", 3), Ingredient("rope", 2), }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, "musha_hut_placer")
+    musha_hut.atlas = "images/inventoryimages/musha_hut.xml"
+    musha_hut.tagneeded = false
+    musha_hut.builder_tag = "musha"
+    --dall
+    local moontree = AddRecipe("moontree_musha", { glowdust10, GLOBAL.Ingredient("livinglog", 10), phoenix_egg }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, "moontree_musha_placer")
+    moontree.atlas = "images/inventoryimages/moontree_musha.xml"
+    moontree.tagneeded = false
+    moontree.builder_tag = "musha"
+    --oven
+    --forge
+    -- working on
+    local forge_musha = AddRecipe("forge_musha", { GLOBAL.Ingredient("gears", 1), GLOBAL.Ingredient("redgem", 3), GLOBAL.Ingredient("dragon_scales", 1), GLOBAL.Ingredient("rocks", 10) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, "forge_musha_placer")
+    forge_musha.atlas = "images/inventoryimages/forge_musha.xml"
+    forge_musha.tagneeded = false
+    forge_musha.builder_tag = "musha"
+    --tent
+    local tent_musha = AddRecipe("tent_musha", { glowdust3, Ingredient("fireflies", 1), Ingredient("papyrus", 3), Ingredient("cutgrass", 15), }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, "tent_musha_placer")
+    tent_musha.atlas = "images/inventoryimages/tent_musha.xml"
+    tent_musha.tagneeded = false
+    tent_musha.builder_tag = "musha"
+    ----
+    local mushasword_base = AddRecipe("mushasword_base", { glowdust, GLOBAL.Ingredient("goldnugget", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword_base.xml", "mushasword_base.tex")
+    mushasword_base.tagneeded = false
+    mushasword_base.builder_tag = "musha"
+
+    local mushasword = AddRecipe("mushasword", { bladeb, GLOBAL.Ingredient("redgem", 2), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword.xml", "mushasword.tex")
+    mushasword.tagneeded = false
+    mushasword.builder_tag = "musha"
+
+    local mushasword_frost = AddRecipe("mushasword_frost", { bladeb, GLOBAL.Ingredient("bluegem", 2), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword_frost.xml", "mushasword_frost.tex")
+    mushasword_frost.tagneeded = false
+    mushasword_frost.builder_tag = "musha"
+    --bow
+    local bowm = AddRecipe("bowm", { phoenixb, GLOBAL.Ingredient("spidergland", 6), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/bowm.xml", "bowm.tex")
+    bowm.tagneeded = false
+    bowm.builder_tag = "musha"
+    --spear
+    local phoenixspear = AddRecipe("phoenixspear", { phoenixb, phoenixf, GLOBAL.Ingredient("goldnugget", 20), glowdust2 }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/phoenixspear.xml", "phoenixspear.tex")
+    phoenixspear.tagneeded = false
+    phoenixspear.builder_tag = "musha"
+    --
+    local mushasword4 = AddRecipe("mushasword4", { Ingredient("goldnugget", 80), Ingredient("purplegem", 6), GLOBAL.Ingredient("greengem", 6), crystal }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword4.xml", "mushasword4.tex")
+    mushasword4.tagneeded = false
+    mushasword4.builder_tag = "musha"
+
+    local frosthammer = AddRecipe("frosthammer", { GLOBAL.Ingredient("deerclops_eyeball", 1), GLOBAL.Ingredient("bluegem", 12), GLOBAL.Ingredient("livinglog", 5), GLOBAL.Ingredient("gears", 3) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/frosthammer.xml", "frosthammer.tex")
+    frosthammer.tagneeded = false
+    frosthammer.builder_tag = "musha"
+
+    local armor_mushaa = AddRecipe("armor_mushaa", { glowdust, GLOBAL.Ingredient("goldnugget", 10), Ingredient("rope", 2) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/armor_mushaa.xml", "armor_mushaa.tex")
+    armor_mushaa.tagneeded = false
+    armor_mushaa.builder_tag = "musha"
+
+    local broken_frosthammer = AddRecipe("broken_frosthammer", { armora, GLOBAL.Ingredient("bluegem", 5), GLOBAL.Ingredient("butterfly", 5), GLOBAL.Ingredient("gears", 2) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/broken_frosthammer.xml", "broken_frosthammer.tex")
+    broken_frosthammer.tagneeded = false
+    broken_frosthammer.builder_tag = "musha"
+
+    local pirateback = AddRecipe("pirateback", { armora, GLOBAL.Ingredient("goldnugget", 30), GLOBAL.Ingredient("yellowgem", 2), GLOBAL.Ingredient("livinglog", 4) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/pirateback.xml", "pirateback.tex")
+    pirateback.tagneeded = false
+    pirateback.builder_tag = "musha"
+
+    local armor_mushab = AddRecipe("armor_mushab", { armora, GLOBAL.Ingredient("goose_feather", 10), GLOBAL.Ingredient("orangegem", 3), GLOBAL.Ingredient("bearger_fur", 2) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/armor_mushab.xml", "armor_mushab.tex")
+    armor_mushab.tagneeded = false
+    armor_mushab.builder_tag = "musha"
+
+    --rabbit and cat
+    local hat_mbunny = AddRecipe("hat_mbunny", { GLOBAL.Ingredient("cutgrass", 8), GLOBAL.Ingredient("redgem", 1), GLOBAL.Ingredient("deserthat", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mbunny.xml", "hat_mbunny.tex")
+    hat_mbunny.tagneeded = false
+    hat_mbunny.builder_tag = "musha"
+
+    local hat_mwildcat = AddRecipe("hat_mwildcat", { bunny_scout, GLOBAL.Ingredient("purplegem", 2), GLOBAL.Ingredient("gears", 2) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mwildcat.xml", "hat_mwildcat.tex")
+    hat_mwildcat.tagneeded = false
+    hat_mwildcat.builder_tag = "musha"
+
+    local hat_mbunnya = AddRecipe("hat_mbunnya", { bunny_scout, GLOBAL.Ingredient("walrus_tusk", 1), GLOBAL.Ingredient("orangegem", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mbunnya.xml", "hat_mbunnya.tex")
+    hat_mbunnya.tagneeded = false
+    hat_mbunnya.builder_tag = "musha"
+
+    local hat_mprincess = AddRecipe("hat_mprincess", { glowdust3, GLOBAL.Ingredient("redgem", 4), GLOBAL.Ingredient("amulet", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mprincess.xml", "hat_mprincess.tex")
+    hat_mprincess.tagneeded = false
+    hat_mprincess.builder_tag = "musha"
+    --phoenixb
+    local hat_mphoenix = AddRecipe("hat_mphoenix", { GLOBAL.Ingredient("panflute", 1), GLOBAL.Ingredient("dragon_scales", 1), GLOBAL.Ingredient("yellowgem", 1), GLOBAL.Ingredient("greengem", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mphoenix.xml", "hat_mphoenix.tex")
+    hat_mphoenix.tagneeded = false
+    hat_mphoenix.builder_tag = "musha"
+    --magic
+    --flute
+    local musha_flute = AddRecipe("musha_flute", { glowdust5, GLOBAL.Ingredient("horn", 1), GLOBAL.Ingredient("spidergland", 20) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_flute.xml", "musha_flute.tex")
+    musha_flute.tagneeded = false
+    musha_flute.builder_tag = "musha"
+
+    --crystal
+    local cristal = AddRecipe("cristal", { glowdust3, GLOBAL.Ingredient("bluegem", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/cristal.xml", "cristal.tex")
+    cristal.tagneeded = false
+    cristal.builder_tag = "musha"
+
+    --arong egg
+    local musha_egg_arong = AddRecipe("musha_egg_arong", { glowdust5, GLOBAL.Ingredient("amulet", 1), GLOBAL.Ingredient("beefalowool", 30), GLOBAL.Ingredient("purplegem", 4) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg_arong.xml", "musha_egg_arong.tex")
+    musha_egg_arong.tagneeded = false
+    musha_egg_arong.builder_tag = "musha"
+
+    --random egg
+    local musha_egg_random = AddRecipe("musha_egg_random", { phoenix_egg, glowdust3 }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg_random.xml", "musha_egg_random.tex")
+    musha_egg_random.tagneeded = false
+    musha_egg_random.builder_tag = "musha"
+
+    --yamche egg
+    local musha_egg = AddRecipe("musha_egg", { GLOBAL.Ingredient("amulet", 1), GLOBAL.Ingredient("redgem", 7), GLOBAL.Ingredient("bluegem", 7) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg.xml", "musha_egg.tex")
+    musha_egg.tagneeded = false
+    musha_egg.builder_tag = "musha"
+
+    local musha_egg1 = AddRecipe("musha_egg1", { phoenix_egg, GLOBAL.Ingredient("goldnugget", 2) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg1.xml", "musha_egg1.tex")
+    musha_egg1.tagneeded = false
+    musha_egg1.builder_tag = "musha"
+
+    local musha_egg2 = AddRecipe("musha_egg2", { phoenix_egg1, GLOBAL.Ingredient("goldnugget", 5) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg2.xml", "musha_egg2.tex")
+    musha_egg2.tagneeded = false
+    musha_egg2.builder_tag = "musha"
+
+    local musha_egg3 = AddRecipe("musha_egg3", { phoenix_egg2, GLOBAL.Ingredient("goldnugget", 10) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg3.xml", "musha_egg3.tex")
+    musha_egg3.tagneeded = false
+    musha_egg3.builder_tag = "musha"
+
+    local musha_egg4 = AddRecipe("musha_egg4", { phoenix_egg3, GLOBAL.Ingredient("goldnugget", 15), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg4.xml", "musha_egg4.tex")
+    musha_egg4.tagneeded = false
+    musha_egg4.builder_tag = "musha"
+
+    local musha_egg5 = AddRecipe("musha_egg5", { phoenix_egg4, GLOBAL.Ingredient("goldnugget", 20), GLOBAL.Ingredient("purplegem", 1), glowdust3 }, RECIPETABS.MUSHA, TECH.MAGIC_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg5.xml", "musha_egg5.tex")
+    musha_egg5.tagneeded = false
+    musha_egg5.builder_tag = "musha"
+
+    local musha_egg6 = AddRecipe("musha_egg6", { phoenix_egg5, GLOBAL.Ingredient("goldnugget", 30), GLOBAL.Ingredient("purplegem", 2), glowdust5 }, RECIPETABS.MUSHA, TECH.MAGIC_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg6.xml", "musha_egg6.tex")
+    musha_egg6.tagneeded = false
+    musha_egg6.builder_tag = "musha"
+
+    local musha_egg7 = AddRecipe("musha_egg7", { phoenix_egg6, GLOBAL.Ingredient("goldnugget", 40), GLOBAL.Ingredient("purplegem", 5), glowdust10 }, RECIPETABS.MUSHA, TECH.MAGIC_THREE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg7.xml", "musha_egg7.tex")
+    musha_egg7.tagneeded = false
+    musha_egg7.builder_tag = "musha"
+
 end
 
---write the Recipe.We can do any more.
---Three recipe bars,I'm a genius ----by Ciel
---Rewriting is my Obsessive(ocd)
---Start work
+if Difficult_Recipe == "normal" then
+    --glow berry
 
---插入一些配方参数
-local a = 2
-local glowdust01 = Ingredient("glowdust", 1, "images/inventoryimages/glowdust.xml")
-local musha_armor_prototype = Ingredient("armor_mushaa", 1, "images/inventoryimages/armor_mushaa.xml")
+    --glowdust
+    local glowdusts = AddRecipe("glowdust", { GLOBAL.Ingredient("ash", 1), GLOBAL.Ingredient("honey", 5), greenfk }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/glowdust.xml", "glowdust.tex")
+    glowdusts.tagneeded = false
+    glowdusts.builder_tag = "musha"
+    --energy drink
+    local portion_e = AddRecipe("portion_e", { glowdust3, GLOBAL.Ingredient("redgem", 1), GLOBAL.Ingredient("nightmarefuel", 1) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/portion_e.xml", "portion_e.tex")
+    portion_e.tagneeded = false
+    portion_e.builder_tag = "musha"
 
---测算配方配置数据
-if recipes_Normal then
-    a = 1
+    --arrows
+    --local arrowm = AddRecipe("arrowm", {Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1)}, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/arrowm.xml", "arrowm.tex" )
+    --arrowm.tagneeded = false
+    --arrowm.builder_tag ="musha"
+    local dummy_arrow0 = AddRecipe("dummy_arrow0", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow0.xml", "dummy_arrow0.tex")
+    dummy_arrow0.tagneeded = false
+    dummy_arrow0.builder_tag = "musha"
+    local dummy_arrow1 = AddRecipe("dummy_arrow1", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow1.xml", "dummy_arrow1.tex")
+    dummy_arrow1.tagneeded = false
+    dummy_arrow1.builder_tag = "musha"
+    local dummy_arrow2 = AddRecipe("dummy_arrow2", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin_winter", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow2.xml", "dummy_arrow2.tex")
+    dummy_arrow2.tagneeded = false
+    dummy_arrow2.builder_tag = "musha"
+    local dummy_arrow4 = AddRecipe("dummy_arrow4", { Ingredient("stinger", 3), Ingredient("twigs", 3), Ingredient("feather_canary", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow4.xml", "dummy_arrow4.tex")
+    dummy_arrow4.tagneeded = false
+    dummy_arrow4.builder_tag = "musha"
+    local dummy_arrow3 = AddRecipe("arrowm", { broken_arrow, Ingredient("twigs", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/dummy_arrow3.xml", "dummy_arrow3.tex")
+    dummy_arrow3.tagneeded = false
+    dummy_arrow3.builder_tag = "musha"
+
+    --tuna
+    local tunacan = AddRecipe("tunacan_musha", { GLOBAL.Ingredient("fish_cooked", 1), GLOBAL.Ingredient("charcoal", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/tunacan_musha.xml", "tunacan_musha.tex")
+    tunacan.tagneeded = false
+    tunacan.builder_tag = "musha"
+    --grass hut
+    local musha_hut = AddRecipe("musha_hut", { GLOBAL.Ingredient("log", 4), Ingredient("cutgrass", 6), Ingredient("rope", 3), }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, "musha_hut_placer")
+    musha_hut.atlas = "images/inventoryimages/musha_hut.xml"
+    musha_hut.tagneeded = false
+    musha_hut.builder_tag = "musha"
+    --dall
+    local moontree = AddRecipe("moontree_musha", { glowdust20, GLOBAL.Ingredient("livinglog", 25), phoenix_egg }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, "moontree_musha_placer")
+    moontree.atlas = "images/inventoryimages/moontree_musha.xml"
+    moontree.tagneeded = false
+    moontree.builder_tag = "musha"
+    --oven
+    --forge
+
+    local forge_musha = AddRecipe("forge_musha", { GLOBAL.Ingredient("gears", 2), GLOBAL.Ingredient("redgem", 6), GLOBAL.Ingredient("dragon_scales", 1), GLOBAL.Ingredient("rocks", 20) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, "forge_musha_placer")
+    forge_musha.atlas = "images/inventoryimages/forge_musha.xml"
+    forge_musha.tagneeded = false
+    forge_musha.builder_tag = "musha"
+    --tent
+    local tent_musha = AddRecipe("tent_musha", { glowdust5, Ingredient("fireflies", 1), Ingredient("papyrus", 6), Ingredient("cutgrass", 30), }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, "tent_musha_placer")
+    tent_musha.atlas = "images/inventoryimages/tent_musha.xml"
+    tent_musha.tagneeded = false
+    tent_musha.builder_tag = "musha"
+    ----
+    local mushasword_base = AddRecipe("mushasword_base", { glowdust, GLOBAL.Ingredient("goldnugget", 2) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword_base.xml", "mushasword_base.tex")
+    mushasword_base.tagneeded = false
+    mushasword_base.builder_tag = "musha"
+
+    local mushasword = AddRecipe("mushasword", { bladeb, GLOBAL.Ingredient("redgem", 4), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword.xml", "mushasword.tex")
+    mushasword.tagneeded = false
+    mushasword.builder_tag = "musha"
+
+    local mushasword_frost = AddRecipe("mushasword_frost", { bladeb, GLOBAL.Ingredient("bluegem", 4), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword_frost.xml", "mushasword_frost.tex")
+    mushasword_frost.tagneeded = false
+    mushasword_frost.builder_tag = "musha"
+    --bow
+    local bowm = AddRecipe("bowm", { phoenixb, GLOBAL.Ingredient("spidergland", 12), glowdust3 }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/bowm.xml", "bowm.tex")
+    bowm.tagneeded = false
+    bowm.builder_tag = "musha"
+    --spear
+    local phoenixspear = AddRecipe("phoenixspear", { phoenixb, phoenixf, GLOBAL.Ingredient("goldnugget", 30), glowdust3 }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/phoenixspear.xml", "phoenixspear.tex")
+    phoenixspear.tagneeded = false
+    phoenixspear.builder_tag = "musha"
+    --
+    local mushasword4 = AddRecipe("mushasword4", { Ingredient("goldnugget", 160), Ingredient("purplegem", 12), GLOBAL.Ingredient("greengem", 12), cristal }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/mushasword4.xml", "mushasword4.tex")
+    mushasword4.tagneeded = false
+    mushasword4.builder_tag = "musha"
+
+    local frosthammer = AddRecipe("frosthammer", { GLOBAL.Ingredient("deerclops_eyeball", 1), GLOBAL.Ingredient("bluegem", 24), GLOBAL.Ingredient("livinglog", 10), GLOBAL.Ingredient("gears", 6) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/frosthammer.xml", "frosthammer.tex")
+    frosthammer.tagneeded = false
+    frosthammer.builder_tag = "musha"
+
+    local armor_mushaa = AddRecipe("armor_mushaa", { glowdust3, GLOBAL.Ingredient("goldnugget", 20), Ingredient("rope", 3) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/armor_mushaa.xml", "armor_mushaa.tex")
+    armor_mushaa.tagneeded = false
+    armor_mushaa.builder_tag = "musha"
+
+    local broken_frosthammer = AddRecipe("broken_frosthammer", { armora, GLOBAL.Ingredient("bluegem", 10), GLOBAL.Ingredient("butterfly", 10), GLOBAL.Ingredient("gears", 4) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/broken_frosthammer.xml", "broken_frosthammer.tex")
+    broken_frosthammer.tagneeded = false
+    broken_frosthammer.builder_tag = "musha"
+
+    local pirateback = AddRecipe("pirateback", { armora, GLOBAL.Ingredient("goldnugget", 60), GLOBAL.Ingredient("yellowgem", 3), GLOBAL.Ingredient("livinglog", 8) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/pirateback.xml", "pirateback.tex")
+    pirateback.tagneeded = false
+    pirateback.builder_tag = "musha"
+
+    local armor_mushab = AddRecipe("armor_mushab", { armora, GLOBAL.Ingredient("goose_feather", 20), GLOBAL.Ingredient("orangegem", 5), GLOBAL.Ingredient("bearger_fur", 4) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/armor_mushab.xml", "armor_mushab.tex")
+    armor_mushab.tagneeded = false
+    armor_mushab.builder_tag = "musha"
+
+    --rabbit and cat 2
+    local hat_mbunny = AddRecipe("hat_mbunny", { GLOBAL.Ingredient("cutgrass", 12), GLOBAL.Ingredient("redgem", 2), GLOBAL.Ingredient("deserthat", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mbunny.xml", "hat_mbunny.tex")
+    hat_mbunny.tagneeded = false
+    hat_mbunny.builder_tag = "musha"
+
+    local hat_mwildcat = AddRecipe("hat_mwildcat", { bunny_scout, GLOBAL.Ingredient("purplegem", 4), GLOBAL.Ingredient("gears", 4) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mwildcat.xml", "hat_mwildcat.tex")
+    hat_mwildcat.tagneeded = false
+    hat_mwildcat.builder_tag = "musha"
+
+    local hat_mbunnya = AddRecipe("hat_mbunnya", { bunny_scout, GLOBAL.Ingredient("walrus_tusk", 2), GLOBAL.Ingredient("orangegem", 2) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mbunnya.xml", "hat_mbunnya.tex")
+    hat_mbunnya.tagneeded = false
+    hat_mbunnya.builder_tag = "musha"
+
+    local hat_mprincess = AddRecipe("hat_mprincess", { glowdust5, GLOBAL.Ingredient("redgem", 3), GLOBAL.Ingredient("amulet", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mprincess.xml", "hat_mprincess.tex")
+    hat_mprincess.tagneeded = false
+    hat_mprincess.builder_tag = "musha"
+    --phoenixb
+    local hat_mphoenix = AddRecipe("hat_mphoenix", { GLOBAL.Ingredient("panflute", 1), GLOBAL.Ingredient("dragon_scales", 1), GLOBAL.Ingredient("yellowgem", 2), GLOBAL.Ingredient("greengem", 2) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/hat_mphoenix.xml", "hat_mphoenix.tex")
+    hat_mphoenix.tagneeded = false
+    hat_mphoenix.builder_tag = "musha"
+    --magic
+    --flute
+    local musha_flute = AddRecipe("musha_flute", { glowdust10, GLOBAL.Ingredient("horn", 1), GLOBAL.Ingredient("spidergland", 40) }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_flute.xml", "musha_flute.tex")
+    musha_flute.tagneeded = false
+    musha_flute.builder_tag = "musha"
+
+    --crystal
+    local cristal = AddRecipe("cristal", { glowdust5, GLOBAL.Ingredient("purplegem", 1) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/cristal.xml", "cristal.tex")
+    cristal.tagneeded = false
+    cristal.builder_tag = "musha"
+
+    --arong egg
+    local musha_egg_arong = AddRecipe("musha_egg_arong", { glowdust5, GLOBAL.Ingredient("amulet", 1), GLOBAL.Ingredient("beefalowool", 60), GLOBAL.Ingredient("purplegem", 8) }, RECIPETABS.MUSHA, TECH.SCIENCE_ONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg_arong.xml", "musha_egg_arong.tex")
+    musha_egg_arong.tagneeded = false
+    musha_egg_arong.builder_tag = "musha"
+
+    --random egg
+    local musha_egg_random = AddRecipe("musha_egg_random", { phoenix_egg, glowdust5 }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg_random.xml", "musha_egg_random.tex")
+    musha_egg_random.tagneeded = false
+    musha_egg_random.builder_tag = "musha"
+
+    --yamche egg
+    local musha_egg = AddRecipe("musha_egg", { GLOBAL.Ingredient("amulet", 1), GLOBAL.Ingredient("redgem", 15), GLOBAL.Ingredient("bluegem", 15) }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg.xml", "musha_egg.tex")
+    musha_egg.tagneeded = false
+    musha_egg.builder_tag = "musha"
+
+    local musha_egg1 = AddRecipe("musha_egg1", { phoenix_egg, GLOBAL.Ingredient("goldnugget", 4), glowdust }, RECIPETABS.MUSHA, TECH.NONE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg1.xml", "musha_egg1.tex")
+    musha_egg1.tagneeded = false
+    musha_egg1.builder_tag = "musha"
+
+    local musha_egg2 = AddRecipe("musha_egg2", { phoenix_egg1, GLOBAL.Ingredient("goldnugget", 10), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg2.xml", "musha_egg2.tex")
+    musha_egg2.tagneeded = false
+    musha_egg2.builder_tag = "musha"
+
+    local musha_egg3 = AddRecipe("musha_egg3", { phoenix_egg2, GLOBAL.Ingredient("goldnugget", 20), glowdust }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg3.xml", "musha_egg3.tex")
+    musha_egg3.tagneeded = false
+    musha_egg3.builder_tag = "musha"
+
+    local musha_egg4 = AddRecipe("musha_egg4", { phoenix_egg3, GLOBAL.Ingredient("goldnugget", 30), glowdust3 }, RECIPETABS.MUSHA, TECH.SCIENCE_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg4.xml", "musha_egg4.tex")
+    musha_egg4.tagneeded = false
+    musha_egg4.builder_tag = "musha"
+
+    local musha_egg5 = AddRecipe("musha_egg5", { phoenix_egg4, GLOBAL.Ingredient("goldnugget", 40), GLOBAL.Ingredient("purplegem", 1), glowdust10 }, RECIPETABS.MUSHA, TECH.MAGIC_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg5.xml", "musha_egg5.tex")
+    musha_egg5.tagneeded = false
+    musha_egg5.builder_tag = "musha"
+
+    local musha_egg6 = AddRecipe("musha_egg6", { phoenix_egg5, GLOBAL.Ingredient("goldnugget", 60), GLOBAL.Ingredient("purplegem", 5), glowdust15 }, RECIPETABS.MUSHA, TECH.MAGIC_TWO, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg6.xml", "musha_egg6.tex")
+    musha_egg6.tagneeded = false
+    musha_egg6.builder_tag = "musha"
+
+    local musha_egg7 = AddRecipe("musha_egg7", { phoenix_egg6, GLOBAL.Ingredient("goldnugget", 80), GLOBAL.Ingredient("purplegem", 10), glowdust20 }, RECIPETABS.MUSHA, TECH.MAGIC_THREE, nil, nil, nil, nil, nil, "images/inventoryimages/musha_egg7.xml", "musha_egg7.tex")
+    musha_egg7.tagneeded = false
+    musha_egg7.builder_tag = "musha"
 end
-
---测算配方材料数里
-local NA, NB, NC, ND, NE, NF, NG, NH, NJ, NK, NL, NM, NN, NO, NP, NQ, NR = a * 1, a * 1 + 1, a * 2, a * 2 + 1, a * 3, a * 4, a * 5, a * 6, a * 7 + 1, a * 10, a * 12, a * 15, a * 20, a * 30, a * 40, a * 80, a * 12 + 1
-
---测定宝石配方变化
-local redgem_recipe = { Ingredient("bluegem", 1), Ingredient("glowdust", 1, "images/inventoryimages/glowdust.xml") }
-local bluegem_recipe = { Ingredient("redgem", 1), Ingredient("glowdust", 1, "images/inventoryimages/glowdust.xml") }
-local allgem_recipe = { Ingredient("purplegem", NC), Ingredient("goldnugget", NG), Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml") }
-
-if recipes_gem == "more" or recipes_gem == "moregem" then
-    redgem_recipe = { Ingredient("goldnugget", NG), Ingredient("glowdust", 1, "images/inventoryimages/glowdust.xml"), Ingredient("feather_robin_winter", 1) }
-    bluegem_recipe = { Ingredient("goldnugget", NG), Ingredient("glowdust", 1, "images/inventoryimages/glowdust.xml"), Ingredient("feather_robin", 1) }
-    AddOriginalRecipe("Musha_greengem", "greengem", allgem_recipe, TECH.SCIENCE_TWO, 1)
-    AddOriginalRecipe("Musha_yellowgem", "yellowgem", allgem_recipe, TECH.SCIENCE_TWO, 1)
-    AddOriginalRecipe("Musha_orangegem", "orangegem", allgem_recipe, TECH.SCIENCE_TWO, 1)
-end
-
---红蓝宝石配方
-AddOriginalRecipe("Musha_bluegem", "bluegem", bluegem_recipe, TECH.NONE, 1)
-AddOriginalRecipe("Musha_redgem", "redgem", redgem_recipe, TECH.NONE, 1)
-
-
---DST Recipe
-local DST_Musha_Tent = { Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("fireflies", 1), Ingredient("papyrus", NC), Ingredient("cutgrass", NM) }
-local DST_Musha_Forge = { Ingredient("cristal", 1, "images/inventoryimages/cristal.xml"), Ingredient("gears", ND), Ingredient("transistor", ND), Ingredient("livinglog", NG) }
-local Prototype_Recipe = { Ingredient("glowdust", NB, "images/inventoryimages/glowdust.xml"), Ingredient("goldnugget", NK), Ingredient("rope", NB) }
-local Pricess_Recipe = { musha_armor_prototype, Ingredient("goose_feather", NK), Ingredient("orangegem", ND), Ingredient("bearger_fur", NC) }
-local Pirate_Recipe = { musha_armor_prototype, Ingredient("goldnugget", NO), Ingredient("orangegem", NA), Ingredient("livinglog", NF) }
-local Rabbit_Recipe = { Ingredient("cutgrass", NH), Ingredient("redgem", NA), Ingredient("deserthat", 1) }
-local Axe_Recipe = { Ingredient("goldnugget", NQ), Ingredient("purplegem", NH), Ingredient("greengem", NH) }
-local Arong_Egg_Recipe = { Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("amulet", 1), Ingredient("beefalowool", NO), Ingredient("purplegem", NF) }
-local Fulte_Recipe = { Ingredient("glowdust", NG, "images/inventoryimages/glowdust.xml"), Ingredient("horn", 1), Ingredient("spidergland", NN) }
-local PHOXIE_Hat_Recipe = { Ingredient("panflute", 1), Ingredient("dragon_scales", 1), Ingredient("yellowgem", NA), Ingredient("greengem", NA) }
-local Cat_Hat_Recipe = { Ingredient("hat_mbunny", 1, "images/inventoryimages/hat_mbunny.xml"), Ingredient("purplegem", NC), Ingredient("gears", NC) }
-local SCat_Hat_Recipe = { Ingredient("hat_mbunny", 1, "images/inventoryimages/hat_mbunny.xml"), Ingredient("walrus_tusk", NA), Ingredient("orangegem", NA) }
-
---Change Hat recipe
-if rabbit_recipe_change and not IsShipwrecked then
-    Rabbit_Recipe = { Ingredient("manrabbit_tail", NH), Ingredient("redgem", NA), Ingredient("pigskin", 1) }
-end
-
-
---musha_gem
-AddModRecipe("glowdust", { Ingredient("ash", 1), Ingredient("honey", ND), Ingredient("green_fruit_cooked", 1, "images/inventoryimages/green_fruit_cooked.xml") }, TECH.NONE)
-AddModRecipe("cristal", { Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("purplegem", 1) }, TECH.SCIENCE_ONE)
--- AddModRecipe("musha_fish_can", {Ingredient("seafoodgumbo", 1), Ingredient("charcoal", 2), Ingredient("log", 2)}, TECH.SCIENCE_TWO, nil, "musha_fish_can")
--- AddModRecipe("musha_new_can", {Ingredient("surfnturf", 1), Ingredient("charcoal", 2), Ingredient("log", 2)}, TECH.SCIENCE_TWO, nil, "musha_new_can")
-AddModRecipe("musha_flute", Fulte_Recipe, TECH.SCIENCE_TWO)
-
---Musha_archer
-if Archer then
-    AddModRecipe_Arrow("arrowm", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) }, TECH.SCIENCE_ONE, 1)
-    AddModRecipe_Arrow("musha_arrowr", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin", 1) }, TECH.SCIENCE_ONE, 1)
-    AddModRecipe_Arrow("musha_arrowf", { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin_winter", 1) }, TECH.SCIENCE_ONE, 1)
-    AddModRecipe_Arrow("musha_arrowc", { Ingredient("stinger", 1), Ingredient("twigs", NB), Ingredient("feather_canary", 1) }, TECH.SCIENCE_ONE, 1)
-    AddModRecipe_Arrow("musha_arrowb", { Ingredient("arrowm_broken", 1, "images/inventoryimages/arrowm_broken.xml"), Ingredient("twigs", 1) }, TECH.SCIENCE_ONE, 1)
-end
-
---musha_building
-
-AddModRecipe_CHARACTER("musha_moon_tree", { Ingredient("glowdust", NG, "images/inventoryimages/glowdust.xml"), Ingredient("livinglog", NG), Ingredient("musha_egg_arong", 1, "images/inventoryimages/musha_egg_arong.xml") }, TECH.SCIENCE_TWO, "musha_moon_tree_placer")
--- AddModRecipe_CHARACTER("musha_oven", {Ingredient("rocks", NE), Ingredient("froglegs", NC)}, TECH.SCIENCE_TWO, "musha_oven", 1.2)
-
--- if DLC then
-AddModRecipe_CHARACTER("musha_oven", { Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("rocks", NM), Ingredient("froglegs", NG), Ingredient("purplegem", NA) }, TECH.SCIENCE_TWO, "musha_oven_placer")
--- end
-AddModRecipe_CHARACTER("tent_musha", DST_Musha_Tent, TECH.SCIENCE_TWO, "tent_musha_placer")
-AddModRecipe_CHARACTER("forge_musha", DST_Musha_Forge, TECH.SCIENCE_TWO, "forge_musha_placer")
-
---musha_weapon
-AddModRecipe_CHARACTER("mushasword_base", { glowdust01, Ingredient("goldnugget", NA) }, TECH.NONE)
-AddModRecipe_CHARACTER("mushasword", { Ingredient("mushasword_base", 1, "images/inventoryimages/mushasword_base.xml"), Ingredient("goldnugget", NA), Ingredient("glowdust", NA, "images/inventoryimages/glowdust.xml") }, TECH.NONE)
-AddModRecipe_CHARACTER("mushasword_frost", { Ingredient("mushasword_base", 1, "images/inventoryimages/mushasword_base.xml"), Ingredient("bluegem", NC), Ingredient("glowdust", NA, "images/inventoryimages/glowdust.xml") }, TECH.NONE)
-AddModRecipe_CHARACTER("bowm", { Ingredient("mushasword", 1, "images/inventoryimages/mushasword.xml"), Ingredient("spidergland", NH), Ingredient("glowdust", NB, "images/inventoryimages/glowdust.xml") }, TECH.SCIENCE_ONE)
-AddModRecipe_CHARACTER("frosthammer", { Ingredient("deerclops_eyeball", 1), Ingredient("bluegem", NL), Ingredient("livinglog", NG), Ingredient("gears", NE) }, TECH.SCIENCE_TWO)
-AddModRecipe_CHARACTER("phoenixspear", { Ingredient("mushasword", 1, "images/inventoryimages/mushasword.xml"), Ingredient("mushasword_frost", 1, "images/inventoryimages/mushasword_frost.xml"), Ingredient("goldnugget", NM), Ingredient("glowdust", NB, "images/inventoryimages/glowdust.xml") }, TECH.SCIENCE_TWO)
-AddModRecipe_CHARACTER("mushasword4", Axe_Recipe, TECH.SCIENCE_TWO)
-
---musha_armor
-AddModRecipe_CHARACTER("armor_mushaa", Prototype_Recipe, TECH.NONE)
-AddModRecipe_CHARACTER("armor_mushab", Pricess_Recipe, TECH.SCIENCE_TWO)
-AddModRecipe_CHARACTER("broken_frosthammer", { musha_armor_prototype, Ingredient("bluegem", NG), Ingredient("butterfly", NG), Ingredient("gears", NC) }, TECH.SCIENCE_ONE)
-AddModRecipe_CHARACTER("pirateback", Pirate_Recipe, TECH.SCIENCE_TWO)
-
---musha_hat
-AddModRecipe_CHARACTER("hat_mbunny", Rabbit_Recipe, TECH.SCIENCE_ONE)
-AddModRecipe_CHARACTER("hat_mwildcat", Cat_Hat_Recipe, TECH.SCIENCE_TWO)
-AddModRecipe_CHARACTER("hat_mbunnya", SCat_Hat_Recipe, TECH.SCIENCE_TWO)
-AddModRecipe_CHARACTER("hat_mprincess", { Ingredient("glowdust", ND, "images/inventoryimages/glowdust.xml"), Ingredient("redgem", NB), Ingredient("amulet", 1) }, TECH.SCIENCE_ONE)
-AddModRecipe_CHARACTER("hat_mphoenix", PHOXIE_Hat_Recipe, TECH.SCIENCE_ONE)
-
-
-
---Yamache's Egg 凤凰蛋
-AddModRecipe("musha_egg_arong", Arong_Egg_Recipe, TECH.SCIENCE_ONE)
-
-AddModRecipe("musha_egg_random", { Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("glowdust", NC, "images/inventoryimages/glowdust.xml") }, TECH.NONE)
-
-AddModRecipe("musha_egg", { Ingredient("amulet", 1), Ingredient("redgem", NJ), Ingredient("bluegem", NJ) }, TECH.NONE)
-AddModRecipe("musha_egg1", { Ingredient("musha_egg", 1, "images/inventoryimages/musha_egg.xml"), Ingredient("goldnugget", NC), glowdust01 }, TECH.NONE)
-AddModRecipe("musha_egg2", { Ingredient("musha_egg1", 1, "images/inventoryimages/musha_egg1.xml"), Ingredient("goldnugget", NG), glowdust01 }, TECH.SCIENCE_TWO)
-AddModRecipe("musha_egg3", { Ingredient("musha_egg2", 1, "images/inventoryimages/musha_egg2.xml"), Ingredient("goldnugget", NK), glowdust01 }, TECH.SCIENCE_TWO)
-AddModRecipe("musha_egg4", { Ingredient("musha_egg3", 1, "images/inventoryimages/musha_egg3.xml"), Ingredient("goldnugget", NM), Ingredient("glowdust", NC, "images/inventoryimages/glowdust.xml") }, TECH.SCIENCE_TWO)
-AddModRecipe("musha_egg5", { Ingredient("musha_egg4", 1, "images/inventoryimages/musha_egg4.xml"), Ingredient("goldnugget", NN), Ingredient("purplegem", 1), Ingredient("glowdust", NG, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_TWO)
-AddModRecipe("musha_egg6", { Ingredient("musha_egg5", 1, "images/inventoryimages/musha_egg5.xml"), Ingredient("goldnugget", NO), Ingredient("purplegem", ND), Ingredient("glowdust", NJ, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_TWO)
-AddModRecipe("musha_egg7", { Ingredient("musha_egg6", 1, "images/inventoryimages/musha_egg6.xml"), Ingredient("goldnugget", NP), Ingredient("purplegem", NG), Ingredient("glowdust", NK, "images/inventoryimages/glowdust.xml") }, TECH.MAGIC_THREE)
-
---musha_book
-
 --Leave it to Kiel, we shouldn't add too many recipes here, it looks crowded.
 AddRecipe("arong_bell", { Ingredient("goldnugget", 3), Ingredient("flint", 1) }, RECIPETABS["MUSHA"], TECH.SCIENCE_ONE, nil, nil, nil, 1, "musha", "images/inventoryimages1.xml", "beef_bell.tex", nil)
-AddRecipe("shadowmusha", { Ingredient(GLOBAL.CHARACTER_INGREDIENT.SANITY, 50) }, RECIPETABS["MUSHA"], TECH.NONE, nil, nil, nil, nil, "musha", "images/inventoryimages.xml", "waxwelljournal.tex", nil)
-AddRecipe("Musha_book_gardening", { Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1) }, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha", nil, nil, nil, "book_gardening")
---AddRecipe("musha_shadowbook", {Ingredient("papyrus", NA), Ingredient("seeds", 1), Ingredient("poop", 1)}, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha")
+AddRecipe("Musha_book_gardening", { Ingredient("papyrus", 2), Ingredient("seeds", 1), Ingredient("poop", 1) }, CUSTOM_RECIPETABS.BOOKS, TECH.NONE, nil, nil, nil, 1, "musha", nil, nil, nil, "book_gardening")

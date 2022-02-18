@@ -1,4 +1,3 @@
-
 STRINGS = GLOBAL.STRINGS
 STRINGS.NAMES.MUSHA = "뮤샤"
 STRINGS.CHARACTER_TITLES.musha = "[DST] 강아지 공주 뮤샤"
@@ -12,13 +11,12 @@ STRINGS.CHARACTERS.WOODIE.DESCRIBE.MUSHA = ("둘이서 나무를 팬다고? 멋�
 STRINGS.CHARACTERS.WOLFGANG.DESCRIBE.MUSHA = ("야성미와 많은 음식이 힘의 원천이지!")
 STRINGS.CHARACTERS.WENDY.DESCRIBE.MUSHA = ("살아있는 친구란 좋은걸까")
 STRINGS.CHARACTERS.WX78.DESCRIBE.MUSHA = ("뮤샤의 시각정보가 연산속도에 긍정적인 효과를 발생")
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA = 
-{
-GENERIC = "괜찮아，잘 될거야!",
-ATTACKER = "때려잡는거야!",
-MURDERER = "나쁜녀석이야!",
-REVIVER = "다시 손발이 늘었어!",
-GHOST = "유령이 보여!",
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA = {
+    GENERIC = "괜찮아，잘 될거야!",
+    ATTACKER = "때려잡는거야!",
+    MURDERER = "나쁜녀석이야!",
+    REVIVER = "다시 손발이 늘었어!",
+    GHOST = "유령이 보여!",
 }
 
 --status
@@ -37,18 +35,18 @@ STRINGS.MUSHA_MUSIC_DYNAMIC = "[음악]♪\n:랜덤"
 STRINGS.MUSHA_MUSIC_DYNAMIC_OFF = "[음악]♪: 종료"
 STRINGS.MUSHA_DEATH_PENALTY = "[죽음 패널티]\n[경험치]"
 
-STRINGS.MUSHA_SKILL_ACTIVE  = "[------단축키 스킬------]"
-STRINGS.MUSHA_SKILL_SLEEP   = "잠자기◑깨우기   "
-STRINGS.MUSHA_SKILL_POWER   = "강한 번개         "
-STRINGS.MUSHA_SKILL_SHIELD  = "에너지 방패	   "
-STRINGS.MUSHA_SKILL_MUSIC   = "음악♪             "
-STRINGS.MUSHA_SKILL_SHADOW  = "그림자에 숨기    "
+STRINGS.MUSHA_SKILL_ACTIVE = "[------단축키 스킬------]"
+STRINGS.MUSHA_SKILL_SLEEP = "잠자기◑깨우기   "
+STRINGS.MUSHA_SKILL_POWER = "강한 번개         "
+STRINGS.MUSHA_SKILL_SHIELD = "에너지 방패	   "
+STRINGS.MUSHA_SKILL_MUSIC = "음악♪             "
+STRINGS.MUSHA_SKILL_SHADOW = "그림자에 숨기    "
 STRINGS.MUSHA_SKILL_PASSIVE = "[------기본 스킬------] "
-STRINGS.MUSHA_SKILL_VALKYR  = "발키리             "
+STRINGS.MUSHA_SKILL_VALKYR = "발키리             "
 STRINGS.MUSHA_SKILL_BERSERK = "광전사              "
 STRINGS.MUSHA_SKILL_ELECTRA = "전기 방패           "
-STRINGS.MUSHA_SKILL_CRITIC  = "치명타             "
-STRINGS.MUSHA_SKILL_DOUBLE  = "강력한 힘          "
+STRINGS.MUSHA_SKILL_CRITIC = "치명타             "
+STRINGS.MUSHA_SKILL_DOUBLE = "강력한 힘          "
 STRINGS.MUSHA_T_SKILL_UNLOCK = "잠금해제: "
 STRINGS.MUSHA_T_SKILL_VALKYRIE = "발키리"
 STRINGS.MUSHA_T_SKILL_V_LIGHTNING = "발키리 번개"
@@ -180,17 +178,17 @@ STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF = "빛◎[끄기]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_WORKING = "[일하는 중..]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEP = "[자는 중]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEPY = "뀨우우"
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST =  "[체력 소비]:"
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER =  "[배고픔 소비]: -5"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST = "[체력 소비]:"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER = "[배고픔 소비]: -5"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHTNING = "[번개 준비]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON = "캠프파이어-(켜기)"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF = "캠프파이어-(끄기)"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_WARM = "[♨]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_COLD = "[※]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_DANGER = "위험!"
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_OVEN = "[♨]" 
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_FREEZER = "[※]" 
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV = "[인벤토리]" 
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_OVEN = "[♨]"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_FREEZER = "[※]"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV = "[인벤토리]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV_FULL = "[인벤토리-꽉참]"
 STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D = "뀨우우"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL = "[에너지 방패] 대기시간\n [300초]"
@@ -201,7 +199,7 @@ STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT = "얌체야, 공격해!"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE = "[공격적]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT = "얌체야, 지켜줘!"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE = "[방어적]"
-STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT ="얌체야, 도망쳐!"
+STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT = "얌체야, 도망쳐!"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID = "[회피적]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK = "저리가! 크르르!"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST = "야아암.. 싸우우지마아아.."
@@ -212,7 +210,7 @@ STRINGS.MUSHA_TALK_ORDER_DALL_LOST = "뮤샤는 먼저 달의 흔적을 찾아�
 
 STRINGS.MUSHA_TALK_ORDER_ARONG_FOLLOW = "아롱아, 이리와!"
 STRINGS.MUSHA_TALK_ORDER_ARONG_STAY = "아롱아, 기다려"
-STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY = "지금은 명령을 내릴수 없어.."	--no order yamche,arong
+STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY = "지금은 명령을 내릴수 없어.."    --no order yamche,arong
 STRINGS.MUSHA_TALK_ORDER_ARONG_LOST = "뮤샤는 아롱이를 오랫동안 보지 못했어"
 
 --bodyguard wilson
@@ -241,15 +239,15 @@ STRINGS.MUSHA_TALK_WILSON_BYE_3 = "잘가!"
 STRINGS.MUSHA_TALK_WILSON_BYE_4 = "고마웠어!"
 STRINGS.MUSHA_TALK_WILSON_FAILED = "아"
 
-STRINGS.MUSHA_TALK_WILSON_C_R_1	= "이곳에서 가장 힘든건\n혼자라는 것 이었지."
-STRINGS.MUSHA_TALK_WILSON_C_R_2	= "너 먼저."
-STRINGS.MUSHA_TALK_WILSON_C_R_3	= "면도에는 신경 쓰지 않았었어.\n널 만나기 전까진."
-STRINGS.MUSHA_TALK_WILSON_C_R_4	= "갈까?"
-STRINGS.MUSHA_TALK_WILSON_C_R_5	= "길이 없어도 움직여야지, 안그래?"
-STRINGS.MUSHA_TALK_WILSON_C_R_6	= "잠시 가방 정리를"
-STRINGS.MUSHA_TALK_WILSON_C_R_7	= "흥미로운데.."
-STRINGS.MUSHA_TALK_WILSON_C_R_8	= "이곳에서 있다보면\n도끼와 칼에 익숙해지지"
-STRINGS.MUSHA_TALK_WILSON_C_R_9	= "하늘 끝을 넘어가면\n탈출할 수 있을지도"
+STRINGS.MUSHA_TALK_WILSON_C_R_1 = "이곳에서 가장 힘든건\n혼자라는 것 이었지."
+STRINGS.MUSHA_TALK_WILSON_C_R_2 = "너 먼저."
+STRINGS.MUSHA_TALK_WILSON_C_R_3 = "면도에는 신경 쓰지 않았었어.\n널 만나기 전까진."
+STRINGS.MUSHA_TALK_WILSON_C_R_4 = "갈까?"
+STRINGS.MUSHA_TALK_WILSON_C_R_5 = "길이 없어도 움직여야지, 안그래?"
+STRINGS.MUSHA_TALK_WILSON_C_R_6 = "잠시 가방 정리를"
+STRINGS.MUSHA_TALK_WILSON_C_R_7 = "흥미로운데.."
+STRINGS.MUSHA_TALK_WILSON_C_R_8 = "이곳에서 있다보면\n도끼와 칼에 익숙해지지"
+STRINGS.MUSHA_TALK_WILSON_C_R_9 = "하늘 끝을 넘어가면\n탈출할 수 있을지도"
 STRINGS.MUSHA_TALK_WILSON_C_R_10 = "논문엔 도움되진 않지만\n흥미로운 실험이야"
 
 STRINGS.MUSHA_TALK_WILSON_C_NIGHT_1 = "광도가 낮아지고있어"
@@ -590,10 +588,10 @@ STRINGS.RECIPE_DESC.MUSHA_EGG2 = "불사조의 알 (Lv.6)"
 STRINGS.RECIPE_DESC.MUSHA_EGG3 = "불사조의 알 (Lv.7)"
 STRINGS.RECIPE_DESC.MUSHA_EGG8 = "불사조의 알 (Lv.Max)"
 STRINGS.RECIPE_DESC.REDGEM = "연금술 보석 "
-STRINGS.RECIPE_DESC.BLUEGEM = "연금술 보석 " 
-STRINGS.RECIPE_DESC.GREENGEM = "연금술 보석 " 
-STRINGS.RECIPE_DESC.YELLOWGEM = "연금술 보석 " 
-STRINGS.RECIPE_DESC.ORANGEGEM = "연금술 보석 " 
+STRINGS.RECIPE_DESC.BLUEGEM = "연금술 보석 "
+STRINGS.RECIPE_DESC.GREENGEM = "연금술 보석 "
+STRINGS.RECIPE_DESC.YELLOWGEM = "연금술 보석 "
+STRINGS.RECIPE_DESC.ORANGEGEM = "연금술 보석 "
 
 STRINGS.NAMES.MOONNUTDRAKE = "꼬봉"
 STRINGS.NAMES.MOONNUTDRAKE2 = "부하"
@@ -601,10 +599,10 @@ STRINGS.NAMES.MOONBUSH = "베디 덤불"
 STRINGS.NAMES.MOONLIGHT_PLANT = "반짝이는 베리 나무"
 
 STRINGS.NAMES.REDGEM = "빨간 보석"
-STRINGS.NAMES.BLUEGEM = "파란 보석" 
-STRINGS.NAMES.GREENGEM = "녹색 보석" 
-STRINGS.NAMES.YELLOWGEM = "노란 보석" 
-STRINGS.NAMES.ORANGEGEM = "오렌지 보석" 
+STRINGS.NAMES.BLUEGEM = "파란 보석"
+STRINGS.NAMES.GREENGEM = "녹색 보석"
+STRINGS.NAMES.YELLOWGEM = "노란 보석"
+STRINGS.NAMES.ORANGEGEM = "오렌지 보석"
 
 STRINGS.NAMES.MUSHASWORD_BASE = "부러진 검"
 STRINGS.NAMES.MUSHASWORD = "불사조 검"
@@ -649,7 +647,7 @@ STRINGS.RECIPE_DESC.FROSTHAMMER = "성장형 무기, 부스터, 광역공격"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.FROSTHAMMER = "거대한 파란 친구."
 STRINGS.NAMES.BROKEN_FROSTHAMMER = "서리 갑옷"
 STRINGS.RECIPE_DESC.BROKEN_FROSTHAMMER = "성장형 갑옷, 냉장기능, 순발력"
-STRINGS.CHARACTERS.GENERIC.DESCRIBE.BROKEN_FROSTHAMMER =  "거대한 파란 친구."
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.BROKEN_FROSTHAMMER = "거대한 파란 친구."
 STRINGS.NAMES.PHOENIXSPEAR = "불사조 글레이브"
 STRINGS.RECIPE_DESC.PHOENIXSPEAR = "성장형 무기, 긴 무기, 삽"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.PHOENIXSPEAR = "굉장히 길지만 정말 가벼워!"
@@ -697,23 +695,19 @@ STRINGS.NAMES.ARMOR_MUSHAB = "공주 갑옷"
 STRINGS.RECIPE_DESC.ARMOR_MUSHAB = "성장형 갑옷, 따뜻하고 시원함. 회복력"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.ARMOR_MUSHAB = "회복 마법이 부여된 공주전용 드레스."
 -----------------random -name
-STRINGS.PHOENIXS=
-{    
-"트와이스 얌체","캡틴 얌체","헐크 얌체","아이언 얌체","토르 얌체","얌체","용감한 얌체","귀여운 얌체","올빼미 얌체","써니 얌체","문 얌체","서울 얌체","수리 얌체","빌리아 얌체","써니 얌체","써니홀릭","무샤 얌체","멜리사 얌체","리디아 얌체 ","배틀본 얌체 ","그레이 얌체","스카이 얌체","루시아 얌체","카짓 얌체","피기 얌체","묠 얌체","라이오니스 얌체","뮤이리 얌체","이솔다 얌체","라야 얌체","팔카스 얌체","빌카스 얌체","에일라 얌체","헌터 얌체","헌트리스 얌체","퀸 얌체","불꽃 얌체","시세로 얌체","티오피 얌체","리나 얌체","토토로 얌체","연아 얌체","윈터 얌체","화이트 얌체","멜리사 얌체","리프튼 얌체","던스타 얌체","윈드헬름 얌체","포 얌체","은밀한 얌체","키위스 얌체","코코 얌체","문 얌체","피자 얌체","슈가 얌체","오크 얌체","엘프 얌체","기사 얌체","블라드 얌체","아제로스 얌체","타우렌 얌체","트롤 얌체","쓰랄 얌체","나루가 얌체","얀쿡 얌체","티라노 얌체","허니 얌체","골룸 얌체","보솜 얌체","에스메랄다 얌체","플루비아 얌체","도라에몽 얌체","둘리 얌체","애플 얌체","아이유 얌체","간달프 얌체","프로도 얌체","샘 얌체","레골라스 얌체","김리 얌체","보로미르 얌체","윌슨 얌체","윌로 얌체","울프콩 얌체","웬일 얌체","WX79 얌체","윅커비 얌체","우리 얌체","웩스 얌체","막시무스 얌체","위그프리덤 얌체","웨버즈 얌체","나루토 얌체","사스케 얌체","위쳐 얌체","루카 얌체","아롱이 얌체","강아지 얌체",
- }
-STRINGS.ARONG=
-{    
-"트와이스 아롱","캡틴 아롱","헐크 아롱","아이언 아롱","토르 아롱","아롱","용감한 아롱","귀여운 아롱","올빼미 아롱","써니 아롱","문 아롱","서울 아롱","수리 아롱","빌리아 아롱","써니 아롱","써니홀릭","무샤 아롱","멜리사 아롱","리디아 아롱 ","배틀본 아롱 ","그레이 아롱","스카이 아롱","루시아 아롱","카짓 아롱","피기 아롱","묠 아롱","라이오니스 아롱","뮤이리 아롱","이솔다 아롱","라야 아롱","팔카스 아롱","빌카스 아롱","에일라 아롱","헌터 아롱","헌트리스 아롱","퀸 아롱","불꽃 아롱","시세로 아롱","티오피 아롱","리나 아롱","토토로 아롱","연아 아롱","윈터 아롱","화이트 아롱","멜리사 아롱","리프튼 아롱","던스타 아롱","윈드헬름 아롱","포 아롱","은밀한 아롱","키위스 아롱","코코 아롱","문 아롱","피자 아롱","슈가 아롱","오크 아롱","엘프 아롱","기사 아롱","블라드 아롱","아제로스 아롱","타우렌 아롱","트롤 아롱","쓰랄 아롱","나루가 아롱","얀쿡 아롱","티라노 아롱","허니 아롱","골룸 아롱","보솜 아롱","에스메랄다 아롱","플루비아 아롱","도라에몽 아롱","둘리 아롱","애플 아롱","아이유 아롱","간달프 아롱","프로도 아롱","샘 아롱","레골라스 아롱","김리 아롱","보로미르 아롱","윌슨 아롱","윌로 아롱","울프콩 아롱","웬일 아롱","WX79 아롱","윅커비 아롱","우리 아롱","웩스 아롱","막시무스 아롱","위그프리덤 아롱","웨버즈 아롱","나루토 아롱","사스케 아롱","위쳐 아롱","루카 아롱","아롱이 아롱","강아지 아롱",
- }
- STRINGS.AROM=
-{    
-"트와이스 아롬","캡틴 아롬","헐크 아롬","아이언 아롬","토르 아롬","아롬","용감한 아롬","귀여운 아롬","올빼미 아롬","써니 아롬","문 아롬","서울 아롬","수리 아롬","빌리아 아롬","써니 아롬","써니홀릭","무샤 아롬","멜리사 아롬","리디아 아롬 ","배틀본 아롬 ","그레이 아롬","스카이 아롬","루시아 아롬","카짓 아롬","피기 아롬","묠 아롬","라이오니스 아롬","뮤이리 아롬","이솔다 아롬","라야 아롬","팔카스 아롬","빌카스 아롬","에일라 아롬","헌터 아롬","헌트리스 아롬","퀸 아롬","불꽃 아롬","시세로 아롬","티오피 아롬","리나 아롬","토토로 아롬","연아 아롬","윈터 아롬","화이트 아롬","멜리사 아롬","리프튼 아롬","던스타 아롬","윈드헬름 아롬","포 아롬","은밀한 아롬","키위스 아롬","코코 아롬","문 아롬","피자 아롬","슈가 아롬","오크 아롬","엘프 아롬","기사 아롬","블라드 아롬","아제로스 아롬","타우렌 아롬","트롤 아롬","쓰랄 아롬","나루가 아롬","얀쿡 아롬","티라노 아롬","허니 아롬","골룸 아롬","보솜 아롬","에스메랄다 아롬","플루비아 아롬","도라에몽 아롬","둘리 아롬","애플 아롬","아이유 아롬","간달프 아롬","프로도 아롬","샘 아롬","레골라스 아롬","김리 아롬","보로미르 아롬","윌슨 아롬","윌로 아롬","울프콩 아롬","웬일 아롬","WX79 아롬","윅커비 아롬","우리 아롬","웩스 아롬","막시무스 아롬","위그프리덤 아롬","웨버즈 아롬","나루토 아롬","사스케 아롬","위쳐 아롬","루카 아롬","아롱이 아롬","강아지 아롬",
- }
-STRINGS.DALL=
-{    
-"트와이스 달","캡틴 달","헐크 달","아이언 달","토르 달","달","용감한 달","귀여운 달","올빼미 달","써니 달","문 달","서울 달","수리 달","빌리아 달","써니 달","써니홀릭","무샤 달","멜리사 달","리디아 달 ","배틀본 달 ","그레이 달","스카이 달","루시아 달","카짓 달","피기 달","묠 달","라이오니스 달","뮤이리 달","이솔다 달","라야 달","팔카스 달","빌카스 달","에일라 달","헌터 달","헌트리스 달","퀸 달","불꽃 달","시세로 달","티오피 달","리나 달","토토로 달","연아 달","윈터 달","화이트 달","멜리사 달","리프튼 달","던스타 달","윈드헬름 달","포 달","은밀한 달","키위스 달","코코 달","문 달","피자 달","슈가 달","오크 달","엘프 달","기사 달","블라드 달","아제로스 달","타우렌 달","트롤 달","쓰랄 달","나루가 달","얀쿡 달","티라노 달","허니 달","골룸 달","보솜 달","에스메랄다 달","플루비아 달","도라에몽 달","둘리 달","애플 달","아이유 달","간달프 달","프로도 달","샘 달","레골라스 달","김리 달","보로미르 달","윌슨 달","윌로 달","울프콩 달","웬일 달","WX79 달","윅커비 달","우리 달","웩스 달","막시무스 달","위그프리덤 달","웨버즈 달","나루토 달","사스케 달","위쳐 달","루카 달","아롱이 달","강아지 달",
- }
- --adds
+STRINGS.PHOENIXS = {
+    "트와이스 얌체", "캡틴 얌체", "헐크 얌체", "아이언 얌체", "토르 얌체", "얌체", "용감한 얌체", "귀여운 얌체", "올빼미 얌체", "써니 얌체", "문 얌체", "서울 얌체", "수리 얌체", "빌리아 얌체", "써니 얌체", "써니홀릭", "무샤 얌체", "멜리사 얌체", "리디아 얌체 ", "배틀본 얌체 ", "그레이 얌체", "스카이 얌체", "루시아 얌체", "카짓 얌체", "피기 얌체", "묠 얌체", "라이오니스 얌체", "뮤이리 얌체", "이솔다 얌체", "라야 얌체", "팔카스 얌체", "빌카스 얌체", "에일라 얌체", "헌터 얌체", "헌트리스 얌체", "퀸 얌체", "불꽃 얌체", "시세로 얌체", "티오피 얌체", "리나 얌체", "토토로 얌체", "연아 얌체", "윈터 얌체", "화이트 얌체", "멜리사 얌체", "리프튼 얌체", "던스타 얌체", "윈드헬름 얌체", "포 얌체", "은밀한 얌체", "키위스 얌체", "코코 얌체", "문 얌체", "피자 얌체", "슈가 얌체", "오크 얌체", "엘프 얌체", "기사 얌체", "블라드 얌체", "아제로스 얌체", "타우렌 얌체", "트롤 얌체", "쓰랄 얌체", "나루가 얌체", "얀쿡 얌체", "티라노 얌체", "허니 얌체", "골룸 얌체", "보솜 얌체", "에스메랄다 얌체", "플루비아 얌체", "도라에몽 얌체", "둘리 얌체", "애플 얌체", "아이유 얌체", "간달프 얌체", "프로도 얌체", "샘 얌체", "레골라스 얌체", "김리 얌체", "보로미르 얌체", "윌슨 얌체", "윌로 얌체", "울프콩 얌체", "웬일 얌체", "WX79 얌체", "윅커비 얌체", "우리 얌체", "웩스 얌체", "막시무스 얌체", "위그프리덤 얌체", "웨버즈 얌체", "나루토 얌체", "사스케 얌체", "위쳐 얌체", "루카 얌체", "아롱이 얌체", "강아지 얌체",
+}
+STRINGS.ARONG = {
+    "트와이스 아롱", "캡틴 아롱", "헐크 아롱", "아이언 아롱", "토르 아롱", "아롱", "용감한 아롱", "귀여운 아롱", "올빼미 아롱", "써니 아롱", "문 아롱", "서울 아롱", "수리 아롱", "빌리아 아롱", "써니 아롱", "써니홀릭", "무샤 아롱", "멜리사 아롱", "리디아 아롱 ", "배틀본 아롱 ", "그레이 아롱", "스카이 아롱", "루시아 아롱", "카짓 아롱", "피기 아롱", "묠 아롱", "라이오니스 아롱", "뮤이리 아롱", "이솔다 아롱", "라야 아롱", "팔카스 아롱", "빌카스 아롱", "에일라 아롱", "헌터 아롱", "헌트리스 아롱", "퀸 아롱", "불꽃 아롱", "시세로 아롱", "티오피 아롱", "리나 아롱", "토토로 아롱", "연아 아롱", "윈터 아롱", "화이트 아롱", "멜리사 아롱", "리프튼 아롱", "던스타 아롱", "윈드헬름 아롱", "포 아롱", "은밀한 아롱", "키위스 아롱", "코코 아롱", "문 아롱", "피자 아롱", "슈가 아롱", "오크 아롱", "엘프 아롱", "기사 아롱", "블라드 아롱", "아제로스 아롱", "타우렌 아롱", "트롤 아롱", "쓰랄 아롱", "나루가 아롱", "얀쿡 아롱", "티라노 아롱", "허니 아롱", "골룸 아롱", "보솜 아롱", "에스메랄다 아롱", "플루비아 아롱", "도라에몽 아롱", "둘리 아롱", "애플 아롱", "아이유 아롱", "간달프 아롱", "프로도 아롱", "샘 아롱", "레골라스 아롱", "김리 아롱", "보로미르 아롱", "윌슨 아롱", "윌로 아롱", "울프콩 아롱", "웬일 아롱", "WX79 아롱", "윅커비 아롱", "우리 아롱", "웩스 아롱", "막시무스 아롱", "위그프리덤 아롱", "웨버즈 아롱", "나루토 아롱", "사스케 아롱", "위쳐 아롱", "루카 아롱", "아롱이 아롱", "강아지 아롱",
+}
+STRINGS.AROM = {
+    "트와이스 아롬", "캡틴 아롬", "헐크 아롬", "아이언 아롬", "토르 아롬", "아롬", "용감한 아롬", "귀여운 아롬", "올빼미 아롬", "써니 아롬", "문 아롬", "서울 아롬", "수리 아롬", "빌리아 아롬", "써니 아롬", "써니홀릭", "무샤 아롬", "멜리사 아롬", "리디아 아롬 ", "배틀본 아롬 ", "그레이 아롬", "스카이 아롬", "루시아 아롬", "카짓 아롬", "피기 아롬", "묠 아롬", "라이오니스 아롬", "뮤이리 아롬", "이솔다 아롬", "라야 아롬", "팔카스 아롬", "빌카스 아롬", "에일라 아롬", "헌터 아롬", "헌트리스 아롬", "퀸 아롬", "불꽃 아롬", "시세로 아롬", "티오피 아롬", "리나 아롬", "토토로 아롬", "연아 아롬", "윈터 아롬", "화이트 아롬", "멜리사 아롬", "리프튼 아롬", "던스타 아롬", "윈드헬름 아롬", "포 아롬", "은밀한 아롬", "키위스 아롬", "코코 아롬", "문 아롬", "피자 아롬", "슈가 아롬", "오크 아롬", "엘프 아롬", "기사 아롬", "블라드 아롬", "아제로스 아롬", "타우렌 아롬", "트롤 아롬", "쓰랄 아롬", "나루가 아롬", "얀쿡 아롬", "티라노 아롬", "허니 아롬", "골룸 아롬", "보솜 아롬", "에스메랄다 아롬", "플루비아 아롬", "도라에몽 아롬", "둘리 아롬", "애플 아롬", "아이유 아롬", "간달프 아롬", "프로도 아롬", "샘 아롬", "레골라스 아롬", "김리 아롬", "보로미르 아롬", "윌슨 아롬", "윌로 아롬", "울프콩 아롬", "웬일 아롬", "WX79 아롬", "윅커비 아롬", "우리 아롬", "웩스 아롬", "막시무스 아롬", "위그프리덤 아롬", "웨버즈 아롬", "나루토 아롬", "사스케 아롬", "위쳐 아롬", "루카 아롬", "아롱이 아롬", "강아지 아롬",
+}
+STRINGS.DALL = {
+    "트와이스 달", "캡틴 달", "헐크 달", "아이언 달", "토르 달", "달", "용감한 달", "귀여운 달", "올빼미 달", "써니 달", "문 달", "서울 달", "수리 달", "빌리아 달", "써니 달", "써니홀릭", "무샤 달", "멜리사 달", "리디아 달 ", "배틀본 달 ", "그레이 달", "스카이 달", "루시아 달", "카짓 달", "피기 달", "묠 달", "라이오니스 달", "뮤이리 달", "이솔다 달", "라야 달", "팔카스 달", "빌카스 달", "에일라 달", "헌터 달", "헌트리스 달", "퀸 달", "불꽃 달", "시세로 달", "티오피 달", "리나 달", "토토로 달", "연아 달", "윈터 달", "화이트 달", "멜리사 달", "리프튼 달", "던스타 달", "윈드헬름 달", "포 달", "은밀한 달", "키위스 달", "코코 달", "문 달", "피자 달", "슈가 달", "오크 달", "엘프 달", "기사 달", "블라드 달", "아제로스 달", "타우렌 달", "트롤 달", "쓰랄 달", "나루가 달", "얀쿡 달", "티라노 달", "허니 달", "골룸 달", "보솜 달", "에스메랄다 달", "플루비아 달", "도라에몽 달", "둘리 달", "애플 달", "아이유 달", "간달프 달", "프로도 달", "샘 달", "레골라스 달", "김리 달", "보로미르 달", "윌슨 달", "윌로 달", "울프콩 달", "웬일 달", "WX79 달", "윅커비 달", "우리 달", "웩스 달", "막시무스 달", "위그프리덤 달", "웨버즈 달", "나루토 달", "사스케 달", "위쳐 달", "루카 달", "아롱이 달", "강아지 달",
+}
+--adds
 STRINGS.MUSHA_YAMCHE = "[ 얌체 ]"
 STRINGS.MUSHA_HEALTH_HUNGER = "체력/배고픔"
 STRINGS.MUSHA_HEALTH = "체력"
@@ -726,6 +720,8 @@ STRINGS.MUSHA_TALK_NEED_SPELLPOWER = "마나가 부족해.."
 STRINGS.MUSHA_MYPOWER_CALL_LIGHTNING = "번개마법"
 STRINGS.MUSHA_MYPOWER_FROST_WIND = "서리바람"
 STRINGS.MUSHA_MYPOWER_SMITE = "강타"
+STRINGS.MUSHA_DISMANTLE = "收回"
+STRINGS.MUSHA_HARVEST = "收集"
 
 STRINGS.MUSHA_ACTION_REPAIR = "수리"
 STRINGS.MUSHA_ACTION_ADDFUEL = "연료 추가"

@@ -3038,5 +3038,4 @@ local function create_musha_yamche()
     return inst
 end
 
-return Prefab("musha_yamche", create_musha_yamche, assets),
-Prefab("musha_small_super", create_musha_yamche, assets)
+return Prefab("musha_yamche", create_musha_yamche, assets)

@@ -34,7 +34,7 @@ return {
         {
         	WRONGKEY = "Whoops! That wasn't right.",
         	KLAUS = "Musha is a little busy here!!",
-			QUAGMIRE_WRONGKEY = "Musha need to find another key.",
+			QUAGMIRE_WRONGKEY = "Musha needs to find another key.",
         },
 		ACTIVATE = 
 		{
@@ -57,8 +57,8 @@ return {
             NOTGEM = "Musha is not putting that in there!",
             WRONGGEM = "Musha thinks this gem won't work here.",
             NOTSTAFF = "Musha thinks it's not the right shape.",
-            MUSHROOMFARM_needSHROOM = "A mushroom would probably be of more use.",
-            MUSHROOMFARM_needLOG = "A living log would probably be of more use.",
+            MUSHROOMFARM_NEEDSSHROOM = "A mushroom would probably be of more use.",
+            MUSHROOMFARM_NEEDSLOG = "A living log would probably be of more use.",
             SLOTFULL = "Musha already put something there.",
             FOODFULL = "There's already a meal there.",
             NOTDISH = "It won't want to eat that.",
@@ -121,7 +121,7 @@ return {
         },
         WRAPBUNDLE =
         {
-            EMPTY = "Musha need to have something to wrap.",
+            EMPTY = "Musha needs to have something to wrap.",
         },
         PICKUP =
         {
@@ -134,7 +134,7 @@ return {
         },
         REPLATE =
         {
-            MISMATCH = "It need another type of dish.", 
+            MISMATCH = "It needs another type of dish.", 
             SAMEDISH = "Musha only needed to use one dish.", 
         },
 	},
@@ -150,7 +150,7 @@ return {
 	ANNOUNCE_CHARLIE_ATTACK = "Stop biting Musha's head! Musha will beat you!",
 	ANNOUNCE_COLD = "Ah! Musha's fingers are freezing!",
 	ANNOUNCE_HOT = "Musha's soles are burning!",
-	ANNOUNCE_DUSK = "The sun is gone!\nMusha need to prepare a light!",
+	ANNOUNCE_DUSK = "The sun is gone!\nMusha needs to prepare a light!",
 	ANNOUNCE_EAT =
       {
                 GENERIC = "Yum!",
@@ -160,10 +160,10 @@ return {
 		YUCKY = "Bleh!",
 	},
 	ANNOUNCE_NOSLEEPONFIRE = "Musha would never lay down here!\n Musha's back would be freezing!",
-	ANNOUNCE_NODANGERSIESTA = "Musha heard something. Musha need to check it out.",
+	ANNOUNCE_NODANGERSIESTA = "Musha heard something. Musha needs to check it out.",
 	ANNOUNCE_NONIGHTSIESTA = "It's too cold to rest here!",
 	ANNOUNCE_NONIGHTSIESTA_CAVE = "It's really cold be in here.",
-	ANNOUNCE_NOHUNGERSIESTA = "Musha is hungry! Musha need food!",
+	ANNOUNCE_NOHUNGERSIESTA = "Musha is hungry! Musha needs food!",
 	ANNOUNCE_SHELTER = "This is good for Musha.",
 	ANNOUNCE_BURNT = "It's burnt.",
 	ANNOUNCE_TOOL_SLIP = "Huh? Hey, it's slippery!",
@@ -172,7 +172,7 @@ return {
 	ANNOUNCE_WETTER = "Musha is soaked.",
 	ANNOUNCE_SOAKED = "Musha wants to change her underwear...",
 	ANNOUNCE_HOUNDS = "Did you hear that? Hounds are coming!",
-	--ANNOUNCE_HUNGRY = "Musha need meat. Anyone?",
+	--ANNOUNCE_HUNGRY = "Musha needs meat. Anyone?",
 	ANNOUNCE_HUNGRY = "So hungry...",
 	ANNOUNCE_HUNT_BEAST_NEARBY = "Musha can see it! IT'S BIG!",
 	ANNOUNCE_HUNT_LOST_TRAIL = "Musha lost the footprint. What was it?",
@@ -194,7 +194,7 @@ return {
 	ANNOUNCE_TRAP_WENT_OFF = "Aah!",
 	ANNOUNCE_CRAFTING_FAIL = "Wah? It isn't working.",
     ANNOUNCE_QUAKE = "That sounds like a colic! Is the cave in pain?",
-    ANNOUNCE_NODANGERSLEEP = "Musha heard something.\n Musha need to check it out.",
+    ANNOUNCE_NODANGERSLEEP = "Musha heard something.\n Musha needs to check it out.",
     ANNOUNCE_NOHUNGERSLEEP = "Musha is hungry!\n Musha could never sleep like this!",
     ANNOUNCE_FREEDOM = "Musha is free! No one can bind down Musha!",
     ANNOUNCE_RESEARCH = "Musha knows that! Musha can use it!",
@@ -336,7 +336,7 @@ return {
 		WX78 = 
 		{
 			GENERIC = "Good day to you, %s!",
-			ATTACKER = "Musha thinks Musha need to tweak your primary directive, %s...",
+			ATTACKER = "Musha thinks Musha needs to tweak your primary directive, %s...",
 			MURDERER = "%s! You've violated the first law!",
 			REVIVER = "Musha guesses %s got that empathy module up and running.",
 			GHOST = "Musha always thought %s could use a heart. Now Musha is certain!",
@@ -427,21 +427,21 @@ return {
 --adds 5 end (DESCRIBE)	
 	
 	    MUSHA_EGG ="A very small flower bud.",
-        MUSHA_EGG1 ="Yamche is getting ready for the adventure.",
-        MUSHA_EGG2 ="Yamche's bud growing bigger and bigger.",
-        MUSHA_EGG3 ="Now it is very big.",
-        MUSHA_EGG4 ="Yamche is now strong enough to fight.",
-        MUSHA_EGG5 ="Now it is very big.",
-        MUSHA_EGG6 ="Oh, Yamche got a good nights sleep.",
-        MUSHA_EGG7 ="Nobody can stop us!",
+        MUSHA_EGGS1 ="Yamche is getting ready for the adventure.",
+        MUSHA_EGGS2 ="Yamche's bud growing bigger and bigger.",
+        MUSHA_EGGS3 ="Now it is very big.",
+        MUSHA_EGG1 ="Yamche is now strong enough to fight.",
+        MUSHA_EGG2 ="Now it is very big.",
+        MUSHA_EGG3 ="Oh, Yamche got a good nights sleep.",
+        MUSHA_EGG8 ="Nobody can stop us!",
         MUSHA_EGG_CRACKED = "A very small flower bud.",
-		MUSHA_EGG_CRACKED1 = "Musha is waiting for, Yamche!",
-		MUSHA_EGG_CRACKED2 = "Such a big bud, right?",
-		MUSHA_EGG_CRACKED3 = "Now it is very big.",
-		MUSHA_EGG_CRACKED4 = "Hurry up!",
-		MUSHA_EGG_CRACKED5 = "A very big bud.",
-		MUSHA_EGG_CRACKED6 = "Oh, Yamche started to wake up!",
-		MUSHA_EGG_CRACKED7 = "Musha is waiting for Yamche!",
+		MUSHA_EGG_CRACKEDS1 = "Musha is waiting for, Yamche!",
+		MUSHA_EGG_CRACKEDS2 = "Such a big bud, right?",
+		MUSHA_EGG_CRACKEDS3 = "Now it is very big.",
+		MUSHA_EGG_CRACKED1 = "Hurry up!",
+		MUSHA_EGG_CRACKED2 = "A very big bud.",
+		MUSHA_EGG_CRACKED3 = "Oh, Yamche started to wake up!",
+		MUSHA_EGG_CRACKED8 = "Musha is waiting for Yamche!",
 
        	MUSHA_SMALL = "Aww, so cute!\nOrder keys:(Z,V,B)",
 
@@ -462,7 +462,7 @@ return {
 		MUSHA_TALL2 = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:(Z,V,B)",
 		MUSHA_TALLRR1 = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:(Z,V,B)",
 		MUSHA_TALLRR2 = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:Z,V,B)",
-		MUSHA_TALLRR3 = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:(Z,V,B)",
+		MUSHA_TALLRR3 = "Who is stronger? Yamche or the Beefaloes?\Order keys:(Z,V,B)",
 		MUSHA_TALLRR4 = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:(Z,V,B)",
 		MUSHA_TALLRR5 = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:(Z,V,B)",
 		MUSHA_TALLRRICE = "Who is stronger? Yamche or the Beefaloes?\nOrder keys:(Z,V,B)",
@@ -798,7 +798,7 @@ return {
 		{
 			GENERIC = "It's land for planting seeds.",
 			GROWING = "Hurry up! Musha is waiting.",
-			needFERTILIZER = "It need poop.",
+			NEEDSFERTILIZER = "It needs poop.",
 			BURNT = "Musha doesn't eat burnt food.",
 		},
 		COLDFIREPIT =
@@ -828,7 +828,7 @@ return {
 		{
 			DONE = "When are you going to collect that? It is fully done.",
 			DRYING = "Musha doesn't know when it will be done.",
-			DRYINGINRAIN = "It seems like it need an umbrella.",
+			DRYINGINRAIN = "It seems like it needs an umbrella.",
 			GENERIC = "Musha can make jerky using that.\nJerky is delicious. ",
 			BURNT = "Putting cooked meat on the drying rack is the fastest way to make jerky.",
 		},
@@ -932,7 +932,7 @@ return {
 		TRANSISTOR = "Musha doesn't know how it works.",
 		TREASURECHEST =
 		{
-			GENERIC = "Musha need lots of things, so Musha will make lots of boxes.",
+			GENERIC = "Musha needs lots of things, so Musha will make lots of boxes.",
 			BURNT = "It's over! ALL OVER! All of Musha's items are gone!",
 		},
 		TUMBLEWEED = "Stop! Musha said stop!",
@@ -1036,7 +1036,7 @@ return {
 		GEMSOCKET =
 		{
 			VALID = "Musha feels a magical force from the purple gem.",
-			GEMS = "Musha need more magic!",
+			GEMS = "Musha needs more magic!",
 		},
 		STAFFLIGHT = "A... awesome!",
 
@@ -1046,9 +1046,9 @@ return {
         ANCIENT_ALTAR =
         {
         	WORKING = "It spoke directly in Musha's head.",
-        	BROKEN = "It is working, but need something else to be at full power.",
+        	BROKEN = "It is working, but needs something else to be at full power.",
         },
-        ANCIENT_ALTAR_BROKEN = "It is working, but need something else to be at full power.",
+        ANCIENT_ALTAR_BROKEN = "It is working, but needs something else to be at full power.",
 
         ANCIENT_STATUE = "Antiquity of strange looks.",
 
@@ -1224,7 +1224,7 @@ return {
 		BUTTERFLYWINGS = "Thin, pretty, wings.",
 		CAMPFIRE =
 		{
-			EMBERS = "Musha need to put fuel in the pit.",
+			EMBERS = "Musha needs to put fuel in the pit.",
 			GENERIC = "It gives of a soft light and warmth.",
 			HIGH = "Fire flies high!",
 			LOW = "Dawn will come.",
@@ -1263,7 +1263,7 @@ return {
 		CUTSTONE = "Do you know Musha can fix Musha's gear with stones?",
 		DEADLYFEAST = "Do not eat that!",
 		DEERCLOPS = "That giant deer has one eye... Musha better keep an EYE on it!",
-		DEERCLOPS_EYEBALL = "Eyebrella, Armor, Hammer, Sword!\n Musha need more!",
+		DEERCLOPS_EYEBALL = "Eyebrella, Armor, Hammer, Sword!\n Musha needs more!",
 		DIRTPILE = "Musha found footprints!",
 		DIVININGROD =
 		{
@@ -1307,7 +1307,7 @@ return {
 		EARMUFFS = "Small earmuffs.",
 		DECIDUOUSTREE =
 		{
-			BURNING = "Ah! Hot! Hot! Fire! Fire! The tree need water quick!",
+			BURNING = "Ah! Hot! Hot! Fire! Fire! The tree needs water quick!",
 			BURNT = "Thin charcoal tree.",
 			CHOPPED = "The tree was chopped down, it'll take a while to grow back.",
 			GENERIC = "Wood is important, but trees are better.",
@@ -1319,14 +1319,14 @@ return {
 		},
 		EVERGREEN =
 		{
-			BURNING = "Ah! Hot! Hot! Fire! Fire! The tree need water quick!",
+			BURNING = "Ah! Hot! Hot! Fire! Fire! The tree needs water quick!",
 			BURNT = "Thin charcoal tree.",
 			CHOPPED = "The tree was chopped down, it'll take a while to grow back.",
 			GENERIC = "Wood is important, but trees are better.",
 		},
 		EVERGREEN_SPARSE =
 		{
-			BURNING = "Ah! Hot! Hot! Fire! Fire! The tree need water quick!",
+			BURNING = "Ah! Hot! Hot! Fire! Fire! The tree needs water quick!",
 			BURNT = "Thin charcoal tree.",
 			CHOPPED = "The tree was chopped down, it'll take a while to grow back.",
 			GENERIC = "Wood is important, but trees are better.",
@@ -1345,7 +1345,7 @@ return {
 		FIREHOUND = "Don't let them near Musha's valuables! Take them out safely the burst into flames!",
 		FIREPIT =
 		{
-			EMBERS = "Musha need to put fuel in the pit.",
+			EMBERS = "Musha needs to put fuel in the pit.",
 			GENERIC = "It gives of a soft light and warmth.",
 			HIGH = "Fire flies high!",
 			LOW = "Dawn will come.",
@@ -1383,7 +1383,7 @@ return {
 		GOLDNUGGET = "Musha has to collect them!",
 		GRASS =
 		{
-			BARREN = "It need poop.",
+			BARREN = "It needs poop.",
 			WITHERED = "It is bone dry.",
 			BURNING = "Fire! Fire! Musha need water!",
 			GENERIC = "Grass is base of survival.",
@@ -1405,7 +1405,7 @@ return {
 		{
 			FROZEN = "Freezing!",
 			COLD = "It's stone cold.",
-			GENERIC = "Musha need to keep it Cooler in summer, and hotter in winter.",
+			GENERIC = "Musha needs to keep it Cooler in summer, and hotter in winter.",
 			WARM = "Warm yellow stone.",
 			HOT = "Red hot stone!",
 		},
@@ -1468,7 +1468,7 @@ return {
 		MARBLETREE = "Who made this, and what for?",
 		MARSH_BUSH =
 		{
-			BURNING = "Fire! Fire! Hey, Musha need water!",
+			BURNING = "Fire! Fire! Hey, Musha needs water!",
 			GENERIC = "Too many spines!",
 			PICKED = "Musha has no interest in it.",
 		},
@@ -1483,7 +1483,7 @@ return {
 		MAXWELL = "He's so tall.",
 		MAXWELLHEAD = "Bla bla bla.",
 		MAXWELLLIGHT = "It lit on its own!.",
-		MAXWELLLOCK = "Hmm, Musha need a key.",
+		MAXWELLLOCK = "Hmm, Musha needs a key.",
 		MAXWELLTHRONE = "Looks dangerous...",
 		MEAT = "Musha can eat this now, but it's better if it's jerky, but it's best when cooked.",
 		MEATBALLS = "Meatballs!",
@@ -1586,7 +1586,7 @@ return {
         RELIC =
         {
             GENERIC = "Hm. Can Musha take it?",
-            BROKEN = "need to repair.",
+            BROKEN = "Needs to repair.",
         },
         RUBBLE = "Time flies.",
 		RESURRECTIONSTONE = "It is not resurrection.\n It forces Musha die again.",
@@ -1662,7 +1662,7 @@ return {
 		SAPLING =
 		{
 			BURNING = "WILLOW!? IS SHE AGAIN BURNING THINGS AGAIN!?",
-			WITHERED = "It need water. Or poop.",
+			WITHERED = "It needs water. Or poop.",
 			GENERIC = "This is essential.",
 			PICKED = "It will always grow back for Musha",
 		},
@@ -1695,7 +1695,7 @@ return {
 		SPEAR = "Musha will FIGHT!",
 		SPIDER =
 		{
-			DEAD = "Musha need more spiders to become stronger.",
+			DEAD = "Musha needs more spiders to become stronger.",
 			GENERIC = "Easy to beat, easy training!.",
 			SLEEPING = "The spider is sleeping, should Musha sneak up on it or leave it be?",
 		},
@@ -1707,7 +1707,7 @@ return {
 		SPIDER_WARRIOR =
 		{
 			DEAD = "You did your best, but Musha is too strong!",
-			GENERIC = "It can lunge and bite from a distance. Musha need to be careful.",
+			GENERIC = "It can lunge and bite from a distance. Musha needs to be careful.",
 			SLEEPING = "The warrior is sleeping, should Musha lunge at it this time?",
 		},
 		SPOILED_FOOD = "Musha said that it was yucky.",
@@ -1724,7 +1724,7 @@ return {
 		TALLBIRDEGG_COOKED = "It is too large to eat alone, But Musha can because Musha's very hungry.",
 		TALLBIRDEGG_CRACKED =
 		{
-			COLD = "The egg need to be warmer!",
+			COLD = "The egg needs to be warmer!",
 			GENERIC = "It is raised  the same as Yamche!",
 			HOT = "It is too hot to hatch!",
 			LONG = "How long is this going to take?",
@@ -1745,7 +1745,7 @@ return {
 		{
 			ACTIVE = "Musha just wanted to meet you over the monitor.",
 			GENERIC = "Is it a warp gate?",
-			LOCKED = "need something before Musha can use it.",
+			LOCKED = "Needs something before Musha can use it.",
 			PARTIAL = "To the next world!",
 		},
 		TELEPORTATO_BOX = "Surprise box!",
@@ -1837,7 +1837,7 @@ return {
         PERDSHRINE =
         {
             GENERIC = "Musha feels like it wants something.",
-            EMPTY = "Musha need to plant something there.",
+            EMPTY = "Musha needs to plant something there.",
             BURNT = "That won't do at all.",
         },
         REDLANTERN = "This lantern feels more special than the others.",
@@ -1848,7 +1848,7 @@ return {
         WARGSHRINE = 
         {
             GENERIC = "Musha should make something fun.",
-            EMPTY = "Musha need to put a torch in it.",
+            EMPTY = "Musha needs to put a torch in it.",
             BURNT = "It burned down.",
         },
         CLAYWARG = 
@@ -1899,7 +1899,7 @@ return {
 		},
 		ACCOMPLISHMENT_SHRINE = "Musha hates that arrow!",
 	},
-	DESCRIBE_TOODARK = "Where is glow dust?\n Musha need more light now!",
+	DESCRIBE_TOODARK = "Where is glow dust?\n Musha needs more light now!",
 	DESCRIBE_SMOLDERING = "Oooooooooh!",
 	EAT_FOOD =
 	{

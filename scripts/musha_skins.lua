@@ -1,4 +1,4 @@
-modimport("main/musha_skinsapi.lua")
+modimport("scripts/musha_skinsapi.lua")
 
 
 

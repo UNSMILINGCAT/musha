@@ -46,16 +46,6 @@ local Dmusic = GetModConfigData("difficultmusic")
 local Dsniff = GetModConfigData("difficultysniff")
 local Dmana = GetModConfigData("difficultmana")
 local bodyguard_wilson = GetModConfigData("bodyguardwilson")
---local share_item = GetModConfigData("shareitems")
---local in_container =  GetModConfigData("incontainer")
---local musha_in_container =  GetModConfigData("musha_incontainer")
-local Mod_language = GetModConfigData("modlanguage")
-
-local Widget = require("widgets/widget")
-local Image = require("widgets/image")
-local Text = require("widgets/text")
-local PlayerBadge = require("widgets/playerbadge")
-local Badge = require("widgets/badge")
 
 modimport("libs/env.lua")
 -----------specific
@@ -63,6 +53,7 @@ modimport("libs/env.lua")
 --use "data/components/inits"
 
 modimport("scripts/prefabasset.lua")
+modimport("scripts/musha_language.lua")
 modimport("scripts/musha_adds_recipe.lua")
 -----------
 --translation
@@ -72,6 +63,15 @@ modimport("scripts/musha_adds_states.lua")
 modimport("scripts/musha_adds_actions.lua")
 
 modimport("scripts/musha_adds_container.lua")
+
+modimport("scripts/API.lua")
+modimport "scripts/musha_skins.lua"
+modimport("scripts/arong_skins.lua")
+modimport("scripts/musha_debug.lua")
+modimport("scripts/musha_other_yamche.lua")
+modimport "scripts/optimize"
+modimport "scripts/yamache"
+modimport("scripts/musha_debug.lua")
 
 --bodyguard wilson
 function bodyguardwilson(inst)
@@ -398,12 +398,6 @@ end
 function INFO(inst)
     --Active info level?
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         local TheInput = TheInput
         local max_exp = 999997000
@@ -521,11 +515,6 @@ AddModRPCHandler("musha", "INFO", INFO)
 --active skill?  --skill_info
 function INFO2(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         local TheInput = TheInput
         local max_exp = 999997000
@@ -1343,11 +1332,6 @@ end
 
 function Lightning_a(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if inst.sneaka then
         --inst.components.talker:Say("Be quiet..")
         if not inst.poison_sneaka then
@@ -1976,11 +1960,6 @@ end
 function on_shield_act(inst)
 
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         if inst.components.health ~= nil and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
             inst:ListenForEvent("hungerdelta", shieldgo)
@@ -2893,11 +2872,6 @@ end
 
 function on_buff_act(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
         local performance0 = 1
         local performance1 = 0.25
@@ -2964,11 +2938,6 @@ AddModRPCHandler("musha", "buff", on_buff_act)
 
 function on_sleeping(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
         if TheWorld.state.isday and not inst.tiny_sleep then
 
@@ -3135,11 +3104,6 @@ end
 
 function order_dall(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
 
         if inst.dall_follow and not inst.follow_dall and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
@@ -3394,11 +3358,6 @@ end
 
 function HideIn(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
 
         if not (inst.tiny_sleep or inst.sleep_on) then
@@ -3566,11 +3525,6 @@ AddPrefabPostInit("green_mushroom", green_mush)
 local function visual_cos(inst)
     ----------------------------------------------
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing and not inst.visual_cos then
         inst.musha_full = false
         inst.musha_normal = false
@@ -3618,13 +3572,7 @@ AddModRPCHandler("musha", "visual_human", visual_human)
 -----------------------------------------------
 local function visual_hold(inst)
     ----------------------------------------------
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing and not inst:HasTag("playerghost") then
+    if not inst:HasTag("playerghost") then
         if not inst.visual_cos then
             inst.musha_full = false
             inst.musha_normal = false
@@ -4208,87 +4156,76 @@ AddModRPCHandler("musha", "visual_hold", visual_hold)
 
 ---命令
 local function yamche2(inst)
-    inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
-    if not inst.writing then
-        --hunt --defense --avoid
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, { "yamche" })
-        for k, v in pairs(ents) do
-            if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
-            elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
-                    --v.components.talker:Say("[Aggressive]\nArmor:40")
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
-                    v.peace = false
-                    v.active_hunt = true
-                    v.defense = false
-                    v.crazyness = false
+    local v = inst.musha_pet.yamche
+    if v and v:IsValid() then
+        if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
+                --v.components.talker:Say("[Aggressive]\nArmor:40")
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
+                v.peace = false
+                v.active_hunt = true
+                v.defense = false
+                v.crazyness = false
 
-                end
-            elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and v.active_hunt and not v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
-                    --v.components.talker:Say("[Avoidance]\nArmor:95")
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                    v.peace = true
-                    v.active_hunt = false
-                    v.defense = true
-                    v.crazyness = true
+            end
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and v.active_hunt and not v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
+                --v.components.talker:Say("[Avoidance]\nArmor:95")
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                v.peace = true
+                v.active_hunt = false
+                v.defense = true
+                v.crazyness = true
 
-                end
-            elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.peace and not v.active_hunt and v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
-                    --v.components.talker:Say("[Defensive]\nArmor:60")
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                    v.peace = false
-                    v.active_hunt = false
-                    v.defense = false
-                    v.crazyness = false
+            end
+        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.peace and not v.active_hunt and v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
+                --v.components.talker:Say("[Defensive]\nArmor:60")
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
+                v.peace = false
+                v.active_hunt = false
+                v.defense = false
+                v.crazyness = false
 
-                end
-            elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK)
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                    v.peace = true
-                    v.active_hunt = false
-                    v.defense = true
-                    v.crazyness = true
+            end
+        elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK)
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                v.peace = true
+                v.active_hunt = false
+                v.defense = true
+                v.crazyness = true
 
-                end
-            elseif v.components.follower and v.components.follower.leader and not v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST)
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                    v.peace = true
-                    v.active_hunt = false
-                    v.defense = true
-                    v.crazyness = false
-                end
-            elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOHHHH)
-                v.yamche = true
-                if v:HasTag("yamcheb") then
-                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                    v.peace = false
-                    v.active_hunt = false
-                    v.defense = false
-                    v.crazyness = false
-                end
-                ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+            end
+        elseif v.components.follower and v.components.follower.leader and not v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST)
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                v.peace = true
+                v.active_hunt = false
+                v.defense = true
+                v.crazyness = false
+            end
+        elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOHHHH)
+            v.yamche = true
+            if v:HasTag("yamcheb") then
+                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
+                v.peace = false
+                v.active_hunt = false
+                v.defense = false
+                v.crazyness = false
             end
         end
     end
@@ -4297,15 +4234,9 @@ AddModRPCHandler("musha", "yamche2", yamche2)
 
 local function yamche3(inst)
     inst.writing = false
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 1, { "_writeable" })
-    for k, v in pairs(ents) do
-        inst.writing = true
-    end
     if not inst.writing then
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
-        for k, v in pairs(ents) do
+        local v = inst.musha_pet.yamche
+        if v and v:IsValid() then
             if not v.removinv then
                 if v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.level1 then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LEVEL1)
@@ -4475,33 +4406,6 @@ end
 
 AddModRPCHandler("musha", "yamche3", yamche3)
 
-
---[[local function ydebug(inst)
-inst.writing = false
-local x,y,z = inst.Transform:GetWorldPosition()
-local ents = TheSim:FindEntities(x,y,z, 1, {"_writeable"})
-for k,v in pairs(ents) do
-inst.writing = true
-end
-if not inst.writing then
-
-if not inst.sleepbadge_off then
-inst.sleepbadge_off = true
-inst.components.talker:Say(STRINGS.MUSHA_BADGE_SLEEP.."\nOFF")
-elseif inst.sleepbadge_off then
-inst.sleepbadge_off = false
-inst.components.talker:Say(STRINGS.MUSHA_BADGE_SLEEP.."\nON")
-        inst.sleep_debuff_reset = true
-        inst.sleep_debuff_90 = false
-        inst.sleep_debuff_70 = false
-        inst.sleep_debuff_50 = false
-        inst.sleep_debuff_30 = false
-end
-end
-end
-
-AddModRPCHandler("musha","ydebug", ydebug)]]
-
 ------------------------------------------------
 -------------comfortable health info
 local healthinfoActive = 0
@@ -4544,98 +4448,104 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
     end)
     --hover text
     AddGlobalClassPostConstruct('widgets/hoverer', 'HoverText', function(self)
+        local old_OnUpdate = self.OnUpdate
         self.OnUpdate = function(self)
-            local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
-            if using_mouse ~= self.shown then
-                if using_mouse then
-                    self:Show()
-                else
-                    self:Hide()
+            local lmb = self.owner.components.playercontroller:GetLeftMouseAction()
+            if lmb and lmb.target and lmb.target.components and lmb.target.components.healthinfo_copy then
+                local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
+                if using_mouse ~= self.shown then
+                    if using_mouse then
+                        self:Show()
+                    else
+                        self:Hide()
+                    end
                 end
-            end
-            if not self.shown then
-                return
-            end
-            local str = nil
-            if self.isFE == false then
-                str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
-            else
-                str = self.owner:GetTooltip()
-            end
-            local secondarystr = nil
-            local lmb = nil
-            if not str and self.isFE == false then
-                lmb = self.owner.components.playercontroller:GetLeftMouseAction()
-                if lmb then
-                    str = lmb:GetActionString()
-                    if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
-                        local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
-                        if name then
-                            local adjective = lmb.target:GetAdjective()
-                            if adjective then
-                                str = str .. " " .. adjective .. " " .. name
+                if not self.shown then
+                    return
+                end
+                local str = nil
+                if self.isFE == false then
+                    str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
+                else
+                    str = self.owner:GetTooltip()
+                end
+                local secondarystr = nil
+                local lmb = nil
+                if not str and self.isFE == false then
+                    lmb = self.owner.components.playercontroller:GetLeftMouseAction()
+                    if lmb then
+                        str = lmb:GetActionString()
+                        if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
+                            local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
+                            if name then
+                                local adjective = lmb.target:GetAdjective()
+                                if adjective then
+                                    str = str .. " " .. adjective .. " " .. name
+                                else
+                                    str = str .. " " .. name
+                                end
+                                if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
+                                    str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
+                                end
+                                if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
+                                    GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
+                                end
+                            end
+                        end
+                        if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= '' then
+                            local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
+                            local i, j = string.find(str, " " .. name, nil, true)
+                            if i ~= nil and i > 1 then
+                                str = string.sub(str, 1, (i - 1))
+                            end
+                            str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
+                        end
+                    end
+                    local rmb = self.owner.components.playercontroller:GetRightMouseAction()
+                    if rmb then
+                        secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
+                    end
+                end
+                if str then
+                    if self.strFrames == nil then
+                        self.strFrames = 1
+                    end
+                    if self.str ~= self.lastStr then
+                        --print("new string")
+                        self.lastStr = self.str
+                        self.strFrames = SHOW_DELAY
+                    else
+                        self.strFrames = self.strFrames - 1
+                        if self.strFrames <= 0 then
+                            if lmb and lmb.target and lmb.target:HasTag("player") then
+                                self.text:SetColour(lmb.target.playercolour)
                             else
-                                str = str .. " " .. name
+                                self.text:SetColour(1, 1, 1, 1)
                             end
-                            if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
-                                str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
-                            end
-                            if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
-                                GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
-                            end
+                            self.text:SetString(str)
+                            self.text:Show()
                         end
                     end
-                    if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= '' then
-                        local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
-                        local i, j = string.find(str, " " .. name, nil, true)
-                        if i ~= nil and i > 1 then
-                            str = string.sub(str, 1, (i - 1))
-                        end
-                        str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
-                    end
-                end
-                local rmb = self.owner.components.playercontroller:GetRightMouseAction()
-                if rmb then
-                    secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
-                end
-            end
-            if str then
-                if self.strFrames == nil then
-                    self.strFrames = 1
-                end
-                if self.str ~= self.lastStr then
-                    --print("new string")
-                    self.lastStr = self.str
-                    self.strFrames = SHOW_DELAY
                 else
-                    self.strFrames = self.strFrames - 1
-                    if self.strFrames <= 0 then
-                        if lmb and lmb.target and lmb.target:HasTag("player") then
-                            self.text:SetColour(lmb.target.playercolour)
-                        else
-                            self.text:SetColour(1, 1, 1, 1)
-                        end
-                        self.text:SetString(str)
-                        self.text:Show()
-                    end
+                    self.text:Hide()
+                end
+                if secondarystr then
+                    YOFFSETUP = -80
+                    YOFFSETDOWN = -50
+                    self.secondarytext:SetString(secondarystr)
+                    self.secondarytext:Show()
+                else
+                    self.secondarytext:Hide()
+                end
+                local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
+                self.str = str
+                self.secondarystr = secondarystr
+                if changed then
+                    local pos = TheInput:GetScreenPosition()
+                    self:UpdatePosition(pos.x, pos.y)
                 end
             else
-                self.text:Hide()
-            end
-            if secondarystr then
-                YOFFSETUP = -80
-                YOFFSETDOWN = -50
-                self.secondarytext:SetString(secondarystr)
-                self.secondarytext:Show()
-            else
-                self.secondarytext:Hide()
-            end
-            local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
-            self.str = str
-            self.secondarystr = secondarystr
-            if changed then
-                local pos = TheInput:GetScreenPosition()
-                self:UpdatePosition(pos.x, pos.y)
+                old_OnUpdate(self)
             end
         end
     end)
@@ -4926,6 +4836,17 @@ AddPrefabPostInit("musha", bodyguardwilson)
 -------
 AddModCharacter("musha", "FEMALE")
 --table.insert(GLOBAL.CHARACTER_GENDERS.FEMALE, "musha")
+
+local function mushaPostInit(inst)
+    if not GLOBAL.TheWorld.ismastersim then
+        return
+    end
+
+    if not inst.components.tourguide then
+        inst:AddComponent("tourguide")
+    end
+end
+AddPrefabPostInit("musha", mushaPostInit)
 
 ---代码参考神话书说mod
 AddComponentPostInit("playeractionpicker", function(self)

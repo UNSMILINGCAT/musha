@@ -28,12 +28,17 @@ local function onhitexp(inst, data)
     end
     if target.components.health and target.components.health:IsDead() then
         local leader = inst.components.follower and inst.components.follower.leader or nil
-        local inv = leader or inst.musha_pet and inst.musha_pet.yamche
+        local inv = leader and leader or inst.musha_pet and inst.musha_pet.yamche
         if inv and (target.sharecombat and not target.sharecombat[inv.GUID] or not target.sharecombat) then
+            if not target.firstKilled then
+                target.firstKilled = inst
+            end
             if leader then
                 inv:PushEvent("onhitother", data)
             end
-            inv:PushEvent("killed", { victim = target })
+            if target.firstKilled ~= inv then
+                inv:PushEvent("killed", { victim = target })
+            end
         end
     else
         if not target.sharecombat then
@@ -45,26 +50,6 @@ local function onhitexp(inst, data)
         end
     end
 end
-
----凤凰的主人杀怪，凤凰也能获取经验
---local function musha_yamche_leader(inst, data)
---    print("-----musha_yamche_leader inst = " .. tostring(inst))
---    local yamche = inst.musha_pet and inst.musha_pet.yamche or nil
---    if yamche and yamche:IsValid() and data and data.victim and (data.victim.sharecombat and not data.victim.sharecombat[yamche] or not data.victim.sharecombat) and not data.isshare then
---        data.isshare = true
---        yamche:PushEvent("killed", data)
---    end
---end
-
----凤凰杀怪，主人也能获取经验
---local function musha_yamche_follower(inst, data)
---    print("-----musha_yamche_follower inst = " .. tostring(inst))
---    local leader = inst.components.follower and inst.components.follower.leader or nil
---    if leader and data and data.victim and (data.victim.sharecombat and not data.victim.sharecombat[leader] or not data.victim.sharecombat) and not data.isshare then
---        data.isshare = true
---        leader:PushEvent("killed", data)
---    end
---end
 
 local function killed(inst, data)
     mushaprint("-----killed inst = " .. tostring(inst) .. " target = " .. tostring(data.victim))

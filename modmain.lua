@@ -12,6 +12,7 @@ local containers = require("containers")
 
 ACTIONS.GIVE.priority = 2
 ACTIONS.ADDFUEL.priority = 4
+ACTIONS.COOK.priority = 3
 ACTIONS.USEITEM.priority = 3
 
 local ThePlayer = GLOBAL.ThePlayer

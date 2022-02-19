@@ -33,7 +33,7 @@ local function onhitexp(inst, data)
             if not target.firstKilled then
                 target.firstKilled = inst
             end
-            if leader then
+            if leader and TUNING.MEDAL_CONTAINERDRAG_SWITCH and target.prefab == "krampus" then
                 inv:PushEvent("onhitother", data)
             end
             if target.firstKilled ~= inv then

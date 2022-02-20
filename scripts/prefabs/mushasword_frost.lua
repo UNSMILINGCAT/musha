@@ -683,6 +683,7 @@ local function fn()
     inst.MiniMapEntity:SetIcon("blade_f.tex")
     inst:AddTag("sharp")
     inst:AddTag("musha_items")
+    inst:AddTag("musha_useitem")
     inst:AddTag("waterproofer")
     --inst:AddTag("aquatic")
     inst:AddComponent("talker")
@@ -726,6 +727,9 @@ local function fn()
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(on_boost)
+    inst.components.useableitem.mushaOnStopUseFn = off_boost
+    inst.components.useableitem.inuse = true
+
     inst:AddComponent("equippable")
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)

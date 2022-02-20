@@ -935,6 +935,7 @@ local function fn()
     inst:AddTag("musha_items")
     inst:AddTag("waterproofer")
     inst:AddTag("frost_hammer")
+    inst:AddTag("musha_useitem")
 
     inst:AddComponent("reticule")
     inst.components.reticule.targetfn = yellow_reticuletargetfn
@@ -964,6 +965,8 @@ local function fn()
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(on_boost)
+    inst.components.useableitem.mushaOnStopUseFn = off_boost
+    inst.components.useableitem.inuse = true
     ------------------------
 
     inst:AddComponent("fueled")

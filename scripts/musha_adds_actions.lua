@@ -31,3 +31,24 @@ AddComponentAction("SCENE", "portablestructure", function(inst, doer, actions, r
 end)
 AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
 AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
+
+AddAction("MUSHA_USEITEM", STRINGS.MUSHA_USEITEM, function(act)
+    if act.invobject ~= nil and act.invobject:HasTag("musha_useitem") and
+            act.invobject.components.useableitem ~= nil and act.doer.components.inventory ~= nil then
+        if not act.invobject.boost then
+            act.invobject.components.useableitem:StartUsingItem()
+            return true
+        end
+        if act.invobject.boost then
+            act.invobject.components.useableitem.mushaOnStopUseFn(act.invobject)
+            return true
+        end
+    end
+end)
+AddComponentAction("INVENTORY", "useableitem", function(inst, doer, actions)
+    if inst:HasTag("musha_useitem") and inst.replica.equippable ~= nil and inst.replica.equippable:IsEquipped() and doer.replica.inventory ~= nil and doer.replica.inventory:IsOpenedBy(doer) then
+        table.insert(actions, ACTIONS.MUSHA_USEITEM)
+    end
+end)
+AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_USEITEM, nil))
+AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_USEITEM, nil))

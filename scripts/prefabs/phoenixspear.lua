@@ -770,6 +770,7 @@ local function fn()
     inst:AddTag("sharp")
     inst:AddTag("metal")
     inst:AddTag("musha_items")
+    inst:AddTag("musha_useitem")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("phoenixspear.tex")
@@ -812,6 +813,8 @@ local function fn()
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(on_boost)
+    inst.components.useableitem.mushaOnStopUseFn = off_boost
+    inst.components.useableitem.inuse = true
     inst:AddComponent("equippable")
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)

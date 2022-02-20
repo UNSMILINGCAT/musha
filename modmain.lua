@@ -1733,7 +1733,7 @@ function Lightning_a(inst)
             local ents = TheSim:FindEntities(x, y, z, 40, { "yamcheb" })
             for k, v in pairs(ents) do
                 if inst.components.leader:IsFollower(v) and not inst.switch then
-                    v.yamche_lightning = false
+                    --v.yamche_lightning = false
                 elseif inst.components.leader:IsFollower(v) and inst.switch then
                     v.yamche_lightning = true
                 end

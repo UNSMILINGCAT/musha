@@ -92,6 +92,10 @@ local function MushaPick(self, picker)
 
         self.inst:PushEvent("picked", { picker = picker, loot = loot, plant = self.inst })
 
+        if self.remove_when_picked then
+            self.inst:Remove()
+        end
+
         return true
     end
 end

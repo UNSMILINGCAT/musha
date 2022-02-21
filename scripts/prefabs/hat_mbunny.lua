@@ -778,6 +778,7 @@ local function fn()
 
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
+    inst.check_level = levelexp
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
 

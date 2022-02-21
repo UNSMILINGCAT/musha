@@ -1908,13 +1908,13 @@ local function common_fn(build)
             inst.replica.container:WidgetSetup("chest_yamche6")
         end)]]
         inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche6")
+            inst.replica.container:WidgetSetup("chest_moon")
         end
         return inst
     end
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche6")
+    inst.components.container:WidgetSetup("chest_moon")
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

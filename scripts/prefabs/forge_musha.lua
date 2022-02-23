@@ -307,7 +307,9 @@ local function auto_upgrade(inst)
             if item ~= nil and inst.burning then
                 if item:HasTag("musha_items") and item.components.fueled.currentfuel < item.components.fueled.maxfuel then
                     item.components.fueled:DoDelta(2500000)
-
+                    if item.components.fueled.updatefn then
+                        item.components.fueled.updatefn(item)
+                    end
                     if item:HasTag("musha_items") and item.level ~= nil and item.level >= 4000 then
                         local fuel_gas = SpawnPrefab("firesplash_fx")
                         fuel_gas.entity:SetParent(inst.entity)

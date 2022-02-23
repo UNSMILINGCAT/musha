@@ -1,4 +1,5 @@
 local Musha_Armor_SetCondition = require "musha_armor"
+require "musha_get_precise_decimal"
 local assets = {
     Asset("ANIM", "anim/swap_frostpocket.zip"),
     Asset("ANIM", "anim/swap_frostback.zip"),
@@ -14,77 +15,22 @@ local assets = {
 
 local function levelexp(inst, data)
 
-    local max_exp = 4100
-    local exp = math.min(inst.level, max_exp)
-
-    if inst.level >= 4005 then
-
-    end
-    if inst.level >= 0 and inst.level < 10 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/10")
-    elseif inst.level >= 10 and inst.level < 30 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/30")
-    elseif inst.level >= 30 and inst.level < 50 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/50")
-    elseif inst.level >= 50 and inst.level < 70 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/70")
-    elseif inst.level >= 70 and inst.level < 90 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/90")
-    elseif inst.level >= 90 and inst.level < 120 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/120")
-    elseif inst.level >= 120 and inst.level < 150 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/150")
-    elseif inst.level >= 150 and inst.level < 180 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/180")
-    elseif inst.level >= 180 and inst.level < 210 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/210")
-    elseif inst.level >= 210 and inst.level < 250 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/250")
-    elseif inst.level >= 250 and inst.level < 350 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/350")
-    elseif inst.level >= 350 and inst.level < 450 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/450")
-    elseif inst.level >= 450 and inst.level < 550 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/550")
-    elseif inst.level >= 550 and inst.level < 650 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/650")
-    elseif inst.level >= 650 and inst.level < 750 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/750")
-    elseif inst.level >= 750 and inst.level < 850 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/850")
-    elseif inst.level >= 850 and inst.level < 950 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/950")
-    elseif inst.level >= 950 and inst.level < 1050 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1050")
-    elseif inst.level >= 1050 and inst.level < 1200 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1200")
-    elseif inst.level >= 1200 and inst.level < 1400 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1400")
-    elseif inst.level >= 1400 and inst.level < 1600 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1600")
-    elseif inst.level >= 1600 and inst.level < 1800 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1800")
-    elseif inst.level >= 1800 and inst.level < 2000 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2000")
-    elseif inst.level >= 2000 and inst.level < 2200 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2200")
-    elseif inst.level >= 2200 and inst.level < 2400 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2400")
-    elseif inst.level >= 2400 and inst.level < 2600 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2600")
-    elseif inst.level >= 2600 and inst.level < 2800 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2800")
-    elseif inst.level >= 2800 and inst.level < 3000 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/3000")
-    elseif inst.level >= 3000 and inst.level < 4000 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/4000")
-    elseif inst.level >= 4000 and inst.level < 4005 then
+    local cur = math.pow(inst.lv + 1, 2) * 5
+    if inst.lv < 30 then
+        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. cur)
+    else
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " \n[MAX]")
+    end
+    if inst.level >= cur and inst.lv < 30 then
+        inst.lv = inst.lv + 1
     end
 end
 
 local function onpreload(inst, data)
     if data then
+        if data.lv and data.lv > 1 then
+            inst.lv = data.lv
+        end
         if data.level then
             inst.level = data.level
             levelexp(inst)
@@ -92,6 +38,7 @@ local function onpreload(inst, data)
     end
 end
 local function onsave(inst, data)
+    data.lv = inst.lv
     data.level = inst.level
 end
 ---------------------------------------
@@ -109,114 +56,8 @@ local function UpgradeArmor(inst, data)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
 
     elseif not inst.broken and not inst.shield then
-
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.armor:SetAbsorption(0.03)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV1)\n" .. STRINGS.MUSHA_ARMOR .. "(3)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.armor:SetAbsorption(0.06)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV2)\n" .. STRINGS.MUSHA_ARMOR .. "(6)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.armor:SetAbsorption(0.09)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV3)\n" .. STRINGS.MUSHA_ARMOR .. "(9)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.armor:SetAbsorption(0.12)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV4)\n" .. STRINGS.MUSHA_ARMOR .. "(12)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.armor:SetAbsorption(0.15)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV5)\n" .. STRINGS.MUSHA_ARMOR .. "(15)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.armor:SetAbsorption(0.18)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV6)\n" .. STRINGS.MUSHA_ARMOR .. "(18)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.armor:SetAbsorption(0.21)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV7)\n" .. STRINGS.MUSHA_ARMOR .. "(21)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.armor:SetAbsorption(0.24)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV8)\n" .. STRINGS.MUSHA_ARMOR .. "(24)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.armor:SetAbsorption(0.27)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV9)\n" .. STRINGS.MUSHA_ARMOR .. "(27)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(20)")
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.armor:SetAbsorption(0.3)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV10)\n" .. STRINGS.MUSHA_ARMOR .. "(30)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.armor:SetAbsorption(0.33)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV11)\n" .. STRINGS.MUSHA_ARMOR .. "(33)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.armor:SetAbsorption(0.36)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV12)\n" .. STRINGS.MUSHA_ARMOR .. "(36)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.armor:SetAbsorption(0.39)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV13)\n" .. STRINGS.MUSHA_ARMOR .. "(39)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.armor:SetAbsorption(0.42)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV14)\n" .. STRINGS.MUSHA_ARMOR .. "(42)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)")
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.armor:SetAbsorption(0.45)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV15)\n" .. STRINGS.MUSHA_ARMOR .. "(45)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.armor:SetAbsorption(0.48)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV16)\n" .. STRINGS.MUSHA_ARMOR .. "(48)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.armor:SetAbsorption(0.51)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV17)\n" .. STRINGS.MUSHA_ARMOR .. "(51)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.armor:SetAbsorption(0.54)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV18)\n" .. STRINGS.MUSHA_ARMOR .. "(54)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.armor:SetAbsorption(0.57)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV19)\n" .. STRINGS.MUSHA_ARMOR .. "(57)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(30)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.armor:SetAbsorption(0.60)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV20)\n" .. STRINGS.MUSHA_ARMOR .. "(60)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.armor:SetAbsorption(0.63)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV21)\n" .. STRINGS.MUSHA_ARMOR .. "(63)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.armor:SetAbsorption(0.66)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV22)\n" .. STRINGS.MUSHA_ARMOR .. "(66)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.armor:SetAbsorption(0.69)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV23)\n" .. STRINGS.MUSHA_ARMOR .. "(69)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.armor:SetAbsorption(0.72)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV24)\n" .. STRINGS.MUSHA_ARMOR .. "(72)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(40)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.armor:SetAbsorption(0.75)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV25)\n" .. STRINGS.MUSHA_ARMOR .. "(75)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.armor:SetAbsorption(0.78)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV26)\n" .. STRINGS.MUSHA_ARMOR .. "(78)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.armor:SetAbsorption(0.80)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV27)\n" .. STRINGS.MUSHA_ARMOR .. "(80)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.armor:SetAbsorption(0.82)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV28)\n" .. STRINGS.MUSHA_ARMOR .. "(82)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.armor:SetAbsorption(0.84)
-            --inst.components.equippable.walkspeedmult = 1.08
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV29)\n" .. STRINGS.MUSHA_ARMOR .. "(84)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        elseif inst.level >= 4000 then
-            inst.components.armor:SetAbsorption(0.85)
-            --inst.components.equippable.walkspeedmult = 1.1
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (LV30)\n" .. STRINGS.MUSHA_ARMOR .. "(85)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(50)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Small)")
-        end
+        inst.components.armor:SetAbsorption(0.03 + getPreciseDecimal(0.82 * (inst.lv - 1) / 29, 2))
+        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_FROST .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(" .. math.ceil(inst.lv * 0.7) + 19. .. ")")
     end
 end
 
@@ -723,6 +564,7 @@ local function fn()
     inst.components.fueled.accepting = true
     inst.components.fueled:StopConsuming()
 
+    inst.lv = 1
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp

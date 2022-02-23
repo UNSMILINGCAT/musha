@@ -11,77 +11,22 @@ local assets = {
 
 local function levelexp(inst, data)
 
-    local max_exp = 4100
-    local exp = math.min(inst.level, max_exp)
-
-    if inst.level >= 4005 then
-
-    end
-    if inst.level >= 0 and inst.level < 10 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/10")
-    elseif inst.level >= 10 and inst.level < 30 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/30")
-    elseif inst.level >= 30 and inst.level < 50 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/50")
-    elseif inst.level >= 50 and inst.level < 70 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/70")
-    elseif inst.level >= 70 and inst.level < 90 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/90")
-    elseif inst.level >= 90 and inst.level < 120 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/120")
-    elseif inst.level >= 120 and inst.level < 150 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/150")
-    elseif inst.level >= 150 and inst.level < 180 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/180")
-    elseif inst.level >= 180 and inst.level < 210 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/210")
-    elseif inst.level >= 210 and inst.level < 250 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/250")
-    elseif inst.level >= 250 and inst.level < 350 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/350")
-    elseif inst.level >= 350 and inst.level < 450 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/450")
-    elseif inst.level >= 450 and inst.level < 550 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/550")
-    elseif inst.level >= 550 and inst.level < 650 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/650")
-    elseif inst.level >= 650 and inst.level < 750 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/750")
-    elseif inst.level >= 750 and inst.level < 850 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/850")
-    elseif inst.level >= 850 and inst.level < 950 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/950")
-    elseif inst.level >= 950 and inst.level < 1050 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1050")
-    elseif inst.level >= 1050 and inst.level < 1200 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1200")
-    elseif inst.level >= 1200 and inst.level < 1400 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1400")
-    elseif inst.level >= 1400 and inst.level < 1600 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1600")
-    elseif inst.level >= 1600 and inst.level < 1800 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1800")
-    elseif inst.level >= 1800 and inst.level < 2000 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2000")
-    elseif inst.level >= 2000 and inst.level < 2200 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2200")
-    elseif inst.level >= 2200 and inst.level < 2400 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2400")
-    elseif inst.level >= 2400 and inst.level < 2600 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2600")
-    elseif inst.level >= 2600 and inst.level < 2800 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2800")
-    elseif inst.level >= 2800 and inst.level < 3000 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/3000")
-    elseif inst.level >= 3000 and inst.level < 4000 then
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/4000")
-    elseif inst.level >= 4000 and inst.level < 4005 then
+    local cur = math.pow(inst.lv + 1, 2) * 5
+    if inst.lv < 30 then
+        inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. cur)
+    else
         inst.components.talker:Say(STRINGS.MUSHA_HAT_PHOENIX .. " \n[MAX]")
+    end
+    if inst.level >= cur and inst.lv < 30 then
+        inst.lv = inst.lv + 1
     end
 end
 
 local function onpreload(inst, data)
     if data then
+        if data.lv and data.lv > 1 then
+            inst.lv = data.lv
+        end
         if data.level then
             inst.level = data.level
             levelexp(inst)
@@ -90,6 +35,7 @@ local function onpreload(inst, data)
 end
 
 local function onsave(inst, data)
+    data.lv = inst.lv
     data.level = inst.level
 end
 
@@ -125,370 +71,50 @@ local function UpgradeArmor(inst, data, owner)
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
     elseif not inst.broken and not inst.boost then
-
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.armor:SetAbsorption(0.65)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV1)]\n" .. STRINGS.MUSHA_ARMOR .. "(65)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
+        inst.components.armor:SetAbsorption(0.64 + 0.01 * inst.lv)
+        if inst.lv < 10 then
             inst.components.equippable.walkspeedmult = 1.02
             inst.components.equippable.dapperness = 0
             inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.armor:SetAbsorption(0.66)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV2)]\n" .. STRINGS.MUSHA_ARMOR .. "(66)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.armor:SetAbsorption(0.67)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV3)]\n" .. STRINGS.MUSHA_ARMOR .. "(67)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.armor:SetAbsorption(0.68)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV4)]\n" .. STRINGS.MUSHA_ARMOR .. "(68)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.armor:SetAbsorption(0.69)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV5)]\n" .. STRINGS.MUSHA_ARMOR .. "(69)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.armor:SetAbsorption(0.70)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV6)]\n" .. STRINGS.MUSHA_ARMOR .. "(70)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.armor:SetAbsorption(0.71)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV7)]\n" .. STRINGS.MUSHA_ARMOR .. "(71)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.armor:SetAbsorption(0.72)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV8)]\n" .. STRINGS.MUSHA_ARMOR .. "(72)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.armor:SetAbsorption(0.58)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV9)]\n" .. STRINGS.MUSHA_ARMOR .. "(73)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.armor:SetAbsorption(0.74)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV10)]\n" .. STRINGS.MUSHA_ARMOR .. "(74)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
-            inst.components.equippable.walkspeedmult = 1.02
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.armor:SetAbsorption(0.75)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV11)]\n" .. STRINGS.MUSHA_ARMOR .. "(75)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(2)")
+        elseif inst.lv >= 10 and inst.lv < 20 then
             inst.components.equippable.walkspeedmult = 1.05
             inst.components.equippable.dapperness = 0
             inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.armor:SetAbsorption(0.76)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV12)]\n" .. STRINGS.MUSHA_ARMOR .. "(76)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.armor:SetAbsorption(0.77)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV13)]\n" .. STRINGS.MUSHA_ARMOR .. "(77)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.armor:SetAbsorption(0.78)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV14)]\n" .. STRINGS.MUSHA_ARMOR .. "(78)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.armor:SetAbsorption(0.79)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV15)]\n" .. STRINGS.MUSHA_ARMOR .. "(79)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.armor:SetAbsorption(0.80)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV16)]\n" .. STRINGS.MUSHA_ARMOR .. "(80)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.armor:SetAbsorption(0.81)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV17)]\n" .. STRINGS.MUSHA_ARMOR .. "(81)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.armor:SetAbsorption(0.82)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV18)]\n" .. STRINGS.MUSHA_ARMOR .. "(82)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.armor:SetAbsorption(0.83)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV19)]\n" .. STRINGS.MUSHA_ARMOR .. "(83)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.armor:SetAbsorption(0.84)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV20)]\n" .. STRINGS.MUSHA_ARMOR .. "(84)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
-            inst.components.equippable.walkspeedmult = 1.05
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.armor:SetAbsorption(0.85)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV21)]\n" .. STRINGS.MUSHA_ARMOR .. "(85)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(5)")
+        elseif inst.lv >= 20 and inst.lv < 30 then
             inst.components.equippable.walkspeedmult = 1.08
             inst.components.equippable.dapperness = 0
             inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.armor:SetAbsorption(0.86)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV22)]\n" .. STRINGS.MUSHA_ARMOR .. "(86)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.armor:SetAbsorption(0.87)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV23)]\n" .. STRINGS.MUSHA_ARMOR .. "(87)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.armor:SetAbsorption(0.88)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV24)]\n" .. STRINGS.MUSHA_ARMOR .. "(88)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.armor:SetAbsorption(0.89)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV25)]\n" .. STRINGS.MUSHA_ARMOR .. "(89)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.armor:SetAbsorption(0.90)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV26)]\n" .. STRINGS.MUSHA_ARMOR .. "(90)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.armor:SetAbsorption(0.91)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV27)]\n" .. STRINGS.MUSHA_ARMOR .. "(91)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.armor:SetAbsorption(0.92)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV28)]\n" .. STRINGS.MUSHA_ARMOR .. "(92)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.armor:SetAbsorption(0.93)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV29)]\n" .. STRINGS.MUSHA_ARMOR .. "(93)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
-            inst.components.equippable.walkspeedmult = 1.08
-            inst.components.equippable.dapperness = 0
-            inst.components.insulator.insulation = TUNING.INSULATION_MED
-        elseif inst.level >= 4000 then
-            inst.components.armor:SetAbsorption(0.94)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV30)]\n" .. STRINGS.MUSHA_ARMOR .. "(94)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(10)")
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(8)")
+        else
             inst.components.equippable.walkspeedmult = 1.1
             inst.components.equippable.dapperness = 0
             inst.components.insulator.insulation = TUNING.INSULATION_MED
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(10)")
         end
     elseif not inst.broken and inst.boost then
-
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.armor:SetAbsorption(0.65)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV1)]\n" .. STRINGS.MUSHA_ARMOR .. "(65)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
+        inst.components.armor:SetAbsorption(0.64 + 0.01 * inst.lv)
+        if inst.lv < 10 then
             inst.components.equippable.walkspeedmult = 0.8
             inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
             inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.armor:SetAbsorption(0.66)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV2)]\n" .. STRINGS.MUSHA_ARMOR .. "(66)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.armor:SetAbsorption(0.67)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV3)]\n" .. STRINGS.MUSHA_ARMOR .. "(67)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.armor:SetAbsorption(0.68)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV4)]\n" .. STRINGS.MUSHA_ARMOR .. "(68)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.armor:SetAbsorption(0.69)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV5)]\n" .. STRINGS.MUSHA_ARMOR .. "(69)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.armor:SetAbsorption(0.70)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV6)]\n" .. STRINGS.MUSHA_ARMOR .. "(70)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.armor:SetAbsorption(0.71)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV7)]\n" .. STRINGS.MUSHA_ARMOR .. "(71)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.armor:SetAbsorption(0.72)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV8)]\n" .. STRINGS.MUSHA_ARMOR .. "(72)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.armor:SetAbsorption(0.58)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV9)]\n" .. STRINGS.MUSHA_ARMOR .. "(73)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_MED
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.armor:SetAbsorption(0.74)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV10)]\n" .. STRINGS.MUSHA_ARMOR .. "(74)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
-            inst.components.equippable.walkspeedmult = 0.8
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.armor:SetAbsorption(0.75)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV11)]\n" .. STRINGS.MUSHA_ARMOR .. "(75)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(MED)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(20)")
+        elseif inst.lv >= 10 and inst.lv < 20 then
             inst.components.equippable.walkspeedmult = 0.85
             inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
             inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.armor:SetAbsorption(0.76)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV12)]\n" .. STRINGS.MUSHA_ARMOR .. "(76)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.armor:SetAbsorption(0.77)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV13)]\n" .. STRINGS.MUSHA_ARMOR .. "(77)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.armor:SetAbsorption(0.78)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV14)]\n" .. STRINGS.MUSHA_ARMOR .. "(78)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.armor:SetAbsorption(0.79)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV15)]\n" .. STRINGS.MUSHA_ARMOR .. "(79)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.armor:SetAbsorption(0.80)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV16)]\n" .. STRINGS.MUSHA_ARMOR .. "(80)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.armor:SetAbsorption(0.81)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV17)]\n" .. STRINGS.MUSHA_ARMOR .. "(81)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.armor:SetAbsorption(0.82)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV18)]\n" .. STRINGS.MUSHA_ARMOR .. "(82)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.armor:SetAbsorption(0.83)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV19)]\n" .. STRINGS.MUSHA_ARMOR .. "(83)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.armor:SetAbsorption(0.84)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV20)]\n" .. STRINGS.MUSHA_ARMOR .. "(84)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
-            inst.components.equippable.walkspeedmult = 0.85
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.armor:SetAbsorption(0.85)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV21)]\n" .. STRINGS.MUSHA_ARMOR .. "(85)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(15)")
+        elseif inst.lv >= 20 and inst.lv < 30 then
             inst.components.equippable.walkspeedmult = 0.9
             inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
             inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.armor:SetAbsorption(0.86)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV22)]\n" .. STRINGS.MUSHA_ARMOR .. "(86)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.armor:SetAbsorption(0.87)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV23)]\n" .. STRINGS.MUSHA_ARMOR .. "(87)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.armor:SetAbsorption(0.88)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV24)]\n" .. STRINGS.MUSHA_ARMOR .. "(88)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.armor:SetAbsorption(0.89)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV25)]\n" .. STRINGS.MUSHA_ARMOR .. "(89)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.armor:SetAbsorption(0.90)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV26)]\n" .. STRINGS.MUSHA_ARMOR .. "(90)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.armor:SetAbsorption(0.91)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV27)]\n" .. STRINGS.MUSHA_ARMOR .. "(91)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.armor:SetAbsorption(0.92)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV28)]\n" .. STRINGS.MUSHA_ARMOR .. "(92)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.armor:SetAbsorption(0.93)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV29)]\n" .. STRINGS.MUSHA_ARMOR .. "(93)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
-            inst.components.equippable.walkspeedmult = 0.9
-            inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
-            inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-        elseif inst.level >= 4000 then
-            inst.components.armor:SetAbsorption(0.94)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. "(LV30)]\n" .. STRINGS.MUSHA_ARMOR .. "(94)\n" .. STRINGS.MUSHA_ITEM_WARM .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(5)")
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(10)")
+        else
             inst.components.equippable.walkspeedmult = 0.95
             inst.components.equippable.dapperness = TUNING.DAPPERNESS_LARGE
             inst.components.insulator.insulation = TUNING.INSULATION_LARGE
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_PHOENIX .. " (" .. inst.lv .. ")]\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Large)\n" .. STRINGS.MUSHA_ITEM_REGEN .. "(2)\n" .. STRINGS.MUSHA_ITEM_SANITY_REGEN .. "(Large)\n" .. STRINGS.MUSHA_ITEM_SPEED_DOWN .. "(5)")
         end
     end
 end
@@ -765,6 +391,7 @@ local function fn()
     inst.components.fueled.accepting = true
     inst.components.fueled:StopConsuming()
 
+    inst.lv = 1
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp

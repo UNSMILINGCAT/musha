@@ -844,6 +844,7 @@ local function mushabow()
     --inst:AddTag("bowm") inst:AddTag("blowdart")
     --inst:AddTag("sharp")
     inst:AddTag("musha_items")
+    inst:AddTag("musha_useitem")
     inst:AddTag("waterproofer")
 
     inst:AddComponent("talker")
@@ -893,6 +894,8 @@ local function mushabow()
     inst.components.machine.cooldowntime = 1
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(on_boost)
+    inst.components.useableitem.mushaOnStopUseFn = off_boost
+    inst.components.useableitem.inuse = true
     inst:AddComponent("equippable")
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)

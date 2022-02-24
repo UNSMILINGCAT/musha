@@ -727,7 +727,9 @@ local function hunting(inst)
     end
 end
 
-local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "beefalo", "koalefant", "arongb", "pig", "bee", "rocky", "webber", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "animal", "lightflier", "raindonate" }
+local YH_MUST_TAGS1 = { "hostile" }
+local YH_CANT_TAGS1 = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "webber", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "lureplant", "warg" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "beefalo", "koalefant", "arongb", "pig", "bee", "rocky", "webber", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon", "animal", "lightflier", "raindonate", "warg" }
 local function yh_can_target(guy, inst)
     local leader = guy and guy.components.follower and guy.components.follower.leader or nil
     if leader and leader:HasTag("player") then
@@ -740,7 +742,8 @@ local function yamche_hunt(inst)
 
     if inst.active_hunt then
         --or inst.anti_monkey then
-        return FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS)
+        return FindEntity(inst, 20, yh_can_target, YH_MUST_TAGS1, YH_CANT_TAGS1) or
+                FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS)
     end
 end
 

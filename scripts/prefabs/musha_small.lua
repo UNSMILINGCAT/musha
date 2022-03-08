@@ -730,7 +730,7 @@ end
 
 local YH_MUST_TAGS1 = { "hostile" }
 local YH_CANT_TAGS1 = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "webber", "statue", "character", "abigail", "smashable", "shadowminion", "lureplant", "warg" }
-local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "bird", "statue", "abigail", "smashable", "shadowminion", "catcoon", "animal", "raindonate", "lureplant", "warg" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "animal", "raindonate", "lureplant", "warg" }
 local function yh_can_target(guy, inst)
     local leader = guy and guy.components.follower and guy.components.follower.leader or nil
     local target = guy and guy.components.combat and guy.components.combat.target

@@ -3,15 +3,22 @@
 --- Created by Erii.
 --- DateTime: 2021/11/25 13:09
 ---
+local function other_yamche(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+    if not inst.components.tourguide then
+        inst:AddComponent("tourguide")
+    end
+end
+AddPlayerPostInit(other_yamche)
+
 local function PlayerPostInit(inst)
-    if not inst.components.keyhandler and not inst.components.tourguide then
+    if not inst.components.keyhandler then
         inst:AddComponent("keyhandler")
         inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY6, "yamche")
         inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY8, "yamche2")
         inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY9, "yamche3")
-
-        inst:AddComponent("tourguide")
-
     end
 end
 AddPlayerPostInit(PlayerPostInit)

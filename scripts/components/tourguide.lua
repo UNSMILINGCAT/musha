@@ -26,9 +26,21 @@ function TourGuide:Setup()
         if inst.musha_level then
             data.musha_level = inst.musha_level
         end
+        if inst:HasTag("musha") then
+            data.musha_tag = true;
+        end
         inst.components.tourguide:OnSave(inst, data)
     end
 
+    local oldOnPreLoad = inst.OnPreLoad
+    inst.OnPreLoad = function(inst, data)
+        if oldOnPreLoad then
+            oldOnPreLoad(inst, data)
+        end
+        if data.musha_tag then
+            inst:AddTag("musha")
+        end
+    end
     -- oberride inst.inst.OnLoad
     local old_OnLoad = inst.OnLoad
     inst.OnLoad = function(inst, data)
@@ -50,6 +62,9 @@ function TourGuide:Setup()
         else
             data.musha_level = inst.musha_level
         end
+        if inst.prefab == "musha" or inst:HasTag("musha") then
+            data.musha_tag = true;
+        end
         return next(data) ~= nil and data or nil
     end
     local OldLoadForReroll = inst.LoadForReroll
@@ -63,6 +78,9 @@ function TourGuide:Setup()
         end
         if inst.level and inst.musha_levelexp and type(inst.musha_levelexp) == "function" then
             inst.musha_levelexp(inst)
+        end
+        if data.musha_tag then
+            inst:AddTag("musha")
         end
         OldLoadForReroll(inst, data)
     end

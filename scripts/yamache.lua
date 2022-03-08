@@ -51,6 +51,9 @@ end
 
 ---命令凤凰
 function order_yamche(inst)
+    if inst.prefab ~= "musha" and (inst.sg:HasStateTag("busy") or not inst:HasTag("musha")) then
+        return
+    end
     local v = inst.musha_pet.yamche
     if v and v:IsValid() then
         if inst:HasTag("playerghost") then

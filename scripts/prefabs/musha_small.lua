@@ -1532,9 +1532,9 @@ local function PhoenixSanityAura(inst, observer)
 end
 
 local function ShouldWakeUp(inst)
-    --DefaultWakeTest(inst)
-    --inst.inst.fightn  --inst.sleep_on
-    return
+    if not TheWorld.state.isnight then
+        return true
+    end
 end
 
 local function ShouldSleep(inst)
@@ -2670,7 +2670,6 @@ local function FollowPlayer(inst)
             v.follow = true
         end
     end
-
 end
 
 ---通用

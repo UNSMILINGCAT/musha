@@ -2259,7 +2259,7 @@ local function Peace(inst)
 end
 
 local function Take_order(inst)
-
+    local inv = inst.components.container
     if inst.components.follower and inst.components.follower.leader then
         if inst.components.follower:IsNearLeader(3) then
             if not inst.focus_leader then
@@ -2272,10 +2272,30 @@ local function Take_order(inst)
         end
     end
 
-    if inst.components.container ~= nil and not inst.sg:HasStateTag("open") then
+    if inv ~= nil and not inst.sg:HasStateTag("open") then
 
-        if inst.components.container:IsFull() then
-            if not inst.item_max_full then
+        if inv:IsFull() then
+            local items = {}
+            local slot = 0
+            for i = 1, inv:GetNumSlots() do
+                local item = inv:GetItemInSlot(i)
+                if item and item:IsValid() and not item.components.container then
+                    if slot <= 0 then
+                        slot = i
+                    end
+                    table.insert(items, item)
+                end
+            end
+            if #items > 0 then
+                local gift = SpawnPrefab("gift")
+                gift.components.unwrappable:WrapItems(items)
+                for i, v in ipairs(items) do
+                    v:Remove()
+                end
+                if inv then
+                    inv:GiveItem(gift, slot)
+                end
+            elseif not inst.item_max_full then
                 inst.item_max_full = true
                 --inst.item_ready_drop = true
                 if inst.pick1 then
@@ -2294,7 +2314,6 @@ local function Take_order(inst)
                     inst.drop = true
                 end
             end
-
         else
             if inst.item_max_full then
                 inst.item_max_full = false

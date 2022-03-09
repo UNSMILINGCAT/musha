@@ -2963,6 +2963,7 @@ local function create_common(inst)
     end
     --print("-----创建凤凰实例 inst = " .. tostring(inst))
     Yamche_wing(inst)
+    inst.active_hunt = true
     return inst
 end
 

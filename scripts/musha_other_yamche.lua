@@ -19,6 +19,7 @@ local function PlayerPostInit(inst)
         inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY6, "yamche")
         inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY8, "yamche2")
         inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY9, "yamche3")
+        inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY14, "dall")
     end
 end
 AddPlayerPostInit(PlayerPostInit)

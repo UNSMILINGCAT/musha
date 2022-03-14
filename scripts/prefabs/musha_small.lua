@@ -2279,7 +2279,7 @@ local function Take_order(inst)
             local slot = 0
             for i = 1, inv:GetNumSlots() do
                 local item = inv:GetItemInSlot(i)
-                if item and item:IsValid() and not item.components.container then
+                if item and item:IsValid() and not (item:HasTag("irreplaceable") or item:HasTag("_container")) then
                     if slot <= 0 then
                         slot = i
                     end
@@ -2322,6 +2322,33 @@ local function Take_order(inst)
         end
     end
 
+end
+
+local function pack(inst)
+    local inv = inst.components.container
+    if inv ~= nil then
+        local items = {}
+        local slot = 0
+        for i = 1, inv:GetNumSlots() do
+            local item = inv:GetItemInSlot(i)
+            if item and item:IsValid() and not (item:HasTag("irreplaceable") or item:HasTag("_container")) then
+                if slot <= 0 then
+                    slot = i
+                end
+                table.insert(items, item)
+            end
+        end
+        if #items > 0 and (#items ~= 1 or #items == 1 and not items[1]:HasTag("bundle")) then
+            local gift = SpawnPrefab("gift")
+            gift.components.unwrappable:WrapItems(items)
+            for i, v in ipairs(items) do
+                v:Remove()
+            end
+            if inv then
+                inv:GiveItem(gift, slot)
+            end
+        end
+    end
 end
 
 ---凤凰饿了的叫声
@@ -2696,6 +2723,7 @@ local function create_common(inst)
     inst:SetBrain(brain)
 
     inst.userfunctions = {
+        pack = pack,
         FollowPlayer = FollowPlayer,
         GetPeepChance = GetPeepChance,
         GetCryChance = GetCryChance,

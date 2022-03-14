@@ -213,7 +213,38 @@ for y = 4, 0, -1 do
     end
 end
 
-params.chest_yamche8 = params.chest_yamche7
+params.chest_yamche8 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chester_shadow_3x4",
+        animbuild = "ui_chester_shadow_3x4",
+        pos = GLOBAL.Vector3(0, 180, 0),
+        side_align_tip = 160,
+        buttoninfo = {
+            text = STRINGS.ACTIONS.WRAPBUNDLE,
+            position = Vector3(0, -200, 0),
+        }
+    },
+    type = "chest",
+}
+
+for y = 4, 0, -1 do
+    for x = 0, 3 do
+        table.insert(params.chest_yamche8.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
+    end
+end
+
+function params.chest_yamche8.widget.buttoninfo.fn(inst, doer)
+    mushaprint("----- inst = " .. tostring(inst) .. " doer = " .. tostring(doer))
+    if inst.replica.container ~= nil and not inst.replica.container:IsBusy() then
+        SendModRPCToServer(MOD_RPC.musha_yamche_pack.pack, inst)
+    end
+end
+
+function params.chest_yamche8.widget.buttoninfo.validfn(inst)
+    return inst.replica.container ~= nil and not inst.replica.container:IsEmpty()
+end
+
 params.chest_arong = params.chest_yamche7
 params.musha_chest = params.chest_yamche6
 

@@ -4157,6 +4157,9 @@ AddModRPCHandler("musha", "visual_hold", visual_hold)
 
 ---命令
 local function yamche2(inst)
+    if inst.prefab ~= "musha" and inst.sg:HasStateTag("busy") then
+        return
+    end
     local v = inst.musha_pet.yamche
     if v and v:IsValid() then
         if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
@@ -4235,6 +4238,9 @@ AddModRPCHandler("musha", "yamche2", yamche2)
 
 local function yamche3(inst)
     inst.writing = false
+    if inst.prefab ~= "musha" and inst.sg:HasStateTag("busy") then
+        return
+    end
     if not inst.writing then
         local v = inst.musha_pet.yamche
         if v and v:IsValid() then
@@ -4941,3 +4947,10 @@ if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
         end
     end)
 end
+local function pack(player, inst)
+    mushaprint("----- inst = " .. tostring(inst))
+    if inst.userfunctions and type(inst.userfunctions.pack) == "function" then
+        inst.userfunctions.pack(inst)
+    end
+end
+AddModRPCHandler("musha_yamche_pack", "pack", pack)

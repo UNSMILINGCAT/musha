@@ -508,6 +508,9 @@ function INFO(inst)
             end
         end)
         ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        for k, v in pairs(inst.musha_pet) do
+            mushaprint(tostring(k) .. "  =  " .. tostring(v))
+        end
     end
 end
 AddModRPCHandler("musha", "INFO", INFO)
@@ -3191,7 +3194,7 @@ end
 AddModRPCHandler("musha", "arong", order_arong)
 
 -----------------------------
-AddModRPCHandler("musha", "yamche", order_yamche)
+--AddModRPCHandler("musha", "yamche", order_yamche)
 
 --sneak attack --hide in shadow
 

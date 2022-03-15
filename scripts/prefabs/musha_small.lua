@@ -1336,19 +1336,6 @@ local function OnOpen(inst)
 
         if inst.components.burnable:IsBurning() then
             inst.components.fueled:MakeEmpty()
-            if not inst.components.follower.leader then
-                local x, y, z = inst.Transform:GetWorldPosition()
-                local ents = TheSim:FindEntities(x, y, z, 3, { "musha" })
-                for k, v in pairs(ents) do
-                    if v.components.leader:CountFollowers("yamcheb") == 0 then
-                        inst.components.follower:SetLeader(v)
-                        inst.sleepn = false
-                        inst.fightn = false
-                        inst.slave = true
-                        v.follow = true
-                    end
-                end
-            end
         end
 
         if inst.components.freezable:IsFrozen() then
@@ -2985,9 +2972,12 @@ local function create_common(inst)
         old_Remove(inst)
     end
     local old_SetLeader = inst.components.follower.SetLeader
-    function inst.components.follower:SetLeader(musha)
+    function inst.components.follower:SetLeader(new_leader)
         --print("-----yamche_SetLeader  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
-        old_SetLeader(self, musha)
+        old_SetLeader(self, new_leader)
+        if new_leader and new_leader.musha_pet and new_leader.musha_pet.yamche == nil then
+            new_leader.musha_pet.yamche = self.inst
+        end
     end
     --print("-----创建凤凰实例 inst = " .. tostring(inst))
     Yamche_wing(inst)

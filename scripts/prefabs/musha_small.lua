@@ -2701,6 +2701,7 @@ local function FollowPlayer(inst)
             inst.fightn = false
             inst.slave = true
             v.follow = true
+            break
         end
     end
 end
@@ -2973,7 +2974,7 @@ local function create_common(inst)
     end
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(new_leader)
-        --print("-----yamche_SetLeader  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
+        mushaprint("-----yamche_SetLeader  inst = " .. tostring(self.inst) .. "  new_leader = " .. tostring(new_leader))
         old_SetLeader(self, new_leader)
         if new_leader and new_leader.musha_pet and new_leader.musha_pet.yamche == nil then
             new_leader.musha_pet.yamche = self.inst

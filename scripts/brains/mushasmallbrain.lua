@@ -182,7 +182,8 @@ end
 
 local function Item_1(inst)
     local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
-        return (ItemIsInList(item.prefab, ValidItems)) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+        local invItem = item.components.inventoryitem
+        return (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and item.components.stackable) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
     end)
     if target and not inst.item_max_full then
     end
@@ -258,7 +259,7 @@ local function Working_food(inst)
     if not target then
         for k, item in pairs(ents) do
             if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked()
-                    and (ItemIsInList(item.components.pickable.product, ValidFoodsToPick) or item.prefab == "worm" or item.components.pickable.use_lootdropper_for_product) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                    and (item.components.pickable.product or item.components.pickable.use_lootdropper_for_product) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
                 break
             end

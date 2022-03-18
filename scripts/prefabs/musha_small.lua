@@ -2245,6 +2245,45 @@ local function Peace(inst)
     end
 end
 
+local function pack(inst)
+    local inv = inst.components.container
+    local foods = {}
+    local noFoods = {}
+    if inv ~= nil then
+        for i = 1, inv:GetNumSlots() do
+            local item = inv:GetItemInSlot(i)
+            if item and item:IsValid() and not (item:HasTag("irreplaceable") or item:HasTag("_container")) then
+                if inst.components.eater:CanEat(item) then
+                    table.insert(foods, item)
+                else
+                    table.insert(noFoods, item)
+                end
+            end
+        end
+        if #foods > 0 and (#foods ~= 1 or #foods == 1 and not foods[1]:HasTag("bundle")) then
+            local gift = SpawnPrefab("gift")
+            gift.components.unwrappable:WrapItems(foods)
+            for i, v in ipairs(foods) do
+                v:Remove()
+            end
+            if inv then
+                inv:GiveItem(gift)
+            end
+        end
+        if #noFoods > 0 and (#noFoods ~= 1 or #noFoods == 1 and not noFoods[1]:HasTag("bundle")) then
+            local gift = SpawnPrefab("gift")
+            gift.components.unwrappable:WrapItems(noFoods)
+            for i, v in ipairs(noFoods) do
+                v:Remove()
+            end
+            if inv then
+                inv:GiveItem(gift)
+            end
+        end
+    end
+    return #foods > 1 and #foods or #noFoods
+end
+
 local function Take_order(inst)
     local inv = inst.components.container
     if inst.components.follower and inst.components.follower.leader then
@@ -2262,27 +2301,8 @@ local function Take_order(inst)
     if inv ~= nil and not inst.sg:HasStateTag("open") then
 
         if inv:IsFull() then
-            local items = {}
-            local slot = 0
-            for i = 1, inv:GetNumSlots() do
-                local item = inv:GetItemInSlot(i)
-                if item and item:IsValid() and not (item:HasTag("irreplaceable") or item:HasTag("_container")) then
-                    if slot <= 0 then
-                        slot = i
-                    end
-                    table.insert(items, item)
-                end
-            end
-            if #items > 0 then
-                local gift = SpawnPrefab("gift")
-                gift.components.unwrappable:WrapItems(items)
-                for i, v in ipairs(items) do
-                    v:Remove()
-                end
-                if inv then
-                    inv:GiveItem(gift, slot)
-                end
-            elseif not inst.item_max_full then
+            local num = pack(inst)
+            if num < 1 and not inst.item_max_full then
                 inst.item_max_full = true
                 --inst.item_ready_drop = true
                 if inst.pick1 then
@@ -2309,33 +2329,6 @@ local function Take_order(inst)
         end
     end
 
-end
-
-local function pack(inst)
-    local inv = inst.components.container
-    if inv ~= nil then
-        local items = {}
-        local slot = 0
-        for i = 1, inv:GetNumSlots() do
-            local item = inv:GetItemInSlot(i)
-            if item and item:IsValid() and not (item:HasTag("irreplaceable") or item:HasTag("_container")) then
-                if slot <= 0 then
-                    slot = i
-                end
-                table.insert(items, item)
-            end
-        end
-        if #items > 0 and (#items ~= 1 or #items == 1 and not items[1]:HasTag("bundle")) then
-            local gift = SpawnPrefab("gift")
-            gift.components.unwrappable:WrapItems(items)
-            for i, v in ipairs(items) do
-                v:Remove()
-            end
-            if inv then
-                inv:GiveItem(gift, slot)
-            end
-        end
-    end
 end
 
 ---凤凰饿了的叫声

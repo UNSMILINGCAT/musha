@@ -1523,7 +1523,7 @@ local function ShouldWakeUp(inst)
 end
 
 local function ShouldSleep(inst)
-    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and DefaultSleepTest(inst)
+    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and StandardSleepChecks(inst)
 end
 
 local function ShouldAcceptItem(inst, item)

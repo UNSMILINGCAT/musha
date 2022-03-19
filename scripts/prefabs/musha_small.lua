@@ -744,8 +744,12 @@ local function yamche_hunt(inst)
 
     if inst.active_hunt then
         --or inst.anti_monkey then
-        return FindEntity(inst, 20, yh_can_target, YH_MUST_TAGS1, YH_CANT_TAGS1) or
+        local target = FindEntity(inst, 20, yh_can_target, YH_MUST_TAGS1, YH_CANT_TAGS1) or
                 FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS)
+        if target and inst.components.sleeper:IsAsleep() then
+            inst.components.sleeper:WakeUp()
+        end
+        return target
     end
 end
 
@@ -1519,7 +1523,7 @@ local function PhoenixSanityAura(inst, observer)
 end
 
 local function ShouldWakeUp(inst)
-    return DefaultWakeTest(inst)
+    --return DefaultWakeTest(inst)
 end
 
 local function ShouldSleep(inst)

@@ -172,6 +172,28 @@ local ValidItems = {
     --[["dug_coffebush",]] "dug_tee_tree", "dug_wheat",
 }
 
+local productIgnoreItems = {
+    --花         恶魔花
+    "petals", "petals_evil"
+}
+
+local itemIgnoreItems = {
+    --红鞭炮           沐浴球     肥料包         强心针         火药
+    "firecrackers","bathbomb","compostwrap","lifeinjector","gunpowder",
+}
+
+local function itemIgnoreList(item, list)
+    if item == nil then
+        return false
+    end
+    for k, v in pairs(list) do
+        if v == item then
+            return false
+        end
+    end
+    return true
+end
+
 local function ItemIsInList(item, list)
     for k, v in pairs(list) do
         if v == item or k == item then
@@ -183,7 +205,7 @@ end
 local function Item_1(inst)
     local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
         local invItem = item.components.inventoryitem
-        return (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and item.components.stackable) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+        return (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and item.components.stackable and itemIgnoreList(item.prefab, itemIgnoreItems)) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
     end)
     if target and not inst.item_max_full then
     end
@@ -201,6 +223,7 @@ end
 local function Find_Item_1(inst)
     local target = Item_1(inst)
     if target and not inst.item_max_full then
+        mushaprint("-----item =" .. tostring(target))
         return BufferedAction(inst, target, ACTIONS.PICKUP)
     end
 end
@@ -259,8 +282,9 @@ local function Working_food(inst)
     if not target then
         for k, item in pairs(ents) do
             if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked()
-                    and (item.components.pickable.product or item.components.pickable.use_lootdropper_for_product) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                    and (itemIgnoreList(item.components.pickable.product, productIgnoreItems) or item.components.pickable.use_lootdropper_for_product) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
+                mushaprint("-----product =" .. tostring(item.components.pickable.product))
                 break
             end
         end

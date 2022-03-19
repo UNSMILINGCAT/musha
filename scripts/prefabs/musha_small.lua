@@ -868,11 +868,11 @@ local function OnAttacked(inst, data)
     if inst.sleep_on then
         InShadow(inst)
     end
-    if not inst.fightn and data.attacker and not data.attacker:HasTag("player") then
+    if data.attacker and not data.attacker:HasTag("player") then
         inst.components.combat:SuggestTarget(data.attacker)
         inst.components.combat:ShareTarget(
                 data.attacker,
-                3,
+                30,
                 function(dude)
                     return dude:HasTag("yamche") and not dude.components.health:IsDead()
                 end, 5)
@@ -1519,13 +1519,11 @@ local function PhoenixSanityAura(inst, observer)
 end
 
 local function ShouldWakeUp(inst)
-    if not TheWorld.state.isnight then
-        return true
-    end
+    return DefaultWakeTest(inst)
 end
 
 local function ShouldSleep(inst)
-    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst)
+    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and DefaultSleepTest(inst)
 end
 
 local function ShouldAcceptItem(inst, item)

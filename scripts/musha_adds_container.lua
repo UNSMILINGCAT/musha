@@ -1,3 +1,5 @@
+local ImageButton = require "widgets/imagebutton"
+
 GLOBAL.setmetatable(
         env,
         {
@@ -75,7 +77,6 @@ for y = -1, 6 do
     table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162 + 75, -65 * y + 175, 0))
 end
 
---super bird
 params.chester = {
     widget = {
         slotpos = {},
@@ -220,10 +221,6 @@ params.chest_yamche8 = {
         animbuild = "ui_chester_shadow_3x4",
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
-        buttoninfo = {
-            text = STRINGS.ACTIONS.WRAPBUNDLE,
-            position = Vector3(0, -200, 0),
-        }
     },
     type = "chest",
 }
@@ -234,41 +231,61 @@ for y = 4, 0, -1 do
     end
 end
 
-function params.chest_yamche8.widget.buttoninfo.fn(inst, doer)
-    mushaprint("----- inst = " .. tostring(inst) .. " doer = " .. tostring(doer))
-    if inst.replica.container ~= nil and not inst.replica.container:IsBusy() then
-        SendModRPCToServer(MOD_RPC.musha_yamche_pack.pack, inst)
+params.chest_yamche_super = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_3x3",
+        pos = GLOBAL.Vector3(0, 180, 0),
+        side_align_tip = 160,
+    },
+    type = "chest",
+}
+for y = 2, 0, -1 do
+    for x = 0, 2 do
+        table.insert(params.chest_yamche_super.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
     end
 end
 
-function params.chest_yamche8.widget.buttoninfo.validfn(inst)
-    return inst.replica.container ~= nil and not inst.replica.container:IsEmpty()
-end
-
-params.chest_arong = params.chest_yamche7
-params.musha_chest = params.chest_yamche6
-
-function params.chest_arong.itemtestfn(container, item, slot)
-    --print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
-    return not item:HasTag("nobundling")
-end
-
-params.chest_yamche_ice5 = {
+params.chest_arong = {
     widget = {
         slotpos = {},
         animbank = "ui_chester_shadow_3x4",
-        animbuild = "ui_chester_shadow_yamche_5x4",
-        pos = GLOBAL.Vector3(-90, 180, 0),
+        animbuild = "ui_chester_shadow_3x4",
+        pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
     type = "chest",
 }
 for y = 4, 0, -1 do
     for x = 0, 3 do
-        table.insert(params.chest_yamche_ice5.widget.slotpos, Vector3(62 * (x - 2) + 175, 62 * (y - 2) - 12, 0))
+        table.insert(params.chest_arong.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
     end
 end
 
+function params.chest_arong.itemtestfn(container, item, slot)
+    --print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
+    return not item:HasTag("nobundling")
+end
+
+---海盗箱子
+params.musha_chest = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_3x3",
+        pos = GLOBAL.Vector3(0, 180, 0),
+        side_align_tip = 160,
+    },
+    type = "chest",
+}
+for y = 3, 0, -1 do
+    for x = 0, 3 do
+        table.insert(params.musha_chest.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
+    end
+end
+
+---桂树
 params.chest_moon = {
     widget = {
         slotpos = {},
@@ -686,3 +703,117 @@ if true then
         end
     end)
 end
+
+local function newcontainerwidgetbutton(self)
+    local oldOpen = self.Open
+    self.Open = function(self, container, doer)
+        local widget = container.replica.container:GetWidget()
+        if widget.buttoninfos ~= nil then
+            for k, v in pairs(widget.buttoninfos) do
+                if self.buttons == nil then
+                    self.buttons = {}
+                end
+                self.buttons[k] = self:AddChild(ImageButton("images/ui.xml", "button_small.tex", "button_small_over.tex", "button_small_disabled.tex", nil, nil, { 1, 1 }, { 0, 0 }))
+                self.buttons[k].image:SetScale(1.07)
+                self.buttons[k].text:SetPosition(2, -2)
+                self.buttons[k]:SetPosition(v.position)
+                self.buttons[k]:SetText(v.text)
+                if v.fn ~= nil then
+                    self.buttons[k]:SetOnClick(function()
+                        if doer ~= nil then
+                            if doer:HasTag("busy") then
+                                --Ignore button click when doer is busy
+                                return
+                            elseif doer.components.playercontroller ~= nil then
+                                local iscontrolsenabled, ishudblocking = doer.components.playercontroller:IsEnabled()
+                                if not (iscontrolsenabled or ishudblocking) then
+                                    --Ignore button click when controls are disabled
+                                    --but not just because of the HUD blocking input
+                                    return
+                                end
+                            end
+                        end
+                        v.fn(container, doer)
+                    end)
+                end
+                self.buttons[k]:SetFont(BUTTONFONT)
+                self.buttons[k]:SetDisabledFont(BUTTONFONT)
+                self.buttons[k]:SetTextSize(33)
+                self.buttons[k].text:SetVAlign(ANCHOR_MIDDLE)
+                self.buttons[k].text:SetColour(0, 0, 0, 1)
+
+                if v.validfn ~= nil then
+                    if v.validfn(container) then
+                        self.buttons[k]:Enable()
+                    else
+                        self.buttons[k]:Disable()
+                    end
+                end
+
+                if TheInput:ControllerAttached() then
+                    self.buttons[k]:Hide()
+                end
+
+                self.buttons[k].inst:ListenForEvent("continuefrompause", function()
+                    if TheInput:ControllerAttached() then
+                        self.buttons[k]:Hide()
+                    else
+                        self.buttons[k]:Show()
+                    end
+                end, TheWorld)
+            end
+        end
+        oldOpen(self, container, doer)
+    end
+
+    local function RefreshButton(inst, self)
+        if self.isopen then
+            local widget = self.container.replica.container:GetWidget()
+            if widget ~= nil and widget.buttoninfos ~= nil then
+                for k, v in pairs(widget.buttoninfos) do
+                    if v and v.validfn ~= nil then
+                        if v.validfn(self.container) then
+                            self.buttons[k]:Enable()
+                        else
+                            self.buttons[k]:Disable()
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local oldOnItemGet = self.OnItemGet
+    self.OnItemGet = function(self, data)
+        oldOnItemGet(self, data)
+        if self.buttons ~= nil and next(self.buttons) and self.container ~= nil then
+            RefreshButton(self.inst, self)
+            self.inst:DoTaskInTime(0, RefreshButton, self)
+        end
+    end
+
+    local oldOnItemLose = self.OnItemLose
+    self.OnItemLose = function(self, data)
+        oldOnItemLose(self, data)
+        if self.buttons ~= nil and next(self.buttons) and self.container ~= nil then
+            RefreshButton(self.inst, self)
+            self.inst:DoTaskInTime(0, RefreshButton, self)
+        end
+    end
+
+    local oldClose = self.Close
+    self.Close = function(self)
+        if self.isopen then
+            if self.buttons ~= nil then
+                for k, v in pairs(self.buttons) do
+                    if v then
+                        v:Kill()
+                        self.buttons[k] = nil
+                    end
+                end
+            end
+        end
+        oldClose(self)
+    end
+end
+AddClassPostConstruct("widgets/containerwidget", newcontainerwidgetbutton)

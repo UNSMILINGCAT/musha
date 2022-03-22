@@ -108,9 +108,9 @@ local function CanStandStill(inst)
 end
 local function CanSeeFood(inst)
     local target = nil
-    if inst.components.container and inst.components.eater then
+    if inst.components.inventory and inst.components.eater then
 
-        target = inst.components.container:FindItem(function(item)
+        target = inst.components.inventory:FindItem(function(item)
             if item.prefab ~= "cristal" then
                 return inst.components.eater:CanEat(item)
             end
@@ -179,7 +179,7 @@ local productIgnoreItems = {
 
 local itemIgnoreItems = {
     --红鞭炮           沐浴球     肥料包         强心针         火药
-    "firecrackers","bathbomb","compostwrap","lifeinjector","gunpowder",
+    "firecrackers", "bathbomb", "compostwrap", "lifeinjector", "gunpowder",
 }
 
 local function itemIgnoreList(item, list)

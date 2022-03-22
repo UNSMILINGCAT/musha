@@ -3,6 +3,7 @@ local brain = require "brains/mushasmallbrain"
 require "stategraphs/SGmusha_small"
 require "stategraphs/SGmusha_tall6"
 require "stategraphs/SGmusha_yamche"
+require "musha_debug"
 
 local SLEEP_NEAR_LEADER_DISTANCE = 2
 local CRY_NEAR_LEADER_DISTANCE = 20
@@ -373,7 +374,7 @@ local function ystarve(inst)
                 inst.components.hunger:SetRate(0.075)
             end
         end
-    elseif inst.house then
+    elseif inst.house and not inst:IsInLimbo() then
         if not inst.baby_light_on then
             inst.components.hunger:SetRate(0.015)
         elseif inst.baby_light_on then
@@ -1283,53 +1284,6 @@ local function OnOpen(inst)
     if not inst.components.health:IsDead() then
         inst.open = true
         inst.sg:GoToState("open")
-
-        inst:DoTaskInTime(0, function()
-            if inst.components.inventory ~= nil then
-                inst.opening = true
-                local inv = inst.components.inventory
-                for i = 1, inv:GetNumSlots() do
-                    local item = inv:GetItemInSlot(i)
-                    if not item and inst.opening then
-                        if inst.components.inventory then
-                            --inst:RemoveComponent("inventory")
-                        end
-                        inst.opening = false
-                    elseif item and item:IsValid() and inst.opening then
-                        if inst.components.container ~= nil then
-                            inst.components.container:DropEverything()
-                        end
-                        if inst.pick1 then
-                            inst.pick1 = false
-                            inst.drop = true
-                            inst.working_food = false
-                            if not inst.light_on then
-                                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DROP .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                            elseif inst.light_on then
-                                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DROP .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x5)")
-                            end
-                        end
-
-                        if inst.components.inventory then
-                            inst.components.inventory:DropEverything(true)
-                        end
-                        inst.item_ready_drop = false
-                        SpawnPrefab("small_puff").Transform:SetPosition(inst:GetPosition():Get())
-                        if inst.components.container ~= nil then
-                            inst.components.container:Close()
-                        end
-                        inst.sg:GoToState("taunt")
-                        if inst.components.inventory then
-                            --inst:RemoveComponent("inventory")
-                        end
-
-                        inst.opening = false
-                        inst.open = false
-                    end
-                end
-            end
-        end
-        )
         if not inst.iceyamche then
             inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OVEN)
@@ -1410,12 +1364,85 @@ local function yamche_campfire(inst)
     end
 end
 
-local function setyamchecontainer(inst)
-    --print("-------改变容器 -----inst = " .. tostring(inst) .. " inst.yamchecheststate:value() = " .. tostring(inst.yamchecheststate:value()))
-    local numsolt = inst.yamchecheststate:value()
-    if numsolt and numsolt > 1 then
-        inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
+local function buttonInfoFn(inst, doer)
+    if inst.replica.container ~= nil and not inst.replica.container:IsBusy() then
+        SendModRPCToServer(MOD_RPC.musha_yamche_pack.pack, inst)
     end
+end
+
+local function buttonInfosFn1(inst, doer)
+    if inst.replica.container ~= nil and inst.replica.inventory ~= nil and not inst.replica.container:IsBusy() then
+        SendModRPCToServer(MOD_RPC.musha_yamche_fetch.fetch, inst)
+    end
+end
+
+local function buttonInfosFn2(inst, doer)
+    if inst.replica.container ~= nil and inst.replica.inventory ~= nil and not inst.replica.container:IsBusy() then
+        SendModRPCToServer(MOD_RPC.musha_yamche.toCheck, inst)
+    end
+end
+
+local function buttonInfoValidFn(inst)
+    return inst.replica.container ~= nil and not inst.replica.container:IsEmpty()
+end
+
+local function buttonInfosValidFn1(inst)
+    return inst.replica.inventory and inst.replica.container
+end
+
+local function setyamchecontainer(inst)
+    local numsolt = inst.yamchecheststate:value()
+    if numsolt and numsolt > 1 and numsolt <= 8 then
+        inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
+    else
+        inst.replica.container:WidgetSetup("chest_yamche" .. "_super")
+    end
+    local widget = inst.replica.container:GetWidget()
+    local slotpos = widget.slotpos[#widget.slotpos].y
+    local x = #widget.slotpos <= 8 and -30 or 0
+    if numsolt and numsolt > 1 and numsolt < 8 then
+        widget.buttoninfo = {
+            text = "取出",
+            position = Vector3(x, slotpos - 60, 0),
+            fn = buttonInfosFn1,
+            validfn = buttonInfosValidFn1
+        }
+    else
+        widget.buttoninfo = {
+            text = STRINGS.ACTIONS.WRAPBUNDLE,
+            position = Vector3(50, slotpos - 60, 0),
+            fn = buttonInfoFn,
+            validfn = buttonInfoValidFn
+        }
+        widget.buttoninfos = {
+            {
+                text = "取出",
+                position = Vector3(-50, slotpos - 60, 0),
+                fn = buttonInfosFn1,
+                validfn = buttonInfosValidFn1
+
+            }
+        }
+    end
+    --widget.buttoninfo = {
+    --    text = STRINGS.ACTIONS.WRAPBUNDLE,
+    --    position = Vector3(0, -200, 0),
+    --    fn = buttonInfoFn,
+    --    validfn = buttonInfoValidFn
+    --}
+    --widget.buttoninfos = {
+    --    {
+    --        text = "取出",
+    --        position = Vector3(-100, -200, 0),
+    --        fn = buttonInfosFn1,
+    --        validfn = buttonInfosValidFn1
+    --    },
+    --    {
+    --        text = "查看",
+    --        position = Vector3(100, -200, 0),
+    --        fn = buttonInfosFn2,
+    --    }
+    --}
 end
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
@@ -2286,6 +2313,39 @@ local function pack(inst)
     return #foods > 1 and #foods or #noFoods
 end
 
+local function fetch(inst)
+    local inv = inst.components.inventory
+    local container = inst.components.container
+    --if inv == nil or container == nil then
+    --    return
+    --end
+    inv.ignoreoverflow = true
+    for i = 1, inv:GetNumSlots() do
+        local item = inv.itemslots[i]
+        if item ~= nil and not container:IsFull() then
+            local it = inv:RemoveItem(item, true)
+            container:GiveItem(it)
+        end
+    end
+    inv.ignoreoverflow = false
+    --if inv then
+    --    inv:DropEverything()
+    --end
+end
+
+local function toCheck(inst)
+    local inv = inst.components.inventory
+    if inv == nil then
+        return
+    end
+    for i = 1, inv:GetNumSlots() do
+        local item = inv:GetItemInSlot(i)
+        if item ~= nil then
+            mushaprint(" inventory items =" .. tostring(item) .. " 格子 : " .. tostring(i))
+        end
+    end
+end
+
 local function Take_order(inst)
     local inv = inst.components.container
     if inst.components.follower and inst.components.follower.leader then
@@ -2303,8 +2363,7 @@ local function Take_order(inst)
     if inv ~= nil and not inst.sg:HasStateTag("open") then
 
         if inv:IsFull() then
-            local num = pack(inst)
-            if num < 1 and not inst.item_max_full then
+            if not inst.item_max_full then
                 inst.item_max_full = true
                 --inst.item_ready_drop = true
                 if inst.pick1 then
@@ -2519,9 +2578,11 @@ local function growup_set(inst)
     inst.components.health:SetInvincible(false)
     inst.components.container:WidgetSetup("chest_yamche" .. inst.lv)
     inst.components.container.canbeopened = true
-    --print("-----设置网络变量 = " .. tostring(inst.yamchecheststate:value()))
-    inst.yamchecheststate:set(inst.lv)
-    --print("-----设置网络变量 = " .. tostring(inst.yamchecheststate:value()))
+    if inst.super_baby then
+        inst.yamchecheststate:set(9)
+    else
+        inst.yamchecheststate:set(inst.lv)
+    end
 end
 
 local function growup(inst, lv)
@@ -2707,6 +2768,8 @@ local function create_common(inst)
 
     inst.userfunctions = {
         pack = pack,
+        fetch = fetch,
+        toCheck = toCheck,
         FollowPlayer = FollowPlayer,
         GetPeepChance = GetPeepChance,
         GetCryChance = GetCryChance,
@@ -2981,6 +3044,59 @@ local function create_common(inst)
     return inst
 end
 
+local function getNextAvailableSlot(self, item)
+    local overflow = self:GetOverflowContainer()
+    local prioritize_container = overflow and overflow:ShouldPrioritizeContainer(item)
+
+    local prefabname = nil
+    local prefabskinname = nil
+    if item.components.stackable ~= nil then
+        prefabname = item.prefab
+        prefabskinname = item.skinname
+
+        local inv_slot, inv_pref
+        for k, v in pairs(self.itemslots) do
+            if v.prefab == prefabname and v.skinname == prefabskinname and v.components.stackable and not v.components.stackable:IsFull() then
+                if prioritize_container then
+                    inv_slot, inv_pref = k, self.itemslots
+                    break
+                else
+                    return k, self.itemslots
+                end
+            end
+        end
+
+        if not (item.components.inventoryitem ~= nil and item.components.inventoryitem.canonlygoinpocket) then
+            if overflow ~= nil then
+                for k, v in pairs(overflow.slots) do
+                    if v.prefab == prefabname and v.skinname == prefabskinname and v.components.stackable and not v.components.stackable:IsFull() then
+                        return k, overflow
+                    end
+                end
+            end
+        end
+
+        if prioritize_container and inv_slot and inv_pref then
+            return inv_slot, inv_pref
+        end
+    end
+
+    if prioritize_container then
+        for k = 1, overflow:GetNumSlots() do
+            if overflow:CanTakeItemInSlot(item, k) and not overflow.slots[k] then
+                return k, overflow
+            end
+        end
+    end
+
+    --check for empty space in the container
+    for k = 21, self.maxslots do
+        if self:CanTakeItemInSlot(item, k) and not self.itemslots[k] then
+            return k, self.itemslots
+        end
+    end
+    return nil, self.itemslots
+end
 -----------super baby yamche
 local function create_musha_yamche()
     --print("tallbird -  create_tall_teen")
@@ -3020,7 +3136,17 @@ local function create_musha_yamche()
         return inst
     end
     --	inst.entity:SetPristine()
-
+    inst:AddComponent("inventory")
+    inst.components.inventory.maxslots = 100
+    inst.components.inventory.GetOverflowContainer = function(self)
+        if self.ignoreoverflow then
+            return
+        end
+        return (self.inst.components.container ~= nil and self.inst.components.container.canbeopened)
+                and self.inst.components.container
+                or nil
+    end
+    inst.components.inventory.GetNextAvailableSlot = getNextAvailableSlot
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")
     inst.components.container.canbeopened = false

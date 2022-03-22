@@ -4957,3 +4957,17 @@ local function pack(player, inst)
     end
 end
 AddModRPCHandler("musha_yamche_pack", "pack", pack)
+
+local function fetch(player, inst)
+    --if inst.userfunctions and type(inst.userfunctions.fetch) == "function" then
+    inst.userfunctions.fetch(inst)
+    --end
+end
+AddModRPCHandler("musha_yamche_fetch", "fetch", fetch)
+
+local function toCheck(player, inst)
+    if inst.userfunctions and type(inst.userfunctions.toCheck) == "function" then
+        inst.userfunctions.toCheck(inst)
+    end
+end
+AddModRPCHandler("musha_yamche", "toCheck", toCheck)

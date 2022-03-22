@@ -1,8 +1,9 @@
 local Musha_Armor_SetCondition = require "musha_armor"
-local assets = { Asset("ANIM", "anim/hat_mbunnya.zip"),
-                 Asset("ANIM", "anim/hat_mbunnya2.zip"),
-                 Asset("ATLAS", "images/inventoryimages/hat_mbunnya.xml"),
-                 Asset("IMAGE", "images/inventoryimages/hat_mbunnya.tex"),
+local assets = {
+    Asset("ANIM", "anim/hat_mbunnya.zip"),
+    Asset("ANIM", "anim/hat_mbunnya2.zip"),
+    Asset("ATLAS", "images/inventoryimages/hat_mbunnya.xml"),
+    Asset("IMAGE", "images/inventoryimages/hat_mbunnya.tex"),
 }
 ---------------------------
 --------------growable
@@ -29,23 +30,40 @@ local function onpreload(inst, data)
             inst.level = data.level
             levelexp(inst)
         end
-        if data.goggles_on then
-            inst.goggles_on = data.goggles_on
-        end
+
     end
 end
 
 local function onsave(inst, data)
     data.lv = inst.lv
     data.level = inst.level
-    data.goggles_on = inst.goggles_on
+
+end
+
+local function OnTakeDamage(inst, damage_amount)
+    if inst.components.fueled then
+        inst.components.fueled:DoDelta(-damage_amount)
+    end
+end
+
+local function consume(inst, owner)
+    if not inst.broken and inst.boost then
+        OnTakeDamage(inst, 1)
+    end
+    if inst.broken and inst.boost then
+        inst.components.fueled:DoDelta(0)
+    end
+
+    if not inst.boost then
+        inst.components.fueled:DoDelta(0)
+    end
 end
 ---------------------------------------
 local function UpgradeArmor(inst, data)
     if inst.components.fueled:IsEmpty() then
         inst.broken = true
         inst.boost = false
-        inst.Light:Enable(false)
+        --inst.Light:Enable(false)
     elseif not inst.components.fueled:IsEmpty() then
         inst.broken = false
     end
@@ -54,11 +72,11 @@ local function UpgradeArmor(inst, data)
     end
     if inst.broken then
         inst.boost = false
-        inst.Light:Enable(false)
+        --inst.Light:Enable(false)
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
         inst.components.fueled:StopConsuming()
-        if inst.task then
+        if inst.task ~= nil then
             inst.task:Cancel()
             inst.task = nil
         end
@@ -97,18 +115,43 @@ end
 -------- --------
 -------- --------
 local function forgelab(inst, data)
+    inst._5 = false
+    inst._4 = false
+    inst._3 = false
+    inst._2 = false
+    inst._1 = false
     if inst.active_forge then
         local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 6, { "forge_musha" })
+        local ents = TheSim:FindEntities(x, y, z, 5, { "forge_musha" })
         for k, v in pairs(ents) do
-            if inst.active_forge then
+            if v ~= nil then
                 v.active_forge = true
+                if v._5 then
+                    inst._5 = true
+                elseif v._4 then
+                    inst._4 = true
+                elseif v._3 then
+                    inst._3 = true
+                elseif v._2 then
+                    inst._2 = true
+                elseif v._1 then
+                    inst._1 = true
+                end
                 inst.active_forge = false
+
             end
         end
     end
 end
 -------- --------
+local function TakeItem_effect(inst)
+    local owner = inst.components.inventoryitem.owner
+    if owner ~= nil then
+        local fx = SpawnPrefab("firesplash_fx")
+        fx.Transform:SetScale(0.2, 0.2, 0.2)
+        fx.Transform:SetPosition(owner:GetPosition():Get())
+    end
+end
 local function TakeItem(inst, fuelvalue)
     local expchance0 = 1
     local expchance1 = 0.3
@@ -116,11 +159,8 @@ local function TakeItem(inst, fuelvalue)
     local expchance3 = 0.12
     inst.components.fueled:DoDelta(500)
     inst.components.armor:Repair(500 + fuelvalue)
-    SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
+    TakeItem_effect(inst)
     inst.broken = false
-    if inst.components.equippable:IsEquipped() and not inst.components.fueled.consuming then
-        inst.components.fueled:StartConsuming()
-    end
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -142,22 +182,31 @@ local function TakeItem(inst, fuelvalue)
     elseif inst.forgelab_on then
         inst.active_forge = true
         forgelab(inst)
-        if math.random() < expchance1 and inst.level <= 4600 then
+        if inst._5 and inst.level <= 4600 then
+            inst.level = inst.level + 30
+            levelexp(inst)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(30)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+        elseif inst._4 and inst.level <= 4600 then
+            inst.level = inst.level + 20
+            levelexp(inst)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(20)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+        elseif inst._3 and inst.level <= 4600 then
             inst.level = inst.level + 10
             levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(10)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance2 and inst.level <= 4600 then
-            inst.level = inst.level + 25
-            levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(25)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance3 and inst.level <= 4600 then
-            inst.level = inst.level + 40
-            levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(40)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance0 and inst.level <= 4600 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(10)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+        elseif inst._2 and inst.level <= 4600 then
             inst.level = inst.level + 5
             levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+        elseif inst._1 and inst.level <= 4600 then
+            inst.level = inst.level + 2
+            levelexp(inst)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+        elseif not inst._5 and not inst._4 and not inst._3 and not inst._2 and not inst._1 and inst.level <= 4600 then
+            inst.level = inst.level + 1
+            levelexp(inst)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(1)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
     end
@@ -174,53 +223,179 @@ local function OnLoad(inst, data)
     UpgradeArmor(inst)
 end
 
-local function drop_Cat(inst, ranout)
-    inst.components.fueled:StopConsuming()
-    inst.SoundEmitter:PlaySound("dontstarve/common/minerhatOut")
-    inst.Light:Enable(false)
-end
+local CUSTOM_COLOURCUBES = {
+    day = "images/colour_cubes/spring_day_cc.tex",
+    dusk = "images/colour_cubes/spring_dusk_cc.tex",
+    night = "images/colour_cubes/purple_moon_cc.tex",
+    full_moon = "images/colour_cubes/purple_moon_cc.tex",
+}
 
-local function Goggles_on(inst)
-    local owner = inst.components.inventoryitem.owner
-    if not inst.broken then
-        if inst.boost then
-            --			if owner:GetSandstormLevel() >= TUNING.SANDSTORM_FULL_LEVEL and not owner.components.playervision:HasGoggleVision() then
-            if not owner.components.playervision:HasGoggleVision() then
-                if not inst:HasTag("goggles") then
-                    inst.goggles_on = true
-                    owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
-                    owner:DoTaskInTime(0.1, function()
-                        owner.components.inventory:Equip(inst)
-                    end)
-                end
-            end
-
-        elseif not inst.boost then
-            if inst:HasTag("goggles") then
-                inst:RemoveTag("goggles")
-                inst.goggles_on = false
-                owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
-                owner:DoTaskInTime(0.1, function()
-                    owner.components.inventory:Equip(inst)
-                end)
-            end
+local function mushaVisionChange(inst)
+    local isOpen = inst.musha_vision:value()
+    local equipslot = inst.replica.equippable:EquipSlot()
+    local owner = inst.replica.equippable:EquipSlot().owner
+    mushaprint("----- equipslot = " .. tostring(equipslot) .. " owner = " .. tostring(owner))
+    if not owner then
+        return
+    end
+    if isOpen then
+        if owner.components.playervision then
+            owner.components.playervision:ForceNightVision(true)
+            owner.components.playervision:ForceGoggleVision(true)
+            owner.components.playervision:SetCustomCCTable(CUSTOM_COLOURCUBES)
         end
-
-    elseif inst.broken then
-        if inst:HasTag("goggles") then
-            inst:RemoveTag("goggles")
-            inst.goggles_on = false
-            owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
-            owner:DoTaskInTime(0.1, function()
-                owner.components.inventory:Equip(inst)
-            end)
+    else
+        if owner.components.playervision then
+            owner.components.playervision:ForceNightVision(false)
+            owner.components.playervision:ForceGoggleVision(false)
+            owner.components.playervision:SetCustomCCTable(nil)
         end
     end
 end
 
-local function OnTakeDamage(inst, damage_amount)
-    if inst.components.fueled then
-        inst.components.fueled:DoDelta(-damage_amount)
+local function drop_Cat(inst, ranout)
+    inst.components.fueled:StopConsuming()
+    inst.SoundEmitter:PlaySound("dontstarve/common/minerhatOut")
+    --inst.Light:Enable(false)
+end
+
+local function Gogglesoff(inst, data, owner)
+    mushaprint("----停用")
+    local owner = inst.components.inventoryitem.owner
+    if owner ~= nil then
+        inst.boost = false
+        --inst.Light:Enable(false)
+
+        if inst:HasTag("goggles") then
+            inst:RemoveTag("goggles")
+            owner:PushEvent("gogglevision", { enabled = false })
+        end
+        if inst:HasTag("nightvision") then
+            inst:RemoveTag("nightvision")
+        end
+
+        owner.musha_vision:set(false)
+        --[[owner.components.playervision.forcegogglevision = false
+        owner.components.playervision:ForceGoggleVision(false)
+        owner.components.playervision:HasGoggleVision(false)
+        owner.components.playervision:SetCustomCCTable()
+        ]]
+
+        if inst.broken then
+            owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
+            inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(0)")
+        end
+
+        owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_off")
+        inst.components.equippable.walkspeedmult = 1
+        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+        if inst.task ~= nil then
+            inst.task:Cancel()
+            inst.task = nil
+        end
+        owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
+        owner.AnimState:Show("HAT")
+        owner.AnimState:Show("HAT_HAIR")
+        owner.AnimState:Hide("HAIR_NOHAT")
+        owner.AnimState:Hide("HAIR")
+
+        UpgradeArmor(inst)
+
+        if owner.goggle_musha then
+            owner.goggle_musha = false
+        end
+
+    end
+end
+
+local function Goggleson(inst, data, owner)
+    mushaprint("-----使用")
+    local owner = inst.components.inventoryitem.owner
+    if owner ~= nil then
+        ChangeInsulation(inst)
+        UpgradeArmor(inst)
+
+        if inst.broken then
+            inst.boost = false
+
+            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+
+            --inst.Light:Enable(false)
+            owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
+            inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(0)")
+
+            owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
+            owner.AnimState:Show("HAT")
+            owner.AnimState:Show("HAT_HAIR")
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+
+
+        elseif not inst.boost and not inst.broken then
+            inst.boost = true
+            owner.goggle_musha = true
+            --inst:AddTag("nightvision")
+            if not inst:HasTag("goggles") then
+                inst:AddTag("goggles")
+                owner:PushEvent("gogglevision", { enabled = true })
+            end
+
+            --[[owner.components.playervision.forcegogglevision = false
+            owner.components.playervision:ForceGoggleVision(false)
+            owner.components.playervision:HasGoggleVision(false)
+            owner.components.playervision:SetCustomCCTable()
+            ]]
+
+            --if owner.components.inventory ~= nil then
+            --owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
+            --owner:DoTaskInTime(0, function()
+            --    owner.components.inventory:Equip(inst)
+            --end)
+            --end
+        end
+
+        if inst.boost then
+            owner.musha_vision:set(true)
+            owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_on")
+            --inst.Light:Enable(true)
+
+            if inst.level >= 0 and inst.level < 90 then
+                inst.components.equippable.walkspeedmult = 1.25
+
+                inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(I)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(25)")
+            elseif inst.level >= 90 and inst.level < 350 then
+                inst.components.equippable.walkspeedmult = 1.3
+
+                inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(II)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(30)")
+            elseif inst.level >= 350 and inst.level < 850 then
+                inst.components.equippable.walkspeedmult = 1.35
+
+                inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(III)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(35)")
+            elseif inst.level >= 850 and inst.level < 1600 then
+                inst.components.equippable.walkspeedmult = 1.4
+
+                inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(IV)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(40)")
+            elseif inst.level >= 1600 and inst.level < 4000 then
+                inst.components.equippable.walkspeedmult = 1.45
+
+                inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(V)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(45)")
+            elseif inst.level >= 4000 then
+                inst.components.equippable.walkspeedmult = 1.5
+
+                inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(VI)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(50)")
+            end
+
+            --owner.components.talker:Say("Goggle on !")
+            inst.task = inst:DoPeriodicTask(1, function()
+                consume(inst, owner)
+            end)
+            owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
+            owner.AnimState:Show("HAT")
+            owner.AnimState:Show("HAT_HAIR")
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+
+        end
     end
 end
 
@@ -231,7 +406,32 @@ local function UpDateFn(inst)
     armor:SetCondition(inst.components.fueled.currentfuel)
 end
 
-local function onequip(inst, owner, fname_override)
+local function onunequip(inst, owner)
+    mushaprint("----卸下装备")
+    owner.musha_vision:set(false)
+    if not owner.goggle_musha then
+        inst:RemoveTag("goggles")
+    end
+    inst.boost = false
+    UpgradeArmor(inst)
+
+    --inst.Light:Enable(false)
+    inst.components.fueled:StopConsuming()
+    inst:RemoveEventCallback("attacked", inst.expfn, owner)
+    if inst.task ~= nil then
+        inst.task:Cancel()
+        inst.task = nil
+    end
+
+    owner.AnimState:Hide("HAT")
+    owner.AnimState:Hide("HAT_HAIR")
+    owner.AnimState:Show("HAIR_NOHAT")
+    owner.AnimState:Show("HAIR")
+
+end
+
+local function onequip(inst, owner)
+    mushaprint("-----装备")
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
         owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
         owner:DoTaskInTime(0.5, function()
@@ -239,44 +439,32 @@ local function onequip(inst, owner, fname_override)
         end)
     end
 
-    if not inst.broken and owner:HasTag("player") then
-        --		if owner:GetSandstormLevel() >= TUNING.SANDSTORM_FULL_LEVEL and not owner.components.playervision:HasGoggleVision() then
-        if not owner.components.playervision:HasGoggleVision() then
-            if inst.goggles_on then
-                inst.boost = true
-                if not inst:HasTag("goggles") then
-                    inst:AddTag("goggles")
-                end
-            end
-        else
-            if inst.goggles_on then
-                inst.goggles_on = false
-            end
-        end
+    inst.components.fueled:StartConsuming()
+
+    if owner.goggle_musha then
+        inst.boost = true
+        Goggleson(inst)
     end
 
     ChangeInsulation(inst)
 
-    inst.components.fueled:StartConsuming()
     inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
     if not inst.boost then
-        inst.Light:Enable(false)
+        --inst.Light:Enable(false)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
         owner.AnimState:Hide("HAIR_NOHAT")
         owner.AnimState:Hide("HAIR")
     elseif inst.boost then
-        inst.Light:Enable(true)
+        --inst.Light:Enable(true)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
         owner.AnimState:Hide("HAIR_NOHAT")
         owner.AnimState:Hide("HAIR")
     end
-
     UpgradeArmor(inst)
-
     inst.expfn = function(attacked, data)
         local expchance = 0.5
         local damagedur1 = 0.2
@@ -295,139 +483,6 @@ local function onequip(inst, owner, fname_override)
 
 end
 
-local function onunequip(inst, owner)
-    if inst:HasTag("goggles") then
-        inst:RemoveTag("goggles")
-    end
-
-    UpgradeArmor(inst)
-    inst.boost = false
-    --owner.components.playervision:ForceGoggleVision(false)
-    --owner.components.playervision:ForceNightVision(false)
-
-    inst.Light:Enable(false)
-    inst.components.fueled:StopConsuming()
-    inst:RemoveEventCallback("attacked", inst.expfn, owner)
-    if inst.task then
-        inst.task:Cancel()
-        inst.task = nil
-    end
-
-    owner.AnimState:ClearOverrideSymbol("swap_hat")
-    owner.AnimState:Hide("HAT")
-    owner.AnimState:Hide("HAT_HAIR")
-    owner.AnimState:Show("HAIR_NOHAT")
-    owner.AnimState:Show("HAIR")
-
-end
-
-local function consume(inst, owner)
-    if not inst.broken and inst.boost then
-        OnTakeDamage(inst, 1)
-    end
-    if inst.broken and inst.boost then
-        inst.components.fueled:DoDelta(0)
-    end
-end
-
-local function Goggleson(inst, data, owner, fname_override)
-    local owner = inst.components.inventoryitem.owner
-    ChangeInsulation(inst)
-    UpgradeArmor(inst)
-    if owner and inst.broken then
-        inst.boost = false
-        Goggles_on(inst)
-
-        --owner.components.playervision:ForceGoggleVision(false)
-        --owner.components.playervision:ForceNightVision(false)
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-
-        inst.Light:Enable(false)
-        owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
-        inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(0)")
-
-        owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
-        owner.AnimState:Show("HAT")
-        owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
-        inst.components.useableitem:StopUsingItem()
-
-    elseif owner and not inst.boost and not inst.broken then
-        inst.boost = true
-        Goggles_on(inst)
-        owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_on")
-        inst.Light:Enable(true)
-        --owner.components.playervision:ForceGoggleVision(true)
-        --if TheWorld.state.isnight then
-        --owner.components.playervision:ForceNightVision(true)
-        --end
-        if inst.level >= 0 and inst.level < 90 then
-            inst.components.equippable.walkspeedmult = 1.25
-
-            inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(I)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(25)")
-        elseif inst.level >= 90 and inst.level < 350 then
-            inst.components.equippable.walkspeedmult = 1.3
-
-            inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(II)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(30)")
-        elseif inst.level >= 350 and inst.level < 850 then
-            inst.components.equippable.walkspeedmult = 1.35
-
-            inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(III)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(35)")
-        elseif inst.level >= 850 and inst.level < 1600 then
-            inst.components.equippable.walkspeedmult = 1.4
-
-            inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(IV)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(40)")
-        elseif inst.level >= 1600 and inst.level < 4000 then
-            inst.components.equippable.walkspeedmult = 1.45
-
-            inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(V)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(45)")
-        elseif inst.level >= 4000 then
-            inst.components.equippable.walkspeedmult = 1.5
-
-            inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(VI)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(50)")
-        end
-
-        --owner.components.talker:Say("Goggle on !")
-        inst.task = inst:DoPeriodicTask(1, function()
-            consume(inst, owner)
-        end)
-        owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
-        owner.AnimState:Show("HAT")
-        owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
-
-        inst.components.useableitem:StopUsingItem()
-
-        -----------
-    elseif owner and inst.boost and not inst.broken then
-        inst.boost = false
-        --[[if inst:HasTag("goggles") then
-        inst:RemoveTag("goggles")
-        end]]
-        Goggles_on(inst)
-        --owner.components.playervision:ForceGoggleVision(false)
-        --owner.components.playervision:ForceNightVision(false)
-        owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_off")
-        inst.components.equippable.walkspeedmult = 1
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-        inst.Light:Enable(false)
-        if inst.task then
-            inst.task:Cancel()
-            inst.task = nil
-        end
-        owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
-        owner.AnimState:Show("HAT")
-        owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
-        UpgradeArmor(inst)
-        inst.components.useableitem:StopUsingItem()
-    end
-    return false -- already fiished to use, you can use it again.
-end
-
 ---------------hat fn sim
 
 local function fn(sim)
@@ -441,7 +496,7 @@ local function fn(sim)
     inst.Light:SetIntensity(.7)
     inst.Light:SetRadius(1.8)
     inst.Light:SetColour(155 / 255, 175 / 255, 195 / 255)
-    inst.Light:Enable(false)
+    --inst.Light:Enable(false)
 
     inst.AnimState:SetBank("hat_mbunnya")
     inst.AnimState:SetBuild("hat_mbunnya")
@@ -449,12 +504,11 @@ local function fn(sim)
     inst.AnimState:PlayAnimation("idle")
 
     MakeInventoryPhysics(inst)
-    MakeInventoryFloatable(inst, nil, nil)
 
     inst:AddTag("waterproofer")
     inst:AddTag("hat")
     inst:AddTag("musha_items")
-    --inst:AddTag("nightvision")
+    inst:AddTag("musha_useitem")
     --inst:AddTag("goggles")
 
     inst:AddComponent("talker")
@@ -464,6 +518,9 @@ local function fn(sim)
     inst.components.talker.offset = Vector3(0, -500, 0)
     inst.components.talker.symbol = "swap_object"
 
+    inst:AddComponent("floater")
+    inst.components.floater:SetSize("med")
+    inst.components.floater:SetScale(0.68)
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
         return inst
@@ -484,6 +541,9 @@ local function fn(sim)
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(Goggleson)
+    inst.components.useableitem.mushaOnStopUseFn = Gogglesoff
+    inst.components.useableitem.inuse = true
+
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
     inst.components.equippable:SetOnEquip(onequip)
@@ -494,6 +554,7 @@ local function fn(sim)
     --inst.components.insulator:SetWinter()
     --inst.components.insulator:SetSummer()
 
+    inst.boost = false
     inst.lv = 1
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)

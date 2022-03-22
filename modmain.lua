@@ -4971,3 +4971,33 @@ local function toCheck(player, inst)
     end
 end
 AddModRPCHandler("musha_yamche", "toCheck", toCheck)
+
+local CUSTOM_COLOURCUBES = {
+    day = "images/colour_cubes/spring_day_cc.tex",
+    dusk = "images/colour_cubes/spring_dusk_cc.tex",
+    night = "images/colour_cubes/purple_moon_cc.tex",
+    full_moon = "images/colour_cubes/purple_moon_cc.tex",
+}
+
+local function mushaVisionChange(inst)
+    local isOpen = inst.musha_vision:value()
+    mushaprint("isOpen = " .. tostring(isOpen))
+    if isOpen then
+        if inst.components.playervision then
+            inst.components.playervision:ForceNightVision(true)
+            inst.components.playervision:ForceGoggleVision(true)
+            inst.components.playervision:SetCustomCCTable(CUSTOM_COLOURCUBES)
+        end
+    else
+        if inst.components.playervision then
+            inst.components.playervision:ForceNightVision(false)
+            inst.components.playervision:ForceGoggleVision(false)
+            inst.components.playervision:SetCustomCCTable(nil)
+        end
+    end
+end
+
+AddPlayerPostInit(function(inst)
+    inst.musha_vision = net_bool(inst.GUID, "musha_vision", "musha_vision_change")
+    inst:ListenForEvent("musha_vision_change", mushaVisionChange)
+end)

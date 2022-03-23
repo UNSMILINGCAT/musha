@@ -2856,6 +2856,8 @@ local function create_common(inst)
             for i = 1, inv:GetNumSlots() do
                 local item = inv:GetItemInSlot(i)
                 if item and item.components.perishable then
+                    local percent = item.components.perishable:GetPercent()
+                    item.components.perishable:SetPercent(percent + 0.5)
                     item.components.perishable:StopPerishing()
                 end
             end

@@ -268,7 +268,6 @@ local function Gogglesoff(inst, data, owner)
 
         if inst:HasTag("goggles") then
             inst:RemoveTag("goggles")
-            owner:PushEvent("gogglevision", { enabled = false })
         end
         if inst:HasTag("nightvision") then
             inst:RemoveTag("nightvision")
@@ -296,9 +295,14 @@ local function Gogglesoff(inst, data, owner)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
-
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
+        if owner:HasTag("player") then
+            owner.AnimState:Hide("HEAD")
+            owner.AnimState:Show("HEAD_HAT")
+        end
         UpgradeArmor(inst)
 
         if owner.goggle_musha then
@@ -327,18 +331,19 @@ local function Goggleson(inst, data, owner)
             owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
             owner.AnimState:Show("HAT")
             owner.AnimState:Show("HAT_HAIR")
-            owner.AnimState:Hide("HAIR_NOHAT")
-            owner.AnimState:Hide("HAIR")
-
+            if owner.prefab ~= "sora" then
+                owner.AnimState:Hide("HAIR_NOHAT")
+                owner.AnimState:Hide("HAIR")
+            end
+            if owner:HasTag("player") then
+                owner.AnimState:Hide("HEAD")
+                owner.AnimState:Show("HEAD_HAT")
+            end
 
         elseif not inst.boost and not inst.broken then
             inst.boost = true
             owner.goggle_musha = true
             --inst:AddTag("nightvision")
-            if not inst:HasTag("goggles") then
-                inst:AddTag("goggles")
-                owner:PushEvent("gogglevision", { enabled = true })
-            end
 
             --[[owner.components.playervision.forcegogglevision = false
             owner.components.playervision:ForceGoggleVision(false)
@@ -392,9 +397,14 @@ local function Goggleson(inst, data, owner)
             owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
             owner.AnimState:Show("HAT")
             owner.AnimState:Show("HAT_HAIR")
-            owner.AnimState:Hide("HAIR_NOHAT")
-            owner.AnimState:Hide("HAIR")
-
+            if owner.prefab ~= "sora" then
+                owner.AnimState:Hide("HAIR_NOHAT")
+                owner.AnimState:Hide("HAIR")
+            end
+            if owner:HasTag("player") then
+                owner.AnimState:Hide("HEAD")
+                owner.AnimState:Show("HEAD_HAT")
+            end
         end
     end
 end
@@ -407,7 +417,7 @@ local function UpDateFn(inst)
 end
 
 local function onunequip(inst, owner)
-    mushaprint("----卸下装备")
+    mushaprint("----卸下装备 owner" .. tostring(owner))
     owner.musha_vision:set(false)
     if not owner.goggle_musha then
         inst:RemoveTag("goggles")
@@ -423,10 +433,15 @@ local function onunequip(inst, owner)
         inst.task = nil
     end
 
+    owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")
     owner.AnimState:Show("HAIR")
+    if owner:HasTag("player") then
+        owner.AnimState:Show("HEAD")
+        owner.AnimState:Hide("HEAD_HAT")
+    end
 
 end
 
@@ -454,15 +469,24 @@ local function onequip(inst, owner)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
+        if owner:HasTag("player") then
+            owner.AnimState:Hide("HEAD")
+            owner.AnimState:Show("HEAD_HAT")
+        end
+
     elseif inst.boost then
         --inst.Light:Enable(true)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
     end
     UpgradeArmor(inst)
     inst.expfn = function(attacked, data)

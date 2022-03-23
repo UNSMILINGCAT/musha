@@ -223,14 +223,26 @@ local function onequip(inst, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mphoenix", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
+        if owner:HasTag("player") then
+            owner.AnimState:Hide("HEAD")
+            owner.AnimState:Show("HEAD_HAT")
+        end
     elseif not inst.boost then
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mphoenix2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
+        if owner:HasTag("player") then
+            owner.AnimState:Hide("HEAD")
+            owner.AnimState:Show("HEAD_HAT")
+        end
     end
 
     inst.expfn = function(attacked, data)
@@ -278,6 +290,10 @@ local function onunequip(inst, owner)
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")
     owner.AnimState:Show("HAIR")
+    if owner:HasTag("player") then
+        owner.AnimState:Show("HEAD")
+        owner.AnimState:Hide("HEAD_HAT")
+    end
 end
 
 local function maskon(inst, data, owner, fname_override)
@@ -297,8 +313,14 @@ local function maskon(inst, data, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mphoenix2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
+        if owner:HasTag("player") then
+            owner.AnimState:Hide("HEAD")
+            owner.AnimState:Show("HEAD_HAT")
+        end
 
         inst.components.useableitem:StopUsingItem()
 
@@ -315,8 +337,14 @@ local function maskon(inst, data, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mphoenix", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
+        if owner:HasTag("player") then
+            owner.AnimState:Hide("HEAD")
+            owner.AnimState:Show("HEAD_HAT")
+        end
 
         inst.components.useableitem:StopUsingItem()
     end

@@ -253,8 +253,10 @@ local function onequipcrown(inst, owner)
     owner.AnimState:OverrideSymbol("swap_hat", "hat_mprincess", "swap_hat")
     owner.AnimState:Show("HAT")
     owner.AnimState:Show("HAT_HAIR")
-    owner.AnimState:Hide("HAIR_NOHAT")
-    owner.AnimState:Hide("HAIR")
+    if owner.prefab ~= "sora" then
+        owner.AnimState:Hide("HAIR_NOHAT")
+        owner.AnimState:Hide("HAIR")
+    end
     if inst.level < 1200 then
         --750 LV16
         inst.components.equippable.dapperness = TUNING.DAPPERNESS_TINY
@@ -264,8 +266,10 @@ local function onequipcrown(inst, owner)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mcrown", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
         inst.components.equippable.dapperness = TUNING.DAPPERNESS_SMALL
         if inst.healing1 and not inst.broken then
             inst.heal = inst:DoPeriodicTask(60, function()

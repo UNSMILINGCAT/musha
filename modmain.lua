@@ -4981,17 +4981,38 @@ local CUSTOM_COLOURCUBES = {
 
 local function mushaVisionChange(inst)
     local isOpen = inst.musha_vision:value()
-    mushaprint("isOpen = " .. tostring(isOpen))
+    local self = inst.components.playervision
+    local hud = inst.HUD
     if isOpen then
         if inst.components.playervision then
+            ---免疫沙尘暴
+            self.gogglevision = true
+            if not self.forcegogglevision then
+                inst:PushEvent("gogglevision", { enabled = self.gogglevision })
+            end
+            if hud and hud.storm_overlays and hud.gogglesover then
+                ---隐藏风沙
+                inst.HUD.storm_overlays:Hide()
+                ---隐藏防尘帽黑边
+                inst.HUD.gogglesover:Hide()
+            end
             inst.components.playervision:ForceNightVision(true)
-            inst.components.playervision:ForceGoggleVision(true)
+            --inst.components.playervision:ForceGoggleVision(true)
             inst.components.playervision:SetCustomCCTable(CUSTOM_COLOURCUBES)
         end
     else
         if inst.components.playervision then
+            self.gogglevision = false
+            if not self.forcegogglevision then
+                inst:PushEvent("gogglevision", { enabled = self.gogglevision })
+            end
+            if hud and hud.storm_overlays and hud.gogglesover then
+                ---显示风沙
+                inst.HUD.storm_overlays:Show()
+                inst.HUD.gogglesover.storm_root:AddChild(inst.HUD.gogglesover.storm_overlays)
+            end
             inst.components.playervision:ForceNightVision(false)
-            inst.components.playervision:ForceGoggleVision(false)
+            --inst.components.playervision:ForceGoggleVision(false)
             inst.components.playervision:SetCustomCCTable(nil)
         end
     end

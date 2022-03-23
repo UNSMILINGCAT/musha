@@ -200,15 +200,19 @@ local function onequip(inst, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mwildcat", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
     elseif inst.boost then
         inst.Light:Enable(true)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mwildcat2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
     end
     UpgradeArmor(inst)
     inst.expfn = function(attacked, data)
@@ -271,8 +275,10 @@ local function gogleon(inst, data, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mwildcat", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
         inst.components.useableitem:StopUsingItem()
     end
     if owner and not inst.boost and not inst.broken then
@@ -288,8 +294,10 @@ local function gogleon(inst, data, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mwildcat2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
         UpgradeArmor(inst)
 
         inst.components.useableitem:StopUsingItem()
@@ -306,8 +314,10 @@ local function gogleon(inst, data, owner, fname_override)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mwildcat", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
-        owner.AnimState:Hide("HAIR_NOHAT")
-        owner.AnimState:Hide("HAIR")
+        if owner.prefab ~= "sora" then
+            owner.AnimState:Hide("HAIR_NOHAT")
+            owner.AnimState:Hide("HAIR")
+        end
         UpgradeArmor(inst)
         inst.components.useableitem:StopUsingItem()
     end

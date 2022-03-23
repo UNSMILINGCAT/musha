@@ -591,7 +591,7 @@ local function OnPutInInventory_Yamche(inst)
 
     local grantowner = inst.components.inventoryitem:GetGrandOwner()
     --print("-----grantowner = " .. tostring(grantowner))
-    if not getmushashare() and grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
+    if grantowner and not grantowner:HasTag("musha") and (grantowner.components.inventory)  then
         grantowner:DoTaskInTime(0.5, function()
             grantowner.components.inventory:DropItem(inst)
         end

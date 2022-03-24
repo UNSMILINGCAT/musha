@@ -223,36 +223,6 @@ local function OnLoad(inst, data)
     UpgradeArmor(inst)
 end
 
-local CUSTOM_COLOURCUBES = {
-    day = "images/colour_cubes/spring_day_cc.tex",
-    dusk = "images/colour_cubes/spring_dusk_cc.tex",
-    night = "images/colour_cubes/purple_moon_cc.tex",
-    full_moon = "images/colour_cubes/purple_moon_cc.tex",
-}
-
-local function mushaVisionChange(inst)
-    local isOpen = inst.musha_vision:value()
-    local equipslot = inst.replica.equippable:EquipSlot()
-    local owner = inst.replica.equippable:EquipSlot().owner
-    mushaprint("----- equipslot = " .. tostring(equipslot) .. " owner = " .. tostring(owner))
-    if not owner then
-        return
-    end
-    if isOpen then
-        if owner.components.playervision then
-            owner.components.playervision:ForceNightVision(true)
-            owner.components.playervision:ForceGoggleVision(true)
-            owner.components.playervision:SetCustomCCTable(CUSTOM_COLOURCUBES)
-        end
-    else
-        if owner.components.playervision then
-            owner.components.playervision:ForceNightVision(false)
-            owner.components.playervision:ForceGoggleVision(false)
-            owner.components.playervision:SetCustomCCTable(nil)
-        end
-    end
-end
-
 local function drop_Cat(inst, ranout)
     inst.components.fueled:StopConsuming()
     inst.SoundEmitter:PlaySound("dontstarve/common/minerhatOut")
@@ -344,6 +314,9 @@ local function Goggleson(inst, data, owner)
             inst.boost = true
             owner.goggle_musha = true
             --inst:AddTag("nightvision")
+            if not inst:HasTag("goggles") then
+                inst:AddTag("goggles")
+            end
 
             --[[owner.components.playervision.forcegogglevision = false
             owner.components.playervision:ForceGoggleVision(false)

@@ -591,7 +591,7 @@ local function OnPutInInventory_Yamche(inst)
 
     local grantowner = inst.components.inventoryitem:GetGrandOwner()
     --print("-----grantowner = " .. tostring(grantowner))
-    if grantowner and not grantowner:HasTag("musha") and (grantowner.components.inventory)  then
+    if grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
         grantowner:DoTaskInTime(0.5, function()
             grantowner.components.inventory:DropItem(inst)
         end
@@ -735,7 +735,8 @@ local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "stru
 local function yh_can_target(guy, inst)
     local leader = guy and guy.components.follower and guy.components.follower.leader or nil
     local target = guy and guy.components.combat and guy.components.combat.target
-    if leader and leader:HasTag("player") or not guy:HasTag("hostile") and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
+    if leader and leader:HasTag("player") or (not guy:HasTag("hostile") or not targetfn) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
         return false
     end
     return inst.components.combat:CanTarget(guy)

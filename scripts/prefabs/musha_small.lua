@@ -729,25 +729,34 @@ local function hunting(inst)
     end
 end
 
-local YH_MUST_TAGS1 = { "hostile" }
-local YH_CANT_TAGS1 = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "webber", "statue", "character", "abigail", "smashable", "shadowminion", "lureplant", "warg" }
-local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "animal", "raindonate", "lureplant", "warg" }
+local must_one_oftags = { "hostile", "locomotor", "monster" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
 local function yh_can_target(guy, inst)
-    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
-    local target = guy and guy.components.combat and guy.components.combat.target
-    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
-    if leader and leader:HasTag("player") or (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+    local canTarget = inst.components.combat:CanTarget(guy)
+    if not canTarget then
         return false
     end
-    return inst.components.combat:CanTarget(guy)
+
+    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
+    if leader and leader:HasTag("player") then
+        return false
+    end
+    if guy.prefab == "cropgnat" or guy.prefab == "cropgnat_infester" then
+        return canTarget
+    end
+    local target = guy and guy.components.combat and guy.components.combat.target
+    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
+    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+        return false
+    end
+    return canTarget
 end
 
 local function yamche_hunt(inst)
 
     if inst.active_hunt then
         --or inst.anti_monkey then
-        local target = FindEntity(inst, 20, yh_can_target, YH_MUST_TAGS1, YH_CANT_TAGS1) or
-                FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS)
+        local target = FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS, must_one_oftags)
         if target and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
         end

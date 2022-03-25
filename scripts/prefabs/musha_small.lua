@@ -736,7 +736,7 @@ local function yh_can_target(guy, inst)
     local leader = guy and guy.components.follower and guy.components.follower.leader or nil
     local target = guy and guy.components.combat and guy.components.combat.target
     local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
-    if leader and leader:HasTag("player") or (not guy:HasTag("hostile") or not targetfn) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+    if leader and leader:HasTag("player") or (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
         return false
     end
     return inst.components.combat:CanTarget(guy)

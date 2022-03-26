@@ -213,7 +213,7 @@ local function Item_1(inst)
 end
 local function Item_2(inst)
     local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
-        return inst.components.eater:CanEat(item) and item.prefab ~= "minotaurhorn" and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+        return inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
     end)
     if target and not inst.item_max_full then
     end

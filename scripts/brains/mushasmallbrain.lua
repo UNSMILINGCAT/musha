@@ -111,7 +111,7 @@ local function CanSeeFood(inst)
     if inst.components.inventory and inst.components.eater then
 
         target = inst.components.inventory:FindItem(function(item)
-            if item.prefab ~= "cristal" then
+            if item.components.perishable then
                 return inst.components.eater:CanEat(item)
             end
         end)

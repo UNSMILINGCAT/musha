@@ -728,7 +728,7 @@ local function hunting(inst)
         end
     end
 end
-
+local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
 local must_one_oftags = { "hostile", "locomotor", "monster" }
 local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
 local function yh_can_target(guy, inst)
@@ -741,7 +741,7 @@ local function yh_can_target(guy, inst)
     if leader and leader:HasTag("player") then
         return false
     end
-    if guy.prefab == "cropgnat" or guy.prefab == "cropgnat_infester" then
+    if must_target[guy.prefab] then
         return canTarget
     end
     local target = guy and guy.components.combat and guy.components.combat.target

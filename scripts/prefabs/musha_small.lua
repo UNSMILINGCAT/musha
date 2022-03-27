@@ -554,13 +554,27 @@ local function OnIsDay(inst, isday)
     yamchehatchange(inst)
 end
 
+local function get_other_player_yamche(inst, other)
+    if other.components.inventory ~= nil then
+        return other.components.inventory:FindItem(function(item)
+            return (item ~= inst) and (item.prefab == "musha_yamche")
+        end)
+    else
+        return nil
+    end
+end
+
 ---------hat
 
 local function Dropped_Yamche(inst)
+    mushaprint("-----Dropped_Yamche = " .. tostring(inst))
     inst.house = false
 
     if inst.components.inventoryitem ~= nil and inst.components.follower.leader then
         inst:RemoveComponent("inventoryitem")
+    end
+    if not inst:HasTag("irreplaceable") then
+        inst:AddTag("irreplaceable")
     end
     inst.light_on = false
     inst.Light:Enable(false)
@@ -588,7 +602,7 @@ local function Dropped_Yamche(inst)
 end
 
 local function OnPutInInventory_Yamche(inst)
-
+    mushaprint("-----OnPutInInventory_Yamche = " .. tostring(inst))
     local grantowner = inst.components.inventoryitem:GetGrandOwner()
     --print("-----grantowner = " .. tostring(grantowner))
     if grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
@@ -596,9 +610,13 @@ local function OnPutInInventory_Yamche(inst)
             grantowner.components.inventory:DropItem(inst)
         end
         )
+    elseif grantowner and grantowner:HasTag("player") and not get_other_player_yamche(inst, grantowner) and inst:HasTag("irreplaceable") then
+        print("----- (" .. tostring(grantowner.userid) .. ") " .. tostring(grantowner:GetDisplayName()) .. " 拾取凤凰")
+        inst:RemoveTag("irreplaceable")
+    elseif not inst:HasTag("irreplaceable") then
+        inst:AddTag("irreplaceable")
     end
     inst.components.hunger:SetRate(0)
-    inst.components.follower:SetLeader(nil)
     inst.house = true
 
     if inst.pick1 then
@@ -2629,6 +2647,8 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("scarytoprey")
     inst:AddTag("NOBLOCK")
     inst:AddTag("companion")
+    inst:AddTag("irreplaceable")
+
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_small.tex")
     inst.MiniMapEntity:SetCanUseCache(false)

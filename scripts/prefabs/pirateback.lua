@@ -267,6 +267,7 @@ local function chestfn()
     inst:AddTag("musha_chest")
     inst:AddTag("pogproof")
     inst:AddTag("fridge")
+    inst:AddTag("NPC_workable")
 
     MakeSnowCoveredPristine(inst)
 
@@ -288,7 +289,7 @@ local function chestfn()
 
     inst:AddComponent("lootdropper")
     inst:AddComponent("workable")
-    inst.components.workable:SetWorkAction(ACTIONS.MUSHA_DISMANTLE)
+    inst.components.workable:SetWorkAction(nil)
     inst.components.workable:SetWorkLeft(1)
     inst.components.workable:SetOnFinishCallback(onhammered)
 

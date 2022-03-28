@@ -30,7 +30,7 @@ local function onhitexp(inst, data)
         local leader = inst.components.follower and inst.components.follower.leader or nil
         local inv = leader and leader or inst.musha_pet and inst.musha_pet.yamche
         if inv and (target.sharecombat and not target.sharecombat[inv.GUID] or not target.sharecombat) then
-            if leader and TUNING.MEDAL_CONTAINERDRAG_SWITCH and leader:HasTag("addjustice") then
+            if leader and TUNING.FUNCTIONAL_MEDAL_IS_OPEN and leader:HasTag("addjustice") then
                 inv:PushEvent("justicekilled", { victim = target })
             end
             inv:PushEvent("killed", { victim = target })

@@ -193,7 +193,7 @@ end
 local function onequip(inst, owner)
     --print("-----装备")
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK, true)
+        owner.components.inventory:Unequip(EQUIPSLOTS.BODY, true)
         owner:DoTaskInTime(0.5, function()
             owner.components.inventory:DropItem(inst)
         end)
@@ -370,7 +370,7 @@ local function fn()
     inst.components.armor.SetCondition = Musha_Armor_SetCondition
 
     inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK
+    inst.components.equippable.equipslot = EQUIPSLOTS.BODY
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 

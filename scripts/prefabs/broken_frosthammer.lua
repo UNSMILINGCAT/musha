@@ -312,7 +312,7 @@ local function off_shield(inst)
 end
 --------------Shield hat
 local function stopusingshield(inst, data)
-    local hat = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK)
+    local hat = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY)
     if hat and not (data.statename == "shell_idle" or data.statename == "shell_hit" or data.statename == "shell_enter") then
         inst.shield = false
         hat.components.useableitem:StopUsingItem()
@@ -331,7 +331,7 @@ end
 
 local function onequip(inst, owner)
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK, true)
+        owner.components.inventory:Unequip(EQUIPSLOTS.BODY, true)
         owner:DoTaskInTime(0.5, function()
             owner.components.inventory:DropItem(inst)
         end)
@@ -531,7 +531,7 @@ local function fn()
     inst.components.armor.SetCondition = Musha_Armor_SetCondition
 
     inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.BODY or EQUIPSLOTS.BACK or EQUIPSLOTS.PACK
+    inst.components.equippable.equipslot = EQUIPSLOTS.BODY
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
@@ -546,7 +546,7 @@ local function fn()
     inst.components.insulator:SetSummer()
 
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("backpack")  --主机设置容日
+    inst.components.container:WidgetSetup("broken_frosthammer")  --主机设置容日
     inst.components.container.onopenfn = onopen
     inst.components.container.onclosefn = onclose
 

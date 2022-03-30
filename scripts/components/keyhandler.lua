@@ -21,6 +21,9 @@ function KeyHandler:AddActionListener(Namespace, Key, Action, Event)
                 function(inst, data)
                     if data.inst == ThePlayer then
                         if data.key == Key then
+                            if IsPaused() or TheFrontEnd.textProcessorWidget ~= nil then
+                                return
+                            end
                             if TheFrontEnd:GetActiveScreen() and TheFrontEnd:GetActiveScreen().name and type(TheFrontEnd:GetActiveScreen().name) == "string" and TheFrontEnd:GetActiveScreen().name == "HUD" then
                                 if TheWorld.ismastersim then
                                     --print("keyaction" .. Namespace .. Action)

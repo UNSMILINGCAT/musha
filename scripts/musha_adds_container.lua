@@ -323,13 +323,14 @@ AddClassPostConstruct("screens/playerhud", function(self)
 
     --打开容器
     self.OpenContainer = function(self, container, side)
+        mushaprint("-----OpenContainer self = " .. tostring(self) .. " container = " .. tostring(container))
         if container == nil then
             return
         end
         if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
-            local equipitem = self.owner.replica.inventory and self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
-            mushaprint("-----equipitem = " .. tostring(equipitem))
-            if equipitem and equipitem ~= container then
+            local overflowContainer = self.owner.replica.inventory and self.owner.replica.inventory:GetOverflowContainer()
+            mushaprint("-----OpenContainer equipitem = " .. tostring(overflowContainer))
+            if not overflowContainer or overflowContainer and overflowContainer ~= container.replica.container then
                 container.replica.container.is_side = true
                 OpenContainerWidget(self, container, true)
                 return
@@ -343,13 +344,13 @@ AddClassPostConstruct("screens/playerhud", function(self)
             return
         end
         if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
-            local isequ = container.replica.equippable and container.replica.equippable:IsEquipped()
+            local overflowContainer = self.owner.replica.inventory and self.owner.replica.inventory:GetOverflowContainer()
             if container.replica.container.is_side then
-                if isequ and container.replica.container.is_side then
-                    oldCloseContainer(self, container, side)
-                end
+                oldCloseContainer(self, container, false)
                 container.replica.container.is_side = false
-                side = false
+                if not overflowContainer or overflowContainer and overflowContainer ~= container.replica.container then
+                    return
+                end
             end
         end
         oldCloseContainer(self, container, side)

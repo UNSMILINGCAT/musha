@@ -20,7 +20,7 @@ function KeyHandler:AddActionListener(Namespace, Key, Action, Event)
                 "keypressed",
                 function(inst, data)
                     if data.inst == ThePlayer then
-                        if data.key == Key then
+                        if data.key == Key or data.key == TUNING.MUSHA[Key] then
                             if IsPaused() or TheFrontEnd.textProcessorWidget ~= nil then
                                 return
                             end

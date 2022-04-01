@@ -218,6 +218,7 @@ modimport("scripts/widgets/spellpower_statusdisplays.lua")
 modimport("scripts/widgets/fatigue_sleep_statusdisplays.lua")
 modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
 modimport("scripts/difficulty_monster_dst.lua")
+modimport("scripts/musha_ui.lua")
 
 --active key
 -- Import the lib use.
@@ -232,24 +233,25 @@ use "data/screens/consolescreen"
 local MushaCommands = GLOBAL.require("usercommands")
 
 GLOBAL.TUNING.MUSHA = {}
-GLOBAL.TUNING.MUSHA.KEY = GetModConfigData("key") or 108  --L
-GLOBAL.TUNING.MUSHA.KEY2 = GetModConfigData("key2") or 114  --R
-GLOBAL.TUNING.MUSHA.KEY3 = GetModConfigData("key3") or 99  --C
-GLOBAL.TUNING.MUSHA.KEY4 = GetModConfigData("key4") or 120  --X
-GLOBAL.TUNING.MUSHA.KEY5 = GetModConfigData("key5") or 107  --K
-GLOBAL.TUNING.MUSHA.KEY6 = GetModConfigData("key6") or 122  --Z
-GLOBAL.TUNING.MUSHA.KEY7 = GetModConfigData("key7") or 112  --P
-GLOBAL.TUNING.MUSHA.KEY15 = GetModConfigData("key15") or 111  --O
-GLOBAL.TUNING.MUSHA.KEY8 = GetModConfigData("key8") or 118  --V
-GLOBAL.TUNING.MUSHA.KEY9 = GetModConfigData("key9") or 98  --B
---GLOBAL.TUNING.MUSHA.KEY10 = GetModConfigData("key10") or 110  --N
-GLOBAL.TUNING.MUSHA.KEY11 = GetModConfigData("key11") or 103  --G
-GLOBAL.TUNING.MUSHA.KEY12 = GetModConfigData("key12") or 116  --T
-GLOBAL.TUNING.MUSHA.KEY13 = GetModConfigData("key13") or 282  --F1
-GLOBAL.TUNING.MUSHA.KEY14 = GetModConfigData("key14") or 283  --F2
-GLOBAL.TUNING.MUSHA.KEY16 = GetModConfigData("key16") or 285  --F3
-
-
+function updateMushaKey()
+    GLOBAL.TUNING.MUSHA.KEY = GetModConfigData("key", true) or 108  --L
+    GLOBAL.TUNING.MUSHA.KEY2 = GetModConfigData("key2", true) or 114  --R
+    GLOBAL.TUNING.MUSHA.KEY3 = GetModConfigData("key3", true) or 99  --C
+    GLOBAL.TUNING.MUSHA.KEY4 = GetModConfigData("key4", true) or 120  --X
+    GLOBAL.TUNING.MUSHA.KEY5 = GetModConfigData("key5", true) or 107  --K
+    GLOBAL.TUNING.MUSHA.KEY6 = GetModConfigData("key6", true) or 122  --Z
+    GLOBAL.TUNING.MUSHA.KEY7 = GetModConfigData("key7", true) or 112  --P
+    GLOBAL.TUNING.MUSHA.KEY15 = GetModConfigData("key15", true) or 111  --O
+    GLOBAL.TUNING.MUSHA.KEY8 = GetModConfigData("key8", true) or 118  --V
+    GLOBAL.TUNING.MUSHA.KEY9 = GetModConfigData("key9", true) or 98  --B
+    --GLOBAL.TUNING.MUSHA.KEY10 = GetModConfigData("key10") or 110  --N
+    GLOBAL.TUNING.MUSHA.KEY11 = GetModConfigData("key11", true) or 103  --G
+    GLOBAL.TUNING.MUSHA.KEY12 = GetModConfigData("key12", true) or 116  --T
+    GLOBAL.TUNING.MUSHA.KEY13 = GetModConfigData("key13", true) or 282  --F1
+    GLOBAL.TUNING.MUSHA.KEY14 = GetModConfigData("key14", true) or 283  --F2
+    GLOBAL.TUNING.MUSHA.KEY16 = GetModConfigData("key16", true) or 285  --F3
+end
+updateMushaKey()
 function visual_back_musha(inst)
     if avisual_Musha == "Bmm" then
         inst.Bmm = true

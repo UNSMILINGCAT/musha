@@ -86,3 +86,34 @@ local function new_rider(self)
     end
 end
 AddComponentPostInit("rider", new_rider)
+
+function musha_move(self, name)
+    local name = name or "default"
+    TheSim:GetPersistentString(name, function(load_success, str)
+        if load_success then
+            local fn = loadstring(str)
+            if type(fn) == "function" then
+                local pos = fn()
+                if type(pos) == "table" and pos.Get then
+                    self:SetPosition(pos:Get())
+                end
+            end
+        end
+    end)
+    local old_OnMouseButton = self.OnMouseButton
+    self.OnMouseButton = function(self, button, down, x, y)
+
+        if button == MOUSEBUTTON_RIGHT and down then
+            --鼠标右键按下
+            print("开始拖拽")
+            self:FollowMouse()     --开启控件的鼠标跟随
+        elseif button == MOUSEBUTTON_RIGHT then
+            --鼠标右键抬起
+            self:StopFollowMouse()        --停止控件的跟随
+            TheSim:SetPersistentString(name, string.format(
+                    "return Vector3(%f,%f,%f)",
+                    self:GetPosition():Get()), false)
+            print("退出拖拽")
+        end
+    end
+end

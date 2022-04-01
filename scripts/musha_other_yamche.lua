@@ -14,12 +14,14 @@ end
 AddPlayerPostInit(other_yamche)
 
 local function PlayerPostInit(inst)
-    if not inst.components.keyhandler then
-        inst:AddComponent("keyhandler")
-        inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY6, "yamche")
-        inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY8, "yamche2")
-        inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY9, "yamche3")
-        inst.components.keyhandler:AddActionListener("musha", TUNING.MUSHA.KEY14, "dall")
-    end
+    inst:DoTaskInTime(0, function()
+        if inst:HasTag("musha") and not inst.components.keyhandler then
+            inst:AddComponent("keyhandler")
+            inst.components.keyhandler:AddActionListener("musha", "KEY6", "yamche")
+            inst.components.keyhandler:AddActionListener("musha", "KEY8", "yamche2")
+            inst.components.keyhandler:AddActionListener("musha", "KEY9", "yamche3")
+            inst.components.keyhandler:AddActionListener("musha", "KEY14", "dall")
+        end
+    end)
 end
 AddPlayerPostInit(PlayerPostInit)

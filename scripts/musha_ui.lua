@@ -39,7 +39,8 @@ local function musha_key(self)
                     updateMushaKey()
                 end
             end
-            TheFrontEnd:PushScreen(ModConfigurationScreen("musha", true))
+            local modname = "workshop-2580566069"
+            TheFrontEnd:PushScreen(ModConfigurationScreen(modname, true))
         end
     end)
 end

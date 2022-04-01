@@ -1,6 +1,7 @@
 require "util"
 require "strings"
 local Image = require "widgets/image"
+local ImageButton = require "widgets/imagebutton"
 local Screen = require "widgets/screen"
 local Text = require "widgets/text"
 local Widget = require "widgets/widget"
@@ -35,7 +36,19 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
 
     self.started_default = self:IsDefaultSettings()
 
-    self.black = self:AddChild(TEMPLATES.BackgroundTint())
+    --darken everything behind the dialog
+    self.black = self:AddChild(ImageButton("images/global.xml", "square.tex"))
+    self.black.image:SetVRegPoint(ANCHOR_MIDDLE)
+    self.black.image:SetHRegPoint(ANCHOR_MIDDLE)
+    self.black.image:SetVAnchor(ANCHOR_MIDDLE)
+    self.black.image:SetHAnchor(ANCHOR_MIDDLE)
+    self.black.image:SetScaleMode(SCALEMODE_FILLSCREEN)
+    self.black.image:SetTint(0, 0, 0, 0) -- invisible, but clickable!
+    self.black:SetOnClick(function()
+        TheFrontEnd:PopScreen()
+    end)
+    self.black:SetHelpTextMessage("")
+
     self.root = self:AddChild(TEMPLATES.ScreenRoot())
 
     local label_width = 300
@@ -280,7 +293,6 @@ function MushaModConfigurationScreen:ConfirmRevert(callback)
 end
 
 function MushaModConfigurationScreen:Cancel()
-    print("=====IsDirty = " .. tostring(self:IsDirty()))
     if self:IsDirty() and not (self.started_default and self:IsDefaultSettings()) then
         self:ConfirmRevert(function()
             self:MakeDirty(false)

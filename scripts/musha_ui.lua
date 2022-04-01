@@ -10,9 +10,10 @@ local ModConfigurationScreen = require "screens/mushamodconfigurationscreen"
 local function musha_key(self)
     self.keyButton = self:AddChild(ImageButton("images/musha_mapicon.xml", "musha_mapicon.tex"))
     self._scrnw, self._scrnh = TheSim:GetScreenSize()--屏幕宽高
-    mushaprint("屏幕 宽 = " .. tostring(self._scrnw) .. " 高 = " .. tostring(self._scrnh))
     self.keyButton:SetScale(0.6, 0.6, 0.6)
     self.keyButton:SetPosition(self._scrnw - 150, 26, 0)
+    self.keyButton:SetTooltip(STRINGS.MUSHA_KEY_BUTTON)--tips
+    self.keyButton:SetTooltipColour(DEFAULT_PLAYER_COLOUR)
     if self.owner then
         self.owner:DoTaskInTime(0, function(inst)
             if self.owner:HasTag("musha") then

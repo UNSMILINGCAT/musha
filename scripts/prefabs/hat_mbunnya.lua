@@ -333,7 +333,9 @@ local function Goggleson(inst, data, owner)
         end
 
         if inst.boost then
-            owner.musha_vision:set(true)
+            if owner and owner.musha_vision then
+                owner.musha_vision:set(true)
+            end
             owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_on")
             --inst.Light:Enable(true)
 
@@ -391,9 +393,11 @@ end
 
 local function onunequip(inst, owner)
     mushaprint("----卸下装备 owner" .. tostring(owner))
-    owner.musha_vision:set(false)
     if not owner.goggle_musha then
         inst:RemoveTag("goggles")
+        if owner and owner.musha_vision then
+            owner.musha_vision:set(false)
+        end
     end
     inst.boost = false
     UpgradeArmor(inst)

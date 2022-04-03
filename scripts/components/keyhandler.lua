@@ -8,7 +8,7 @@ end)
 function KeyHandler:OnRawKey(key, down)
     local player = ThePlayer
     if (key and not down) and not IsPaused() then
-        player:PushEvent("keypressed", { inst = self.inst, player = player, key = key })
+        player:PushEvent("musha_keypressed", { inst = self.inst, player = player, key = key })
     elseif key and down and not IsPaused() then
         player:PushEvent("keydown", { inst = self.inst, player = player, key = key })
     end
@@ -17,7 +17,7 @@ end
 function KeyHandler:AddActionListener(Namespace, Key, Action, Event)
     if Event == nil then
         self.inst:ListenForEvent(
-                "keypressed",
+                "musha_keypressed",
                 function(inst, data)
                     if data.inst == ThePlayer then
                         if data.key == Key or data.key == TUNING.MUSHA[Key] then

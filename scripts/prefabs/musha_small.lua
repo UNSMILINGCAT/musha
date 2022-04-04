@@ -788,7 +788,7 @@ end
 
 ---闪电攻击
 local function OnPower(inst, data)
-
+    mushaprint("===== inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         if inst.ranger2 then
@@ -802,16 +802,14 @@ local function OnPower(inst, data)
         end
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(inst.components.combat.defaultdamage * -3)
+            other.components.health:DoDelta(inst.components.combat.defaultdamage * -2)
             inst.components.health:DoDelta(inst.lv * -2)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-            mushaprint("-----技能进入冷却")
             inst.ranger2 = false
             inst.yamche_lightning = false
             inst.components.combat:SetRange(2, 3)
             inst:DoTaskInTime((8 - inst.lv) * 2, function()
-                mushaprint("-----技能冷却完成")
                 inst.yamche_lightning = true
             end)
         end
@@ -1087,6 +1085,12 @@ local function OnAttackOtherFreeze(inst, data)
     local other = data.target
     if inst.iceyamche and other and other.components.health and other.components.health.invincible then
         OnHitfreeze(inst, data)
+    end
+
+    if inst.ranger2 then
+        inst.components.combat.damagemultiplier = 2
+    else
+        inst.components.combat.damagemultiplier = 1
     end
 end
 
@@ -1590,6 +1594,11 @@ local function ShouldAcceptItem(inst, item)
     if item.components.edible then
         return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
     end
+
+    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
+        return true
+    end
+
     if inst.components.sleeper:IsAsleep() then
         inst.components.sleeper:WakeUp()
         inst.sleep_on = false
@@ -1622,6 +1631,16 @@ local function OnGetItemFromPlayer(inst, giver, item)
         if inst.components.eater:Eat(item) then
             inst.sg:GoToState("eating")
         end
+    end
+
+    --I wear hats
+    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
+        local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        if current ~= nil then
+            inst.components.inventory:DropItem(current)
+        end
+        inst.components.inventory:Equip(item)
+        --inst.AnimState:Show("hat")
     end
 end
 
@@ -1904,7 +1923,7 @@ local function OnEat(inst, food)
                 if inst.components.container ~= nil then
                     inst.components.container:DropEverything()
                 end
-                local poo = SpawnPrefab("musha_eggs1" .. inst.lv - 1)
+                local poo = SpawnPrefab("musha_egg" .. inst.lv - 1)
                 poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
                 ndie(inst)
                 inst:Remove()
@@ -2687,6 +2706,7 @@ local function create_base(inst, physicscylinder)
     inst.components.trader:SetAcceptTest(ShouldAcceptItem)
     inst.components.trader.onaccept = OnGetItemFromPlayer
     inst.components.trader.onrefuse = OnRefuseItem
+    inst.components.trader.deleteitemonaccept = false
 
     inst:AddComponent("eater")
     inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })

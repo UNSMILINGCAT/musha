@@ -1083,14 +1083,16 @@ end
 ---防止棱镜的虫子无法冰冻
 local function OnAttackOtherFreeze(inst, data)
     local other = data.target
-    if inst.iceyamche and other and other.components.health and other.components.health.invincible then
+    if inst.iceyamche and other and (other.prefab == "cropgnat" or other.prefab == "cropgnat_infester") and other.components.health and other.components.health.invincible then
         OnHitfreeze(inst, data)
     end
 
     if inst.ranger2 then
         inst.components.combat.damagemultiplier = 2
+        inst.components.combat.damagemultiplieronattackother = 2
     else
         inst.components.combat.damagemultiplier = 1
+        inst.components.combat.damagemultiplieronattackother = 1
     end
 end
 

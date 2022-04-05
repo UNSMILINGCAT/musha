@@ -423,7 +423,6 @@ local function onunequip(inst, owner)
 end
 
 local function onequip(inst, owner)
-    mushaprint("-----装备")
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
         owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
         owner:DoTaskInTime(0.5, function()

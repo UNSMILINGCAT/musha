@@ -4995,9 +4995,7 @@ local function mushaVisionChange(inst)
                 end
             end
             if hud and hud.storm_overlays and hud.gogglesover then
-                ---隐藏风沙
-                inst.HUD.storm_overlays:Hide()
-                ---隐藏防尘帽黑边
+                ---隐藏防尘帽黑边和风沙效果
                 inst.HUD.gogglesover:Hide()
             end
             inst.components.playervision:ForceNightVision(true)
@@ -5013,7 +5011,6 @@ local function mushaVisionChange(inst)
             end
             if hud and hud.storm_overlays and hud.gogglesover then
                 ---显示风沙
-                inst.HUD.storm_overlays:Show()
                 inst.HUD.gogglesover.storm_root:AddChild(inst.HUD.gogglesover.storm_overlays)
             end
             inst.components.playervision:ForceNightVision(false)

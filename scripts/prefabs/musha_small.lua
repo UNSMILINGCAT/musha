@@ -2854,6 +2854,9 @@ local function create_common(inst)
     inst.components.health:SetAbsorptionAmount(0.7)
     inst.components.health:SetAbsorptionAmountFromPlayer(1)
 
+    inst:AddComponent("sanity")
+    inst.components.sanity.ignore = true
+
     inst:AddComponent("hunger")
 
     --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)

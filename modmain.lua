@@ -4876,6 +4876,27 @@ AddComponentPostInit("playeractionpicker", function(self)
         end
         return result
     end
+    if false then
+        local old_GetLeftClickActions = self.GetLeftClickActions
+        function self:GetLeftClickActions(position, target)
+            local result = old_GetLeftClickActions(self, position, target)
+            if target and target.prefab == "musha_yamche" then
+                mushaprint("=====GetLeftClickActions target = " .. tostring(target))
+                local ret = {}
+                local useitem = self.inst.replica.inventory:GetActiveItem()
+                mushaprint("=====useitem = " .. tostring(useitem))
+                if useitem and useitem.replica.equippable and useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS then
+                    mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
+                    table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+                    return ret
+                end
+                for i, v in ipairs(result) do
+                    mushaprint("=====v.action = " .. tostring(v))
+                end
+            end
+            return result
+        end
+    end
 end)
 
 --动作兼容行为排队论

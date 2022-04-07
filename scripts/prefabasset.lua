@@ -376,7 +376,6 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/tunacan_open.xml"),
 
     --yamche
-    Asset("ANIM", "anim/splash_water_drop.zip"),
     Asset("IMAGE", "images/inventoryimages/musha_small.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_teen.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_tall.tex"),

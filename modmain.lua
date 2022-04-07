@@ -3512,16 +3512,15 @@ end
 AddPrefabPostInit("tentacle_pillar_arm", arms)
 
 function green_mush(inst)
-    if IsServer then
+    inst:AddTag("mushrooms")
+    if IsServer and not inst.components.follower then
         inst:AddComponent("follower")
-        inst:AddTag("mushrooms")
     end
 end
 function veggie(inst)
-    if IsServer then
+    inst:AddTag("wild_veggie")
+    if IsServer and not inst.components.follower then
         inst:AddComponent("follower")
-        inst:AddTag("wild_veggie")
-
     end
 end
 AddPrefabPostInit("farm_plant_randomseed", veggie)

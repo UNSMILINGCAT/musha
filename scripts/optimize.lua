@@ -566,13 +566,6 @@ AddPrefabPostInit("blowdart_walrus", Range_Weapon)
 AddPrefabPostInit("blowdart_poison", Range_Weapon)
 AddPrefabPostInit("blowdart_yellow", Range_Weapon)
 
-function tentacle_arm(inst)
-    if IsServer then
-        inst:AddTag("no_exp")
-    end
-end
-AddPrefabPostInit("tentacle_pillar_arm", tentacle_arm)
-
 --Set fuel
 local function elemental(inst)
     if not inst.components.fuel then

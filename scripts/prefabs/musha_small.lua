@@ -806,12 +806,14 @@ local function OnPower(inst, data)
             inst.components.health:DoDelta(inst.lv * -2)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-            inst.ranger2 = false
-            inst.yamche_lightning = false
-            inst.components.combat:SetRange(2, 3)
-            inst:DoTaskInTime((8 - inst.lv) * 2, function()
-                inst.yamche_lightning = true
-            end)
+            if inst.lv and inst.lv < 8 then
+                inst.ranger2 = false
+                inst.yamche_lightning = false
+                inst.components.combat:SetRange(2, 3)
+                inst:DoTaskInTime((8 - inst.lv) * 2, function()
+                    inst.yamche_lightning = true
+                end)
+            end
         end
     end
 end

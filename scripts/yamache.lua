@@ -9,13 +9,6 @@ function follower(inst)
     --inst:AddComponent("embarker")
 end
 
-function yamche_blue(inst)
-    if IsServer then
-        inst:AddTag("icecream")
-    end
-end
-AddPrefabPostInit("icecream", yamche_blue)
-
 function musha_wildness(inst)
     if inst:HasTag("musha") then
         if not inst.ghostenabled then
@@ -149,13 +142,13 @@ end end
 ]]
 function green_mush(inst)
     inst:AddTag("mushrooms")
-    if TheNet:GetIsServer() then
+    if TheNet:GetIsServer() and not inst.components.follower then
         inst:AddComponent("follower")
     end
 end
 function veggie(inst)
     inst:AddTag("carrot")
-    if TheNet:GetIsServer() then
+    if TheNet:GetIsServer() and not inst.components.follower then
         inst:AddComponent("follower")
     end
 end

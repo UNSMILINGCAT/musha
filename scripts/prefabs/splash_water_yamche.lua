@@ -1,5 +1,4 @@
 local assets = {
-    Asset("ANIM", "anim/splash_water_drop.zip"),
 }
 --compatible with sw mod
 local function fnsplash_water_drop(Sim)

@@ -1641,7 +1641,7 @@ local function OnGetItemFromPlayer(inst, giver, item)
     if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
         local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
         if current ~= nil then
-            inst.components.inventory:DropItem(current)
+            inst.components.inventory:DropItem(current, nil, nil, nil, true)
         end
         inst.components.inventory:Equip(item)
         --inst.AnimState:Show("hat")
@@ -3197,6 +3197,13 @@ local function create_musha_yamche()
     --	inst.entity:SetPristine()
     inst:AddComponent("inventory")
     inst.components.inventory.maxslots = 100
+    local old_DropItem = inst.components.inventory.DropItem
+    inst.components.inventory.DropItem = function(self, item, wholestack, randomdir, pos, isDrop)
+        if isDrop then
+            return old_DropItem(self, item, wholestack, randomdir, pos)
+        end
+        return
+    end
     inst.components.inventory.GetOverflowContainer = function(self)
         if self.ignoreoverflow then
             return

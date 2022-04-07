@@ -3199,7 +3199,7 @@ local function create_musha_yamche()
     inst.components.inventory.maxslots = 100
     local old_DropItem = inst.components.inventory.DropItem
     inst.components.inventory.DropItem = function(self, item, wholestack, randomdir, pos, isDrop)
-        if isDrop then
+        if isDrop or (inst.components.health and inst.components.health:IsDead()) then
             return old_DropItem(self, item, wholestack, randomdir, pos)
         end
         return

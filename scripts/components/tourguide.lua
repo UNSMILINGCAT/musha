@@ -7,7 +7,11 @@ local function on_player_despawned(inst)
     --print("-----玩家消失回调函数 inst = " .. tostring(inst))
     for k, v in pairs(inst.musha_pet) do
         if v then
-            v:PushEvent("despawn")
+            if inst.pet_not_despawn then
+                v.persists = true
+            else
+                v:PushEvent("despawn")
+            end
         end
     end
 end
@@ -64,6 +68,9 @@ function TourGuide:Setup()
         end
         if inst.prefab == "musha" or inst:HasTag("musha") then
             data.musha_tag = true;
+        end
+        if next(data.musha_pet) ~= nil then
+            inst.pet_not_despawn = false
         end
         return next(data) ~= nil and data or nil
     end

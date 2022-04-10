@@ -451,6 +451,7 @@ local function fn(Sim)
     --inst:AddTag("altar")
     inst:AddTag("stone")
     inst:AddTag("giftmachine")
+    inst:AddTag("campfire")
     --inst:AddTag("prototyper")
 
     --  inst:AddTag("level2")

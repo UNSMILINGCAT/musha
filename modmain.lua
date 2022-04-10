@@ -4876,7 +4876,7 @@ AddComponentPostInit("playeractionpicker", function(self)
         end
         return result
     end
-    if false then
+    if true then
         local old_GetLeftClickActions = self.GetLeftClickActions
         function self:GetLeftClickActions(position, target)
             local result = old_GetLeftClickActions(self, position, target)

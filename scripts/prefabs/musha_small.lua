@@ -2670,6 +2670,7 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("scarytoprey")
     inst:AddTag("NOBLOCK")
     inst:AddTag("companion")
+    inst:AddTag("campfire")
     inst:AddTag("irreplaceable")
 
     inst.entity:AddMiniMapEntity()
@@ -3220,6 +3221,9 @@ local function create_musha_yamche()
     inst.components.container.onclosefn = OnClose
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
+
+    inst:AddComponent("preserver")
+    inst.components.preserver:SetPerishRateMultiplier(-1)
 
     -----------------------
 

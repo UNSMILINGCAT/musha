@@ -2372,10 +2372,14 @@ local function fetch(inst)
     --end
     inv.ignoreoverflow = true
     for i = 1, inv:GetNumSlots() do
-        local item = inv.itemslots[i]
-        if item ~= nil and not container:IsFull() then
-            local it = inv:RemoveItem(item, true)
-            container:GiveItem(it)
+        local item = inv:GetItemInSlot(i)
+        if item ~= nil then
+            item = inv:RemoveItem(item, true)
+            if not container:GiveItem(item, nil, nil, false) then
+                inv.ignoresound = true
+                inv:GiveItem(item, i)
+                inv.ignoresound = false
+            end
         end
     end
     inv.ignoreoverflow = false

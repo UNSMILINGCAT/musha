@@ -783,6 +783,9 @@ local function yamche_hunt(inst)
 end
 
 local function Onhunt(inst, target)
+    if target:HasTag("yamche") or target:HasTag("player") or inst.peace then
+        return false
+    end
     return inst.components.combat:CanTarget(target)
 end
 
@@ -853,66 +856,114 @@ local function ForceFields(inst)
         inst:AddDebuff("forcefield", "forcefield2")
     end
 end
-local function OnAttacked(inst, data)
-    if inst.components.burnable:IsBurning() and data.attacker and not data.attacker:HasTag("musha") then
-        if not inst.iceyamche then
-            if data and data.attacker and data.attacker.components.burnable and not data.attacker:HasTag("molebait") and not data.attacker.burn then
-                data.attacker.components.burnable:IsBurning()
-                data.attacker.components.health:DoDelta(-80)
-                data.attacker.components.burnable:Ignite(true)
-                data.attacker.burn = true
-            end
-        else
-            if data and data.attacker and data.attacker.components.freezable then
-                data.attacker.components.freezable:AddColdness(2)
 
-                local prefab = "icespike_fx_" .. math.random(1, 4)
-                local fx = SpawnPrefab(prefab)
-                local shards = math.random(0.75, 1.25)
-                fx.Transform:SetScale(shards, shards, shards)
-                fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-            end
-        end
+---被攻击回调函数
+local function OnAttacked(inst, data)
+    local attacker = data.attacker
+
+    if inst.components.burnable and inst.components.burnable:IsBurning() and inst.components.fueled then
+        inst.components.fueled:MakeEmpty()
         inst.components.burnable:Extinguish()
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
-        inst.campfire = false
-        if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() then
-            data.attacker.components.burnable:Extinguish()
+    end
+
+    if not inst.components.health:IsDead() then
+        if inst.components.health:GetPercent() >= .7 then
+            SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
+        elseif inst.components.health:GetPercent() < .7 and inst.components.health:GetPercent() >= .5 then
+            SpawnPrefab("yellow_leaves").Transform:SetPosition(inst:GetPosition():Get())
+        elseif inst.components.health:GetPercent() < .5 and inst.components.health:GetPercent() >= .3 then
+            SpawnPrefab("orange_leaves").Transform:SetPosition(inst:GetPosition():Get())
+        elseif inst.components.health:GetPercent() < .3 then
+            SpawnPrefab("red_leaves").Transform:SetPosition(inst:GetPosition():Get())
         end
     end
 
-    if data.attacker and data.attacker:HasTag("musha") then
+    if inst.forcefields then
+
+        if attacker ~= nil and attacker.components.health ~= nil and attacker.components.combat ~= nil and not attacker:HasTag("musha") then
+            if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") and not attacker:HasTag("groundspike") and not attacker:HasTag("smashable") then
+
+                if not inst.iceyamche and inst.components.health:GetPercent() < .3 then
+                    if attacker and attacker.components.burnable and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
+                        local fx = SpawnPrefab("firesplash_fx")
+                        fx.Transform:SetScale(0.4, 0.4, 0.4)
+                        fx.Transform:SetPosition(attacker:GetPosition():Get())
+                        attacker.components.burnable:IsBurning()
+                        attacker.components.health:DoDelta(-50)
+                        attacker.components.burnable:Ignite(true)
+                    end
+                    if attacker and attacker.components.burnable and attacker.components.burnable:IsBurning() then
+                        attacker.components.burnable:Extinguish()
+                    end
+
+                elseif not inst.iceyamche and inst.components.health:GetPercent() then
+                    if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
+                        local fx = SpawnPrefab("firesplash_fx")
+                        fx.Transform:SetScale(0.4, 0.4, 0.4)
+                        fx.Transform:SetPosition(attacker:GetPosition():Get())
+                        attacker.components.health:DoDelta(-10)
+
+                    end
+
+                elseif inst.iceyamche and inst.components.health:GetPercent() < .3 then
+                    if attacker and attacker.components.freezable then
+                        local prefab = "icespike_fx_" .. math.random(1, 4)
+                        local fx = SpawnPrefab(prefab)
+                        local shards = math.random(0.7, 0.8)
+                        fx.Transform:SetScale(shards, shards, shards)
+                        fx.Transform:SetPosition(attacker:GetPosition():Get())
+
+                        attacker.components.freezable:AddColdness(2)
+                        attacker.components.freezable:SpawnShatterFX()
+                    end
+                elseif inst.iceyamche and inst.components.health:GetPercent() >= .3 then
+                    if attacker and attacker.components.freezable then
+                        local prefab = "icespike_fx_" .. math.random(1, 4)
+                        local fx = SpawnPrefab(prefab)
+                        local shards = math.random(0.7, 0.8)
+                        fx.Transform:SetScale(shards, shards, shards)
+                        fx.Transform:SetPosition(attacker:GetPosition():Get())
+
+                        attacker.components.freezable:AddColdness(0.5)
+                        attacker.components.freezable:SpawnShatterFX()
+                    end
+                end
+            end
+        end
+
+        inst.SoundEmitter:PlaySound("dontstarve/characters/wendy/abigail/shield/on")
+        ForceFields(inst)
+        inst.forcefields = false
+
+        if inst.field_check and not inst.field_check_on then
+            inst.field_check_on = true
+        end
+        inst.field_check = true
+
+        inst:DoTaskInTime(20, function(inst)
+            if not inst.forcefields then
+                inst.forcefields = true
+            end
+        end)
+    end
+
+    if attacker and attacker:HasTag("musha") then
         inst.components.combat:SetTarget(nil)
         inst.components.combat:GiveUp()
-        --[[
-        inst.components.follower:SetLeader(nil)
-        inst.sleepn = true
-        inst.yamche = true
-        inst.fightn = true
-        inst.active_hunt = false
-        inst.slave = false
-
-        data.attacker.follow = false
-        data.attacker.yamche_follow = false
-
-        mistake_hit(inst)]]
     end
+
     if inst.sleep_on then
         InShadow(inst)
     end
-    if data.attacker and not data.attacker:HasTag("player") then
-        inst.components.combat:SuggestTarget(data.attacker)
-        inst.components.combat:ShareTarget(
-                data.attacker,
-                30,
-                function(dude)
-                    return dude:HasTag("yamche") and not dude.components.health:IsDead()
-                end, 5)
+    if not inst.fightn and attacker and not attacker:HasTag("player") then
+        inst.components.combat:SuggestTarget(attacker)
+        inst.components.combat:ShareTarget(attacker, 3, function(dude)
+            return dude:HasTag("yamche") and not dude.components.health:IsDead()
+        end, 5)
     end
 end
 
----闪电攻击
+---攻击命中之后回调函数，触发攻击特效
 local function OnRanger(inst, data)
     local rangechance = 0.1
     local other = data.target
@@ -1328,7 +1379,7 @@ local function OnOpen(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_FREEZER)
         end
 
-        if inst.components.burnable:IsBurning() then
+        if inst.components.burnable:IsBurning() and inst.components.fueled then
             inst.components.fueled:MakeEmpty()
         end
 
@@ -2284,44 +2335,45 @@ local function Peace(inst)
         inst.components.health:SetAbsorptionAmount(0)
         inst.components.health:DoDelta(-5000)
     end
+    --armor
+    if owner ~= nil and not inst.resurrect_yamche then
 
-    if not inst.resurrect_yamche then
-        if owner ~= nil and owner.berserk and not inst.crazy_dist then
+        if owner.berserk and not inst.crazy_dist then
             inst.crazy_dist = true
-            inst.components.health:SetAbsorptionAmount(1)
-        elseif owner ~= nil and not owner.berserk and inst.crazy_dist then
+        elseif not owner.berserk and inst.crazy_dist then
             inst.crazy_dist = false
-            inst.components.health:SetAbsorptionAmount(0)
         end
-        if owner ~= nil and owner.berserk and not inst.peace then
+
+        if owner.berserk and not inst.peace then
             inst.peace = true
             inst.active_hunt = false
             inst.defense = true
         end
 
-        if owner ~= nil and not owner.berserk then
-            if not inst.shield_on then
-                if owner ~= nil and owner.f_attack then
-                    inst.components.health:SetAbsorptionAmount(1)
-                else
-                    if inst.peace then
-                        inst.components.combat:GiveUp()
-                        inst.components.health:SetAbsorptionAmount(0.9)
-                    elseif not inst.peace and not inst.fightn and not inst.active_hunt then
-                        inst.components.health:SetAbsorptionAmount(0.8)
-                    elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                        inst.components.health:SetAbsorptionAmount(0.7)
-                    elseif inst.fightn then
-                        inst.components.health:SetAbsorptionAmount(0.9)
-                        inst.components.combat:GiveUp()
-                        GetReturnPos(inst)
-                        inst.pick1 = false
-                        inst.working_food = false
-                        inst.drop = true
-                    end
-                end
+        if owner.berserk then
+            inst.components.health:SetAbsorptionAmount(1)
+        elseif owner ~= nil and not owner.berserk then
+
+            if inst.shield_on or inst.forcefields then
+                inst.components.health:SetAbsorptionAmount(1)
+            end
+            if inst.peace then
+                inst.components.health:SetAbsorptionAmount(0.9)
+            elseif not inst.peace and not inst.fightn and not inst.active_hunt then
+                inst.components.health:SetAbsorptionAmount(0.8)
+            elseif not inst.peace and not inst.fightn and inst.active_hunt then
+                inst.components.health:SetAbsorptionAmount(0.7)
+            elseif inst.fightn then
+                inst.components.health:SetAbsorptionAmount(0.9)
+                inst.components.combat:GiveUp()
+                GetReturnPos(inst)
+                inst.pick1 = false
+                inst.working_food = false
+                inst.drop = true
             end
         end
+    elseif owner == nil and not inst.resurrect_yamche then
+        inst.components.health:SetAbsorptionAmount(0.9)
     end
 end
 
@@ -2858,8 +2910,6 @@ local function create_common(inst)
     inst:AddComponent("health")
     inst.components.health.fire_damage_scale = 0
     inst.components.health.canmurder = false
-    inst.components.health:SetAbsorptionAmount(0.7)
-    inst.components.health:SetAbsorptionAmountFromPlayer(1)
 
     inst:AddComponent("sanity")
     inst.components.sanity.ignore = true
@@ -2869,17 +2919,15 @@ local function create_common(inst)
     --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)
 
     inst:AddComponent("combat")
-
-    inst.components.combat.playerdamagepercent = 0
+    inst.forcefields = true
 
     local old_GetAttacked = inst.components.combat.GetAttacked
     function inst.components.combat:GetAttacked(attacker, damage, weapon, stimuli)
         attacker = attacker or inst.components.combat.lastattacker
         if attacker and attacker:HasTag("player") then
-            old_GetAttacked(self, attacker, 0, weapon, stimuli)
-        else
-            old_GetAttacked(self, attacker, damage, weapon, stimuli)
+            return
         end
+        old_GetAttacked(self, attacker, damage, weapon, stimuli)
     end
 
     inst:ListenForEvent("attacked", OnAttacked)

@@ -107,19 +107,12 @@ local function CanStandStill(inst)
     return inst.components.hunger and inst.components.hunger:IsStarving() and inst:HasTag("animals") and inst:HasTag("never")
 end
 local function CanSeeFood(inst)
-    local target = nil
-    if inst.components.inventory and inst.components.eater then
+    local target = FindEntity(inst, SEE_FOOD_DIST, function(item)
+        return inst.components.eater:CanEat(item) and item.components.perishable and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+    end)
 
-        target = inst.components.inventory:FindItem(function(item)
-            if item.components.perishable then
-                return inst.components.eater:CanEat(item)
-            end
-        end)
-    end
-    if not target then
-        target = FindEntity(inst, SEE_FOOD_DIST, function(item)
-            return inst.components.eater:CanEat(item) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and item.prefab ~= "cristal"
-        end)
+    if target then
+        --print("CanSeeFood", inst.name, target.name)
     end
     return target
 end
@@ -238,6 +231,23 @@ local function EatFoodAction(inst)
 
     local target = nil
 
+    --[[if inst.sg:HasStateTag("busy") or
+    (inst.components.inventory and inst.components.inventory:IsFull()) or
+    math.random() < 0.75 then
+        return
+    end]]
+
+    if inst.components.inventory and inst.components.eater then
+
+        target = inst.components.container:FindItem(function(item)
+            return inst.components.eater:CanEat(item) and item.components.perishable
+        end)
+
+        if target then
+            return BufferedAction(inst, target, ACTIONS.EAT)
+        end
+    end
+
     local pt = inst:GetPosition()
     local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
 
@@ -266,6 +276,10 @@ local function EatFoodAction(inst)
 
     if target then
         return BufferedAction(inst, target, ACTIONS.HARVEST)
+    end
+
+    if inst.components.combat.target then
+        return
     end
 end
 
@@ -296,23 +310,26 @@ local function Working_food(inst)
 
     if not target then
         for k, item in pairs(ents) do
-            --            if item.components.crop and item.components.crop:IsReadyForHarvest() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-            if false then
+            if item.components.crop and item.components.crop:IsReadyForHarvest() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
                 break
             elseif item.components.dryer and item.components.dryer:IsDone() and (not inst:HasTag("fire")) then
                 target = item
-                return BufferedAction(inst, target, ACTIONS.MUSHA_HARVEST)
-                --break
+                break
             elseif item.components.stewer and item.components.stewer:IsDone() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
                 break
+
             end
         end
     end
 
     if target then
         return BufferedAction(inst, target, ACTIONS.HARVEST)
+    end
+
+    if inst.components.combat.target then
+        return
     end
 end
 
@@ -334,11 +351,26 @@ end
 local function Peace(inst, target)
     return inst.peace and not inst.components.trader:IsTryingToTradeWithMe(target)
 end
+local function Peace_check(inst)
+    if inst.peace then
+        return false
+    else
+        return true
+    end
+end
 local function CrazyMusha(inst, target)
     if inst.components.follower and inst.components.follower.leader then
         return inst.components.follower.leader.crazy and not inst.components.trader:IsTryingToTradeWithMe(target)
     end
 end
+local function GetOwner(inst)
+    return inst.components.follower.leader
+end
+
+local function KeepFaceTargetFn(inst, target)
+    return inst.components.follower.leader == target
+end
+
 --------------
 
 local function focus_leader(inst)
@@ -398,6 +430,9 @@ local COMBAT_SAFE_TO_WATCH_FROM_DIST = 8        -- will run to this distance and
 local COMBAT_SAFE_TO_WATCH_FROM_MAX_DIST = 12   -- combat is quite far away now, better catch up
 local COMBAT_SAFE_TO_WATCH_FROM_MAX_DIST_SQ = COMBAT_SAFE_TO_WATCH_FROM_MAX_DIST * COMBAT_SAFE_TO_WATCH_FROM_MAX_DIST
 local COMBAT_TIMEOUT = 6
+-------------------------------------------------------------------------------
+--  Combat Avoidance
+
 local function _avoidtargetfn(self, target)
     if target == nil or not target:IsValid() then
         return false
@@ -425,9 +460,8 @@ local function _avoidtargetfn(self, target)
     -- Is owner in combat with target?
     -- Are owner and target both in any combat?
     local t = GetTime()
-    --    return  (   (owner_combat:IsRecentTarget(target) or target_combat:HasTarget()) and
-    return ((owner_combat:IsRecentTarget(target) or target_combat:HasTarget()) and owner_combat.laststartattacktime and owner_combat.lastdoattacktime and
-            math.max(owner_combat.laststartattacktime, owner_combat.lastdoattacktime or 0) + COMBAT_TIMEOUT > t
+    return ((owner_combat:IsRecentTarget(target) or target_combat:HasTarget()) and
+            math.max(owner_combat.laststartattacktime or 0, owner_combat.lastdoattacktime or 0) + COMBAT_TIMEOUT > t
     ) or
             (owner_combat.lastattacker == target and
                     owner_combat:GetLastAttackedTime() + COMBAT_TIMEOUT > t
@@ -479,27 +513,52 @@ function mushasmallbrain:OnStart()
     PriorityNode(
             {
 
-                RunAway(self.inst, { tags = { "_combat", "_health" }, notags = { "wall", "INLIMBO" }, fn = CombatAvoidanceFindEntityCheck(self) }, 7, 10, function(target)
-                    return BattleCommand(self.inst, target)
-                end),
-                RunAway(self.inst, { tags = { "_combat", "_health" }, notags = { "wall", "INLIMBO" }, fn = CombatAvoidanceFindEntityCheck(self) }, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST, function(target)
-                    return CrazyMusha(self.inst, target)
-                end),
+                --[[RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
+                RunAway(self.inst, {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"}, fn=CombatAvoidanceFindEntityCheck(self)}, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST, function(target) return CrazyMusha(self.inst, target) end),]]
 
                 --WhileNode(function() return self.inst.components.health:GetPercent() < 0.2 end, "LowHealth", StandStill(self.inst, CanStandStill, Follow(self.inst, function() return self.inst.components.follower.leader end, 1, 2, 3 ))),
                 WhileNode(function()
-                    return self.inst.components.health:GetPercent() < 0.3 and self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown()
+                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() < 0.3 and self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown()
                 end, "AttackMomentarily", ChaseAndAttack(self.inst, 8, 12)),
                 WhileNode(function()
-                    return self.inst.components.health:GetPercent() < 0.3 and self.inst.components.combat.target and self.inst.components.combat:InCooldown()
+                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() < 0.3 and self.inst.components.combat.target and self.inst.components.combat:InCooldown()
                 end, "Dodge",
                         RunAway(self.inst, function()
                             return self.inst.components.combat.target
                         end, 3, 10)),
-                ChaseAndAttack(self.inst, 10, 14),
+                WhileNode(function()
+                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() >= 0.3
+                end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
+
+                --ChaseAndAttack(self.inst, 10,14),
+
+                PriorityNode {
+                    RunAway(self.inst, { tags = { "_combat", "_health" }, notags = { "wall", "INLIMBO" }, fn = CombatAvoidanceFindEntityCheck(self) }, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST),
+                    WhileNode(function()
+                        return ValidateCombatAvoidance(self)
+                    end, "Is Near Combat",
+                            FaceEntity(self.inst, GetOwner, KeepFaceTargetFn)),
+                },
+
                 --Follow( self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
                 --WhileNode( function() return self.inst.components.follower.leader and self.inst.follow end, self.inst.components.combat:GiveUp()),
                 FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
+
+                -- when starving prefer finding food over fighting
+                SequenceNode {
+                    ConditionNode(function()
+                        return IsStarving(self.inst) and CanSeeFood(self.inst)
+                    end, "SeesFoodToEat"),
+                    ParallelNodeAny {
+                        WaitNode(math.random() * .4),
+                        PriorityNode {
+                            StandStill(self.inst, ShouldStandStill),
+                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+                        },
+                    },
+                    DoAction(self.inst, function()
+                        return FindFoodAction(self.inst)
+                    end), },
 
                 -- RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
 
@@ -545,35 +604,25 @@ function mushasmallbrain:OnStart()
                             return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
                         end)),
 
-                -- when starving prefer finding food over fighting
                 SequenceNode {
                     ConditionNode(function()
                         return IsHungry(self.inst) and CanSeeFood(self.inst)
                     end, "SeesFoodToEat"),
                     ParallelNodeAny {
                         WaitNode(1 + math.random() * 2),
-                        PriorityNode {
-                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
-                        },
+                        --[[  PriorityNode {
+                              StandStill(self.inst, ShouldStandStill),
+                              Follow(self.inst, function() return self.inst.components.follower.leader end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),},]]
                     },
                     DoAction(self.inst, function()
                         return FindFoodAction(self.inst)
                     end), },
 
-                SequenceNode {
-                    ConditionNode(function()
-                        return IsStarving(self.inst)
-                    end, "SeesFoodToEat"),
-                    ParallelNodeAny {
-                        WaitNode(math.random() * .4),
-                        PriorityNode {
-                            StandStill(self.inst, ShouldStandStill),
-                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
-                        },
-                    },
-                    DoAction(self.inst, function()
-                        return EatFoodAction(self.inst)
-                    end), },
+                WhileNode(function()
+                    return IsHungry2(self.inst)
+                end, "Should Eat",
+                        DoAction(self.inst, EatFoodAction)),
+
 
                 SequenceNode {
                     ConditionNode(function()

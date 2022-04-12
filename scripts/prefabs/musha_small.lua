@@ -1644,6 +1644,17 @@ local function ShouldSleep(inst)
     return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and StandardSleepChecks(inst)
 end
 
+local function abletoaccepttest(inst, item, giver)
+    --判断凤凰是否可喂食
+    if item.components.edible then
+        return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
+    end
+
+    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
+        return true
+    end
+end
+
 local function ShouldAcceptItem(inst, item)
     --判断凤凰是否可喂食
     if item.components.edible then
@@ -2764,6 +2775,7 @@ local function create_base(inst, physicscylinder)
     inst.components.waterproofer.effectiveness = 0
 
     inst:AddComponent("trader")
+    inst.components.trader:SetAbleToAcceptTest(abletoaccepttest)
     inst.components.trader:SetAcceptTest(ShouldAcceptItem)
     inst.components.trader.onaccept = OnGetItemFromPlayer
     inst.components.trader.onrefuse = OnRefuseItem

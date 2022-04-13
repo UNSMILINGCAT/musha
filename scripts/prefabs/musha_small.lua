@@ -145,7 +145,6 @@ local function levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
         elseif inst.level >= cur then
             stop_working(inst)
-            inst.level = 0
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
         end
     end
@@ -2722,6 +2721,7 @@ local function GrowupYamche(inst)
     --print("-----成长 inst = " .. tostring(inst) .. " lv = " .. tostring(inst.lv))
     if inst.lv < 8 and not inst.super_baby then
         inst.lv = inst.lv + 1
+        inst.level = 0
     end
     growup(inst, inst.lv)
 end

@@ -1676,6 +1676,18 @@ local function ShouldAcceptItem(inst, item)
     end
 end
 
+local function yamche_newName(inst, newName)
+    if not inst.components.named then
+        return
+    end
+    local oldName = inst.components.named.name
+    if not oldName or type(oldName) ~= "string" then
+        return
+    end
+    oldName = string.gsub(oldName, "%(.+%)", "") .. "(" .. newName .. ")"
+    inst.components.named:SetName(oldName)
+end
+
 local function OnGetItemFromPlayer(inst, giver, item)
 
     if inst.components.sleeper:IsAsleep() then
@@ -1706,6 +1718,18 @@ local function OnGetItemFromPlayer(inst, giver, item)
         end
         inst.components.inventory:Equip(item)
         --inst.AnimState:Show("hat")
+    end
+end
+
+local function equip(inst, data)
+    local item = data.item
+    if not item then
+        return
+    end
+    local name = item:GetDisplayName() or ""
+    mushaprint("===== itemname = " .. tostring(name))
+    if name and type(name) == "string" and name ~= "" then
+        yamche_newName(inst, name)
     end
 end
 
@@ -3277,6 +3301,7 @@ local function create_musha_yamche()
                 and self.inst.components.container
                 or nil
     end
+    inst:ListenForEvent("equip", equip)
     inst.components.inventory.GetNextAvailableSlot = getNextAvailableSlot
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")

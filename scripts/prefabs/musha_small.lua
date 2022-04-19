@@ -3199,6 +3199,10 @@ local function create_common(inst)
         mushaprint("=====凤凰移除 inst = " .. tostring(inst) .. " isRemove = " .. tostring(isRemove))
         if isRemove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
             old_Remove(inst)
+        else
+            if inst.components.inventoryitem then
+                inst.components.inventoryitem:OnDropped()
+            end
         end
     end
     local old_SetLeader = inst.components.follower.SetLeader

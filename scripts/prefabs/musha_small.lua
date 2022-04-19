@@ -2369,6 +2369,7 @@ local function Peace(inst)
     if inst.resurrect_yamche and not inst.dead_yamche then
         inst.peace = false
         inst.dead_yamche = true
+        inst.resurrect_yamche = false
         inst.components.health:SetAbsorptionAmount(0)
         inst.components.health:DoDelta(-5000)
     end
@@ -2669,7 +2670,6 @@ local function OnHaunt(inst, haunter)
             haunter.components.talker:Say(STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D)
             inst.sg:GoToState("command")
         elseif haunter:HasTag("musha") and inst.lv ~= 1 then
-            inst.components.hauntable:SetOnHauntFn()
             inst.sg:GoToState("command")
             inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_GREETING_7)
             inst:DoTaskInTime(1.8, function()
@@ -2957,6 +2957,12 @@ local function create_common(inst)
     inst:AddComponent("health")
     inst.components.health.fire_damage_scale = 0
     inst.components.health.canmurder = false
+    local old_healthKill = inst.components.health.Kill
+    inst.components.health.Kill = function(self)
+        if self.inst and self.inst.ndie then
+            old_healthKill(self)
+        end
+    end
 
     inst:AddComponent("sanity")
     inst.components.sanity.ignore = true

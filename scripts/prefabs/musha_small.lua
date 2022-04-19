@@ -1600,6 +1600,9 @@ local function OnClose(inst)
             local inv = inst.components.container
             for i = 1, inv:GetNumSlots() do
                 local item = inv:GetItemInSlot(i)
+                if item and not item:HasTag("nosteal") then
+                    item:AddTag("nosteal")
+                end
                 if item and item.components.perishable then
                     item.components.perishable:StopPerishing()
                 end

@@ -440,7 +440,7 @@ local function ystarve(inst)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
         end
     elseif inst.fightn and inst.light_on then
-        inst.Light:SetRadius(0.2)
+        inst.Light:SetRadius(inst.lv * 0.2)
         inst.Light:SetFalloff(.8)
         inst.Light:SetIntensity(.5)
         inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)

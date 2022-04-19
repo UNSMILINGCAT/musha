@@ -2007,7 +2007,7 @@ local function OnEat(inst, food)
                 local poo = SpawnPrefab("musha_egg")
                 poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
                 ndie(inst)
-                inst:Remove()
+                inst:Remove(true)
             elseif food and food.components.edible and food.prefab == "cristal" and inst.lv and inst.lv > 1 then
                 if inst.components.container ~= nil then
                     inst.components.container:DropEverything()
@@ -2015,7 +2015,7 @@ local function OnEat(inst, food)
                 local poo = SpawnPrefab("musha_egg" .. inst.lv - 1)
                 poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
                 ndie(inst)
-                inst:Remove()
+                inst:Remove(true)
             end
         end
     end
@@ -2854,11 +2854,14 @@ local function onpreload(inst, data)
     end
 end
 
+local function isRemove(inst)
+    inst:Remove(true)
+end
+
 local TWEEN_TARGET = { 0, 0, 0, 1 }
 local TWEEN_TIME = 13 * FRAMES
 fns.OnDespawnRequest = function(inst)
     --print("-----凤凰人物消失监听事件")
-    inst:PushEvent("player_despawn")
     if inst.components.container ~= nil then
         inst.components.container:Close()
         inst.components.container.canbeopened = false
@@ -2869,7 +2872,12 @@ fns.OnDespawnRequest = function(inst)
             inst.components.container:DropEverythingWithTag("irreplaceable")
         end
     end
-    inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
+    inst:PushEvent("player_despawn")
+    inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, isRemove)
+end
+
+local function on_player_despawned(inst)
+    inst.isRemove = true
 end
 
 local function onsave(inst, data)
@@ -3001,6 +3009,9 @@ local function create_common(inst)
             local inv = inst.components.container
             for i = 1, inv:GetNumSlots() do
                 local item = inv:GetItemInSlot(i)
+                if item and not item:HasTag("nosteal") then
+                    item:AddTag("nosteal")
+                end
                 if item and item.components.perishable then
                     local percent = item.components.perishable:GetPercent()
                     item.components.perishable:SetPercent(percent + 0.5)
@@ -3165,6 +3176,7 @@ local function create_common(inst)
     inst:ListenForEvent("killed", onkilll)
     inst:ListenForEvent("levelup", levelexp)
     inst:ListenForEvent("despawn", fns.OnDespawnRequest)
+    inst:ListenForEvent("player_despawn", on_player_despawned)
 
     inst:AddComponent("colourtweener")
 
@@ -3174,9 +3186,11 @@ local function create_common(inst)
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
     local old_Remove = inst.Remove
-    inst.Remove = function(inst)
-        --print("-----凤凰移除 inst = " .. tostring(inst))
-        old_Remove(inst)
+    inst.Remove = function(inst, isRemove)
+        mushaprint("=====凤凰移除 inst = " .. tostring(inst) .. " isRemove = " .. tostring(isRemove))
+        if isRemove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
+            old_Remove(inst)
+        end
     end
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(new_leader)

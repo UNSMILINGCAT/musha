@@ -2667,7 +2667,7 @@ end
 
 local function OnHaunt(inst, haunter)
     local owner = inst.components.follower.leader
-    if owner == nil then
+    if owner == nil or inst.dead_yamche or inst.components.health.currenthealth > 5000 then
         if haunter:HasTag("musha") and inst.lv == 1 then
             haunter.components.talker:Say(STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D)
             inst.sg:GoToState("command")

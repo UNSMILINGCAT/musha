@@ -609,9 +609,11 @@ local function OnPutInInventory_Yamche(inst)
             grantowner.components.inventory:DropItem(inst)
         end
         )
-    elseif grantowner and grantowner:HasTag("player") and not get_other_player_yamche(inst, grantowner) and inst:HasTag("irreplaceable") then
+    elseif grantowner and grantowner:HasTag("player") and not get_other_player_yamche(inst, grantowner) then
         print("----- (" .. tostring(grantowner.userid) .. ") " .. tostring(grantowner:GetDisplayName()) .. " 拾取凤凰")
-        inst:RemoveTag("irreplaceable")
+        if inst:HasTag("irreplaceable") then
+            inst:RemoveTag("irreplaceable")
+        end
     elseif not inst:HasTag("irreplaceable") then
         inst:AddTag("irreplaceable")
     end
@@ -2884,7 +2886,7 @@ local function on_player_despawned(inst)
 end
 
 local function onsave(inst, data)
-    --print("-----凤凰保存数据 inst = " .. tostring(inst))
+    mushaprint("-----凤凰 OnSave inst = " .. tostring(inst))
     data.super_baby = inst.super_baby
     data.lv = inst.lv
     data.level = inst.level
@@ -3194,15 +3196,30 @@ local function create_common(inst)
 
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
+    local old_GetSaveRecord = inst.GetSaveRecord
+    inst.GetSaveRecord = function(inst)
+        mushaprint("=====凤凰 GetSaveRecord inst = " .. tostring(inst))
+        local record, references = old_GetSaveRecord(inst)
+        inst.record = record
+        inst:DoTaskInTime(0, function()
+            inst.record = nil
+        end)
+        return record, references
+    end
     local old_Remove = inst.Remove
     inst.Remove = function(inst, isRemove)
-        mushaprint("=====凤凰移除 inst = " .. tostring(inst) .. " isRemove = " .. tostring(isRemove))
+        mushaprint("=====凤凰移除 inst = " .. tostring(inst) .. " isRemove = " .. tostring(isRemove or inst.isRemove))
         if isRemove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
             old_Remove(inst)
         else
             if inst.components.inventoryitem then
                 inst.components.inventoryitem:OnDropped()
             end
+            --if inst.record then
+            --    inst.record.prefab = ""
+            --    inst.record.data = nil
+            --    inst.record = nil
+            --end
         end
     end
     local old_SetLeader = inst.components.follower.SetLeader

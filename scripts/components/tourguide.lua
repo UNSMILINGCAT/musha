@@ -33,7 +33,6 @@ function TourGuide:Setup()
         if inst:HasTag("musha") then
             data.musha_tag = true;
         end
-        inst.components.tourguide:OnSave(inst, data)
     end
 
     local oldOnPreLoad = inst.OnPreLoad
@@ -54,13 +53,12 @@ function TourGuide:Setup()
         if data.musha_level then
             inst.musha_level = data.musha_level
         end
-        inst.components.tourguide:OnLoad(inst, data)
     end
     local OldSaveForReroll = inst.SaveForReroll
     inst.SaveForReroll = function(inst)
         mushaprint("-----SaveForReroll = inst = " .. tostring(inst))
         local data = OldSaveForReroll ~= nil and OldSaveForReroll(inst) or nil
-        inst.components.tourguide:OnSave(inst, data)
+        inst.components.tourguide:OnSave(data)
         if inst.prefab == "musha" then
             data.musha_level = inst.level
         else
@@ -77,7 +75,7 @@ function TourGuide:Setup()
     local OldLoadForReroll = inst.LoadForReroll
     inst.LoadForReroll = function(inst, data)
         mushaprint("-----LoadForReroll inst = " .. tostring(inst) .. " data.musha_pet = " .. tostring(data.musha_pet))
-        inst.components.tourguide:OnLoad(inst, data)
+        inst.components.tourguide:OnLoad(data)
         if inst.prefab == "musha" then
             inst.level = type(data.musha_level) == "number" and data.musha_level or 0
         else
@@ -93,25 +91,29 @@ function TourGuide:Setup()
     end
 end
 
-function TourGuide:OnSave(inst, data)
-    if data then
-        data.musha_pet = {}
-        for k, v in pairs(inst.musha_pet) do
-            if v then
-                data.musha_pet[k] = v:GetSaveRecord() or nil
-            end
+function TourGuide:OnSave(data)
+    mushaprint("=====TourGuide:OnSave data = " .. tostring(data))
+    local musha_pet = {}
+    for k, v in pairs(self.inst.musha_pet) do
+        if v then
+            musha_pet[k] = v:GetSaveRecord() or nil
         end
     end
+    if data then
+        data.musha_pet = musha_pet
+    end
+    return { musha_pet = musha_pet }
 end
 
-function TourGuide:OnLoad(inst, data)
+function TourGuide:OnLoad(data)
+    mushaprint("=====TourGuide:OnLoad data = " .. tostring(data))
     if data and data.musha_pet then
         for k, v in pairs(data.musha_pet) do
-            if not inst.musha_pet[k] and data.musha_pet[k] then
-                inst.musha_pet[k] = SpawnSaveRecord(v) or nil
-                inst.components.leader:AddFollower(inst.musha_pet[k])
-                inst.musha_pet[k].persists = false
-                inst.musha_pet[k].components.colourtweener:StartTween({ 1, 1, 1, 1 }, 19 * FRAMES)
+            if not self.inst.musha_pet[k] and data.musha_pet[k] then
+                self.inst.musha_pet[k] = SpawnSaveRecord(v) or nil
+                self.inst.components.leader:AddFollower(self.inst.musha_pet[k])
+                self.inst.musha_pet[k].persists = false
+                self.inst.musha_pet[k].components.colourtweener:StartTween({ 1, 1, 1, 1 }, 19 * FRAMES)
             end
         end
     end

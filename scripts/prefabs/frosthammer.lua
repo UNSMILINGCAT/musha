@@ -539,10 +539,49 @@ local function onattack_FROST(inst, attacker, target)
 end
 --------
 
+local TENTACLES_BLOCKED_CANT_TAGS = { "INLIMBO", "FX" }
 local function summoning(staff, target, pos)
     --local player = inst.components.inventoryitem.owner
     local caster = staff.components.inventoryitem.owner
-    if caster.components.spellpower.current >= 25 and caster.components.leader:CountFollowers("frost_tentacle") < 8 then
+    local consume = caster.components.spellpower or caster.components.sanity
+    if not consume then
+        local fail1 = SpawnPrefab("small_puff")
+        fail1.Transform:SetPosition(pos.x, pos.y, pos.z)
+        caster.components.talker:Say(STRINGS.MUSHA_TALK_CANNOT2)
+        return
+    end
+    if consume.current >= TUNING.SANITY_HUGE then
+        local numtentacles = 5
+
+        consume:DoDelta(-TUNING.SANITY_HUGE)
+
+        caster:StartThread(function()
+            for k = 1, numtentacles do
+                local theta = math.random() * 2 * PI
+                local radius = math.random(3, 8)
+
+                local result_offset = FindValidPositionByFan(theta, radius, 12, function(offset)
+                    local pos = pos + offset
+                    --NOTE: The first search includes invisible entities
+                    return #TheSim:FindEntities(pos.x, 0, pos.z, 1, nil, TENTACLES_BLOCKED_CANT_TAGS) <= 0
+                            and TheWorld.Map:IsPassableAtPoint(pos:Get())
+                            and TheWorld.Map:IsDeployPointClear(pos, nil, 1)
+                end)
+
+                if result_offset ~= nil then
+                    local x, z = pos.x + result_offset.x, pos.z + result_offset.z
+                    local tentacle = SpawnPrefab("tentacle_frost")
+                    tentacle.Transform:SetPosition(x, 0, z)
+                    tentacle.sg:GoToState("attack_pre")
+
+                    --need a better effect
+                    SpawnPrefab("splash_ocean").Transform:SetPosition(x, 0, z)
+                    ShakeAllCameras(CAMERASHAKE.FULL, .2, .02, .25, caster, 40)
+                end
+
+                Sleep(.33)
+            end
+        end)
         local light1 = SpawnPrefab("splash")
         local monster = SpawnPrefab("tentacle_frost")
         local fail1 = SpawnPrefab("statue_transition")
@@ -552,21 +591,14 @@ local function summoning(staff, target, pos)
         fail2.Transform:SetPosition(pos.x, pos.y, pos.z)
         light1.Transform:SetPosition(pos.x, pos.y, pos.z)
         monster.Transform:SetPosition(pos.x, pos.y, pos.z)
+        monster.sg:GoToState("attack_pre")
         --monster.limited = true
         monster.components.follower:SetLeader(caster)
 
-        caster.components.spellpower:DoDelta(-25)
-
-    elseif caster.components.spellpower.current < 25 then
+    elseif consume.current < TUNING.SANITY_HUGE then
         local fail1 = SpawnPrefab("small_puff")
         fail1.Transform:SetPosition(pos.x, pos.y, pos.z)
         caster.components.talker:Say(STRINGS.MUSHA_TALK_CANNOT)
-
-    elseif caster.components.leader:CountFollowers("frost_tentacle") >= 8 then
-        local fail1 = SpawnPrefab("small_puff")
-        fail1.Transform:SetPosition(pos.x, pos.y, pos.z)
-        caster.components.talker:Say(STRINGS.MUSHA_TALK_CANNOT2)
-
     end
 end
 

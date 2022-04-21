@@ -70,27 +70,33 @@ local function ghound_update(inst)
     end
 end
 
+local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
+local must_one_oftags = { "hostile", "locomotor", "monster" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
+local function yh_can_target(guy, inst)
+    local canTarget = inst.components.combat:CanTarget(guy)
+    if not canTarget then
+        return false
+    end
+
+    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
+    if leader and leader:HasTag("player") then
+        return false
+    end
+    if must_target[guy.prefab] then
+        return canTarget
+    end
+    local target = guy and guy.components.combat and guy.components.combat.target
+    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
+    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+        return false
+    end
+    return canTarget
+end
 local function retargetfn(inst)
-    --[[return FindEntity(
-        inst,
-        TUNING.TENTACLE_ATTACK_DIST,
-        function(guy) 
-            return guy.prefab ~= inst.prefab
-                and guy.entity:IsVisible()
-                and not guy.components.health:IsDead()
-                and (guy.components.combat.target == inst or
-                    guy:HasTag("monster") or
-                    --guy:HasTag("animal") or
-					not (guy:HasTag("yamcheb") and guy:HasTag("player") and guy:HasTag("companion") and guy:HasTag("wall")))
-        end,
-        { "_combat", "_health" },
-        { "prey" })]]
-    local dist = 20
-    return FindEntity(inst, dist, function(guy)
-        return inst.components.combat:CanTarget(guy)
-    end,
-            nil,
-            { "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "beefalo", "koalefant", "arongb", "pig", "bee", "rocky", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion" })
+    --or inst.anti_monkey then
+    local target = FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS, must_one_oftags)
+    return target
 end
 
 --end
@@ -209,9 +215,6 @@ local function fn()
 
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(500)
-    inst:AddComponent("hunger")
-    inst.components.hunger:SetMax(500)
-    inst.components.hunger:SetRate(1)
 
     inst:AddComponent("playerprox")
     inst.components.playerprox:SetDist(25, 25)
@@ -232,11 +235,9 @@ local function fn()
     inst.components.sanityaura.aura = -TUNING.SANITYAURA_MED]]
 
     inst:ListenForEvent("onhitother", OnHitfreeze)
-    inst:ListenForEvent("hungerdelta", dead)
     inst:AddComponent("inspectable")
     inst:AddComponent("lootdropper")
     inst:ListenForEvent("newcombattarget", OnNewTarget)
-    inst:ListenForEvent("hungerdelta", ghound_update)
     inst.components.lootdropper:SetChanceLootTable('tentacle_frost')
 
     inst:SetStateGraph("SGtentacle")

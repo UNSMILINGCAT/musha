@@ -216,11 +216,6 @@ local function fn()
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(500)
 
-    inst:AddComponent("playerprox")
-    inst.components.playerprox:SetDist(25, 25)
-    inst.components.playerprox:SetOnPlayerNear(on_close)
-    inst.components.playerprox:SetOnPlayerFar(on_far)
-
     inst:AddComponent("combat")
     inst.components.combat:SetRange(TUNING.TENTACLE_ATTACK_DIST)
     inst.components.combat:SetDefaultDamage(TUNING.TENTACLE_DAMAGE * 0.75)

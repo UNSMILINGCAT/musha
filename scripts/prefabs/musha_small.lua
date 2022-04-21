@@ -792,7 +792,7 @@ end
 
 ---闪电攻击
 local function OnPower(inst, data)
-    mushaprint("===== inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
+    mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         if inst.ranger2 then
@@ -806,7 +806,7 @@ local function OnPower(inst, data)
         end
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(inst.components.combat.defaultdamage * -2)
+            other.components.health:DoDelta(-data.damage)
             inst.components.health:DoDelta(inst.lv * -2)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
@@ -2741,7 +2741,7 @@ local function growup(inst, lv)
         end
         inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
         inst.components.hunger:SetMax(40 + lv * 10)
-        inst.components.combat:SetDefaultDamage(5 + lv * 5)
+        inst.components.combat:SetDefaultDamage(lv * 5)
         growup_set(inst)
     end
 end

@@ -88,7 +88,7 @@ local function yh_can_target(guy, inst)
     end
     local target = guy and guy.components.combat and guy.components.combat.target
     local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
-    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and (target == nil or target ~= inst and not target:HasTag("player")) then
         return false
     end
     return canTarget

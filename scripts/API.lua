@@ -127,3 +127,31 @@ local function playerspawner(self)
     self.inst:ListenForEvent("ms_playerdespawnanddelete", OnPlayerDespawnAndDelete)
 end
 AddComponentPostInit("playerspawner", playerspawner)
+
+if TUNING.MYTH_WORDS_MOD_OPEN then
+    local data = {
+        owner_prefab = "musha",
+        speed = 20 / 6,
+        build = "mk_cloudfx2",
+        scale = 1.65,
+        animspeed = 0.8,
+        sanity_penalty = 0,
+        radius = 1, -- 半径更大
+        tail = {
+            build = "mk_cloudfx2",
+            changealpha = true,
+            changescale = true,
+            scale = 1.5,
+            fadetime = 1
+        }
+    }
+    local function musha_fly(inst)
+        inst:DoTaskInTime(0, function()
+            if inst.components.mk_flyer then
+                mushaprint("=====musha_fly")
+                inst.components.mk_flyer:SetMyCloud(data)
+            end
+        end)
+    end
+    AddPrefabPostInit("musha", musha_fly)
+end

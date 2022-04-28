@@ -48,7 +48,9 @@ local Dsniff = GetModConfigData("difficultysniff")
 local Dmana = GetModConfigData("difficultmana")
 local bodyguard_wilson = GetModConfigData("bodyguardwilson")
 
+modimport("scripts/musha_debug.lua")
 modimport("libs/env.lua")
+modimport("scripts/API.lua")
 -----------specific
 --use "data/actions/pickup"
 --use "data/components/inits"
@@ -65,14 +67,12 @@ modimport("scripts/musha_adds_actions.lua")
 
 modimport("scripts/musha_adds_container.lua")
 
-modimport("scripts/API.lua")
 modimport "scripts/musha_skins.lua"
 modimport("scripts/arong_skins.lua")
 modimport("scripts/musha_debug.lua")
 modimport("scripts/musha_other_yamche.lua")
 modimport "scripts/optimize"
 modimport "scripts/yamache"
-modimport("scripts/musha_debug.lua")
 
 --bodyguard wilson
 function bodyguardwilson(inst)

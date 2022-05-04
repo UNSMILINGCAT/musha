@@ -10,9 +10,7 @@ TECH = GLOBAL.TECH
 local IsServer = GLOBAL.TheNet:GetIsServer()
 local containers = require("containers")
 
-ACTIONS.GIVE.priority = 2
 ACTIONS.ADDFUEL.priority = 4
-ACTIONS.COOK.priority = 3
 ACTIONS.USEITEM.priority = 3
 
 local ThePlayer = GLOBAL.ThePlayer
@@ -1375,7 +1373,7 @@ function Lightning_a(inst)
             end
             local x, y, z = inst.Transform:GetWorldPosition()
             local ents = TheSim:FindEntities(x, y, z, 10)
-            for k, v in pairs(ents) do
+            for _, v in pairs(ents) do
                 if inst.components.spellpower.current > 1 and v:IsValid() and v.entity:IsVisible() and v.components.health and not v.components.health:IsDead() and not v.components.health:IsDead() and not (v:HasTag("berrythief") or v:HasTag("bird") or v:HasTag("butterfly")) and not v:HasTag("groundspike") and not v:HasTag("player") and not v:HasTag("stalkerminion") and not v:HasTag("structure") and not v:HasTag("groundspike") and not v:HasTag("stalkerminion") and v.components.locomotor and not v.ghost_spark and v.components.combat and (v.components.combat.target == inst or v:HasTag("monster") or v:HasTag("burn") or v:HasTag("werepig") or v:HasTag("frog")) then
                     --cost
                     inst.components.spellpower:DoDelta(-1)
@@ -3078,7 +3076,7 @@ AddModRPCHandler("musha", "sleeping", on_sleeping)
 function dall_update(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 25, { "dall" })
-    for k, v in pairs(ents) do
+    for _, v in pairs(ents) do
         if inst.follow_dall and v.components.follower and not v.components.follower.leader and not inst.components.leader:IsFollower(v) and inst.components.leader:CountFollowers("dall") == 0 then
             if not v.onsleep then
                 inst.components.leader:AddFollower(v)
@@ -3164,7 +3162,7 @@ function order_arong(inst)
     else
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 25, { "Arongb" })
-        for k, v in pairs(ents) do
+        for _, v in pairs(ents) do
             if v.components.follower and not v.components.follower.leader then
                 if inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
@@ -4331,7 +4329,7 @@ local function yamche3(inst)
         --
         local x, y, z = inst.Transform:GetWorldPosition()
         local critter = TheSim:FindEntities(x, y, z, 25, { "critter" })
-        for k, v in pairs(critter) do
+        for _, v in pairs(critter) do
             if v.components.follower.leader and inst.components.leader:IsFollower(v) and v.components.container ~= nil and v.critter_musha and inst.components.leader:CountFollowers("yamcheb") == 0 then
 
                 --v.pet_mood_check = true
@@ -4882,6 +4880,9 @@ AddComponentPostInit("playeractionpicker", function(self)
             local result = old_GetLeftClickActions(self, position, target)
             if target and target.prefab == "musha_yamche" then
                 mushaprint("=====GetLeftClickActions target = " .. tostring(target))
+                for i, v in ipairs(result) do
+                    mushaprint("=====v.action = " .. tostring(v))
+                end
                 local ret = {}
                 local useitem = self.inst.replica.inventory:GetActiveItem()
                 mushaprint("=====useitem = " .. tostring(useitem))
@@ -4890,8 +4891,17 @@ AddComponentPostInit("playeractionpicker", function(self)
                     table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
                     return ret
                 end
-                for i, v in ipairs(result) do
-                    mushaprint("=====v.action = " .. tostring(v))
+                if useitem and useitem:HasTag("cookable") and target:HasTag("fire") then
+                    table.insert(ret, BufferedAction(self.inst, target, ACTIONS.COOK, useitem, nil, nil, nil, nil, nil))
+                    return ret
+                end
+                if useitem then
+                    for _, v in ipairs(FOODGROUP.OMNI.types) do
+                        if useitem:HasTag("edible_" .. v) then
+                            table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+                            return ret
+                        end
+                    end
                 end
             end
             return result

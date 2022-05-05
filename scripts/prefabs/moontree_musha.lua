@@ -20,6 +20,16 @@ local prefabs = {
     "musha_egg",
 }
 
+local PLANT_DEFS = require("prefabs/farm_plant_defs").PLANT_DEFS
+local plant_seed_prefabs = {}
+for _, v in pairs(PLANT_DEFS) do
+    if not v.data_only then
+        --allow mods to skip our prefab constructor.
+        table.insert(plant_seed_prefabs, v.prefab)
+        mushaprint("=====plant_prefab = " .. tostring(v.prefab))
+    end
+end
+
 local function ondeath(inst)
     SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
 
@@ -1086,7 +1096,7 @@ local function summon_check(inst, data)
                 v:DoTaskInTime(1.8, function()
                     if math.random() < chance1 then
                         SpawnPrefab("small_puff").Transform:SetPosition(v:GetPosition():Get())
-                        local carrot = SpawnPrefab("farm_plant_randomseed")
+                        local carrot = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
                         carrot.Transform:SetPosition(v:GetPosition():Get())
                     elseif math.random() < chance2 then
                         SpawnPrefab("green_leaves").Transform:SetPosition(v:GetPosition():Get())
@@ -1634,7 +1644,7 @@ local function summon_carrot(inst, data)
                     local drakeangle = math.random(1, 360)
                     local offset = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, TUNING.DECID_MONSTER_TARGET_DIST), 30, false, false)
                     if offset ~= nil then
-                        local carrot = SpawnPrefab("farm_plant_randomseed")
+                        local carrot = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
                         local x, y, z = inst.Transform:GetWorldPosition()
                         carrot.Transform:SetPosition(x + offset.x, y + offset.y, z + offset.z)
                         SpawnPrefab("green_leaves").Transform:SetPosition(carrot:GetPosition():Get())
@@ -1650,7 +1660,7 @@ local function summon_carrot(inst, data)
                     local drakeangle = math.random(1, 360)
                     local offset = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 3), 3, false, false)
                     if offset ~= nil then
-                        local carrot = SpawnPrefab("farm_plant_randomseed")
+                        local carrot = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
                         local x, y, z = inst.Transform:GetWorldPosition()
                         carrot.Transform:SetPosition(x + offset.x, y + offset.y, z + offset.z)
                         SpawnPrefab("green_leaves").Transform:SetPosition(carrot:GetPosition():Get())

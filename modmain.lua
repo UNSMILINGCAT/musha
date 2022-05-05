@@ -4904,6 +4904,16 @@ AddComponentPostInit("playeractionpicker", function(self)
                     end
                 end
             end
+            if target and (target.prefab == "arong" or target.prefab == "moontree_musha") then
+                local ret = {}
+                local useitem = self.inst.replica.inventory:GetActiveItem()
+                if useitem then
+                    if useitem:HasTag("edible_" .. FOODTYPE.VEGGIE) or useitem:HasTag("edible_" .. FOODTYPE.ROUGHAGE) then
+                        table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+                        return ret
+                    end
+                end
+            end
             return result
         end
     end

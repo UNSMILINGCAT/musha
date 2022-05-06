@@ -1845,6 +1845,11 @@ local function OnAttacked(inst, data)
 
 end
 
+local function moontree_spawn_change(inst)
+    local stop_spawning = inst.moontree_stop_spawning:value()
+    inst.stop_spawning = stop_spawning
+end
+
 local function OnLoad(inst, data)
     if data then
         if data.level then
@@ -1855,11 +1860,16 @@ local function OnLoad(inst, data)
             end
             inst.components.health:DoDelta(0)
         end
+        if data.stop_spawning then
+            inst.stop_spawning = data.stop_spawning
+            inst.moontree_stop_spawning:set(inst.stop_spawning)
+        end
     end
 end
 
 local function OnSave(inst, data)
     data.level = inst.level
+    data.stop_spawning = inst.stop_spawning
 end
 
 local function common_fn(build)
@@ -1911,6 +1921,8 @@ local function common_fn(build)
     inst.components.talker.offset = Vector3(0, -800, 0)
     inst.AnimState:PlayAnimation("idle_loop", true)
 
+    inst.moontree_stop_spawning = net_bool(inst.GUID, "moontree_stop_spawning", "moontree_spawn_change")
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
@@ -1920,6 +1932,7 @@ local function common_fn(build)
         inst.OnEntityReplicated = function(inst)
             inst.replica.container:WidgetSetup("chest_moon")
         end
+        inst:ListenForEvent("moontree_spawn_change", moontree_spawn_change)
         return inst
     end
 

@@ -65,6 +65,8 @@ modimport("scripts/musha_adds_actions.lua")
 
 modimport("scripts/musha_adds_container.lua")
 
+modimport("scripts/musha_rpc.lua")
+
 modimport "scripts/musha_skins.lua"
 modimport("scripts/arong_skins.lua")
 modimport("scripts/musha_debug.lua")
@@ -358,10 +360,6 @@ function moontree_spawn(inst)
 
     if moontree_stop == 2 then
         inst.radius_spawning = true
-    end
-    if moontree_stop == 3 then
-        inst.stop_spawning = true
-
     end
 end
 AddPrefabPostInit("moontree_musha", moontree_spawn)
@@ -4993,7 +4991,6 @@ if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
     end)
 end
 local function pack(player, inst)
-    mushaprint("----- inst = " .. tostring(inst))
     if inst.userfunctions and type(inst.userfunctions.pack) == "function" then
         inst.userfunctions.pack(inst)
     end

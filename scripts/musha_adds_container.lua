@@ -290,16 +290,78 @@ params.chest_moon = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_moon",
+        --animbuild = "ui_chest_3x3",
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
+        buttoninfos = {
+            {
+                position = Vector3(30, -170, 0),
+            }
+        }
     },
     type = "chest",
 }
 for y = 5, 0, -1 do
-    for x = 0, 14 do
-        table.insert(params.chest_moon.widget.slotpos, Vector3(60 * x - 60 * 2 + -150, 60 * y - 60 * 2 + 10, 0))
+    for x = -5, 9 do
+        table.insert(params.chest_moon.widget.slotpos, Vector3(70 * x - 70 * 2 + 30, 70 * y - 70 * 2 + 30, 0))
     end
+end
+
+params.chest_moon.widget.buttoninfos[1].fn = function(inst, doer)
+    local container = inst.replica.container
+    local widget = container:GetWidget()
+    inst.stop_spawning = inst.stop_spawning == nil and true or not inst.stop_spawning
+    for _, v in ipairs(inst.replica.container.openers) do
+        if v.HUD then
+            v.HUD:CloseContainer(inst, false)
+            v.HUD:OpenContainer(inst, false)
+        end
+    end
+    if doer.HUD then
+        doer.HUD:CloseContainer(inst, false)
+        doer.HUD:OpenContainer(inst, false)
+    end
+    SendModRPCToServer(MOD_RPC.musha_moontree.is_spawn, inst, inst.stop_spawning)
+end
+
+--------------------------------------------------------------------------
+--[[ musha_bundle_container ]]
+--------------------------------------------------------------------------
+
+params.musha_bundle_container = {
+    widget = {
+        slotpos = {
+            Vector3(-37.5, 32 + 4, 0),
+            Vector3(37.5, 32 + 4, 0),
+            Vector3(-37.5, -(32 + 4), 0),
+            Vector3(37.5, -(32 + 4), 0),
+        },
+        animbank = "ui_bundle_2x2",
+        animbuild = "ui_bundle_2x2",
+        pos = Vector3(200, 0, 0),
+        side_align_tip = 120,
+        buttoninfo = {
+            text = STRINGS.ACTIONS.WRAPBUNDLE,
+            position = Vector3(0, -100, 0),
+        }
+    },
+    type = "cooker",
+}
+
+function params.musha_bundle_container.itemtestfn(container, item, slot)
+    return not (item:HasTag("irreplaceable") or item:HasTag("_container") or item:HasTag("bundle") or item:HasTag("nobundling"))
+end
+
+function params.musha_bundle_container.widget.buttoninfo.fn(inst, doer)
+    if inst.components.container ~= nil then
+        BufferedAction(doer, inst, ACTIONS.WRAPBUNDLE):Do()
+    elseif inst.replica.container ~= nil and not inst.replica.container:IsBusy() then
+        SendRPCToServer(RPC.DoWidgetButtonAction, ACTIONS.WRAPBUNDLE.code, inst, ACTIONS.WRAPBUNDLE.mod_name)
+    end
+end
+
+function params.musha_bundle_container.widget.buttoninfo.validfn(inst)
+    return inst.replica.container ~= nil and not inst.replica.container:IsEmpty()
 end
 
 ---修改背包布局
@@ -323,13 +385,11 @@ AddClassPostConstruct("screens/playerhud", function(self)
 
     --打开容器
     self.OpenContainer = function(self, container, side)
-        mushaprint("-----OpenContainer self = " .. tostring(self) .. " container = " .. tostring(container))
         if container == nil then
             return
         end
         if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
             local overflowContainer = self.owner.replica.inventory and self.owner.replica.inventory:GetOverflowContainer()
-            mushaprint("-----OpenContainer equipitem = " .. tostring(overflowContainer))
             if not overflowContainer or overflowContainer and overflowContainer ~= container.replica.container then
                 container.replica.container.is_side = true
                 OpenContainerWidget(self, container, true)
@@ -694,7 +754,6 @@ if true then
             local overflow = inventory:GetOverflowContainer()
             overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
             local equipitem = self.owner.replica.inventory and self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
-            mushaprint("-----Rebuild inventory = " .. tostring(inventory) .. " overflow = " .. tostring(overflow))
             old_Rebuild(self)
             if equipitem and equipitem.prefab == "pirateback" and Profile:GetIntegratedBackpack() and overflow then
                 RebuildLayout(self, inventory, overflow, true)
@@ -718,7 +777,7 @@ local function newcontainerwidgetbutton(self)
                 self.buttons[k].image:SetScale(1.07)
                 self.buttons[k].text:SetPosition(2, -2)
                 self.buttons[k]:SetPosition(v.position)
-                self.buttons[k]:SetText(v.text)
+                self.buttons[k]:SetText(v.text or container.stop_spawning and "不生成" or "生成")
                 if v.fn ~= nil then
                     self.buttons[k]:SetOnClick(function()
                         if doer ~= nil then

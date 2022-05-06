@@ -519,10 +519,6 @@ function musha_moon_tree_spawn(inst)
     if musha_moon_tree_stop == 2 then
         inst.radius_spawning = true
     end
-    if musha_moon_tree_stop == 3 then
-        inst.stop_spawning = true
-
-    end
 end
 AddPrefabPostInit("musha_moon_tree", musha_moon_tree_spawn)
 

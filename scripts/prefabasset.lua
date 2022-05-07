@@ -92,7 +92,8 @@ PrefabFiles = {
     "lantern_winter_fx_2",
     "arong_dog",
     "musha_nametag",
-    "arong_bell"
+    "arong_bell",
+    "musha_bundle",
     --"yamchae",
 }
 

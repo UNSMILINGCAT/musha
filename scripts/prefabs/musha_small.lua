@@ -1500,7 +1500,7 @@ local function setyamchecontainer(inst)
             text = STRINGS.ACTIONS.WRAPBUNDLE,
             position = Vector3(50, slotpos - 60, 0),
             fn = buttonInfoFn,
-            validfn = buttonInfoValidFn
+            --validfn = buttonInfoValidFn
         }
         widget.buttoninfos = {
             {

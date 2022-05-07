@@ -308,18 +308,14 @@ for y = 5, 0, -1 do
 end
 
 params.chest_moon.widget.buttoninfos[1].fn = function(inst, doer)
-    local container = inst.replica.container
-    local widget = container:GetWidget()
     inst.stop_spawning = inst.stop_spawning == nil and true or not inst.stop_spawning
     for _, v in ipairs(inst.replica.container.openers) do
         if v.HUD then
-            v.HUD:CloseContainer(inst, false)
-            v.HUD:OpenContainer(inst, false)
+            v.HUD.controls.containers[inst].buttons[1]:SetText(inst.stop_spawning and "不生成" or "生成")
         end
     end
     if doer.HUD then
-        doer.HUD:CloseContainer(inst, false)
-        doer.HUD:OpenContainer(inst, false)
+        doer.HUD.controls.containers[inst].buttons[1]:SetText(inst.stop_spawning and "不生成" or "生成")
     end
     SendModRPCToServer(MOD_RPC.musha_moontree.is_spawn, inst, inst.stop_spawning)
 end
@@ -331,25 +327,31 @@ end
 params.musha_bundle_container = {
     widget = {
         slotpos = {
-            Vector3(-37.5, 32 + 4, 0),
-            Vector3(37.5, 32 + 4, 0),
-            Vector3(-37.5, -(32 + 4), 0),
-            Vector3(37.5, -(32 + 4), 0),
+            --Vector3(-37.5, 32 + 4, 0),
+            --Vector3(37.5, 32 + 4, 0),
+            --Vector3(-37.5, -(32 + 4), 0),
+            --Vector3(37.5, -(32 + 4), 0),
         },
-        animbank = "ui_bundle_2x2",
-        animbuild = "ui_bundle_2x2",
+        animbank = "ui_chester_shadow_3x4",
+        animbuild = "ui_chester_shadow_3x4",
         pos = Vector3(200, 0, 0),
         side_align_tip = 120,
         buttoninfo = {
             text = STRINGS.ACTIONS.WRAPBUNDLE,
-            position = Vector3(0, -100, 0),
+            position = Vector3(0, -120, 0),
         }
     },
     type = "cooker",
 }
 
+for y = 2, 0, -1 do
+    for x = 0, 2 do
+        table.insert(params.musha_bundle_container.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 110, 0))
+    end
+end
+
 function params.musha_bundle_container.itemtestfn(container, item, slot)
-    return not (item:HasTag("irreplaceable") or item:HasTag("_container") or item:HasTag("bundle") or item:HasTag("nobundling"))
+    return not (item:HasTag("irreplaceable") or item:HasTag("_container"))
 end
 
 function params.musha_bundle_container.widget.buttoninfo.fn(inst, doer)

@@ -154,4 +154,30 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
         end)
     end
     AddPrefabPostInit("musha", musha_fly)
+
+    local data = {
+        owner_prefab = "xuaner",
+        speed = 20 / 6,
+        build = "mk_cloudfxxuaner",
+        scale = 1.65,
+        animspeed = 0.8,
+        sanity_penalty = 0,
+        radius = 1, -- 半径更大
+        tail = {
+            build = "mk_cloudfx2",
+            changealpha = true,
+            changescale = true,
+            scale = 1.5,
+            fadetime = 1
+        }
+    }
+    local function xuaner_fly(inst)
+        inst:DoTaskInTime(0, function()
+            if inst.components.mk_flyer then
+                mushaprint("=====musha_fly")
+                inst.components.mk_flyer:SetMyCloud(data)
+            end
+        end)
+    end
+    AddPrefabPostInit("xuaner", xuaner_fly)
 end

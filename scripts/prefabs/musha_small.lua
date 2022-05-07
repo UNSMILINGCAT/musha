@@ -3289,6 +3289,12 @@ local function getNextAvailableSlot(self, item)
     end
     return nil, self.itemslots
 end
+
+local function OnStartBundling(inst, doer)
+    if doer.components.bundler then
+        doer.components.bundler.itemprefab = nil
+    end
+end
 -----------super baby yamche
 local function create_musha_yamche()
     --print("tallbird -  create_tall_teen")
@@ -3354,6 +3360,10 @@ local function create_musha_yamche()
     inst.components.container.onclosefn = OnClose
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
+
+    inst:AddComponent("bundlemaker")
+    inst.components.bundlemaker:SetBundlingPrefabs("musha_bundle_container", "gift")
+    inst.components.bundlemaker:SetOnStartBundlingFn(OnStartBundling)
 
     inst:AddComponent("preserver")
     inst.components.preserver:SetPerishRateMultiplier(-1)

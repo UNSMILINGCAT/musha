@@ -953,25 +953,12 @@ end
 
 local function kill_summoned(inst, data)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 100, { "moondrake" })
-    for k, v in pairs(ents) do
+    local ents = TheSim:FindEntities(x, y, z, 100, nil, nil, { "moondrake", "moonbush", "moonlight" })
+    for _, v in pairs(ents) do
         if v and v.components.health and not v.components.health and v.components.health:IsDead() then
             SpawnPrefab("small_puff").Transform:SetPosition(v:GetPosition():Get())
             v.components.health:Kill()
-        end
-    end
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 100, { "moonbush" })
-    for k, v in pairs(ents) do
-        if v then
-            SpawnPrefab("small_puff").Transform:SetPosition(v:GetPosition():Get())
-            v:Remove()
-        end
-    end
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 100, { "moonlight" })
-    for k, v in pairs(ents) do
-        if v then
+        elseif v and (v:HasTag("moonbush") or v:HasTag("moonlight")) then
             SpawnPrefab("small_puff").Transform:SetPosition(v:GetPosition():Get())
             v:Remove()
         end

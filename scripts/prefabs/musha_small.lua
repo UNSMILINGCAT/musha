@@ -3361,9 +3361,9 @@ local function create_musha_yamche()
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
 
-    inst:AddComponent("bundlemaker")
-    inst.components.bundlemaker:SetBundlingPrefabs("musha_bundle_container", "gift")
-    inst.components.bundlemaker:SetOnStartBundlingFn(OnStartBundling)
+    --inst:AddComponent("bundlemaker")
+    --inst.components.bundlemaker:SetBundlingPrefabs("musha_bundle_container", "gift")
+    --inst.components.bundlemaker:SetOnStartBundlingFn(OnStartBundling)
 
     inst:AddComponent("preserver")
     inst.components.preserver:SetPerishRateMultiplier(-1)

@@ -774,22 +774,7 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
             product = "myth_flyskill"
         }
     }
-    local myth_fly_xuaner = {
-        --
-        name = "xuaner_myth_flyskill",
-        ingredients = {
-            { Ingredient(CHARACTER_INGREDIENT.SANITY, 15) }
-        },
-        tech = TECH.NONE,
-        config = {
-            builder_tag = "xuaner",
-            atlas = "images/inventoryimages/xe_cloudfly.xml",
-            image = "xe_cloudfly.tex",
-            product = "myth_flyskill"
-        }
-    }
     AddRecipe2(myth_fly.name, myth_fly.ingredients[1], myth_fly.tech, myth_fly.config, { CRAFTING_FILTERS.CHARACTER.name })
-    AddRecipe2(myth_fly_xuaner.name, myth_fly_xuaner.ingredients[1], myth_fly_xuaner.tech, myth_fly_xuaner.config, { CRAFTING_FILTERS.CHARACTER.name })
 end
 for _, v in ipairs(musha_recipe) do
     local ingredientId = 1

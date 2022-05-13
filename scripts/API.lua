@@ -172,24 +172,8 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
         }
     }
     local function xuaner_fly(inst)
-        local myth_fly_xuaner = {
-            --
-            name = "xuaner_myth_flyskill",
-            ingredients = {
-                { Ingredient(CHARACTER_INGREDIENT.SANITY, 15) }
-            },
-            tech = TECH.NONE,
-            config = {
-                builder_tag = "xuaner",
-                atlas = "images/inventoryimages/xe_cloudfly.xml",
-                image = "xe_cloudfly.tex",
-                product = "myth_flyskill"
-            }
-        }
-        AddRecipe2(myth_fly_xuaner.name, myth_fly_xuaner.ingredients[1], myth_fly_xuaner.tech, myth_fly_xuaner.config, { CRAFTING_FILTERS.CHARACTER.name })
         inst:DoTaskInTime(0, function()
             if inst.components.mk_flyer then
-                mushaprint("=====musha_fly")
                 inst.components.mk_flyer:SetMyCloud(data)
             end
         end)

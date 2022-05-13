@@ -114,6 +114,20 @@ local musha_book_gardening = {
     }
 }
 AddRecipe2(musha_book_gardening.name, musha_book_gardening.ingredients[1], musha_book_gardening.tech, musha_book_gardening.config, { CRAFTING_FILTERS.CHARACTER.name })
+
+local musha_nametag = {
+    --命名项圈
+    name = "musha_nametag",
+    ingredients = {
+        { Ingredient("charcoal", 1), Ingredient("papyrus", 1) }
+    },
+    tech = TECH.NONE,
+    config = {
+        atlas = "images/inventoryimages/musha_nametag.xml",
+        image = "musha_nametag.tex",
+    }
+}
+AddRecipe2(musha_nametag.name, musha_nametag.ingredients[1], musha_nametag.tech, musha_nametag.config)
 local musha_recipe = {
     {
         --musha的牛铃
@@ -126,18 +140,6 @@ local musha_recipe = {
             builder_tag = "musha",
             atlas = "images/inventoryimages1.xml",
             image = "beef_bell.tex",
-        }
-    },
-    {
-        --命名项圈
-        name = "musha_nametag",
-        ingredients = {
-            { Ingredient("charcoal", 1), Ingredient("papyrus", 1) }
-        },
-        tech = TECH.NONE,
-        config = {
-            atlas = "images/inventoryimages/musha_nametag.xml",
-            image = "musha_nametag.tex",
         }
     },
     {
@@ -783,3 +785,8 @@ for _, v in ipairs(musha_recipe) do
     end
     AddRecipe2(v.name, v.ingredients[ingredientId], v.tech, v.config, { CRAFTING_FILTERS.CHARACTER.name })
 end
+
+local function myth_flyskill_xe(inst)
+    inst.level = TECH.NONE
+end
+AddRecipePostInit("myth_flyskill_xe", myth_flyskill_xe)

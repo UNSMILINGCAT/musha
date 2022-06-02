@@ -111,8 +111,8 @@ params.chest_yamche1 = {
 params.chest_yamche2 = {
     widget = {
         slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_yamche0",
+        animbank = "ui_chest_2x2",
+        animbuild = "ui_chest_2x2",
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
@@ -125,16 +125,16 @@ params.chest_yamche2 = {
 -- table.insert(params.chest_yamche0.widget.slotpos, Vector3(-162, -75 * y + 114, 0))
 -- table.insert(params.chest_yamche0.widget.slotpos, Vector3(-162 + 75, -75 * y + 114, 0))
 -- end
-for y = 1, 0, -1 do
-    table.insert(params.chest_yamche2.widget.slotpos, Vector3(74 * y - 74 * 2 + 70, 0))
+for x = 0, 1 do
+    table.insert(params.chest_yamche2.widget.slotpos, Vector3(80 * x - 40, 0, 0))
 end
 
 ---4
 params.chest_yamche3 = {
     widget = {
         slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_yamche1",
+        animbank = "ui_chest_2x2",
+        animbuild = "ui_chest_2x2",
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
@@ -142,7 +142,7 @@ params.chest_yamche3 = {
 }
 for y = 1, 0, -1 do
     for x = 0, 1 do
-        table.insert(params.chest_yamche3.widget.slotpos, Vector3(80 * x - 80 * 2 + 78, 80 * y - 80 * 2 + 80, 0))
+        table.insert(params.chest_yamche3.widget.slotpos, Vector3(80 * x - 40, 80 * y - 40, 0))
     end
 end
 
@@ -151,7 +151,7 @@ params.chest_yamche4 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_yamche2",
+        animbuild = "ui_icepack_2x3",
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
@@ -159,7 +159,7 @@ params.chest_yamche4 = {
 }
 for y = 2, 0, -1 do
     for x = 0, 1 do
-        table.insert(params.chest_yamche4.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
+        table.insert(params.chest_yamche4.widget.slotpos, Vector3(80 * x - 40, 80 * y - 80 * 2 + 80, 0))
     end
 end
 
@@ -176,7 +176,7 @@ params.chest_yamche5 = {
 }
 for y = 2, 0, -1 do
     for x = 0, 2 do
-        table.insert(params.chest_yamche5.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
+        table.insert(params.chest_yamche5.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
     end
 end
 
@@ -243,7 +243,7 @@ params.chest_yamche_super = {
 }
 for y = 2, 0, -1 do
     for x = 0, 2 do
-        table.insert(params.chest_yamche_super.widget.slotpos, Vector3(80 * x - 76 * 2 + 78, 80 * y - 78 * 2 + 78, 0))
+        table.insert(params.chest_yamche_super.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
     end
 end
 

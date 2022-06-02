@@ -1487,11 +1487,10 @@ local function setyamchecontainer(inst)
     end
     local widget = inst.replica.container:GetWidget()
     local slotpos = widget.slotpos[#widget.slotpos].y
-    local x = #widget.slotpos <= 8 and -30 or 0
     if numsolt and numsolt > 1 and numsolt < 8 then
         widget.buttoninfo = {
             text = "取出",
-            position = Vector3(x, slotpos - 60, 0),
+            position = Vector3(0, slotpos - 60, 0),
             fn = buttonInfosFn1,
             validfn = buttonInfosValidFn1
         }

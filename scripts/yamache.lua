@@ -28,6 +28,9 @@ end
 local function aaa(inst)
     if inst.prefab ~= nil then
     end
+    if IA_CONFIG then
+        inst:AddTag("flying")
+    end
     inst:AddTag("compassbearer")
     inst:AddTag("maprevealer")
     if not inst.components.maprevealer then

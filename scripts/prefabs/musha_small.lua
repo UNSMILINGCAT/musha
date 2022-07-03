@@ -707,13 +707,6 @@ local function Yamche_Hat(inst)
             inst.components.equippable:SetOnUnequip(offyamche_house)
             if inst.lv and inst.lv == 1 or inst.super_baby then
                 inst.components.equippable.walkspeedmult = 1.25
-                inst.components.equippable.runspeedmult = 1.25
-                inst.components.inventoryitem:ChangeImageName("musha_small")
-                inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_small.xml"
-                if not inst.components.insulator then
-                    inst:AddComponent("insulator")
-                    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-                end
             end
         end
     elseif leader ~= nil and not inst.house and inst.components.inventoryitem ~= nil and not inst.picked then
@@ -810,7 +803,7 @@ local function OnPower(inst, data)
             inst.components.health:DoDelta(inst.lv * -2)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-            if inst.lv and inst.lv < 8 then
+            if inst.lv and inst.lv < 8 and not inst.super_baby then
                 inst.ranger2 = false
                 inst.yamche_lightning = false
                 inst.components.combat:SetRange(2, 3)
@@ -2132,7 +2125,7 @@ local function on_follow(inst)
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_THIEF_4)
                 end
                 inst.yamche = true
-                anti_monkey(inst)
+                --anti_monkey(inst)
             end
         end
     end
@@ -2738,9 +2731,14 @@ local function growup(inst, lv)
             inst.Transform:SetScale(0.35 + lv * .05, 0.35 + lv * .05, 0.35 + lv * .05)
             inst.DynamicShadow:SetSize(0.9 + lv * .05, .2 + lv * .1)
         end
-        inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
-        inst.components.hunger:SetMax(40 + lv * 10)
-        inst.components.combat:SetDefaultDamage(lv * 5)
+        if inst.super_baby then
+            inst.components.hunger:SetMax(150)
+            inst.components.combat:SetDefaultDamage(10)
+        else
+            inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
+            inst.components.hunger:SetMax(70 + lv * 10)
+            inst.components.combat:SetDefaultDamage(lv * 5)
+        end
         growup_set(inst)
     end
 end
@@ -3105,33 +3103,21 @@ local function create_common(inst)
     inst:AddComponent("sharekilled")
 
     inst:AddComponent("inventoryitem")
+    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
+    inst.components.inventoryitem.cangoincontainer = true
+    inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
+    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
+
     inst:AddComponent("equippable")
+    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
+    inst.components.equippable:SetOnEquip(onyamche_house)
+    inst.components.equippable:SetOnUnequip(offyamche_house)
 
-    if inst.components.inventoryitem ~= nil and inst.components.equippable then
-        inst.components.inventoryitem.cangoincontainer = true
-        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
-        inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
-        inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-        inst.components.equippable:SetOnEquip(onyamche_house)
-        inst.components.equippable:SetOnUnequip(offyamche_house)
+    inst:AddComponent("insulator")
+    inst.components.insulator.insulation = TUNING.INSULATION_LARGE
 
-        if inst.lv == 1 or inst.super_baby then
-            inst.components.equippable.walkspeedmult = 1.25
-            inst.components.equippable.runspeedmult = 1.25
-            inst.components.inventoryitem:ChangeImageName("musha_yamche")
-            inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
-            if not inst.components.insulator then
-                inst:AddComponent("insulator")
-                inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-            end
-        else
-            inst.components.inventoryitem:ChangeImageName("musha_yamche")
-            inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
-        end
+    inst:DoPeriodicTask(0, Yamche_Hat)
 
-        inst:DoPeriodicTask(0, Yamche_Hat)
-
-    end
 
 
     --------------------------------------------------------------------------

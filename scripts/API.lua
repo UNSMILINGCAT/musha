@@ -118,13 +118,11 @@ function musha_move(self, name)
     end
 end
 
-local function OnPlayerDespawnAndDelete(inst, player)
-    if player.pet_not_despawn == nil then
-        player.pet_not_despawn = true
-    end
+local function OnReroll(player)
+    player.pet_not_despawn = true
 end
 local function playerspawner(self)
-    self.inst:ListenForEvent("ms_playerdespawnanddelete", OnPlayerDespawnAndDelete)
+    self.inst:ListenForEvent("ms_playerreroll", OnReroll)
 end
 AddComponentPostInit("playerspawner", playerspawner)
 

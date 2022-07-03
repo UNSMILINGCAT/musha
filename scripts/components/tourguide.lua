@@ -67,9 +67,6 @@ function TourGuide:Setup()
         if inst.prefab == "musha" or inst:HasTag("musha") then
             data.musha_tag = true;
         end
-        if next(data.musha_pet) ~= nil then
-            inst.pet_not_despawn = false
-        end
         return next(data) ~= nil and data or nil
     end
     local OldLoadForReroll = inst.LoadForReroll
@@ -97,6 +94,9 @@ function TourGuide:OnSave(data)
     for k, v in pairs(self.inst.musha_pet) do
         if v then
             musha_pet[k] = v:GetSaveRecord() or nil
+            if data then
+                v:Remove(true)
+            end
         end
     end
     if data then

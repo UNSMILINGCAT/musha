@@ -4457,7 +4457,7 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
     AddGlobalClassPostConstruct('widgets/hoverer', 'HoverText', function(self)
         local old_OnUpdate = self.OnUpdate
         self.OnUpdate = function(self)
-            local lmb = self.owner.components.playercontroller:GetLeftMouseAction()
+            local lmb = self.owner.components.playercontroller and self.owner.components.playercontroller:GetLeftMouseAction()
             if lmb and lmb.target and lmb.target.components and lmb.target.components.healthinfo_copy then
                 local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
                 if using_mouse ~= self.shown then

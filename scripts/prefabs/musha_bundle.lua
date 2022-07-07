@@ -7,15 +7,10 @@
 require "prefabs/winter_ornaments"
 
 local function OnStartBundling(inst)
-    --, doer)
     inst:Remove()
 end
 
-local function MakeWrap(name, containerprefab, tag, cheapfuel)
-    local prefabs = {
-        name,
-        containerprefab,
-    }
+local function MakeWrap(name, containerprefab, tag)
 
     local function fn()
         local inst = CreateEntity()
@@ -46,10 +41,10 @@ local function MakeWrap(name, containerprefab, tag, cheapfuel)
         return inst
     end
 
-    return Prefab(name .. "wrap", fn, assets, prefabs)
+    return Prefab(name .. "wrap", fn)
 end
 
-local function MakeContainer(name, build)
+local function MakeContainer(name)
 
     local function fn()
         local inst = CreateEntity()
@@ -76,8 +71,8 @@ local function MakeContainer(name, build)
         return inst
     end
 
-    return Prefab(name, fn, assets)
+    return Prefab(name, fn)
 end
 
-return MakeContainer("musha_bundle_container", "ui_bundle_2x2"),
+return MakeContainer("musha_bundle_container"),
 MakeWrap("musha_gift", "musha_bundle_container", nil, true)

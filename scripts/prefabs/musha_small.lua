@@ -3006,7 +3006,6 @@ local function create_common(inst)
     inst:ListenForEvent("onhitother", OnPower)
     inst:ListenForEvent("death", ondeath)
     inst:ListenForEvent("attacked", flower_shield)
-    --inst.growup_check = inst:DoPeriodicTask(5, growup_check)
 
     inst.Take_order = inst:DoPeriodicTask(1, Take_order)
     inst.Peaceful = inst:DoPeriodicTask(0, Peace)
@@ -3116,10 +3115,6 @@ local function create_common(inst)
     inst:AddComponent("insulator")
     inst.components.insulator.insulation = TUNING.INSULATION_LARGE
 
-    inst:DoPeriodicTask(0, Yamche_Hat)
-
-
-
     --------------------------------------------------------------------------
 
     inst:AddComponent("inspectable")
@@ -3214,6 +3209,7 @@ local function create_common(inst)
         if new_leader and new_leader.musha_pet and new_leader.musha_pet.yamche == nil then
             new_leader.musha_pet.yamche = self.inst
         end
+        Yamche_Hat(self.inst)
     end
     --print("-----创建凤凰实例 inst = " .. tostring(inst))
     Yamche_wing(inst)

@@ -572,9 +572,6 @@ local function Dropped_Yamche(inst)
     if inst.components.inventoryitem ~= nil and inst.components.follower.leader then
         inst:RemoveComponent("inventoryitem")
     end
-    if not inst:HasTag("irreplaceable") then
-        inst:AddTag("irreplaceable")
-    end
     inst.light_on = false
     inst.Light:Enable(false)
 
@@ -603,19 +600,11 @@ end
 local function OnPutInInventory_Yamche(inst)
     mushaprint("-----OnPutInInventory_Yamche = " .. tostring(inst))
     local grantowner = inst.components.inventoryitem:GetGrandOwner()
-    --print("-----grantowner = " .. tostring(grantowner))
     if grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
         grantowner:DoTaskInTime(0.5, function()
             grantowner.components.inventory:DropItem(inst)
         end
         )
-    elseif grantowner and grantowner:HasTag("player") and not get_other_player_yamche(inst, grantowner) then
-        print("----- (" .. tostring(grantowner.userid) .. ") " .. tostring(grantowner:GetDisplayName()) .. " 拾取凤凰")
-        if inst:HasTag("irreplaceable") then
-            inst:RemoveTag("irreplaceable")
-        end
-    elseif not inst:HasTag("irreplaceable") then
-        inst:AddTag("irreplaceable")
     end
     inst.components.hunger:SetRate(0)
     inst.house = true
@@ -2764,7 +2753,6 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("NOBLOCK")
     inst:AddTag("companion")
     inst:AddTag("campfire")
-    inst:AddTag("irreplaceable")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_small.tex")

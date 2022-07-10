@@ -4991,9 +4991,6 @@ if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
     end)
 end
 local function pack(player, inst)
-    --if inst.userfunctions and type(inst.userfunctions.pack) == "function" then
-    --    inst.userfunctions.pack(inst)
-    --end
     local target = SpawnPrefab("musha_giftwrap")
     local x, y, z = player.Transform:GetWorldPosition()
     target.Transform:SetPosition(player.Transform:GetWorldPosition())

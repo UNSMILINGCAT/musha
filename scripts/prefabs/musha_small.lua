@@ -2398,45 +2398,6 @@ local function Peace(inst)
     end
 end
 
-local function pack(inst)
-    local inv = inst.components.container
-    local foods = {}
-    local noFoods = {}
-    if inv ~= nil then
-        for i = 1, inv:GetNumSlots() do
-            local item = inv:GetItemInSlot(i)
-            if item and item:IsValid() and not (item:HasTag("irreplaceable") or item:HasTag("_container")) then
-                if inst.components.eater:CanEat(item) then
-                    table.insert(foods, item)
-                else
-                    table.insert(noFoods, item)
-                end
-            end
-        end
-        if #foods > 0 and (#foods ~= 1 or #foods == 1 and not foods[1]:HasTag("bundle")) then
-            local gift = SpawnPrefab("gift")
-            gift.components.unwrappable:WrapItems(foods)
-            for i, v in ipairs(foods) do
-                v:Remove()
-            end
-            if inv then
-                inv:GiveItem(gift)
-            end
-        end
-        if #noFoods > 0 and (#noFoods ~= 1 or #noFoods == 1 and not noFoods[1]:HasTag("bundle")) then
-            local gift = SpawnPrefab("gift")
-            gift.components.unwrappable:WrapItems(noFoods)
-            for i, v in ipairs(noFoods) do
-                v:Remove()
-            end
-            if inv then
-                inv:GiveItem(gift)
-            end
-        end
-    end
-    return #foods > 1 and #foods or #noFoods
-end
-
 local function fetch(inst)
     local inv = inst.components.inventory
     local container = inst.components.container
@@ -2912,7 +2873,6 @@ local function create_common(inst)
     inst:SetBrain(brain)
 
     inst.userfunctions = {
-        pack = pack,
         fetch = fetch,
         toCheck = toCheck,
         FollowPlayer = FollowPlayer,

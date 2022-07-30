@@ -4873,13 +4873,9 @@ AddComponentPostInit("playeractionpicker", function(self)
                 table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
                 return ret
             end
-            if useitem and useitem:HasTag("cookable") and target:HasTag("fire") then
-                table.insert(ret, BufferedAction(self.inst, target, ACTIONS.COOK, useitem, nil, nil, nil, nil, nil))
-                return ret
-            end
             if useitem then
                 for _, v in ipairs(FOODGROUP.OMNI.types) do
-                    if useitem:HasTag("edible_" .. v) then
+                    if useitem:HasTag("edible_" .. v) and target.replica.hunger:GetPercent() <= .9 then
                         table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
                         return ret
                     end

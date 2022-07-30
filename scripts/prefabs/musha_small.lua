@@ -1285,9 +1285,6 @@ local function onignite(inst)
             if inst.campfire then
                 inst.components.locomotor.walkspeed = 0
             end
-            if not inst.components.cooker then
-                inst:AddComponent("cooker")
-            end
         end
     end
 end
@@ -1301,10 +1298,6 @@ local function onextinguish(inst)
     if inst.components.fueled then
         inst.components.fueled:InitializeFuelLevel(0)
     end
-    if inst.components.cooker then
-        inst:RemoveComponent("cooker")
-    end
-
 end
 
 ---火凤凰烤食物
@@ -1376,61 +1369,12 @@ end
 local function yamche_campfire(inst)
     if inst.components.burnable and inst.components.fueled then
         inst.components.fueled:MakeEmpty()
-        inst:RemoveComponent("burnable")
+        inst.components.burnable.fxdata = {}
     end
-    inst:AddComponent("burnable")
     if not inst.iceyamche then
-        inst.components.burnable:AddBurnFX("campfirefire", Vector3(0, -190, 0), "head", true)
-
-        inst:ListenForEvent("onextinguish", onextinguish)
-        inst:ListenForEvent("onignite", onignite)
-
+        inst.components.burnable:AddBurnFX("campfirefire", Vector3(0, .9, 0))
     else
-        inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, -130, 0), "head", true)
-        -------------------------
-        inst:ListenForEvent("onextinguish", onextinguish)
-        inst:ListenForEvent("onignite", onignite)
-
-    end
-    if not inst.components.fueled then
-        inst:AddComponent("fueled")
-        inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
-        inst.components.fueled.accepting = true
-        inst.components.fueled.bonusmult = 2
-        inst.components.fueled:SetSections(6)
-        inst.components.fueled.ontakefuelfn = function()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-        end
-        inst.components.fueled:SetUpdateFn(
-                function()
-                    local fueled = inst.components.fueled
-
-                    fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
-
-                    if inst.components.burnable ~= nil then
-                        inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
-                    end
-                end
-        )
-
-        inst.components.fueled:SetSectionCallback(
-                function(section)
-                    if inst.components.burnable then
-                        if section == 0 then
-                            inst.components.burnable:Extinguish()
-                            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                            inst.campfire = false
-                        else
-                            if not inst.components.burnable:IsBurning() then
-                                inst.components.burnable:Ignite()
-                            end
-
-                            inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-                        end
-
-                    end
-                end
-        )
+        inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, .5, 0))
     end
 end
 
@@ -1630,12 +1574,10 @@ local function ShouldSleep(inst)
 end
 
 local function abletoaccepttest(inst, item, giver)
-    --判断凤凰是否可喂食
-    if item.components.edible then
-        return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
-    end
-
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
+    if item.components.edible and inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9 or (item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS) then
+        if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then
+            inst.components.sleeper:WakeUp()
+        end
         return true
     end
 end
@@ -2721,6 +2663,12 @@ local function physics(inst)
     end
 end
 
+local function onwakeup(inst)
+    if inst.components.burnable:IsBurning() and inst.components.fueled then
+        inst.components.fueled:MakeEmpty()
+    end
+end
+
 local function create_base(inst, physicscylinder)
     inst:AddTag("yamche")
     inst:AddTag("yamcheb")
@@ -3106,6 +3054,7 @@ local function create_common(inst)
     inst.components.sleeper.testperiod = GetRandomWithVariance(8, 4)
     inst.components.sleeper:SetSleepTest(ShouldSleep)
     inst.components.sleeper:SetWakeTest(ShouldWakeUp)
+    inst:ListenForEvent("onwakeup", onwakeup)
 
     --  inst:AddComponent("freezable")
     inst.components.freezable:SetResistance(8)
@@ -3117,7 +3066,52 @@ local function create_common(inst)
 
     inst.components.periodicspawner:Start()
 
+    inst:AddComponent("burnable")
     yamche_campfire(inst)
+    inst:ListenForEvent("onignite", onignite)
+    inst:ListenForEvent("onextinguish", onextinguish)
+
+    inst:AddComponent("fueled")
+    inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
+    inst.components.fueled.accepting = true
+    inst.components.fueled.bonusmult = 2
+    inst.components.fueled:SetSections(6)
+    inst.components.fueled.ontakefuelfn = function()
+        inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
+    end
+    inst.components.fueled:SetUpdateFn(
+            function()
+                if not inst.inlimbo and not inst.sg:HasStateTag("sleeping") and inst.components.burnable:IsBurning() then
+                    inst.components.fueled:MakeEmpty()
+                end
+                local fueled = inst.components.fueled
+
+                fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
+
+                if inst.components.burnable ~= nil then
+                    inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
+                end
+            end
+    )
+
+    inst.components.fueled:SetSectionCallback(
+            function(section)
+                if inst.components.burnable then
+                    if section == 0 then
+                        inst.components.burnable:Extinguish()
+                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                        inst.campfire = false
+                    else
+                        if not inst.components.burnable:IsBurning() then
+                            inst.components.burnable:Ignite()
+                        end
+
+                        inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
+                    end
+
+                end
+            end
+    )
 
     inst:AddComponent("cooker")
 

@@ -4857,6 +4857,38 @@ AddPrefabPostInit("musha", mushaPostInit)
 
 ---代码参考神话书说mod
 AddComponentPostInit("playeractionpicker", function(self)
+
+    local old_GetUseItemActions = self.GetUseItemActions
+    function self:GetUseItemActions(target, useitem, right)
+        local result = old_GetUseItemActions(self, target, useitem, right)
+        mushaprint("=====GetUseItemActions target = " .. tostring(target) .. " useitem = " .. tostring(useitem))
+        for i, v in ipairs(result) do
+            mushaprint("=====v.action = " .. tostring(v))
+        end
+        if target and target.prefab == "musha_yamche" then
+            local ret = {}
+            mushaprint("=====useitem = " .. tostring(useitem))
+            if useitem and useitem.replica.equippable and useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS then
+                mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
+                table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+                return ret
+            end
+            if useitem and useitem:HasTag("cookable") and target:HasTag("fire") then
+                table.insert(ret, BufferedAction(self.inst, target, ACTIONS.COOK, useitem, nil, nil, nil, nil, nil))
+                return ret
+            end
+            if useitem then
+                for _, v in ipairs(FOODGROUP.OMNI.types) do
+                    if useitem:HasTag("edible_" .. v) then
+                        table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+                        return ret
+                    end
+                end
+            end
+        end
+        return result
+    end
+
     local old_GetInventoryActions = self.GetInventoryActions
     function self:GetInventoryActions(item, ...)
         local result = old_GetInventoryActions(self, item, ...)

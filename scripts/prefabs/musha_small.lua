@@ -1380,13 +1380,13 @@ local function yamche_campfire(inst)
     end
     inst:AddComponent("burnable")
     if not inst.iceyamche then
-        inst.components.burnable:AddBurnFX("campfirefire", Vector3(0, .9, 0))
+        inst.components.burnable:AddBurnFX("campfirefire", Vector3(0, -190, 0), "head", true)
 
         inst:ListenForEvent("onextinguish", onextinguish)
         inst:ListenForEvent("onignite", onignite)
 
     else
-        inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, 0.5, 0))
+        inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, -130, 0), "head", true)
         -------------------------
         inst:ListenForEvent("onextinguish", onextinguish)
         inst:ListenForEvent("onignite", onignite)
@@ -2728,6 +2728,7 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("NOBLOCK")
     inst:AddTag("companion")
     inst:AddTag("campfire")
+    inst:AddTag("cooker")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_small.tex")
@@ -3117,6 +3118,8 @@ local function create_common(inst)
     inst.components.periodicspawner:Start()
 
     yamche_campfire(inst)
+
+    inst:AddComponent("cooker")
 
     ----------------------------------------------------
     inst.Light:Enable(false)

@@ -4863,24 +4863,42 @@ AddComponentPostInit("playeractionpicker", function(self)
         local result = old_GetUseItemActions(self, target, useitem, right)
         mushaprint("=====GetUseItemActions target = " .. tostring(target) .. " useitem = " .. tostring(useitem))
         for i, v in ipairs(result) do
-            mushaprint("=====v.action = " .. tostring(v))
+            mushaprint("=====i = " .. tostring(i) .. " v = " .. tostring(v))
         end
         if target and target.prefab == "musha_yamche" then
             local ret = {}
-            mushaprint("=====useitem = " .. tostring(useitem))
             if useitem and useitem.replica.equippable and useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS then
                 mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
                 table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
-                return ret
             end
             if useitem then
                 for _, v in ipairs(FOODGROUP.OMNI.types) do
-                    if useitem:HasTag("edible_" .. v) and target.replica.hunger:GetPercent() <= .9 then
+                    if useitem:HasTag("edible_" .. v) and (not useitem:HasTag("cookable") or target:HasTag("fueldepleted")) then
                         table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
-                        return ret
+                        break
                     end
                 end
             end
+            for i, v in ipairs(result) do
+                if v.action ~= ACTIONS.GIVE then
+                    table.insert(ret, v)
+                end
+            end
+            return ret
+        end
+        if target and (target.prefab == "arong" or target.prefab == "moontree_musha") then
+            local ret = {}
+            if useitem then
+                if useitem:HasTag("edible_" .. FOODTYPE.VEGGIE) or useitem:HasTag("edible_" .. FOODTYPE.ROUGHAGE) then
+                    table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+                end
+            end
+            for i, v in ipairs(result) do
+                if v.action ~= ACTIONS.GIVE then
+                    table.insert(ret, v)
+                end
+            end
+            return ret
         end
         return result
     end
@@ -4900,48 +4918,20 @@ AddComponentPostInit("playeractionpicker", function(self)
         end
         return result
     end
-    if true then
-        local old_GetLeftClickActions = self.GetLeftClickActions
-        function self:GetLeftClickActions(position, target)
-            local result = old_GetLeftClickActions(self, position, target)
-            if target and target.prefab == "musha_yamche" then
-                mushaprint("=====GetLeftClickActions target = " .. tostring(target))
-                for i, v in ipairs(result) do
-                    mushaprint("=====v.action = " .. tostring(v))
-                end
-                local ret = {}
-                local useitem = self.inst.replica.inventory:GetActiveItem()
-                mushaprint("=====useitem = " .. tostring(useitem))
-                if useitem and useitem.replica.equippable and useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS then
-                    mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
-                    table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
+
+    local old_GetRightClickActions = self.GetRightClickActions
+    function self:GetRightClickActions(position, target)
+        local result = old_GetRightClickActions(self, position, target)
+        if target and (target.prefab == "musha_yamche" or target.prefab == "arong" or target.prefab == "moontree_musha") then
+            local ret = {}
+            for i, v in ipairs(result) do
+                if v.action == ACTIONS.STORE then
+                    table.insert(ret, v)
                     return ret
                 end
-                if useitem and useitem:HasTag("cookable") and target:HasTag("fire") then
-                    table.insert(ret, BufferedAction(self.inst, target, ACTIONS.COOK, useitem, nil, nil, nil, nil, nil))
-                    return ret
-                end
-                if useitem then
-                    for _, v in ipairs(FOODGROUP.OMNI.types) do
-                        if useitem:HasTag("edible_" .. v) then
-                            table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
-                            return ret
-                        end
-                    end
-                end
             end
-            if target and (target.prefab == "arong" or target.prefab == "moontree_musha") then
-                local ret = {}
-                local useitem = self.inst.replica.inventory:GetActiveItem()
-                if useitem then
-                    if useitem:HasTag("edible_" .. FOODTYPE.VEGGIE) or useitem:HasTag("edible_" .. FOODTYPE.ROUGHAGE) then
-                        table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
-                        return ret
-                    end
-                end
-            end
-            return result
         end
+        return result
     end
 end)
 

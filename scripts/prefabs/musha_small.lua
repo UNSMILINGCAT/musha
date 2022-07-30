@@ -2707,6 +2707,20 @@ local function GetTeenGrowTime(inst)
     return 1
 end
 
+local function physics(inst)
+    local leader = inst.components.follower.leader
+    if leader then
+        inst.Physics:ClearCollisionMask()
+        inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
+        inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+    else
+        inst.Physics:ClearCollisionMask()
+        inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
+        inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+        inst.Physics:CollidesWith(COLLISION.OBSTACLES)
+    end
+end
+
 local function create_base(inst, physicscylinder)
     inst:AddTag("yamche")
     inst:AddTag("yamcheb")
@@ -2728,7 +2742,7 @@ local function create_base(inst, physicscylinder)
     inst.Physics:ClearCollisionMask()
     inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
     inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-    inst.Physics:CollidesWith(COLLISION.GIANTS)
+    inst.Physics:CollidesWith(COLLISION.OBSTACLES)
 
     if physicscylinder then
         inst.Physics:SetCylinder(.5, 1)
@@ -3158,6 +3172,7 @@ local function create_common(inst)
             new_leader.musha_pet.yamche = self.inst
         end
         Yamche_Hat(self.inst)
+        physics(self.inst)
     end
     --print("-----创建凤凰实例 inst = " .. tostring(inst))
     Yamche_wing(inst)

@@ -785,8 +785,3 @@ for _, v in ipairs(musha_recipe) do
     end
     AddRecipe2(v.name, v.ingredients[ingredientId], v.tech, v.config, { CRAFTING_FILTERS.CHARACTER.name })
 end
-
-local function myth_flyskill_xe(inst)
-    inst.level = TECH.NONE
-end
-AddRecipePostInit("myth_flyskill_xe", myth_flyskill_xe)

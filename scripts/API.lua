@@ -58,35 +58,6 @@ end
 
 AddComponentPostInit("dryer", DryerQAQ)  --不可以收肉架 因为里面有个事件 取消不了
 
-local function new_rider(self)
-    --print("-----musha_new_rider self = " .. tostring(self))
-    --print("------self.SetSaddle = " .. tostring(oldSetSaddle))
-    self.inst.replica.rider.SetSaddle = function(self, saddle)
-        --print("-----musha_SetSaddle")
-        if self.classified ~= nil and saddle ~= self.classified.ridersaddle:value() then
-            local old = self.classified.ridersaddle:value()
-            if old ~= nil then
-                assert(not old.components.inventoryitem:IsHeld())
-                if old.components.inventoryitem ~= nil then
-                    old.replica.inventoryitem:SetOwner(nil)
-                else
-                    old.Network:SetClassifiedTarget(nil)
-                end
-            end
-            if saddle ~= nil then
-                assert(not saddle.components.inventoryitem:IsHeld())
-                if saddle.components.inventoryitem ~= nil and saddle.replica.inventoryitem ~= nil then
-                    saddle.replica.inventoryitem:SetOwner(self.inst)
-                else
-                    saddle.Network:SetClassifiedTarget(self.inst)
-                end
-            end
-            self.classified.ridersaddle:set(saddle)
-        end
-    end
-end
-AddComponentPostInit("rider", new_rider)
-
 function musha_move(self, name)
     local name = name or "default"
     TheSim:GetPersistentString(name, function(load_success, str)
@@ -153,29 +124,4 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
         end)
     end
     AddPrefabPostInit("musha", musha_fly)
-
-    local data = {
-        owner_prefab = "xuaner",
-        speed = 20 / 6,
-        build = "mk_cloudfxxuaner",
-        scale = 1.65,
-        animspeed = 0.8,
-        sanity_penalty = 0,
-        radius = 1, -- 半径更大
-        tail = {
-            build = "mk_cloudfx2",
-            changealpha = true,
-            changescale = true,
-            scale = 1.5,
-            fadetime = 1
-        }
-    }
-    local function xuaner_fly(inst)
-        inst:DoTaskInTime(0, function()
-            if inst.components.mk_flyer then
-                inst.components.mk_flyer:SetMyCloud(data)
-            end
-        end)
-    end
-    AddPrefabPostInit("xuaner", xuaner_fly)
 end

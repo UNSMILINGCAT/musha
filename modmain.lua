@@ -4463,14 +4463,16 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
                 if lmb.target.prefab == "musha_yamche" and lmb.target.equiped then
                     local count = 0
                     for k, v in pairs(lmb.target.equiped) do
-                        if v == "" then
-                            break
-                        end
-                        if count == 0 then
-                            str = str .. "\n"
-                            count = 1
-                        end
-                        str = str .. v .. " "
+                        repeat
+                            if v == "" then
+                                break
+                            end
+                            if count == 0 then
+                                str = str .. "\n"
+                                count = 1
+                            end
+                            str = str .. v .. " "
+                        until true
                     end
                 end
             end

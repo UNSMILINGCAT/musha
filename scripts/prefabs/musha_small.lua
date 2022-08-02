@@ -1471,6 +1471,18 @@ local function registerNetListeners(inst)
         end)
     end
 end
+
+function fns.ArmorBroke(inst, data)
+    if data.armor ~= nil then
+        local sameArmor = inst.components.inventory:FindItem(function(item)
+            return item.prefab == data.armor.prefab
+        end)
+        if sameArmor ~= nil then
+            inst.components.inventory:Equip(sameArmor)
+        end
+    end
+end
+
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
     if inst.iceyamche then
@@ -3307,6 +3319,7 @@ local function create_musha_yamche()
     inst:ListenForEvent("unequip", function(inst, data)
         setSlotEquip(inst, data.eslot)
     end)
+    inst:ListenForEvent("armorbroke", fns.ArmorBroke)
     inst.components.inventory.GetNextAvailableSlot = getNextAvailableSlot
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")

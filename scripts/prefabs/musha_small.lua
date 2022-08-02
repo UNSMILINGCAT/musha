@@ -1457,6 +1457,20 @@ local function setyamchecontainer(inst)
     --    }
     --}
 end
+
+local function setSlotEquip(inst, eslot, item)
+    if inst._equips[eslot] ~= nil then
+        inst._equips[eslot]:set(item and item.name or "")
+    end
+end
+
+local function registerNetListeners(inst)
+    for k, v in pairs(inst._equips) do
+        inst:ListenForEvent("equips[" .. k .. "]dirty", function()
+            inst.equiped[k] = v:value()
+        end)
+    end
+end
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
     if inst.iceyamche then
@@ -1574,7 +1588,7 @@ local function ShouldSleep(inst)
 end
 
 local function abletoaccepttest(inst, item, giver)
-    if item.components.edible and inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9 or (item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS) then
+    if item.components.edible and inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9 or (item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD)) then
         if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
         end
@@ -1588,7 +1602,7 @@ local function ShouldAcceptItem(inst, item)
         return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
     end
 
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
+    if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
         return true
     end
 
@@ -1639,25 +1653,13 @@ local function OnGetItemFromPlayer(inst, giver, item)
     end
 
     --I wear hats
-    if item.components.equippable ~= nil and item.components.equippable.equipslot == EQUIPSLOTS.HANDS then
-        local current = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
+        local current = inst.components.inventory:GetEquippedItem(item.components.equippable.equipslot)
         if current ~= nil then
             inst.components.inventory:DropItem(current, nil, nil, nil, true)
         end
         inst.components.inventory:Equip(item)
         --inst.AnimState:Show("hat")
-    end
-end
-
-local function equip(inst, data)
-    local item = data.item
-    if not item then
-        return
-    end
-    local name = item:GetDisplayName() or ""
-    mushaprint("===== itemname = " .. tostring(name))
-    if name and type(name) == "string" and name ~= "" then
-        yamche_newName(inst, name)
     end
 end
 
@@ -3265,16 +3267,21 @@ local function create_musha_yamche()
     --inst.Light:SetIntensity(.5)
     --inst.Light:SetColour(225/255,200/255,75/255)
     --inst.Light:Enable(true)
+    inst.equiped = {}
+    inst._equips = {}
     inst.yamchecheststate = net_smallbyte(inst.GUID, "yamchecheststate", "yamche_container_change")
+    for k, v in pairs(EQUIPSLOTS) do
+        inst._equips[v] = net_string(inst.GUID, "inventory._equips[" .. v .. "]", "equips[" .. v .. "]dirty")
+    end
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
         inst.OnEntityReplicated = function(inst)
             inst.replica.container:WidgetSetup("chest_yamche1")
         end
         inst:ListenForEvent("yamche_container_change", setyamchecontainer)
+        inst:DoStaticTaskInTime(0, registerNetListeners)
         return inst
     end
-    --	inst.entity:SetPristine()
     inst:AddComponent("inventory")
     inst.components.inventory.maxslots = 100
     local old_DropItem = inst.components.inventory.DropItem
@@ -3292,7 +3299,14 @@ local function create_musha_yamche()
                 and self.inst.components.container
                 or nil
     end
-    inst:ListenForEvent("equip", equip)
+    inst:ListenForEvent("equip", function(inst, data)
+        inst:DoTaskInTime(0, function()
+            setSlotEquip(inst, data.eslot, data.item)
+        end)
+    end)
+    inst:ListenForEvent("unequip", function(inst, data)
+        setSlotEquip(inst, data.eslot)
+    end)
     inst.components.inventory.GetNextAvailableSlot = getNextAvailableSlot
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")

@@ -4455,105 +4455,26 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
     end)
     --hover text
     AddGlobalClassPostConstruct('widgets/hoverer', 'HoverText', function(self)
-        local old_OnUpdate = self.OnUpdate
-        self.OnUpdate = function(self)
+        local old_SetString = self.text.SetString
+        self.text.SetString = function(text, str)
             local lmb = self.owner.components.playercontroller and self.owner.components.playercontroller:GetLeftMouseAction()
-            if lmb and lmb.target and lmb.target.components and lmb.target.components.healthinfo_copy then
-                local using_mouse = self.owner.components and self.owner.components.playercontroller:UsingMouse()
-                if using_mouse ~= self.shown then
-                    if using_mouse then
-                        self:Show()
-                    else
-                        self:Hide()
-                    end
-                end
-                if not self.shown then
-                    return
-                end
-                local str = nil
-                if self.isFE == false then
-                    str = self.owner.HUD.controls:GetTooltip() or self.owner.components.playercontroller:GetHoverTextOverride()
-                else
-                    str = self.owner:GetTooltip()
-                end
-                local secondarystr = nil
-                local lmb = nil
-                if not str and self.isFE == false then
-                    lmb = self.owner.components.playercontroller:GetLeftMouseAction()
-                    if lmb then
-                        str = lmb:GetActionString()
-                        if lmb.target and lmb.invobject == nil and lmb.target ~= lmb.doer then
-                            local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name)
-                            if name then
-                                local adjective = lmb.target:GetAdjective()
-                                if adjective then
-                                    str = str .. " " .. adjective .. " " .. name
-                                else
-                                    str = str .. " " .. name
-                                end
-                                if lmb.target.replica.stackable ~= nil and lmb.target.replica.stackable:IsStack() then
-                                    str = str .. " x" .. tostring(lmb.target.replica.stackable:StackSize())
-                                end
-                                if lmb.target.components.inspectable and lmb.target.components.inspectable.recordview and lmb.target.prefab then
-                                    GLOBAL.ProfileStatsSet(lmb.target.prefab .. "_seen", true)
-                                end
-                            end
+            if lmb and lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= '' then
+                str = str .. " " .. lmb.target.components.healthinfo_copy.text
+                if lmb.target.prefab == "musha_yamche" and lmb.target.equiped then
+                    local count = 0
+                    for k, v in pairs(lmb.target.equiped) do
+                        if v == "" then
+                            break
                         end
-                        if lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= '' then
-                            local name = lmb.target:GetDisplayName() or (lmb.target.components.named and lmb.target.components.named.name) or ""
-                            local i, j = string.find(str, " " .. name, nil, true)
-                            if i ~= nil and i > 1 then
-                                str = string.sub(str, 1, (i - 1))
-                            end
-                            str = str .. " " .. name .. " " .. lmb.target.components.healthinfo_copy.text
+                        if count == 0 then
+                            str = str .. "\n"
+                            count = 1
                         end
-                    end
-                    local rmb = self.owner.components.playercontroller:GetRightMouseAction()
-                    if rmb then
-                        secondarystr = GLOBAL.STRINGS.RMB .. ": " .. rmb:GetActionString()
+                        str = str .. v .. " "
                     end
                 end
-                if str then
-                    if self.strFrames == nil then
-                        self.strFrames = 1
-                    end
-                    if self.str ~= self.lastStr then
-                        --print("new string")
-                        self.lastStr = self.str
-                        self.strFrames = 0
-                    else
-                        self.strFrames = self.strFrames - 1
-                        if self.strFrames <= 0 then
-                            if lmb and lmb.target and lmb.target:HasTag("player") then
-                                self.text:SetColour(lmb.target.playercolour)
-                            else
-                                self.text:SetColour(1, 1, 1, 1)
-                            end
-                            self.text:SetString(str)
-                            self.text:Show()
-                        end
-                    end
-                else
-                    self.text:Hide()
-                end
-                if secondarystr then
-                    YOFFSETUP = -80
-                    YOFFSETDOWN = -50
-                    self.secondarytext:SetString(secondarystr)
-                    self.secondarytext:Show()
-                else
-                    self.secondarytext:Hide()
-                end
-                local changed = (self.str ~= str) or (self.secondarystr ~= secondarystr)
-                self.str = str
-                self.secondarystr = secondarystr
-                if changed then
-                    local pos = TheInput:GetScreenPosition()
-                    self:UpdatePosition(pos.x, pos.y)
-                end
-            else
-                old_OnUpdate(self)
             end
+            old_SetString(text, str)
         end
     end)
 end
@@ -4861,14 +4782,14 @@ AddComponentPostInit("playeractionpicker", function(self)
     local old_GetUseItemActions = self.GetUseItemActions
     function self:GetUseItemActions(target, useitem, right)
         local result = old_GetUseItemActions(self, target, useitem, right)
-        mushaprint("=====GetUseItemActions target = " .. tostring(target) .. " useitem = " .. tostring(useitem))
-        for i, v in ipairs(result) do
-            mushaprint("=====i = " .. tostring(i) .. " v = " .. tostring(v))
-        end
+        --mushaprint("=====GetUseItemActions target = " .. tostring(target) .. " useitem = " .. tostring(useitem))
+        --for i, v in ipairs(result) do
+        --    mushaprint("=====i = " .. tostring(i) .. " v = " .. tostring(v))
+        --end
         if target and target.prefab == "musha_yamche" then
             local ret = {}
-            if useitem and useitem.replica.equippable and useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS then
-                mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
+            if useitem and useitem.replica.equippable and (useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS or useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HEAD) then
+                --mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
                 table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
             end
             if useitem then

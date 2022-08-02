@@ -4454,15 +4454,19 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
         end
     end)
     --hover text
-    AddGlobalClassPostConstruct('widgets/hoverer', 'HoverText', function(self)
+    AddClassPostConstruct('widgets/hoverer', function(self)
         local old_SetString = self.text.SetString
         self.text.SetString = function(text, str)
-            local lmb = self.owner.components.playercontroller and self.owner.components.playercontroller:GetLeftMouseAction()
-            if lmb and lmb.target and lmb.target ~= lmb.doer and lmb.target.components and lmb.target.components.healthinfo_copy and lmb.target.components.healthinfo_copy.text ~= '' then
-                str = str .. " " .. lmb.target.components.healthinfo_copy.text
-                if lmb.target.prefab == "musha_yamche" and lmb.target.equiped then
+            local target = TheInput:GetHUDEntityUnderMouse()
+            target = (target and target.widget and target.widget.parent ~= nil and target.widget.parent.item) or TheInput:GetWorldEntityUnderMouse() or nil
+
+            if target and target.components and target.components.healthinfo_copy and target.components.healthinfo_copy.text ~= '' then
+                if not string.find(str, "\n") then
+                    str = str .. " " .. target.components.healthinfo_copy.text
+                end
+                if target.prefab == "musha_yamche" and target.equiped then
                     local count = 0
-                    for k, v in pairs(lmb.target.equiped) do
+                    for k, v in pairs(target.equiped) do
                         repeat
                             if v == "" then
                                 break

@@ -1177,13 +1177,13 @@ local function cure1_proc(inst)
         fx:RemoveEventCallback("blocked", fx_hitanim, inst)
         if inst:IsValid() then
             fx.kill_fx(fx)
-            inst.components.health:SetAbsorptionAmount(0.7)
+            inst.components.health:SetAbsorptionAmount(0.35)
             if inst.peace then
                 inst.components.health:SetAbsorptionAmount(0.95)
             elseif not inst.peace and not inst.fightn and not inst.active_hunt then
-                inst.components.health:SetAbsorptionAmount(0.8)
+                inst.components.health:SetAbsorptionAmount(0.5)
             elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                inst.components.health:SetAbsorptionAmount(0.7)
+                inst.components.health:SetAbsorptionAmount(0.35)
             end
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
             inst:DoTaskInTime(300, function()
@@ -2325,9 +2325,9 @@ local function Peace(inst)
             if inst.peace then
                 inst.components.health:SetAbsorptionAmount(0.9)
             elseif not inst.peace and not inst.fightn and not inst.active_hunt then
-                inst.components.health:SetAbsorptionAmount(0.8)
+                inst.components.health:SetAbsorptionAmount(0.5)
             elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                inst.components.health:SetAbsorptionAmount(0.7)
+                inst.components.health:SetAbsorptionAmount(0.35)
             elseif inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.9)
                 inst.components.combat:GiveUp()

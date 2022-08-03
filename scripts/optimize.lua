@@ -562,43 +562,6 @@ AddPrefabPostInit("blowdart_walrus", Range_Weapon)
 AddPrefabPostInit("blowdart_poison", Range_Weapon)
 AddPrefabPostInit("blowdart_yellow", Range_Weapon)
 
---Set fuel
-local function elemental(inst)
-    if not inst.components.fuel then
-        inst:AddComponent("fuel")
-    end
-    inst.components.fuel.fuelvalue = TUNING.SMALL_FUEL
-    --inst.components.fuel.fuelvalue = TUNING.MED_LARGE_FUEL
-    inst.components.fuel.fueltype = "CHEMICAL"
-    inst:AddTag("elements")
-end
-local function elemental_ore(inst)
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.MED_LARGE_FUEL
-    inst.components.fuel.fueltype = "CHEMICAL"
-    inst:AddTag("elements")
-end
-local function elemental_gold(inst)
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
-    inst.components.fuel.fueltype = "CHEMICAL"
-    inst:AddTag("elements")
-end
-AddPrefabPostInit("goldnugget", elemental_gold)
-AddPrefabPostInit("thulecite", elemental_gold)
-AddPrefabPostInit("rocks", elemental_ore)
-AddPrefabPostInit("flint", elemental_ore)
-AddPrefabPostInit("marble", elemental_ore)
-AddPrefabPostInit("moonrocknugget", elemental_ore)
-AddPrefabPostInit("thulecite_pieces", elemental_ore)
-AddPrefabPostInit("boneshard", elemental_ore)
-AddPrefabPostInit("stinger", elemental)
-AddPrefabPostInit("spidergland", elemental)
-AddPrefabPostInit("houndstooth", elemental)
-AddPrefabPostInit("snakeskin", elemental)
-AddPrefabPostInit("slurtle_shellpieces", elemental)
-AddPrefabPostInit("silk", elemental)
-
 --patch
 for _, moddir in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
     if not (GLOBAL.KnownModIndex:GetModInfo(moddir).name == "Extra Equip Slots" or

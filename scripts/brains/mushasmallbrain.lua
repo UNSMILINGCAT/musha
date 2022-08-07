@@ -239,7 +239,7 @@ local function EatFoodAction(inst)
 
     if inst.components.inventory and inst.components.eater then
 
-        target = inst.components.container:FindItem(function(item)
+        target = inst.components.inventory:FindItem(function(item)
             return inst.components.eater:CanEat(item) and item.components.perishable
         end)
 

@@ -4270,7 +4270,7 @@ local function yamche3(inst)
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER)
                     local emote = "cheer"
                     if emote ~= nil then
-                        MushaCommands.RunTextUserCommand(emote, inst, false)
+                        MushaCommands.RunTextUserCommand(emote, inst, true)
                     end
                     v.working_food = true
                     v.pick1 = true

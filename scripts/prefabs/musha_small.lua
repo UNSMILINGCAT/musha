@@ -789,7 +789,7 @@ local function OnPower(inst, data)
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
             other.components.health:DoDelta(-data.damage)
-            inst.components.health:DoDelta(inst.lv * -2)
+            inst.components.health:DoDelta(inst.lv * -2, nil, nil, nil, nil, true)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
             if inst.lv and inst.lv < 8 and not inst.super_baby then
@@ -1137,9 +1137,9 @@ local function OnHitvampire(inst, data)
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         --[[inst.darkyamche]]
-        if other and inst.vampire and inst.vampire_on then
+        if other and inst.vampire and inst.vampire_on and data.damageresolved and type(data.damageresolved) == "number" then
             SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
-            inst.components.health:DoDelta(20)
+            inst.components.health:DoDelta(data.damageresolved * .4, nil, nil, nil, nil, true)
         end
     end
 end

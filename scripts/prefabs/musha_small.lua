@@ -789,8 +789,6 @@ local function OnPower(inst, data)
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
             other.components.health:DoDelta(-data.damage)
-            inst.components.health:DoDelta(inst.lv * -2, nil, nil, nil, nil, true)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
             if inst.lv and inst.lv < 8 and not inst.super_baby then
                 inst.ranger2 = false
@@ -1129,6 +1127,11 @@ local function OnAttackOtherFreeze(inst, data)
     else
         inst.components.combat.damagemultiplier = 1
         inst.components.combat.damagemultiplieronattackother = 1
+    end
+
+    if other and inst.lv and inst.ranger2 then
+        inst.components.health:DoDelta(inst.lv * -2, nil, nil, nil, nil, true)
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST .. inst.lv * -2)
     end
 end
 

@@ -4959,8 +4959,8 @@ AddModRPCHandler("musha_yamche", "toCheck", toCheck)
 
 local CUSTOM_COLOURCUBES = {
     day = "images/colour_cubes/spring_day_cc.tex",
-    dusk = "images/colour_cubes/spring_dusk_cc.tex",
-    night = "images/colour_cubes/purple_moon_cc.tex",
+    dusk = "images/colour_cubes/spring_day_cc.tex",
+    night = "images/colour_cubes/spring_day_cc.tex",
     full_moon = "images/colour_cubes/purple_moon_cc.tex",
 }
 

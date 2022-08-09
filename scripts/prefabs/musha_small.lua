@@ -2060,7 +2060,7 @@ local function on_follow(inst)
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 2, { "monkey" })
         for k, v in pairs(ents) do
-            if not v:HasTag("nightmare") then
+            if not v:HasTag("nightmare") and not v:HasTag("player") then
                 inst.anti_monkey = true
                 local random = 0.2
                 if math.random() < random then
@@ -2073,7 +2073,7 @@ local function on_follow(inst)
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_THIEF_4)
                 end
                 inst.yamche = true
-                --anti_monkey(inst)
+                anti_monkey(inst)
             end
         end
     end

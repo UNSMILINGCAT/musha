@@ -46,7 +46,7 @@ local Dsniff = GetModConfigData("difficultysniff")
 local Dmana = GetModConfigData("difficultmana")
 local bodyguard_wilson = GetModConfigData("bodyguardwilson")
 
-modimport("scripts/musha_debug.lua")
+require("musha_debug")
 modimport("libs/env.lua")
 modimport("scripts/API.lua")
 -----------specific
@@ -219,7 +219,7 @@ modimport("scripts/widgets/fatigue_sleep_statusdisplays.lua")
 modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
 modimport("scripts/difficulty_monster_dst.lua")
 modimport("scripts/musha_ui.lua")
-
+require("musha_consolecommands")
 --active key
 -- Import the lib use.
 modimport("libs/use.lua")

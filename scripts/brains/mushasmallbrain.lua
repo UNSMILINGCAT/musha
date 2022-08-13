@@ -166,8 +166,8 @@ local ValidItems = {
 }
 
 local productIgnoreItems = {
-    --花         恶魔花
-    "petals", "petals_evil"
+    --花         恶魔花            植物勋章            风铃花
+    "petals", "petals_evil", "plant_certificate", "sora_flh_helper"
 }
 
 local itemIgnoreItems = {
@@ -295,11 +295,13 @@ local function Working_food(inst)
 
     if not target then
         for k, item in pairs(ents) do
-            if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked()
-                    and (itemIgnoreList(item.components.pickable.product, productIgnoreItems) or item.components.pickable.use_lootdropper_for_product) and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                target = item
-                mushaprint("-----product =" .. tostring(item.components.pickable.product))
-                break
+            if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
+                mushaprint("=====product =" .. tostring(product))
+                if itemIgnoreList(product, productIgnoreItems) then
+                    target = item
+                    break
+                end
             end
         end
     end

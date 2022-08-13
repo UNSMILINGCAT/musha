@@ -118,10 +118,22 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
     local function musha_fly(inst)
         inst:DoTaskInTime(0, function()
             if inst.components.mk_flyer then
-                mushaprint("=====musha_fly")
                 inst.components.mk_flyer:SetMyCloud(data)
             end
         end)
     end
     AddPrefabPostInit("musha", musha_fly)
 end
+local function musha_console(self)
+    local old_Run = self.Run
+    self.Run = function()
+        local is_valid_time_to_use_remote = TheNet:GetIsClient() and (TheNet:GetIsServerAdmin() or IsConsole())
+        local fnstr = self.console_edit:GetString()
+        old_Run(self)
+        if not is_valid_time_to_use_remote and string.find(fnstr, "m_") == 1 then
+            local x, y, z = TheSim:ProjectScreenPos(TheSim:GetPosition())
+            TheNet:SendRemoteExecute(fnstr, x, z)
+        end
+    end
+end
+AddClassPostConstruct("screens/consolescreen", musha_console)

@@ -3,12 +3,19 @@
 --- Created by Erii.
 --- DateTime: 2022/8/11 9:00
 ---
-function m_addTag(tag)
+function m_tag(tag)
+    if tag and type(tag) ~= "string" then
+        return
+    end
     local MainCharacter = ConsoleCommandPlayer()
 
     tag = string.lower(tag)
 
     if MainCharacter ~= nil then
-        MainCharacter:AddTag(tag)
+        if MainCharacter:HasTag(tag) then
+            MainCharacter:RemoveTag(tag)
+        else
+            MainCharacter:AddTag(tag)
+        end
     end
 end

@@ -131,8 +131,8 @@ local function musha_console(self)
         local fnstr = self.console_edit:GetString()
         old_Run(self)
         if not is_valid_time_to_use_remote and string.find(fnstr, "m_") == 1 then
-            local x, y, z = TheSim:ProjectScreenPos(TheSim:GetPosition())
-            TheNet:SendRemoteExecute(fnstr, x, z)
+            local tag = string.match(fnstr, "m_tag%(\"(%a-)\"%)")
+            SendModRPCToServer(MOD_RPC.musha_consoleCommands.m_tag, tag)
         end
     end
 end

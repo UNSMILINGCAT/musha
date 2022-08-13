@@ -12,3 +12,20 @@ local function isSpawn(player, inst, stop_spawning)
     mushaprint("=====isSpawn inst = " .. tostring(inst) .. "  stop_spawning = " .. tostring(inst.stop_spawning))
 end
 AddModRPCHandler("musha_moontree", "is_spawn", isSpawn)
+
+local function m_tag(player, tag)
+    if tag and type(tag) ~= "string" then
+        return
+    end
+
+    tag = string.lower(tag)
+
+    if player ~= nil then
+        if player:HasTag(tag) then
+            player:RemoveTag(tag)
+        else
+            player:AddTag(tag)
+        end
+    end
+end
+AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)

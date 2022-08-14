@@ -19,3 +19,14 @@ function m_tag(tag)
         end
     end
 end
+
+function m_give()
+    local player = ConsoleCommandPlayer()
+    if player == nil or not player:HasTag("player") then
+        return
+    end
+    local musha_egg = SpawnPrefab("musha_egg")
+    if musha_egg and player.components.inventory then
+        player.components.inventory:GiveItem(musha_egg)
+    end
+end

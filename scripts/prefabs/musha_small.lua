@@ -68,6 +68,7 @@ local function ondeath(inst)
     if leader and leader.musha_pet.yamche == inst then
         inst.components.follower.leader.musha_pet.yamche = nil
     end
+    inst.isRemove = true
 end
 
 ---杀死凤凰
@@ -120,7 +121,6 @@ end
 
 ----凤凰踏水
 local function Yamche_wing(inst)
-    --print(string.format("-----musha_small %d-----RemovePhysicsColliders Physics =" .. tostring(inst.isRemovePhy), debug.getinfo(1).currentline))
     if inst.yamche_moving_task == nil and not inst.house then
         inst.yamche_moving_task = inst:DoPeriodicTask(.7, DoRipple, FRAMES)
     elseif inst.yamche_moving_task ~= nil then
@@ -381,17 +381,7 @@ local function ystarve(inst)
         end
     end
 
-    if inst.components.health and not inst.open and not inst.campfire then
-        if not inst.sleep_on and inst.components.health:GetPercent() > .3 then
-            inst.components.health:StartRegen(1, 30)
-        elseif not inst.sleep_on and inst.components.health:GetPercent() <= .3 then
-            inst.components.health:StartRegen(2, 1)
-        elseif inst.sleep_on then
-            inst.components.health:StartRegen(5, 1)
-        end
-    elseif inst.components.health and not inst.open and inst.campfire then
-        inst.components.health:StartRegen(5, 1)
-    end
+    fns.healthRegen(inst)
 
     if not inst.fightn and inst.light_on then
         inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
@@ -1142,7 +1132,7 @@ local function OnHitvampire(inst, data)
         --[[inst.darkyamche]]
         if other and inst.vampire and inst.vampire_on and data.damageresolved and type(data.damageresolved) == "number" then
             SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
-            inst.components.health:DoDelta(data.damageresolved * .4, nil, nil, nil, nil, true)
+            inst.components.health:DoDelta(data.damageresolved * (1 - inst.components.health:GetPercent()))
         end
     end
 end
@@ -1482,6 +1472,25 @@ function fns.ArmorBroke(inst, data)
         end)
         if sameArmor ~= nil then
             inst.components.inventory:Equip(sameArmor)
+        end
+    end
+end
+
+---凤凰自动回血
+function fns.healthRegen(inst)
+    local health = inst.components.health
+    if health and not inst.open then
+        if (inst.sleep_on or inst.campfire) then
+            if inst.health_regen ~= 2 then
+                health:StartRegen(health.maxhealth * .01, 1)
+                inst.health_regen = 2
+            end
+        elseif health:GetPercent() > .3 and inst.health_regen ~= 3 then
+            health:StartRegen(health.maxhealth * .002, 10)
+            inst.health_regen = 3
+        elseif health:GetPercent() <= .3 and inst.health_regen ~= 2 then
+            health:StartRegen(health.maxhealth * .01, 1)
+            inst.health_regen = 2
         end
     end
 end
@@ -1985,7 +1994,7 @@ local function OnNewTarget(inst, data)
 end
 
 local function resist(inst)
-    if inst.components.health:GetPercent() < 0.3 and not inst.vampire then
+    if inst.components.health:GetPercent() < 0.5 and not inst.vampire then
         inst.vampire = SpawnPrefab("debuff_bloodlp")
         inst.vampire.Transform:SetScale(0.3, 0.3, 0.3)
         local follower = inst.vampire.entity:AddFollower()
@@ -2005,15 +2014,7 @@ local function resist(inst)
         inst.vampire_on = false
     end
 
-    if inst.components.health and not inst.open then
-        if not inst.sleep_on and inst.components.health:GetPercent() >= .3 then
-            inst.components.health:StartRegen(1, 10)
-        elseif not inst.sleep_on and inst.components.health:GetPercent() < .3 then
-            inst.components.health:StartRegen(1, 1)
-        elseif inst.sleep_on then
-            inst.components.health:StartRegen(10, 1)
-        end
-    end
+    fns.healthRegen(inst)
 
     if inst.components.health:GetPercent() <= 1 and inst.components.health:GetPercent() > 0.7 then
         inst.components.freezable.wearofftime = 1.5
@@ -3164,7 +3165,6 @@ local function create_common(inst)
     end
     local old_Remove = inst.Remove
     inst.Remove = function(inst, isRemove)
-        mushaprint("=====凤凰移除 inst = " .. tostring(inst) .. " isRemove = " .. tostring(isRemove or inst.isRemove))
         if isRemove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
             old_Remove(inst)
         else

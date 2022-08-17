@@ -4,7 +4,7 @@
 --- DateTime: 2022/5/6 18:34
 ---
 
-local function isSpawn(player, inst, stop_spawning)
+local function isSpawn(_, inst, stop_spawning)
     inst.stop_spawning = stop_spawning and stop_spawning or false
     if inst.moontree_stop_spawning then
         inst.moontree_stop_spawning:set(inst.stop_spawning)

@@ -5,9 +5,7 @@ require "stategraphs/SGmusha_tall6"
 require "stategraphs/SGmusha_yamche"
 require "musha_debug"
 
-local SLEEP_NEAR_LEADER_DISTANCE = 2
 local CRY_NEAR_LEADER_DISTANCE = 20
-local MONSTER_DISTANCE = 10
 --local BACK_DISTANCE = 9
 
 local assets = {
@@ -82,7 +80,7 @@ local function InShadow(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 8)
 
-    for k, v in pairs(ents) do
+    for _, v in pairs(ents) do
         if v.components.health and not v.components.health:IsDead() and v.components.combat and v.components.combat.target == inst and not (v:HasTag("berrythief") or v:HasTag("prey") or v:HasTag("bird") or v:HasTag("butterfly")) then
             v.components.combat.target = nil
         end
@@ -150,10 +148,6 @@ local function levelexp(inst)
     end
 end
 
-local function growup_check(inst)
-    inst:ListenForEvent("levelup", levelexp)
-end
-
 local function IsValidVictim(victim)
     return victim ~= nil
             and not ((victim:HasTag("prey") and not victim:HasTag("hostile")) or
@@ -170,9 +164,7 @@ local function IsValidVictim(victim)
             and victim.components.combat ~= nil
 end
 
-local smallllchance = 0.45
 local normalchance = 0.9
-local largechance = 1
 
 local function onkilll(inst, data)
     mushaprint("-----onkilll = " .. tostring(inst) .. " victim = " .. tostring(data.victim))
@@ -534,23 +526,11 @@ local function yamchehatchange(inst)
 end
 
 local function OnIsNight(inst, isnight)
-    --print(string.format("-----musha_small %d OnIsNight isnight = " .. tostring(isnight), debug.getinfo(1).currentline))
-    yamchehatchange(inst)
+    yamchehatchange(inst, isnight)
 end
 
 local function OnIsDay(inst, isday)
-    --print(string.format("-----musha_small %d OnIsDay isday = " .. tostring(isday), debug.getinfo(1).currentline))
-    yamchehatchange(inst)
-end
-
-local function get_other_player_yamche(inst, other)
-    if other.components.inventory ~= nil then
-        return other.components.inventory:FindItem(function(item)
-            return (item ~= inst) and (item.prefab == "musha_yamche")
-        end)
-    else
-        return nil
-    end
+    yamchehatchange(inst, isday)
 end
 
 ---------hat
@@ -911,7 +891,7 @@ local function OnAttacked(inst, data)
         end
         inst.field_check = true
 
-        inst:DoTaskInTime(20, function(inst)
+        inst:DoTaskInTime(20, function()
             if not inst.forcefields then
                 inst.forcefields = true
             end
@@ -1170,13 +1150,13 @@ local function cure1_proc(inst)
         fx:RemoveEventCallback("blocked", fx_hitanim, inst)
         if inst:IsValid() then
             fx.kill_fx(fx)
-            inst.components.health:SetAbsorptionAmount(0.35)
+            inst.components.health:SetAbsorptionAmount(0.3)
             if inst.peace then
-                inst.components.health:SetAbsorptionAmount(0.95)
+                inst.components.health:SetAbsorptionAmount(0.9)
             elseif not inst.peace and not inst.fightn and not inst.active_hunt then
                 inst.components.health:SetAbsorptionAmount(0.5)
             elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                inst.components.health:SetAbsorptionAmount(0.35)
+                inst.components.health:SetAbsorptionAmount(0.3)
             end
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
             inst:DoTaskInTime(300, function()
@@ -1302,7 +1282,7 @@ local function cooked(inst)
         for i = 1, container:GetNumSlots() do
             local item = container:GetItemInSlot(i)
             if item then
-                local replacement = nil
+                local replacement
                 if item.components.cookable or item.prefab == "log" then
                     inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
                     local fx = SpawnPrefab("collapse_small")
@@ -1336,6 +1316,7 @@ local function cooked(inst)
 end
 -----------------------
 
+---打开container回调函数
 local function OnOpen(inst)
     if not inst.components.health:IsDead() then
         inst.open = true
@@ -1371,26 +1352,10 @@ local function yamche_campfire(inst)
     end
 end
 
-local function buttonInfoFn(inst, doer)
-    if inst.replica.container ~= nil and not inst.replica.container:IsBusy() then
-        SendModRPCToServer(MOD_RPC.musha_yamche_pack.pack, inst)
-    end
-end
-
-local function buttonInfosFn1(inst, doer)
+local function buttonInfosFn1(inst)
     if inst.replica.container ~= nil and inst.replica.inventory ~= nil and not inst.replica.container:IsBusy() then
         SendModRPCToServer(MOD_RPC.musha_yamche_fetch.fetch, inst)
     end
-end
-
-local function buttonInfosFn2(inst, doer)
-    if inst.replica.container ~= nil and inst.replica.inventory ~= nil and not inst.replica.container:IsBusy() then
-        SendModRPCToServer(MOD_RPC.musha_yamche.toCheck, inst)
-    end
-end
-
-local function buttonInfoValidFn(inst)
-    return inst.replica.container ~= nil and not inst.replica.container:IsEmpty()
 end
 
 local function buttonInfosValidFn1(inst)
@@ -1406,49 +1371,12 @@ local function setyamchecontainer(inst)
     end
     local widget = inst.replica.container:GetWidget()
     local slotpos = widget.slotpos[#widget.slotpos].y
-    if numsolt and numsolt > 1 and numsolt < 8 then
-        widget.buttoninfo = {
-            text = "取出",
-            position = Vector3(0, slotpos - 60, 0),
-            fn = buttonInfosFn1,
-            validfn = buttonInfosValidFn1
-        }
-    else
-        widget.buttoninfo = {
-            text = STRINGS.ACTIONS.WRAPBUNDLE,
-            position = Vector3(50, slotpos - 60, 0),
-            fn = buttonInfoFn,
-            --validfn = buttonInfoValidFn
-        }
-        widget.buttoninfos = {
-            {
-                text = "取出",
-                position = Vector3(-50, slotpos - 60, 0),
-                fn = buttonInfosFn1,
-                validfn = buttonInfosValidFn1
-
-            }
-        }
-    end
-    --widget.buttoninfo = {
-    --    text = STRINGS.ACTIONS.WRAPBUNDLE,
-    --    position = Vector3(0, -200, 0),
-    --    fn = buttonInfoFn,
-    --    validfn = buttonInfoValidFn
-    --}
-    --widget.buttoninfos = {
-    --    {
-    --        text = "取出",
-    --        position = Vector3(-100, -200, 0),
-    --        fn = buttonInfosFn1,
-    --        validfn = buttonInfosValidFn1
-    --    },
-    --    {
-    --        text = "查看",
-    --        position = Vector3(100, -200, 0),
-    --        fn = buttonInfosFn2,
-    --    }
-    --}
+    widget.buttoninfo = {
+        text = "取出",
+        position = Vector3(0, slotpos - 60, 0),
+        fn = buttonInfosFn1,
+        validfn = buttonInfosValidFn1
+    }
 end
 
 local function setSlotEquip(inst, eslot, item)
@@ -1493,6 +1421,50 @@ function fns.healthRegen(inst)
             inst.health_regen = 2
         end
     end
+end
+
+---监听获得的新物品
+function fns.itemGet(inst, data)
+    mushaprint("=====itemGet inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
+    if data.item == nil then
+        return
+    end
+    local item = data.item
+    if inst.iceyamche then
+        if item and not item:HasTag("nosteal") then
+            item:AddTag("nosteal")
+        end
+        if item and item.components.perishable and item.components.perishable:IsPerishing() then
+            item.components.perishable:StopPerishing()
+        end
+    end
+end
+
+function fns.itemLose(inst, data)
+    mushaprint("=====itemLose inst = " .. tostring(inst) .. " item = " .. tostring(data.prev_item))
+    if data.prev_item == nil then
+        return
+    end
+    local item = data.prev_item
+    if item and item.components.perishable and not item.components.perishable:IsPerishing() then
+        item.components.perishable:StartPerishing()
+    end
+end
+
+function fns.equip(inst, data)
+    mushaprint("=====equip inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
+    setSlotEquip(inst, data.eslot, data.item)
+    local item = data.item
+    if item and not item:HasTag("nosteal") then
+        item:AddTag("nosteal")
+    end
+    if item and item.components.perishable and item.components.perishable:IsPerishing() then
+        item.components.perishable:StopPerishing()
+    end
+end
+
+function fns.unequip(inst, data)
+    setSlotEquip(inst, data.eslot)
 end
 
 ---凤凰冰火形态切换
@@ -1560,20 +1532,6 @@ local function OnClose(inst)
         end
         cooked(inst)
 
-        if inst.iceyamche then
-
-            local inv = inst.components.container
-            for i = 1, inv:GetNumSlots() do
-                local item = inv:GetItemInSlot(i)
-                if item and not item:HasTag("nosteal") then
-                    item:AddTag("nosteal")
-                end
-                if item and item.components.perishable then
-                    item.components.perishable:StopPerishing()
-                end
-            end
-        end
-
         if inst.components.container ~= nil then
             local item = inst.components.container:GetItemInSlot(1)
             if item == nil then
@@ -1603,15 +1561,11 @@ local function PhoenixSanityAura(inst, observer)
     return 0
 end
 
-local function ShouldWakeUp(inst)
-    --return DefaultWakeTest(inst)
-end
-
 local function ShouldSleep(inst)
     return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and StandardSleepChecks(inst)
 end
 
-local function abletoaccepttest(inst, item, giver)
+local function abletoaccepttest(inst, item)
     if item.components.edible and inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9 or (item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD)) then
         if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
@@ -1640,18 +1594,6 @@ local function ShouldAcceptItem(inst, item)
             inst.campfire = false
         end
     end
-end
-
-local function yamche_newName(inst, newName)
-    if not inst.components.named then
-        return
-    end
-    local oldName = inst.components.named.name
-    if not oldName or type(oldName) ~= "string" then
-        return
-    end
-    oldName = string.gsub(oldName, "%(.+%)", "") .. "(" .. newName .. ")"
-    inst.components.named:SetName(oldName)
 end
 
 local function OnGetItemFromPlayer(inst, giver, item)
@@ -1691,9 +1633,30 @@ local poopchance = 0.45
 local rebackchance = 0.25
 local tynychance = 0.2
 local tynyychance = 0.1
-local eggchance = 1.0
 
 local function OnEat(inst, food)
+
+    --食用水晶糖果
+    if food and food.components.edible and food.prefab == "cristal" then
+        local dark2 = SpawnPrefab("statue_transition_2")
+        dark2.Transform:SetPosition(inst:GetPosition():Get())
+        SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
+        if inst.lv and inst.lv == 1 or inst.super_baby then
+            local poo = SpawnPrefab("musha_egg")
+            poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
+            ndie(inst)
+            inst:Remove(true)
+        elseif inst.lv and inst.lv > 1 then
+            if inst.components.container ~= nil then
+                inst.components.container:DropEverything()
+            end
+            local poo = SpawnPrefab("musha_egg" .. inst.lv - 1)
+            poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
+            ndie(inst)
+            inst:Remove(true)
+        end
+        return
+    end
 
     --冰凤凰吃光尘回复容器中食物保鲜
     if inst.iceyamche then
@@ -1952,26 +1915,6 @@ local function OnEat(inst, food)
                 end
             end
         end)
-        --食用水晶糖果
-        if food and food.components.edible and food.prefab == "cristal" then
-            local dark2 = SpawnPrefab("statue_transition_2")
-            dark2.Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
-            if food and food.components.edible and food.prefab == "cristal" and (inst.level1 or inst.super_baby) then
-                local poo = SpawnPrefab("musha_egg")
-                poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
-                ndie(inst)
-                inst:Remove(true)
-            elseif food and food.components.edible and food.prefab == "cristal" and inst.lv and inst.lv > 1 then
-                if inst.components.container ~= nil then
-                    inst.components.container:DropEverything()
-                end
-                local poo = SpawnPrefab("musha_egg" .. inst.lv - 1)
-                poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
-                ndie(inst)
-                inst:Remove(true)
-            end
-        end
     end
 end
 
@@ -1987,9 +1930,9 @@ local function OnRefuseItem(inst)
 end
 
 local function OnNewTarget(inst, data)
-    --print("teenbird - OnNewTarget", data.target, inst.components.follower.leader)
     if data.target and data.target:HasTag("player") then
-        return
+        inst.components.combat:SetTarget(nil)
+        inst.components.combat:GiveUp()
     end
 end
 
@@ -2060,7 +2003,7 @@ local function on_follow(inst)
     if not inst.sleep_on and not inst.anti_monkey then
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 2, { "monkey" })
-        for k, v in pairs(ents) do
+        for _, v in pairs(ents) do
             if not v:HasTag("nightmare") and not v:HasTag("player") then
                 inst.anti_monkey = true
                 local random = 0.2
@@ -2140,7 +2083,7 @@ local function on_wakeup(inst)
 
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 4, { "musha" })
-    for k, v in pairs(ents) do
+    for _, v in pairs(ents) do
         if (v.sleep_on or v.tiny_sleep) and inst.components.follower and v.components.leader:IsFollower(inst) then
             inst.sleep_on = true
         elseif not (v.sleep_on and v.tiny_sleep) and inst.components.follower and v.components.leader:IsFollower(inst) then
@@ -2154,18 +2097,18 @@ local function on_wakeup(inst)
     end
 
     --[[if not inst.components.follower:IsNearLeader(6) then
-		if inst.campfire and inst.components.sleeper:IsAsleep() then
-		inst.components.sleeper:WakeUp()
-		inst.campfire = false
-			if inst.components.burnable:IsBurning() then
-			inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-			inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
-			end
-		end
-end]]
+        if inst.campfire and inst.components.sleeper:IsAsleep() then
+        inst.components.sleeper:WakeUp()
+        inst.campfire = false
+            if inst.components.burnable:IsBurning() then
+            inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
+            end
+        end
+    end]]
 end
 
-local function updatestats(inst, data)
+local function updatestats(inst)
     if inst.components.health:GetPercent() >= .3 and not inst.iceyamche and not inst.open then
         inst.components.combat:SetAttackPeriod(0.8)
 
@@ -2187,7 +2130,7 @@ local function taunting(inst)
 
             local x, y, z = inst.Transform:GetWorldPosition()
             local enemy = TheSim:FindEntities(x, y, z, 8)
-            for k, v in pairs(enemy) do
+            for _, v in pairs(enemy) do
                 if v and v.components.combat and v.components.health and not v.components.health:IsDead() and v.entity:IsVisible() and leader.components.combat.target == v then
                     if not (v:HasTag("shadowcreature") or v:HasTag("butterfly") or v:HasTag("bird") or v:HasTag("prey") or v:HasTag("structure")) then
                         v.components.combat.target = inst
@@ -2206,7 +2149,7 @@ local function taunting(inst)
         elseif leader.components.health:GetPercent() <= .5 then
             local x, y, z = inst.Transform:GetWorldPosition()
             local enemy = TheSim:FindEntities(x, y, z, 8)
-            for k, v in pairs(enemy) do
+            for _, v in pairs(enemy) do
                 if v and v.components.combat and v.components.combat.target == leader then
                     if not (v:HasTag("shadowcreature") or v:HasTag("butterfly") or v:HasTag("bird") or v:HasTag("prey") or v:HasTag("companion") or v:HasTag("player") or v:HasTag("character") or v:HasTag("structure")) then
                         v.components.combat.target = inst
@@ -2343,7 +2286,7 @@ local function Peace(inst)
             elseif not inst.peace and not inst.fightn and not inst.active_hunt then
                 inst.components.health:SetAbsorptionAmount(0.5)
             elseif not inst.peace and not inst.fightn and inst.active_hunt then
-                inst.components.health:SetAbsorptionAmount(0.35)
+                inst.components.health:SetAbsorptionAmount(0.3)
             elseif inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.9)
                 inst.components.combat:GiveUp()
@@ -2663,7 +2606,7 @@ local function GrowupYamche(inst)
 end
 
 --time
-local function GetTeenGrowTime(inst)
+local function GetTeenGrowTime()
     return 1
 end
 
@@ -2695,6 +2638,7 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("companion")
     inst:AddTag("campfire")
     inst:AddTag("cooker")
+    inst:AddTag("stronggrip")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_small.tex")
@@ -2723,6 +2667,11 @@ local function create_base(inst, physicscylinder)
     inst.Light:SetIntensity(.5)
     inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
     inst.DynamicShadow:SetSize(.8, .5)
+
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 22
     inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
@@ -2741,14 +2690,6 @@ local function create_base(inst, physicscylinder)
     inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
     inst.components.eater.strongstomach = true
     inst.components.eater:SetOnEatFn(OnEat)  --设置喂食回调函数
-end
-
-local function create_chester(inst)
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chester")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-    return inst
 end
 
 local function onpreload(inst, data)
@@ -2822,20 +2763,11 @@ local function onsave(inst, data)
     --data.doctor = inst.doctor
 end
 
-local function GetTheWorldPlayerById(id)
-    for _, v in pairs(AllPlayers) do
-        if v.userid == id then
-            return v
-        end
-    end
-    return nil
-end
-
 ---设置凤凰跟随
 local function FollowPlayer(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 10, { "musha" })
-    for k, v in pairs(ents) do
+    for _, v in pairs(ents) do
         if v.components.leader:CountFollowers("yamcheb") == 0 then
             inst.components.follower:SetLeader(v)
             v.musha_pet.yamche = inst
@@ -2940,22 +2872,6 @@ local function create_common(inst)
     inst.Peaceful = inst:DoPeriodicTask(0, Peace)
     inst.on_follow = inst:DoPeriodicTask(0, on_follow)
     inst.hunt = inst:DoPeriodicTask(8, hunting)
-    inst.icebox = inst:DoPeriodicTask(5, function()
-        if inst.iceyamche and inst.components.container ~= nil then
-            local inv = inst.components.container
-            for i = 1, inv:GetNumSlots() do
-                local item = inv:GetItemInSlot(i)
-                if item and not item:HasTag("nosteal") then
-                    item:AddTag("nosteal")
-                end
-                if item and item.components.perishable then
-                    local percent = item.components.perishable:GetPercent()
-                    item.components.perishable:SetPercent(percent + 0.5)
-                    item.components.perishable:StopPerishing()
-                end
-            end
-        end
-    end)
 
     inst.components.combat:SetRetargetFunction(1, yamche_hunt)
     inst.components.combat:SetKeepTargetFunction(Onhunt)
@@ -2969,7 +2885,7 @@ local function create_common(inst)
     inst.taunting = inst:DoPeriodicTask(8, taunting)
     --------------------------------------------------------------------------
 
-    inst.on_shard_reflect = function(attacked, data)
+    inst.on_shard_reflect = function(_, data)
         if data.attacker and not data.attacker:HasTag("musha") then
             if data.attacker and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and data.attacker.components.health then
                 if inst.components.health:GetPercent() <= .5 and not inst.components.health:IsDead() and math.random() < 0.35 then
@@ -3071,7 +2987,6 @@ local function create_common(inst)
     inst.components.sleeper:SetResistance(20)
     inst.components.sleeper.testperiod = GetRandomWithVariance(8, 4)
     inst.components.sleeper:SetSleepTest(ShouldSleep)
-    inst.components.sleeper:SetWakeTest(ShouldWakeUp)
     inst:ListenForEvent("onwakeup", onwakeup)
 
     --  inst:AddComponent("freezable")
@@ -3145,6 +3060,8 @@ local function create_common(inst)
     inst:ListenForEvent("levelup", levelexp)
     inst:ListenForEvent("despawn", fns.OnDespawnRequest)
     inst:ListenForEvent("player_despawn", on_player_despawned)
+    inst:ListenForEvent("itemget", fns.itemGet)
+    inst:ListenForEvent("itemlose", fns.itemLose)
 
     inst:AddComponent("colourtweener")
 
@@ -3154,9 +3071,9 @@ local function create_common(inst)
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
     local old_GetSaveRecord = inst.GetSaveRecord
-    inst.GetSaveRecord = function(inst)
+    inst.GetSaveRecord = function(self)
         mushaprint("=====凤凰 GetSaveRecord inst = " .. tostring(inst))
-        local record, references = old_GetSaveRecord(inst)
+        local record, references = old_GetSaveRecord(self)
         inst.record = record
         inst:DoTaskInTime(0, function()
             inst.record = nil
@@ -3164,9 +3081,9 @@ local function create_common(inst)
         return record, references
     end
     local old_Remove = inst.Remove
-    inst.Remove = function(inst, isRemove)
-        if isRemove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
-            old_Remove(inst)
+    inst.Remove = function(self, is_remove)
+        if is_remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
+            old_Remove(self)
         else
             if inst.components.inventoryitem then
                 inst.components.inventoryitem:OnDropped()
@@ -3198,8 +3115,8 @@ local function getNextAvailableSlot(self, item)
     local overflow = self:GetOverflowContainer()
     local prioritize_container = overflow and overflow:ShouldPrioritizeContainer(item)
 
-    local prefabname = nil
-    local prefabskinname = nil
+    local prefabname
+    local prefabskinname
     if item.components.stackable ~= nil then
         prefabname = item.prefab
         prefabskinname = item.skinname
@@ -3248,14 +3165,8 @@ local function getNextAvailableSlot(self, item)
     return nil, self.itemslots
 end
 
-local function OnStartBundling(inst, doer)
-    if doer.components.bundler then
-        doer.components.bundler.itemprefab = nil
-    end
-end
 -----------super baby yamche
 local function create_musha_yamche()
-    --print("tallbird -  create_tall_teen")
 
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -3285,27 +3196,17 @@ local function create_musha_yamche()
     inst.equiped = {}
     inst._equips = {}
     inst.yamchecheststate = net_smallbyte(inst.GUID, "yamchecheststate", "yamche_container_change")
-    for k, v in pairs(EQUIPSLOTS) do
+    for _, v in pairs(EQUIPSLOTS) do
         inst._equips[v] = net_string(inst.GUID, "inventory._equips[" .. v .. "]", "equips[" .. v .. "]dirty")
     end
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche1")
-        end
         inst:ListenForEvent("yamche_container_change", setyamchecontainer)
-        inst:DoStaticTaskInTime(0, registerNetListeners)
+        registerNetListeners(inst)
         return inst
     end
     inst:AddComponent("inventory")
     inst.components.inventory.maxslots = 100
-    local old_DropItem = inst.components.inventory.DropItem
-    inst.components.inventory.DropItem = function(self, item, wholestack, randomdir, pos, isDrop)
-        if isDrop or (inst.components.health and inst.components.health:IsDead()) or (item and item.components.equippable and not item.components.equippable:IsEquipped()) then
-            return old_DropItem(self, item, wholestack, randomdir, pos)
-        end
-        return
-    end
     inst.components.inventory.GetOverflowContainer = function(self)
         if self.ignoreoverflow then
             return
@@ -3314,14 +3215,8 @@ local function create_musha_yamche()
                 and self.inst.components.container
                 or nil
     end
-    inst:ListenForEvent("equip", function(inst, data)
-        inst:DoTaskInTime(0, function()
-            setSlotEquip(inst, data.eslot, data.item)
-        end)
-    end)
-    inst:ListenForEvent("unequip", function(inst, data)
-        setSlotEquip(inst, data.eslot)
-    end)
+    inst:ListenForEvent("equip", fns.equip)
+    inst:ListenForEvent("unequip", fns.unequip)
     inst:ListenForEvent("armorbroke", fns.ArmorBroke)
     inst.components.inventory.GetNextAvailableSlot = getNextAvailableSlot
     inst:AddComponent("container")
@@ -3331,17 +3226,6 @@ local function create_musha_yamche()
     inst.components.container.onclosefn = OnClose
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
-
-    --inst:AddComponent("bundlemaker")
-    --inst.components.bundlemaker:SetBundlingPrefabs("musha_bundle_container", "gift")
-    --inst.components.bundlemaker:SetOnStartBundlingFn(OnStartBundling)
-
-    inst:AddComponent("preserver")
-    inst.components.preserver:SetPerishRateMultiplier(-1)
-
-    -----------------------
-
-    -----------------------
 
     -------------------------------------
 

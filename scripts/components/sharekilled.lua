@@ -11,7 +11,7 @@ local function ondeathexp(inst, data)
     mushaprint("-----ondeathexp isnt = " .. tostring(inst) .. " target = " .. tostring(data))
     local afflicter = data and data.afflicter
     if inst.sharecombat then
-        for k, v in pairs(inst.sharecombat) do
+        for _, v in pairs(inst.sharecombat) do
             if v and v:IsValid() and v ~= afflicter then
                 v:PushEvent("killed", { victim = inst })
             end
@@ -67,7 +67,12 @@ function ShareKilled:FollowerKill()
     end
     local oldSetLeader = follower.SetLeader
     function follower:SetLeader(new_leader)
-        if new_leader then
+        local prev_leader = self.leader
+        local changed_leader = prev_leader ~= new_leader
+        if changed_leader and prev_leader then
+            prev_leader:RemoveEventCallback("killed", killed)
+        end
+        if changed_leader and new_leader then
             new_leader:ListenForEvent("killed", killed)
         end
         oldSetLeader(self, new_leader)

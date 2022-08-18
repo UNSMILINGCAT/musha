@@ -1,78 +1,21 @@
 --local SpawnPrefab = GLOBAL.SpawnPrefab
-local GetTime = GLOBAL.GetTime
 
 AddIngredientValues({ "voltgoathorn" }, { inedible = 1 }) -- applicated for new cooking.lua code
 
-local function OnIsRaining(self, israining)
-    if israining then
-        self:Pause()
-    else
-        self:Resume()
-    end
-end
-
-local function StopWatchingRain(self)
-    if self.watchingrain then
-        self.watchingrain = nil
-        self:StopWatchingWorldState("israining", OnIsRaining)
-    end
-end
-
-local function DryerQAQ(self)
-    self.Musha_Harvest = function(self, harvester, ...)
-        if not self:IsDone() or harvester == nil or harvester.components.container == nil then
-            return false
-        end
-
-        local loot = SpawnPrefab(self.product)
-        if loot ~= nil and loot:IsValid() then
-            if loot.components.perishable ~= nil then
-                loot.components.perishable:SetPercent(self:GetTimeToSpoil() / TUNING.PERISH_PRESERVED)
-                loot.components.perishable:StartPerishing()
-            end
-            if loot.components.inventoryitem ~= nil and not self.protectedfromrain then
-                loot.components.inventoryitem:InheritMoisture(TheWorld.state.wetness, TheWorld.state.iswet)
-            end
-            harvester.components.container:GiveItem(loot, nil, self.inst:GetPosition())
-        end
-
-        self.ingredient = nil
-        self.buildfile = nil
-        self.dried_buildfile = nil
-        self.product = nil
-        self.foodtype = nil
-        self.remainingtime = nil
-        self.tasktotime = nil
-        if self.task ~= nil then
-            self.task:Cancel()
-            self.task = nil
-        end
-        StopWatchingRain(self)
-
-        if self.onharvest ~= nil then
-            self.onharvest(self.inst)
-        end
-        return true
-    end
-end
-
-AddComponentPostInit("dryer", DryerQAQ)  --不可以收肉架 因为里面有个事件 取消不了
-
-function musha_move(self, name)
-    local name = name or "default"
+function musha_move(btn, name)
+    name = name or "default"
     TheSim:GetPersistentString(name, function(load_success, str)
         if load_success then
             local fn = loadstring(str)
             if type(fn) == "function" then
                 local pos = fn()
                 if type(pos) == "table" and pos.Get then
-                    self:SetPosition(pos:Get())
+                    btn:SetPosition(pos:Get())
                 end
             end
         end
     end)
-    local old_OnMouseButton = self.OnMouseButton
-    self.OnMouseButton = function(self, button, down, x, y)
+    btn.OnMouseButton = function(self, button, down)
 
         if button == MOUSEBUTTON_RIGHT and down then
             --鼠标右键按下
@@ -89,7 +32,7 @@ function musha_move(self, name)
     end
 end
 
-local function OnPlayerDespawnAndDelete(inst, player)
+local function OnPlayerDespawnAndDelete(_, player)
     mushaprint("=====ms_playerdespawnanddelete player = " .. tostring(player))
     player.pet_not_despawn = true
 end
@@ -140,3 +83,14 @@ local function musha_console(self)
     end
 end
 AddClassPostConstruct("screens/consolescreen", musha_console)
+
+local function alterGuardianHatEquipped(inst)
+    local old_OnActivated = inst.OnActivated
+    inst.OnActivated = function(self, owner, is_front)
+        old_OnActivated(self, owner, is_front)
+        if owner.prefab == "musha_yamche" then
+            inst.Follower:FollowSymbol(owner.GUID, "head", 0, 0, 0) -- "swap_hat"
+        end
+    end
+end
+AddPrefabPostInit("alterguardian_hat_equipped", alterGuardianHatEquipped)

@@ -220,6 +220,7 @@ modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
 modimport("scripts/difficulty_monster_dst.lua")
 modimport("scripts/musha_ui.lua")
 require("musha_consolecommands")
+require("musha_fx")
 --active key
 -- Import the lib use.
 modimport("libs/use.lua")

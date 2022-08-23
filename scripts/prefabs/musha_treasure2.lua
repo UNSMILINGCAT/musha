@@ -1,7 +1,7 @@
 -- just simple treasure
 
 local assets = {
-    Asset("ANIM", "anim/x_marks_spot.zip"),
+    Asset("ANIM", "anim/musha_x_marks_spot.zip"),
     Asset("IMAGE", "images/inventoryimages/musha_treasure2.tex"),
     Asset("ATLAS", "images/inventoryimages/musha_treasure2.xml"),
 }
@@ -123,7 +123,7 @@ SetSharedLootTable('musha_treasure',
         })
 --local lootdrop = {"flint","flint","boneshard"}
 
-local function dig_up(inst, chopper)
+local function dig_up(inst)
     inst.components.lootdropper:DropLoot()
     --inst.components.lootdropper:SpawnLootPrefab("ash")
     --SpawnPrefab("ash").Transform:SetPosition(inst:GetPosition():Get())
@@ -1169,10 +1169,6 @@ local function dig_up(inst, chopper)
     inst:Remove()
 end
 
-local function mark_map(inst, data)
-
-end
-
 local function onsave(inst, data)
     --[[if not inst.components.workable then
         data.dug = true
@@ -1197,19 +1193,7 @@ local function onload(inst, data)
     end
 end
 
-local function Activateicon(inst)
-    local minimap = TheWorld.minimap.MiniMap
-    inst.activatetask = nil
-    minimap:DrawForgottenFogOfWar(true)
-    if not inst.components.maprevealer then
-        inst:AddComponent("maprevealer")
-    end
-    inst.components.maprevealer.revealperiod = 1
-    inst.components.maprevealer:Start()
-
-end
-
-local function fn(Sim)
+local function fn()
     local inst = CreateEntity()
 
     inst.entity:AddTransform()
@@ -1225,8 +1209,8 @@ local function fn(Sim)
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_treasure2.tex")
 
-    inst.AnimState:SetBank("x_marks_spot")
-    inst.AnimState:SetBuild("x_marks_spot")
+    inst.AnimState:SetBank("musha_x_marks_spot")
+    inst.AnimState:SetBuild("musha_x_marks_spot")
     inst.AnimState:PlayAnimation("anim")
 
     --inst.MiniMapEntity:SetPriority(10)
@@ -1262,7 +1246,7 @@ local function fn(Sim)
 
     inst.revealed = false
 
-    inst.Reveal = function(inst)
+    inst.Reveal = function()
         print("Treasure revealed")
         inst.revealed = true
         inst.entity:Show()
@@ -1272,7 +1256,7 @@ local function fn(Sim)
 
     end
 
-    inst.IsRevealed = function(inst)
+    inst.IsRevealed = function()
         return inst.revealed
     end
 
@@ -1282,7 +1266,7 @@ local function fn(Sim)
     inst.OnSave = onsave
     inst.OnLoad = onload
 
-    inst.SetTreasureHunt = function(inst)
+    inst.SetTreasureHunt = function()
         inst:Reveal()
 
     end

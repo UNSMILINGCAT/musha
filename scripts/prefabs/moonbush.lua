@@ -1,93 +1,94 @@
 local assets = {
-    --  Asset("ANIM", "anim/"..bushname..".zip"),
-    Asset("ANIM", "anim/moonbush.zip"),
 }
 
 local prefabs = {
     "berries",
-    --     "dug_"..bushname,
-    --	"perd",
-    --    "twigs",
 }
 
+local function setberries(inst, pct)
+    if inst._setberriesonanimover then
+        inst._setberriesonanimover = nil
+        inst:RemoveEventCallback("animover", setberries)
+    end
+
+    local berries = (pct == nil and "") or
+            (pct >= .9 and "berriesmost") or
+            (pct >= .33 and "berriesmore") or
+            "berries"
+
+    for _, v in ipairs({ "berries", "berriesmore", "berriesmost" }) do
+        if v == berries then
+            inst.AnimState:Show(v)
+        else
+            inst.AnimState:Hide(v)
+        end
+    end
+end
+
+local function setberriesonanimover(inst)
+    if inst._setberriesonanimover then
+        setberries(inst, nil)
+    else
+        inst._setberriesonanimover = true
+        inst:ListenForEvent("animover", setberries)
+    end
+end
+
+local function cancelsetberriesonanimover(inst)
+    if inst._setberriesonanimover then
+        setberries(inst, nil)
+    end
+end
+
 local function ontransplantfn(inst)
+    inst.AnimState:PlayAnimation("dead")
+    setberries(inst, nil)
     inst.components.pickable:MakeBarren()
 end
 
 local function makeemptyfn(inst)
-    inst.AnimState:PlayAnimation("dead_to_empty")
-    inst.AnimState:PushAnimation("empty")
-    --[[
-    if inst:HasTag("withered") then
-        inst.AnimState:PlayAnimation("dead_to_empty")
-        inst.AnimState:PushAnimation("empty")
+    if POPULATING then
+        inst.AnimState:PlayAnimation("idle", true)
+        inst.AnimState:SetTime(math.random() * inst.AnimState:GetCurrentAnimationLength())
+    elseif inst:HasTag("withered") or inst.AnimState:IsCurrentAnimation("dead") then
+        --inst.SoundEmitter:PlaySound("dontstarve/common/bush_fertilize")
+        inst.AnimState:PlayAnimation("dead_to_idle")
+        inst.AnimState:PushAnimation("idle", true)
     else
-        inst.AnimState:PlayAnimation("empty")
-    end]]
+        inst.AnimState:PlayAnimation("idle", true)
+    end
+    setberries(inst, nil)
 end
 
-local function makebarrenfn(inst, wasempty)
-    if inst:HasTag("withered") then
-        inst.AnimState:PlayAnimation(wasempty and "empty_to_dead" or "full_to_dead")
-        inst.AnimState:PushAnimation("idle_dead")
+local function makebarrenfn(inst)
+    if not POPULATING and (inst:HasTag("withered") or inst.AnimState:IsCurrentAnimation("idle")) then
+        inst.AnimState:PlayAnimation("idle_to_dead")
+        inst.AnimState:PushAnimation("idle", true)
     else
-        inst.AnimState:PlayAnimation("idle_dead")
+        inst.AnimState:PlayAnimation("idle", true)
     end
-end
-
-local function pickanim(inst)
-    if inst.components.pickable == nil then
-        return "idle"
-    elseif not inst.components.pickable:CanBePicked() then
-        return inst.components.pickable:IsBarren() and "idle_dead" or "idle"
-    end
-
-    --V2C: nil cycles_left means unlimited picks, so use max value for math
-    local percent = inst.components.pickable.cycles_left ~= nil and inst.components.pickable.cycles_left / inst.components.pickable.max_cycles or 1
-    return (percent >= .9 and "berriesmost")
-            or (percent >= .33 and "berriesmore")
-            or "berries"
+    cancelsetberriesonanimover(inst)
 end
 
 local function shake(inst)
-    if inst.components.pickable and inst.components.pickable:CanBePicked() then
-        inst.AnimState:PlayAnimation("shake")
-    else
-        inst.AnimState:PlayAnimation("shake_empty")
-    end
-    inst.AnimState:PushAnimation(pickanim(inst), false)
+    inst.AnimState:PlayAnimation("shake")
+    inst.AnimState:PushAnimation("idle", true)
+    cancelsetberriesonanimover(inst)
 end
 
-local function spawnperd(inst)
-    if inst:IsValid() then
-        local perd = SpawnPrefab("perd")
-        local spawnpos = Vector3(inst.Transform:GetWorldPosition())
-        spawnpos = spawnpos + TheCamera:GetDownVec()
-        perd.Transform:SetPosition(spawnpos:Get())
-        perd.sg:GoToState("appear")
-        perd.components.homeseeker:SetHome(inst)
+local function OnHaunt(inst)
+    if math.random() <= TUNING.HAUNT_CHANCE_ALWAYS then
         shake(inst)
+        inst.components.hauntable.hauntvalue = TUNING.HAUNT_COOLDOWN_TINY
+        return true
     end
+    return false
 end
 
-local function onpickedfn(inst, picker)
-    inst.AnimState:PlayAnimation("idle_to_dead")
-    inst.AnimState:PushAnimation("dead", false)
-
-    --[[
-        if inst.components.pickable ~= nil then
-            --V2C: nil cycles_left means unlimited picks, so use max value for math
-            local old_percent = inst.components.pickable.cycles_left ~= nil and (inst.components.pickable.cycles_left + 1) / inst.components.pickable.max_cycles or 1
-            inst.AnimState:PlayAnimation(
-                (old_percent >= .9 and "berriesmost_picked") or
-                (old_percent >= .33 and "berriesmore_picked") or
-                "berries_picked")
-            inst.AnimState:PushAnimation(
-                inst.components.pickable:IsBarren() and
-                "idle_dead" or
-                "idle")
-        end
-        ]]
+local function onpickedfn(inst)
+    inst.AnimState:PlayAnimation("picked")
+    inst.AnimState:PushAnimation("idle", true)
+    setberriesonanimover(inst)
 end
 
 local function getregentimefn(inst)
@@ -104,27 +105,25 @@ local function getregentimefn(inst)
 end
 
 local function makefullfn(inst)
-    inst.AnimState:PlayAnimation("shake")
-    inst:DoTaskInTime(1, function()
-        inst.AnimState:PlayAnimation(pickanim(inst))
-    end)
-end
-
-local function dig_up(inst, chopper)
-    if inst.components.pickable and inst.components.lootdropper then
-        if inst.components.pickable:IsBarren() or inst:HasTag("withered") then
-            --    inst.components.lootdropper:SpawnLootPrefab("twigs")
-            --   inst.components.lootdropper:SpawnLootPrefab("twigs")
-        else
-            if inst.components.pickable and inst.components.pickable:CanBePicked() then
-                inst.components.lootdropper:SpawnLootPrefab("berries")
-
-            end
-
-            --   inst.components.lootdropper:SpawnLootPrefab("dug_"..inst.bushname)
+    local anim = "idle"
+    local berries
+    if inst.components.pickable ~= nil then
+        if inst.components.pickable:CanBePicked() then
+            berries = inst.components.pickable.cycles_left ~= nil and inst.components.pickable.cycles_left / inst.components.pickable.max_cycles or 1
+        elseif inst.components.pickable:IsBarren() then
+            anim = "dead"
         end
     end
-    inst:Remove()
+    if anim ~= "idle" then
+        inst.AnimState:PlayAnimation(anim)
+    elseif POPULATING then
+        inst.AnimState:PlayAnimation("idle", true)
+        inst.AnimState:SetTime(math.random() * inst.AnimState:GetCurrentAnimationLength())
+    else
+        inst.AnimState:PlayAnimation("grow")
+        inst.AnimState:PushAnimation("idle", true)
+    end
+    setberries(inst, berries)
 end
 
 local function fn()
@@ -146,9 +145,10 @@ local function fn()
 
     --   inst.MiniMapEntity:SetIcon(bushname..".png")
 
-    inst.AnimState:SetBank("berrybush")
-    inst.AnimState:SetBuild("moonbush")
-    inst.AnimState:PlayAnimation("berriesmost", false)
+    inst.AnimState:SetBank("musha_moonbush")
+    inst.AnimState:SetBuild("musha_moonbush")
+    inst.AnimState:PlayAnimation("idle", true)
+    setberries(inst, 1)
     inst.Transform:SetScale(0.85, 0.85, 0.85)
 
     --MakeDragonflyBait(inst, 1)
@@ -177,7 +177,6 @@ local function fn()
     inst:AddComponent("follower")
     MakeLargeBurnable(inst)
     MakeMediumPropagator(inst)
-    local leader = inst.components.follower.leader
     if not inst.components.follower.leader then
         inst:DoTaskInTime(2, function()
             if not inst.components.follower.leader then
@@ -190,14 +189,7 @@ local function fn()
         end)
     end
     MakeHauntableIgnite(inst)
-    AddHauntableCustomReaction(inst, function(inst, haunter)
-        if math.random() <= TUNING.HAUNT_CHANCE_ALWAYS then
-            shake(inst)
-            inst.components.hauntable.hauntvalue = TUNING.HAUNT_COOLDOWN_TINY
-            return true
-        end
-        return false
-    end, false, false, true)
+    AddHauntableCustomReaction(inst, OnHaunt, false, false, true)
 
 
     --   inst:AddComponent("lootdropper")
@@ -216,5 +208,3 @@ local function fn()
 end
 
 return Prefab("moonbush", fn, assets, prefabs)
-
---return createbush("moonbush"), 

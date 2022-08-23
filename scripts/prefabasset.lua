@@ -336,7 +336,7 @@ Assets = {
     Asset("ANIM", "anim/apple_glowberry.zip"),
     Asset("ANIM", "anim/green_ferns.zip"),
     Asset("ANIM", "anim/light_ferns.zip"),
-    Asset("ANIM", "anim/moonbush.zip"),
+    Asset("ANIM", "anim/musha_moonbush.zip"),
     Asset("ANIM", "anim/moondrake_build.zip"),
     Asset("ANIM", "anim/moondrake2_build.zip"),
 
@@ -351,7 +351,7 @@ Assets = {
     Asset("ANIM", "anim/musha_oven_fire_cold.zip"),
     Asset("ATLAS", "images/inventoryimages/musha_oven.xml"),
 
-    Asset("ANIM", "anim/x_marks_spot.zip"),
+    Asset("ANIM", "anim/musha_x_marks_spot.zip"),
     Asset("IMAGE", "images/inventoryimages/x_mark.tex"),
     Asset("ATLAS", "images/inventoryimages/x_mark.xml"),
     --Asset("IMAGE", "images/inventoryimages/musha_mark.tex"),

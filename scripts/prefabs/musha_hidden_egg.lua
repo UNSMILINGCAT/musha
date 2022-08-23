@@ -1,7 +1,7 @@
 -- just simple treasure
 
 local assets = {
-    Asset("ANIM", "anim/x_marks_spot.zip"),
+    Asset("ANIM", "anim/musha_x_marks_spot.zip"),
     Asset("IMAGE", "images/inventoryimages/x_mark.tex"),
     Asset("ATLAS", "images/inventoryimages/x_mark.xml"),
 }
@@ -97,7 +97,7 @@ SetSharedLootTable('musha_eggs',
         })
 --local lootdrop = {"flint","flint","boneshard"}
 
-local function dig_up(inst, chopper)
+local function dig_up(inst)
     inst.components.lootdropper:DropLoot()
 
     --SpawnPrefab("musha_egg").Transform:SetPosition(inst:GetPosition():Get())
@@ -167,18 +167,7 @@ local function onload(inst, data)
     end
 end
 
-local function Activateicon(inst)
-    local minimap = TheWorld.minimap.MiniMap
-    inst.activatetask = nil
-    minimap:DrawForgottenFogOfWar(true)
-    if not inst.components.maprevealer then
-        inst:AddComponent("maprevealer")
-    end
-    inst.components.maprevealer:Start()
-
-end
-
-local function fn(Sim)
+local function fn()
     local inst = CreateEntity()
 
     inst.entity:AddTransform()
@@ -195,8 +184,8 @@ local function fn(Sim)
     inst.MiniMapEntity:SetPriority(10)
     inst.MiniMapEntity:SetDrawOverFogOfWar(true)
 
-    inst.AnimState:SetBank("x_marks_spot")
-    inst.AnimState:SetBuild("x_marks_spot")
+    inst.AnimState:SetBank("musha_x_marks_spot")
+    inst.AnimState:SetBuild("musha_x_marks_spot")
     inst.AnimState:PlayAnimation("anim")
 
     inst.entity:SetPristine()
@@ -229,22 +218,21 @@ local function fn(Sim)
 
     inst.revealed = false
 
-    inst.Reveal = function(inst)
-        print("Treasure revealed")
+    inst.Reveal = function()
         inst.revealed = true
         inst.entity:Show()
         inst.MiniMapEntity:SetEnabled(true)
         inst:RemoveTag("NOCLICK")
     end
 
-    inst.IsRevealed = function(inst)
+    inst.IsRevealed = function()
         return inst.revealed
     end
 
     inst.OnSave = onsave
     inst.OnLoad = onload
 
-    inst.SetTreasureHunt = function(inst)
+    inst.SetTreasureHunt = function()
         inst:Reveal()
         --[[local x, y, z = inst.Transform:GetLocalPosition()
         local minimap = GetWorld().minimap.MiniMap

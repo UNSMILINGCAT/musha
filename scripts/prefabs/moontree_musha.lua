@@ -26,7 +26,6 @@ for _, v in pairs(PLANT_DEFS) do
     if not v.data_only then
         --allow mods to skip our prefab constructor.
         table.insert(plant_seed_prefabs, v.prefab)
-        mushaprint("=====plant_prefab = " .. tostring(v.prefab))
     end
 end
 
@@ -953,7 +952,7 @@ end
 
 local function kill_summoned(inst, data)
     local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 100, nil, nil, { "moondrake", "moonbush", "moonlight" })
+    local ents = TheSim:FindEntities(x, y, z, 30, nil, nil, { "moondrake", "moonbush", "moonlight" })
     for _, v in pairs(ents) do
         if v and v.components.health and not v.components.health and v.components.health:IsDead() then
             SpawnPrefab("small_puff").Transform:SetPosition(v:GetPosition():Get())

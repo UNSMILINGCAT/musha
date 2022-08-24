@@ -73,6 +73,15 @@ local tendencies = {
     },
 }
 
+local PLANT_DEFS = require("prefabs/farm_plant_defs").PLANT_DEFS
+local plant_seed_prefabs = {}
+for _, v in pairs(PLANT_DEFS) do
+    if v and v.seed and not v.data_only then
+        --allow mods to skip our prefab constructor.
+        table.insert(plant_seed_prefabs, v.seed)
+    end
+end
+
 ---------------------------
 local function levelexp(inst, data)
 
@@ -613,29 +622,10 @@ local function OnEat(inst, food)
             local poo = SpawnPrefab("lightbulb")
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
         elseif math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+            local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
+            if seed then
+                seed.Transform:SetPosition(inst:GetPosition():Get())
+            end
         elseif math.random() < tynychance then
             local poo = SpawnPrefab("lightbulb")
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -654,29 +644,10 @@ local function OnEat(inst, food)
         fx.Transform:SetScale(0.5, 0.5, 0.5)
         fx.Transform:SetPosition(inst:GetPosition():Get())
         if math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+            local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
+            if seed then
+                seed.Transform:SetPosition(inst:GetPosition():Get())
+            end
         elseif math.random() < tynychance then
             local poo = SpawnPrefab("lightbulb")
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -697,29 +668,10 @@ local function OnEat(inst, food)
         fx.Transform:SetScale(0.5, 0.5, 0.5)
         fx.Transform:SetPosition(inst:GetPosition():Get())
         if math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+            local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
+            if seed then
+                seed.Transform:SetPosition(inst:GetPosition():Get())
+            end
         elseif math.random() < tynychance then
             local poo = SpawnPrefab("lightbulb")
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition())

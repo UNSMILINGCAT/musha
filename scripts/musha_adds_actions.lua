@@ -52,3 +52,78 @@ AddComponentAction("INVENTORY", "useableitem", function(inst, doer, actions)
 end)
 AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_USEITEM, nil))
 AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_USEITEM, nil))
+
+AddAction("MUSHA_PORTAL", STRINGS.MUSHA_PORTAL, function(act)
+    if act == nil or act.doer == nil or act.pos == nil then
+        return false
+    end
+    local inst = act.doer
+    local targetpos = act.pos:GetPosition()
+    local pt = inst:GetPosition()
+    local offset = FindWalkableOffset(pt, math.random() * 2 * PI, 3 + math.random(), 16, false, true, noentcheckfn, true, true)
+            or FindWalkableOffset(pt, math.random() * 2 * PI, 5 + math.random(), 16, false, true, noentcheckfn, true, true)
+            or FindWalkableOffset(pt, math.random() * 2 * PI, 7 + math.random(), 16, false, true, noentcheckfn, true, true)
+    if offset ~= nil then
+        pt = pt + offset
+    end
+    local portal = SpawnPrefab("pocketwatch_portal_entrance")
+    portal.Transform:SetPosition(pt:Get())
+    portal:SpawnExit(TheShard:GetShardId(), targetpos.x or pt.x, 0, targetpos.z or pt.z)
+    inst.SoundEmitter:PlaySound("wanda1/wanda/portal_entrance_pre")
+    inst.musha_portal = true
+    if inst.musha_task_portal == nil then
+        inst.musha_task_portal = inst:DoTaskInTime(9, function()
+            if inst.replica and inst.replica.inst then
+                inst.replica.inst.musha_portal = false
+            end
+            inst.musha_task_portal = nil
+        end)
+    end
+    return true
+end).map_action = true
+ACTIONS.MUSHA_PORTAL.do_not_locomote = true
+ACTIONS.MUSHA_PORTAL.rmb = true
+STRINGS.MUSHA_MODNAME = ACTIONS.MUSHA_PORTAL.mod_name
+
+AddStategraphActionHandler("wilson", ActionHandler(GLOBAL.ACTIONS.MUSHA_PORTAL, nil))
+AddStategraphActionHandler("wilson_client", ActionHandler(GLOBAL.ACTIONS.MUSHA_PORTAL, nil))
+
+local BLINK_MAP_MUST = { "CLASSIFIED", "globalmapicon", "fogrevealer" }
+ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
+    local doer = act.doer
+    if doer == nil then
+        return nil
+    end
+    mushaprint("=====ACTIONS_MAP_REMAP musha_portal = " .. tostring(doer.musha_portal))
+    if doer.musha_portal then
+        return nil
+    end
+    local distoverride
+    if not TheWorld.Map:IsVisualGroundAtPoint(targetpos.x, targetpos.y, targetpos.z) then
+        local ents = TheSim:FindEntities(targetpos.x, targetpos.y, targetpos.z, PLAYER_REVEAL_RADIUS * 0.4, BLINK_MAP_MUST)
+        local revealer
+        local MAX_WALKABLE_PLATFORM_DIAMETERSQ = TUNING.MAX_WALKABLE_PLATFORM_RADIUS * TUNING.MAX_WALKABLE_PLATFORM_RADIUS * 4 -- Diameter.
+        for _, v in ipairs(ents) do
+            if doer:GetDistanceSqToInst(v) > MAX_WALKABLE_PLATFORM_DIAMETERSQ then
+                -- Ignore close boats because the range for aim assist is huge.
+                revealer = v
+                break
+            end
+        end
+        if revealer == nil then
+            return nil
+        end
+        targetpos.x, targetpos.y, targetpos.z = revealer.Transform:GetWorldPosition()
+        distoverride = act.pos:GetPosition():Dist(targetpos)
+        if revealer._target ~= nil then
+            -- Server only code.
+            local boat = revealer._target:GetCurrentPlatform()
+            if boat == nil then
+                return nil
+            end
+            targetpos.x, targetpos.y, targetpos.z = boat.Transform:GetWorldPosition()
+        end
+    end
+    local act_remap = BufferedAction(doer, nil, ACTIONS.MUSHA_PORTAL, act.invobject, targetpos)
+    return act_remap
+end

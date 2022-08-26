@@ -663,7 +663,6 @@ local function Yamche_Hat(inst)
 
     if not leader and inst.components.inventoryitem == nil and not inst.picked then
         inst:AddComponent("inventoryitem")
-        inst.components.inventoryitem.cangoincontainer = true
         local inv_name = inst.prefab
         inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
@@ -1872,6 +1871,7 @@ local function OnEat(inst, food)
                     local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
                     if seed then
                         seed.Transform:SetPosition(inst:GetPosition():Get())
+                        seed.Transform:SetScale(0.5, 0.5, 0.5)
                     end
                 elseif math.random() < tynychance then
                     local poo = SpawnPrefab("lightbulb")
@@ -2926,7 +2926,6 @@ local function create_common(inst)
 
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
-    inst.components.inventoryitem.cangoincontainer = true
     inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
     inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
 

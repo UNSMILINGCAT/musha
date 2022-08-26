@@ -934,6 +934,7 @@ local function fn()
     inst:AddTag("sharp")
     inst:AddTag("metal")
     inst:AddTag("musha_useitem")
+    inst:AddTag("musha_portal")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("mushasword4.tex")

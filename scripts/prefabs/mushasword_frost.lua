@@ -552,6 +552,11 @@ local function off_boost(inst, data)
         if inst.components.blinkstaff ~= nil then
             inst:RemoveComponent("blinkstaff")
         end
+
+        if inst:HasTag("musha_portal") then
+            inst:RemoveTag("musha_portal")
+        end
+
         if inst.task then
             inst.task:Cancel()
             inst.task = nil
@@ -573,6 +578,11 @@ local function on_boost(inst, data)
         if inst.components.blinkstaff ~= nil then
             inst:RemoveComponent("blinkstaff")
         end
+
+        if inst:HasTag("musha_portal") then
+            inst:RemoveTag("musha_portal")
+        end
+
         owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
         inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
         inst.components.equippable.walkspeedmult = 1
@@ -613,7 +623,9 @@ local function on_boost(inst, data)
                 inst.components.blinkstaff:SetFX("sand_puff_large_front", "sand_puff_large_back")
                 inst.components.blinkstaff.onblinkfn = onblink
             end
-
+            if not inst:HasTag("musha_portal") then
+                inst:AddTag("musha_portal")
+            end
             inst.components.equippable.walkspeedmult = 1.1
             inst.Light:SetRadius(.5)
             inst.Light:SetFalloff(.5)
@@ -630,6 +642,10 @@ local function on_boost(inst, data)
                 inst:AddComponent("blinkstaff")
                 inst.components.blinkstaff:SetFX("sand_puff_large_front", "sand_puff_large_back")
                 inst.components.blinkstaff.onblinkfn = onblink
+            end
+
+            if not inst:HasTag("musha_portal") then
+                inst:AddTag("musha_portal")
             end
 
             inst.components.equippable.walkspeedmult = 1.15

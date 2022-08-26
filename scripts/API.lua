@@ -94,3 +94,53 @@ local function alterGuardianHatEquipped(inst)
     end
 end
 AddPrefabPostInit("alterguardian_hat_equipped", alterGuardianHatEquipped)
+
+local function playercontroller(self)
+    local old_GetMapActions = self.GetMapActions
+    function self:GetMapActions(position)
+        local LMBaction, RMBaction = old_GetMapActions(self, position)
+        local inventory = self.inst.components.inventory or self.inst.replica.inventory
+        if inventory and inventory:EquipHasTag("musha_portal") then
+            local act = BufferedAction(self.inst, nil, ACTIONS.MUSHA_PORTAL)
+            RMBaction = self:RemapMapAction(act, position)
+            return LMBaction, RMBaction
+        end
+        return LMBaction, RMBaction
+    end
+    local old_OnMapAction = self.OnMapAction
+    function self:OnMapAction(actioncode, position)
+        old_OnMapAction(self, actioncode, position)
+        local act = MOD_ACTIONS_BY_ACTION_CODE[STRINGS.MUSHA_MODNAME][actioncode]
+        if act == nil or not act.map_action then
+            return
+        end
+        if self.ismastersim then
+            local LMBaction, RMBaction = self:GetMapActions(position)
+            if act.rmb then
+                if RMBaction then
+                    self.locomotor:PushAction(RMBaction, true)
+                end
+            else
+                if LMBaction then
+                    self.locomotor:PushAction(LMBaction, true)
+                end
+            end
+        elseif self.locomotor == nil and not self.inst.musha_portal then
+            self.inst.musha_portal = true
+            if self.inst.musha_task_portal == nil then
+                self.inst.musha_task_portal = self.inst:DoTaskInTime(9, function()
+                    self.inst.musha_portal = false
+                    self.inst.musha_task_portal = nil
+                end)
+            end
+            SendRPCToServer(RPC.DoActionOnMap, actioncode, position.x, position.z)
+        elseif self:CanLocomote() then
+            local _, RMBaction = self:GetMapActions(position)
+            RMBaction.preview_cb = function()
+                SendRPCToServer(RPC.DoActionOnMap, actioncode, position.x, position.z)
+            end
+            self.locomotor:PreviewAction(RMBaction, true)
+        end
+    end
+end
+AddComponentPostInit("playercontroller", playercontroller)

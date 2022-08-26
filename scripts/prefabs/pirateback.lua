@@ -31,12 +31,22 @@ end
 
 local function onopen(inst)
     --  inst.SoundEmitter:PlaySound("dontstarve/wilson/backpack_open", "open")
-    inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+    if inst.is_chest then
+        inst.AnimState:PlayAnimation("open")
+        inst.SoundEmitter:PlaySound("dontstarve/wilson/chest_open")
+    else
+        inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+    end
 end
 
 local function onclose(inst)
     --   inst.SoundEmitter:PlaySound("dontstarve/wilson/backpack_close", "open")
-    inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+    if inst.is_chest then
+        inst.AnimState:PlayAnimation("close")
+        inst.SoundEmitter:PlaySound("dontstarve/wilson/chest_close")
+    else
+        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+    end
 end
 
 local function chest_open(inst)
@@ -149,25 +159,6 @@ local function transformItem(inst, chest)
             end
         end
     end
-
-    --同步不朽之力
-    if inst:HasTag("keepfresh") then
-        if chest.setImmortal then
-            chest.setImmortal(chest)
-        end
-    end
-end
-
-local function ondeploy(inst, pt, deployer)
-    local chest = SpawnPrefab("musha_chest")
-    if chest then
-        chest.Transform:SetPosition(pt.x, pt.y, pt.z)
-        chest.AnimState:PlayAnimation("place")
-        chest.AnimState:PushAnimation("closed", true)
-        chest.SoundEmitter:PlaySound("dontstarve/common/chest_craft")
-        transformItem(inst, chest)
-        inst:Remove()
-    end
 end
 
 local function OnDismantle(inst)
@@ -177,8 +168,144 @@ local function OnDismantle(inst)
     inst:Remove()
 end
 
+local function changeToPirateBack(inst)
+    inst.is_chest = false
+
+    if inst:HasTag("structure") then
+        inst:RemoveTag("structure")
+    end
+    if inst:HasTag("musha_chest") then
+        inst:RemoveTag("musha_chest")
+    end
+
+    if inst:HasTag("chest") then
+        inst:RemoveTag("chest")
+    end
+
+    inst.MiniMapEntity:SetIcon("pirateback.tex")
+    inst.AnimState:SetBank("pirate_booty_bag")
+    inst.AnimState:SetBuild("swap_pirate_musha_bag")
+    inst.AnimState:PlayAnimation("anim")
+
+    if inst.components.container then
+        if inst.components.container:IsOpen() then
+            inst.components.container:Close()
+        end
+        inst.components.container:WidgetSetup("pirateback")
+    end
+    if inst.change_container then
+        inst.change_container:set(false)
+    end
+    if not inst.components.inventoryitem then
+        inst:AddComponent("inventoryitem")
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/pirateback.xml"
+    end
+    if not inst.components.insulator then
+        inst:AddComponent("insulator")
+        inst.components.insulator.insulation = TUNING.INSULATION_MED
+    end
+    if inst.components.portablestructure then
+        inst:RemoveComponent("portablestructure")
+    end
+    if inst.components.smart_minisign then
+        if inst.components.smart_minisign.sign ~= nil then
+            inst.components.smart_minisign.sign:Remove()
+        end
+        inst:RemoveComponent("smart_minisign")
+    end
+
+    MakeHauntableLaunchAndDropFirstItem(inst)--作祟
+
+end
+
+local function changeToChest(inst, pt)
+    if inst.components.inventoryitem then
+        inst.components.inventoryitem:OnDropped()
+        inst:RemoveComponent("inventoryitem")
+    end
+    if pt then
+        inst.Transform:SetPosition(pt.x, pt.y, pt.z)
+    end
+
+    if not inst:HasTag("structure") then
+        inst:AddTag("structure")
+    end
+    if not inst:HasTag("musha_chest") then
+        inst:AddTag("musha_chest")
+    end
+
+    if not inst:HasTag("chest") then
+        inst:AddTag("chest")
+    end
+
+    inst.MiniMapEntity:SetIcon("musha_chest.tex")
+    inst.AnimState:SetBank("chest")
+    inst.AnimState:SetBuild("musha_chest")
+    inst.AnimState:PlayAnimation("place")
+    inst.AnimState:PushAnimation("closed", true)
+    inst.SoundEmitter:PlaySound("dontstarve/common/chest_craft")
+
+    if inst.components.container then
+        if inst.components.container:IsOpen() then
+            inst.components.container:Close()
+        end
+        inst.components.container:WidgetSetup("musha_chest")
+    end
+    if inst.change_container then
+        inst.change_container:set(true)
+    end
+
+    if inst.components.insulator then
+        inst:RemoveComponent("insulator")
+    end
+
+    if not inst.components.portablestructure then
+        inst:AddComponent("portablestructure")
+        inst.components.portablestructure:SetOnDismantleFn(changeToPirateBack)
+    end
+    if inst.components.hauntable then
+        inst.components.hauntable:SetOnHauntFn(function()
+            return true
+        end)
+    end
+    --兼容智能木牌
+    if TUNING.SMART_SIGN_DRAW_ENABLE then
+        SMART_SIGN_DRAW(inst)
+    end
+end
+
+local function ondeploy(inst, pt)
+    inst.is_chest = true
+    changeToChest(inst, pt)
+end
+
 local function onhammered(inst)
     OnDismantle(inst)
+end
+
+local function changecontainer(inst)
+    if inst.change_container then
+        local chest = inst.change_container:value()
+        if chest then
+            inst.replica.container.issidewidget = false
+            inst.replica.container:WidgetSetup("musha_chest")
+        else
+            inst.replica.container:WidgetSetup("pirateback")
+        end
+    end
+end
+
+local function OnSave(inst, data)
+    if inst.is_chest then
+        data.is_chest = inst.is_chest
+    end
+end
+
+local function OnPreLoad(inst, data)
+    if data.is_chest then
+        inst.is_chest = data.is_chest
+        changeToChest(inst)
+    end
 end
 
 local function fn()
@@ -202,6 +329,7 @@ local function fn()
     inst:AddTag("aquatic")
     inst:AddTag("portableitem")
     inst:AddTag("musha_backpack")
+    inst:AddTag("NPC_workable")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("pirateback.tex")
@@ -212,9 +340,12 @@ local function fn()
 
     MakeInventoryFloatable(inst, nil, nil)
 
+    inst.change_container = net_bool(inst.GUID, "container", "changecontainer")
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
+        inst:ListenForEvent("changecontainer", changecontainer)
         return inst
     end
 
@@ -240,10 +371,28 @@ local function fn()
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
+    inst:AddComponent("workable")
+    inst.components.workable:SetWorkAction(nil)
+    inst.components.workable:SetWorkLeft(1)
+    inst.components.workable:SetOnFinishCallback(function()
+    end)
+
     inst:AddComponent("insulator")
     inst.components.insulator.insulation = TUNING.INSULATION_MED
 
     MakeHauntableLaunchAndDropFirstItem(inst)
+
+    MakeSnowCovered(inst, .01)
+
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
+
+    local old_remove = inst.Remove
+    function inst:Remove()
+        if self.components.inventoryitem then
+            old_remove(self)
+        end
+    end
 
     return inst
 end

@@ -4393,11 +4393,13 @@ local function onkilll(inst, data)
 end
 
 local function expeat(inst, food)
-    --inst.components.fatigue_sleep:DoDelta(-1)
+    if inst == nil or food == nil then
+        return
+    end
 
-    --if food.components.edible.healthvalue < 0 then
-
-    --end
+    if inst.components.health and inst.components.health:IsDead() then
+        return
+    end
 
     if string.find(tostring(food), "coffe") then
 

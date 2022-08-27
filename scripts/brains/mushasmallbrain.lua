@@ -106,22 +106,6 @@ end
 local function CanStandStill(inst)
     return inst.components.hunger and inst.components.hunger:IsStarving() and inst:HasTag("animals") and inst:HasTag("never")
 end
-local function CanSeeFood(inst)
-    local target = FindEntity(inst, SEE_FOOD_DIST, function(item)
-        return inst.components.eater:CanEat(item) and item.components.perishable and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
-    end)
-
-    if target then
-        --print("CanSeeFood", inst.name, target.name)
-    end
-    return target
-end
-local function FindFoodAction(inst)
-    local target = CanSeeFood(inst)
-    if target then
-        return BufferedAction(inst, target, ACTIONS.EAT)
-    end
-end
 
 local ValidFoodsToPick_f = { "green_fruit", "berries", "cave_banana", "carrot", "red_cap", "blue_cap", "green_cap",
                              -------
@@ -175,6 +159,10 @@ local itemIgnoreItems = {
     "firecrackers", "bathbomb", "compostwrap", "lifeinjector", "gunpowder",
 }
 
+local eatIgnore = {
+    "ice"
+}
+
 local function itemIgnoreList(item, list)
     if item == nil then
         return false
@@ -224,6 +212,24 @@ local function Find_Item_2(inst)
     local target = Item_2(inst)
     if target and not inst.item_max_full then
         return BufferedAction(inst, target, ACTIONS.PICKUP)
+    end
+end
+
+local function CanSeeFood(inst)
+    local target = FindEntity(inst, SEE_FOOD_DIST, function(item)
+        return itemIgnoreList(item.prefab, eatIgnore) and inst.components.eater:CanEat(item) and item.components.perishable and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+    end)
+
+    if target then
+        --print("CanSeeFood", inst.name, target.name)
+    end
+    return target
+end
+
+local function FindFoodAction(inst)
+    local target = CanSeeFood(inst)
+    if target then
+        return BufferedAction(inst, target, ACTIONS.EAT)
     end
 end
 

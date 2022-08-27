@@ -2646,13 +2646,13 @@ local function create_base(inst, physicscylinder)
     inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
     inst.DynamicShadow:SetSize(.8, .5)
 
-    if not TheWorld.ismastersim then
-        return inst
-    end
-
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 22
     inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
+
+    if not TheWorld.ismastersim then
+        return inst
+    end
 
     inst:AddComponent("waterproofer")
     inst.components.waterproofer.effectiveness = 0

@@ -1,4 +1,4 @@
---local SpawnPrefab = GLOBAL.SpawnPrefab
+local fns = {}
 
 AddIngredientValues({ "voltgoathorn" }, { inedible = 1 }) -- applicated for new cooking.lua code
 
@@ -144,3 +144,170 @@ local function playercontroller(self)
     end
 end
 AddComponentPostInit("playercontroller", playercontroller)
+
+local GARDENING_CANT_TAGS = { "pickable", "stump", "withered", "barren", "INLIMBO" }
+
+local function MaximizePlant(inst)
+    if inst.components.farmplantstress ~= nil then
+        if inst.components.farmplanttendable then
+            inst.components.farmplanttendable:TendTo()
+        end
+        inst.magic_tending = true
+        local _x, _y, _z = inst.Transform:GetWorldPosition()
+        local x, y = TheWorld.Map:GetTileCoordsAtPoint(_x, _y, _z)
+
+        local nutrient_consumption = inst.plant_def.nutrient_consumption
+        TheWorld.components.farming_manager:AddTileNutrients(x, y, nutrient_consumption[1] * 6, nutrient_consumption[2] * 6, nutrient_consumption[3] * 6)
+    end
+end
+
+local function RepeatMagicGrowth(inst)
+    inst._magicgrowthtask = nil
+    if inst.components.growable ~= nil then
+        fns.domagicgrowthfn(inst)
+    end
+end
+
+function fns.domagicgrowthfn(inst)
+    if inst._magicgrowthtask ~= nil then
+        inst._magicgrowthtask:Cancel()
+        inst._magicgrowthtask = nil
+    end
+
+    if inst.magic_growth_delay ~= nil then
+        inst:AddTag("magicgrowth")
+        inst._magicgrowthtask = inst:DoTaskInTime(inst.magic_growth_delay, RepeatMagicGrowth)
+        inst.magic_growth_delay = nil
+        return true
+    end
+
+    if inst.components.burnable == nil or not inst.components.burnable:IsBurning() then
+        --try resume for magic growth
+        --night task will auto pause it again after
+        inst.components.growable:Resume()
+    end
+
+    if inst.components.growable:IsGrowing() then
+
+        if inst.components.farmsoildrinker ~= nil then
+            local remaining_time = inst.components.growable.targettime - GetTime()
+            local drink = remaining_time * inst.components.farmsoildrinker:GetMoistureRate()
+
+            local x, y, z = inst.Transform:GetWorldPosition()
+            TheWorld.components.farming_manager:AddSoilMoistureAtPoint(x, y, z, drink)
+        end
+
+        local magic_tending = inst.magic_tending
+
+        inst.components.growable:DoGrowth()
+        if inst.grew_into ~= nil then
+            inst = inst.grew_into
+        end
+        if magic_tending and inst.components.farmplanttendable then
+            inst.components.farmplanttendable:TendTo()
+            inst.magic_tending = true
+        end
+
+        if inst.components.pickable == nil then
+            inst:AddTag("magicgrowth")
+            inst._magicgrowthtask = inst:DoTaskInTime(3 + math.random(), RepeatMagicGrowth)    -- we need a new function so that seeds grow into a weeds, it will call the right function
+        else
+            inst:RemoveTag("magicgrowth")
+            inst.magic_tending = nil
+        end
+
+        return true
+    end
+
+    inst:RemoveTag("magicgrowth")
+    inst.magic_tending = nil
+    return false
+end
+
+local function trygrowth(inst, maximize)
+    if not inst:IsValid()
+            or inst:IsInLimbo()
+            or (inst.components.witherable ~= nil and inst.components.witherable:IsWithered()) then
+
+        return false
+    end
+
+    if inst:HasTag("leif") then
+        inst.components.sleeper:GoToSleep(1000)
+        return true
+    end
+
+    if maximize then
+        MaximizePlant(inst)
+    end
+
+    if inst.components.growable ~= nil then
+        -- If we're a tree and not a stump, or we've explicitly allowed magic growth, do the growth.
+        if inst.components.growable.magicgrowable or ((inst:HasTag("tree") or inst:HasTag("winter_tree")) and not inst:HasTag("stump")) then
+            if inst.components.simplemagicgrower ~= nil then
+                inst.components.simplemagicgrower:StartGrowing()
+                return true
+            elseif inst.components.growable.domagicgrowthfn ~= nil then
+                -- The upgraded horticulture book has a delayed start to make sure the plants get tended to first
+                inst.magic_growth_delay = maximize and 2 or nil
+                fns.domagicgrowthfn(inst)
+                return true
+            else
+                return inst.components.growable:DoGrowth()
+            end
+        end
+    end
+
+    if inst.components.pickable ~= nil then
+        if inst.components.pickable:CanBePicked() and inst.components.pickable.caninteractwith then
+            return false
+        end
+        if inst.components.pickable:FinishGrowing() then
+            inst.components.pickable:ConsumeCycles(1) -- magic grow is hard on plants
+            return true
+        end
+    end
+
+    if inst.components.crop ~= nil and (inst.components.crop.rate or 0) > 0 then
+        if inst.components.crop:DoGrow(1 / inst.components.crop.rate, true) then
+            return true
+        end
+    end
+
+    if inst.components.harvestable ~= nil and inst.components.harvestable:CanBeHarvested() and inst:HasTag("mushroom_farm") then
+        if inst.components.harvestable:IsMagicGrowable() then
+            inst.components.harvestable:DoMagicGrowth()
+            return true
+        else
+            if inst.components.harvestable:Grow() then
+                return true
+            end
+        end
+
+    end
+
+    return false
+end
+
+local function onread(_, reader)
+    local x, y, z = reader.Transform:GetWorldPosition()
+    local range = 30
+    local ents = TheSim:FindEntities(x, y, z, range, nil, GARDENING_CANT_TAGS)
+    if #ents > 0 then
+        trygrowth(table.remove(ents, math.random(#ents)), true)
+        if #ents > 0 then
+            local timevar = 1 - 1 / (#ents + 1)
+            for _, v in ipairs(ents) do
+                v:DoTaskInTime(timevar * math.random(), trygrowth, true)
+            end
+        end
+    end
+    return true
+end
+
+local function book_gardening(inst)
+    if inst.components.book ~= nil then
+        inst.components.book:SetOnRead(onread)
+    end
+end
+AddPrefabPostInit("book_gardening", book_gardening)

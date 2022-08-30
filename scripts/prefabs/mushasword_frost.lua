@@ -1,3 +1,4 @@
+local fns = {}
 local assets = {
     Asset("ANIM", "anim/mushasword_frost.zip"),
     Asset("ATLAS", "images/inventoryimages/mushasword_frost.xml"),
@@ -20,222 +21,103 @@ local function boostFX(inst)
         follower:FollowSymbol(owner.GUID, "swap_object", 1, -150, 1)
     end
 end
-local function levelexp(inst, data)
+---设置光照
+local function setLight(inst)
+    if inst.Light == nil then
+        return
+    end
+    if inst.level < 250 then
+        inst.Light:SetRadius(.3)
+        inst.Light:SetFalloff(.5)
+        inst.Light:SetIntensity(.5)
+        inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
+    elseif inst.level >= 250 and inst.level < 1400 then
+        inst.Light:SetRadius(.5)
+        inst.Light:SetFalloff(.5)
+        inst.Light:SetIntensity(.5)
+        inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
+    elseif inst.level >= 1400 then
+        inst.Light:SetRadius(.8)
+        inst.Light:SetFalloff(.5)
+        inst.Light:SetIntensity(.5)
+        inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
+    end
+end
+local function levelexp(inst)
 
-    local max_exp = 4100
-    local exp = math.min(inst.level, max_exp)
-
-    if inst.level >= 0 and inst.level < 10 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/10")
-    elseif inst.level >= 10 and inst.level < 30 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/30")
-    elseif inst.level >= 30 and inst.level < 50 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/50")
-    elseif inst.level >= 50 and inst.level < 70 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/70")
-    elseif inst.level >= 70 and inst.level < 90 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/90")
-    elseif inst.level >= 90 and inst.level < 120 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/120")
-    elseif inst.level >= 120 and inst.level < 150 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/150")
-    elseif inst.level >= 150 and inst.level < 180 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/180")
-    elseif inst.level >= 180 and inst.level < 210 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/210")
-    elseif inst.level >= 210 and inst.level < 250 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/250")
-    elseif inst.level >= 250 and inst.level < 350 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/350")
-    elseif inst.level >= 350 and inst.level < 450 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/450")
-    elseif inst.level >= 450 and inst.level < 550 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/550")
-    elseif inst.level >= 550 and inst.level < 650 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/650")
-    elseif inst.level >= 650 and inst.level < 750 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/750")
-    elseif inst.level >= 750 and inst.level < 850 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/850")
-    elseif inst.level >= 850 and inst.level < 950 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/950")
-    elseif inst.level >= 950 and inst.level < 1050 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1050")
-    elseif inst.level >= 1050 and inst.level < 1200 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1200")
-    elseif inst.level >= 1200 and inst.level < 1400 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1400")
-    elseif inst.level >= 1400 and inst.level < 1600 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1600")
-    elseif inst.level >= 1600 and inst.level < 1800 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1800")
-    elseif inst.level >= 1800 and inst.level < 2000 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2000")
-    elseif inst.level >= 2000 and inst.level < 2200 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2200")
-    elseif inst.level >= 2200 and inst.level < 2400 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2400")
-    elseif inst.level >= 2400 and inst.level < 2600 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2600")
-    elseif inst.level >= 2600 and inst.level < 2800 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2800")
-    elseif inst.level >= 2800 and inst.level < 3000 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/3000")
-    elseif inst.level >= 3000 and inst.level < 4000 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/4000")
-    elseif inst.level >= 4000 and inst.level < 4005 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n[MAX]")
+    local cur = math.pow(inst.lv + 1, 2) * 5
+    if inst.level >= cur and inst.lv < 30 then
+        inst.lv = inst.lv + 1
+        fns.Upgradedamage(inst)
+        setLight(inst)
+    end
+    if inst.lv < 30 then
+        inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))
+    else
+        inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[MAX]")
     end
 end
 
 local function onpreload(inst, data)
     if data then
+        if data.lv and data.lv > 1 then
+            inst.lv = data.lv
+        end
         if data.level then
             inst.level = data.level
-            levelexp(inst)
+        end
+        if data.boost then
+            inst.boost = data.boost
+        end
+        if data.broken then
+            inst.broken = data.broken
         end
     end
 end
-local function onsave(inst, data)
-    data.level = inst.level
+
+local function OnLoad(inst)
+    fns.Upgradedamage(inst)
+    setLight(inst)
+    if inst.boost then
+        fns.on_boost(inst)
+    end
 end
 
-local function onblink(staff, pos, caster)
+local function onsave(inst, data)
+    data.lv = inst.lv
+    data.level = inst.level
+    data.boost = inst.boost
+    data.broken = inst.broken
+end
 
+local function onblink(_, _, caster)
     if caster.components.sanity ~= nil then
         caster.components.sanity:DoDelta(-6)
     end
 end
 
-local function blinkstaff_reticuletargetfn()
-    local player = ThePlayer
-    local rotation = player.Transform:GetRotation() * DEGREES
-    local pos = player:GetPosition()
-    for r = 13, 1, -1 do
-        local numtries = 2 * PI * r
-        local pt = FindWalkableOffset(pos, rotation, r, numtries)
-        if pt ~= nil then
-            return pt + pos
-        end
-    end
-end
-
-local function Upgradedamage(inst, data)
-    if inst.components.fueled:IsEmpty() then
-        inst.broken = true
-    elseif not inst.components.fueled:IsEmpty() then
-        inst.broken = false
-    end
+function fns.Upgradedamage(inst)
     if inst.broken then
         inst.components.weapon:SetDamage(1)
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN .. " \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (1)")
-        inst.boost = false
-        inst:RemoveComponent("blinkstaff")
     elseif not inst.broken then
-
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.weapon:SetDamage(30)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV1)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (30)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.weapon:SetDamage(32)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV2)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (32)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.weapon:SetDamage(34)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV3)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (34)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.weapon:SetDamage(36)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV4)]\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (36)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.weapon:SetDamage(38)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV5)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (38)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.weapon:SetDamage(40)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV6)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (40)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.weapon:SetDamage(41)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV7)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (41)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.weapon:SetDamage(42)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV8)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (42)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.weapon:SetDamage(43)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV9)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (43)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(2D/20C)")
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.weapon:SetDamage(44)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV10)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (44)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.weapon:SetDamage(45)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV11)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (45)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.weapon:SetDamage(46)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV12)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (46)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.weapon:SetDamage(47)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV13)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (47)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.weapon:SetDamage(48)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV14)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (48)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.weapon:SetDamage(49)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV15)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (49)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.weapon:SetDamage(50)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV16)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (50)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.weapon:SetDamage(51)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV17)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (51)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.weapon:SetDamage(52)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV18)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (52)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.weapon:SetDamage(53)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV19)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (53)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/30C)")
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.weapon:SetDamage(54)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV20)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (54)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.weapon:SetDamage(55)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV21)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (55)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.weapon:SetDamage(56)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV22)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (56)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.weapon:SetDamage(57)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV23)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (57)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.weapon:SetDamage(58)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV24)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (58)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.weapon:SetDamage(59)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV25)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (59)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.weapon:SetDamage(60)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV26)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (60)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.weapon:SetDamage(61)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV27)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (61)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.weapon:SetDamage(62)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV28)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (62)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.weapon:SetDamage(63)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(LV29)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (63)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        elseif inst.level >= 4000 then
-            inst.components.weapon:SetDamage(64)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "(Max30)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (64)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/40C)")
-        end
+        local str = inst.lv <= 10 and "(2D/20C)" or (inst.lv > 10 and inst.lv <= 20 and "(4D/30C)") or "(8D/40C)"
+        local strLv = inst.lv < 30 and inst.lv or "Max30"
+        inst.components.weapon:SetDamage(34 + inst.lv)
+        inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] (" .. strLv .. ")\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")\n" .. STRINGS.MUSHA_ITEM_FREEZE .. " " .. str)
     end
 end
 
-local function OnDurability(inst, data)
+local function OnDurability(inst)
     inst.broken = true
-    Upgradedamage(inst)
-    if inst.task then
-        inst.task:Cancel()
-        inst.task = nil
+    fns.Upgradedamage(inst)
+    if inst.boost then
+        fns.off_boost(inst)
+    else
+        fns.changeAnim(inst)
     end
 end
-local function forgelab(inst, data)
+local function forgelab(inst)
     inst._5 = false
     inst._4 = false
     inst._3 = false
@@ -244,7 +126,7 @@ local function forgelab(inst, data)
     if inst.active_forge then
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 5, { "forge_musha" })
-        for k, v in pairs(ents) do
+        for _, v in pairs(ents) do
             if v ~= nil then
                 v.active_forge = true
                 if v._5 then
@@ -259,7 +141,6 @@ local function forgelab(inst, data)
                     inst._1 = true
                 end
                 inst.active_forge = false
-
             end
         end
     end
@@ -273,75 +154,68 @@ local function TakeItem_effect(inst)
         fx.Transform:SetPosition(owner:GetPosition():Get())
     end
 end
-local function TakeItem(inst, item, data)
+local function TakeItem(inst)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(5000000)
+    inst.components.fueled:DoDelta(500)
     TakeItem_effect(inst)
     inst.broken = false
-    Upgradedamage(inst)
+    fns.Upgradedamage(inst)
+    fns.changeAnim(inst)
     if not inst.forgelab_on then
-        if math.random() < expchance1 and inst.level <= 4005 then
+        if math.random() < expchance1 and inst.level <= 4500 then
             inst.level = inst.level + 2
             levelexp(inst)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance2 and inst.level <= 4005 then
+            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif math.random() < expchance2 and inst.level <= 4500 then
             inst.level = inst.level + 5
             levelexp(inst)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance3 and inst.level <= 4005 then
+            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif math.random() < expchance3 and inst.level <= 4500 then
             inst.level = inst.level + 8
             levelexp(inst)
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(8)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance0 and inst.level <= 4005 then
+            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(8)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif math.random() < expchance0 and inst.level <= 4500 then
             inst.level = inst.level + 1
             levelexp(inst)
         end
     elseif inst.forgelab_on then
         inst.active_forge = true
         forgelab(inst)
-        if inst._5 and inst.level <= 4005 then
+        if inst._5 and inst.level <= 4500 then
             inst.level = inst.level + 30
             levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(30)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._4 and inst.level <= 4005 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(30)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif inst._4 and inst.level <= 4500 then
             inst.level = inst.level + 20
             levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(20)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._3 and inst.level <= 4005 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(20)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif inst._3 and inst.level <= 4500 then
             inst.level = inst.level + 10
             levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(10)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._2 and inst.level <= 4005 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(10)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif inst._2 and inst.level <= 4500 then
             inst.level = inst.level + 5
             levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._1 and inst.level <= 4005 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif inst._1 and inst.level <= 4500 then
             inst.level = inst.level + 2
             levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif not inst._5 and not inst._4 and not inst._3 and not inst._2 and not inst._1 and inst.level <= 4005 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
+        elseif not inst._5 and not inst._4 and not inst._3 and not inst._2 and not inst._1 and inst.level <= 4500 then
             inst.level = inst.level + 1
             levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(1)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(1)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level))
 
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
     end
-    if inst.broken then
-        inst.broken = false
-    end
 end
 -------- --------
 
-local function OnLoad(inst, data)
-    Upgradedamage(inst)
-end
-
 local function onattack_Frost(inst, attacker, target)
-    local player = inst.components.inventoryitem.owner
     local freezechance1 = 0.2
     local freezechance2 = 0.3
     local freezechance3 = 0.4
@@ -354,19 +228,18 @@ local function onattack_Frost(inst, attacker, target)
     local damagedur3 = 0.7
     local damagedur4 = 1
 
-    if math.random() < expchance and not inst.broken and inst.level <= 4000 then
+    if math.random() < expchance and not inst.broken and inst.level <= 4500 then
         inst.level = inst.level + 1
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON .. ":GP+1")
-        --levelexp(inst)
     end
     if target and not inst.broken and math.random() < damagedur1 then
-        inst.components.fueled:DoDelta(-150000)
+        inst.components.fueled:DoDelta(-15)
     elseif target and not inst.broken and math.random() < damagedur2 then
-        inst.components.fueled:DoDelta(-75000)
+        inst.components.fueled:DoDelta(-7)
     elseif target and not inst.broken and math.random() < damagedur3 then
-        inst.components.fueled:DoDelta(-35000)
+        inst.components.fueled:DoDelta(-3)
     elseif target and not inst.broken and math.random() < damagedur4 then
-        inst.components.fueled:DoDelta(-20000)
+        inst.components.fueled:DoDelta(-2)
     elseif target and inst.broken then
         TakeItem_effect(inst)
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN .. " \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (1)")
@@ -432,76 +305,97 @@ local function onattack_Frost(inst, attacker, target)
     end
 end
 
-local function onequip(inst, owner)
-    local owner = inst.components.inventoryitem.owner
-    if not inst.share_item and owner ~= nil and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.HANDS, true)
-        owner:DoTaskInTime(0.5, function()
-            owner.components.inventory:DropItem(inst)
-        end)
+function fns.changeAnim(inst, owner)
+    owner = owner or inst.components.inventoryitem and inst.components.inventoryitem.owner
+    if inst == nil or owner == nil then
+        return
     end
-    Upgradedamage(inst)
-    owner.frost = true
-
-    owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
-    owner.AnimState:Show("ARM_carry")
-    owner.AnimState:Hide("ARM_normal")
-    if not inst.broken then
-        if inst.level >= 0 and inst.level < 250 then
+    if inst.components.equippable and inst.components.equippable:IsEquipped() then
+        if inst.broken then
             owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
             owner.AnimState:Show("ARM_carry")
             owner.AnimState:Hide("ARM_normal")
-        elseif inst.level >= 250 and inst.level < 1400 then
-            owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost1", "swap_nightmaresword")
-            owner.AnimState:Show("ARM_carry")
-            owner.AnimState:Hide("ARM_normal")
-        elseif inst.level >= 1400 then
-            owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost2", "swap_nightmaresword")
-            owner.AnimState:Show("ARM_carry")
-            owner.AnimState:Hide("ARM_normal")
-            inst.entity:AddLight()
-            inst.Light:SetRadius(.8)
-            inst.Light:SetFalloff(.5)
-            inst.Light:SetIntensity(.5)
-            inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
-            if inst.frostblade3rd_spear_range then
-                inst.components.weapon:SetRange(0)
-            end
-        end
-    elseif inst.broken then
-        owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
-        owner.AnimState:Show("ARM_carry")
-        owner.AnimState:Hide("ARM_normal")
-    end
-    inst.blink_weapon = inst:DoPeriodicTask(1, function()
-        if not inst.broken and inst.boost and inst.level >= 250 then
-            if not inst.components.blinkstaff and owner.components.sanity.current >= 10 then
-                inst:AddComponent("blinkstaff")
-                inst.components.blinkstaff:SetFX("sand_puff_large_front", "sand_puff_large_back")
-                inst.components.blinkstaff.onblinkfn = onblink
-            elseif inst.components.blinkstaff and owner.components.sanity.current < 10 then
-                if inst.components.blinkstaff ~= nil then
-                    inst:RemoveComponent("blinkstaff")
+        elseif inst.boost then
+            if inst.level < 250 then
+                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost1_boost", "swap_nightmaresword")
+                owner.AnimState:Show("ARM_carry")
+                owner.AnimState:Hide("ARM_normal")
+            elseif inst.level >= 250 and inst.level < 1400 then
+                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost2_boost", "swap_nightmaresword")
+                owner.AnimState:Show("ARM_carry")
+                owner.AnimState:Hide("ARM_normal")
+            elseif inst.level >= 1400 then
+                if not inst.frostblade3rd_spear then
+                    owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost3_boost", "swap_nightmaresword")
+                elseif inst.frostblade3rd_spear then
+                    owner.AnimState:OverrideSymbol("swap_object", "swap_phoenixspear3rd", "phoenixspear")
                 end
+                owner.AnimState:Show("ARM_carry")
+                owner.AnimState:Hide("ARM_normal")
+            end
+        else
+            if inst.level >= 0 and inst.level < 250 then
+                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
+                owner.AnimState:Show("ARM_carry")
+                owner.AnimState:Hide("ARM_normal")
+            elseif inst.level >= 250 and inst.level < 1400 then
+                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost1", "swap_nightmaresword")
+                owner.AnimState:Show("ARM_carry")
+                owner.AnimState:Hide("ARM_normal")
+            elseif inst.level >= 1400 then
+                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost2", "swap_nightmaresword")
+                owner.AnimState:Show("ARM_carry")
+                owner.AnimState:Hide("ARM_normal")
             end
         end
-    end)
+    end
+end
+
+function fns.blinkstaff(inst, owner)
+    if owner == nil or inst == nil then
+        return
+    end
+    if inst.level >= 250 then
+        if inst.boost and not inst.components.blinkstaff and owner.components.sanity.current >= 10 then
+            inst:AddComponent("blinkstaff")
+            inst.components.blinkstaff:SetFX("sand_puff_large_front", "sand_puff_large_back")
+            inst.components.blinkstaff.onblinkfn = onblink
+        elseif inst.components.blinkstaff and (not inst.boost or owner.components.sanity.current < 10) then
+            inst:RemoveComponent("blinkstaff")
+        end
+    end
+end
+
+local function onequip(inst, owner)
+    owner.frost = true
+    fns.changeAnim(inst, owner)
+
+    if not inst.broken and inst.boost then
+        inst.Light:Enable(true)
+    end
+
+    if inst.boost and inst.components.fueled then
+        inst.components.fueled:StartConsuming()
+    end
+    inst._onsanitydelta = function()
+        fns.blinkstaff(inst, owner)
+    end
+    inst:ListenForEvent("sanitydelta", inst._onsanitydelta, owner)
 end
 
 local function onunequip(inst, owner)
-    if inst.components.blinkstaff ~= nil then
-        inst:RemoveComponent("blinkstaff")
-    end
-    Upgradedamage(inst)
     inst.Light:Enable(false)
-    inst.boost = false
-    if inst.task then
-        inst.task:Cancel()
-        inst.task = nil
+
+    if inst.components.fueled then
+        inst.components.fueled:StopConsuming()
     end
+
+    owner.frost = false
+
+    owner:RemoveEventCallback("sanitydelta", inst._onsanitydelta, owner)
+
     owner.AnimState:Hide("ARM_carry")
     owner.AnimState:Show("ARM_normal")
-    owner.frost = false
 end
 
 -- compatible with SW mods
@@ -530,146 +424,81 @@ local function OnDropped(inst)
     end
 end
 
-local function OnPutInInventory(inst)
-end
-
-local function consume(inst, owner)
-    if not inst.broken and inst.boost then
-        inst.components.fueled:DoDelta(-50000)
-    end
-    if inst.broken and inst.boost then
-        inst.components.fueled:DoDelta(0)
-    end
-end
-
-local function off_boost(inst, data)
+function fns.off_boost(inst)
+    inst.boost = false
     local owner = inst.components.inventoryitem.owner
-    if owner ~= nil then
-        inst.boost = false
-        if not inst.broken then
-            inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_SWORD_POWER_OFF)
-        end
-        if inst.components.blinkstaff ~= nil then
-            inst:RemoveComponent("blinkstaff")
-        end
+    inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_SWORD_POWER_OFF)
 
-        if inst:HasTag("musha_portal") then
-            inst:RemoveTag("musha_portal")
-        end
-
-        if inst.task then
-            inst.task:Cancel()
-            inst.task = nil
-        end
-        inst.components.equippable.walkspeedmult = 1
-        inst.components.equippable.runspeedmult = 1
-        inst.Light:Enable(false)
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-        onequip(inst, owner)
-
+    if inst.components.machine then
+        inst.components.machine.ison = false
     end
+
+    fns.blinkstaff(inst, owner)
+
+    if inst:HasTag("musha_portal") then
+        inst:RemoveTag("musha_portal")
+    end
+    inst.components.equippable.walkspeedmult = 1
+    inst.components.equippable.runspeedmult = 1
+    inst.Light:Enable(false)
+    inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+
+    if owner then
+        fns.changeAnim(inst, owner)
+    end
+    inst.components.weapon:SetRange(0)
 end
 
-local function on_boost(inst, data)
+function fns.on_boost(inst)
     local owner = inst.components.inventoryitem.owner
 
-    if owner ~= nil and inst.broken then
-        inst.boost = false
-        if inst.components.blinkstaff ~= nil then
-            inst:RemoveComponent("blinkstaff")
+    if inst.broken then
+        if owner then
+            owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
         end
-
-        if inst:HasTag("musha_portal") then
-            inst:RemoveTag("musha_portal")
-        end
-
-        owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
         inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
-        inst.components.equippable.walkspeedmult = 1
-        inst.Light:Enable(false)
-        owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
-        owner.AnimState:Show("ARM_carry")
-        owner.AnimState:Hide("ARM_normal")
-        --inst.components.useableitem:StopUsingItem()
-        --off_boost(inst)
+        return false
     end
-    if owner ~= nil and not inst.boost and not inst.broken then
+    if not inst.broken then
         inst.boost = true
-        inst.task = inst:DoPeriodicTask(1, function()
-            consume(inst, owner)
-        end)
+
+        if inst.components.machine then
+            inst.components.machine.ison = true
+        end
+
+        if inst.components.fueled then
+            inst.components.fueled:StartConsuming()
+        end
         inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-        inst.entity:AddLight()
-        --TakeItem_effect(inst)
-
-        --inst.components.useableitem:StopUsingItem()
-
         if inst.level < 250 then
             inst.components.talker:Say(STRINGS.MUSHA_WEAPON_SWORD_POWER_1 .. "\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "(1-)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/40C)")
             inst.components.equippable.walkspeedmult = 1.05
-            inst.Light:SetRadius(.3)
-            inst.Light:SetFalloff(.5)
-            inst.Light:SetIntensity(.5)
-            inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
             inst.Light:Enable(true)
-            owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost1_boost", "swap_nightmaresword")
-            owner.AnimState:Show("ARM_carry")
-            owner.AnimState:Hide("ARM_normal")
-
         elseif inst.level >= 250 and inst.level < 1400 then
             inst.components.talker:Say(STRINGS.MUSHA_WEAPON_SWORD_POWER_2 .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(10)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "(2-)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(8D/60C) \n" .. STRINGS.MUSHA_WEAPON_BLINK)
-            if not inst.components.blinkstaff and owner.components.sanity.current >= 10 and not inst.broken then
-                inst:AddComponent("blinkstaff")
-                inst.components.blinkstaff:SetFX("sand_puff_large_front", "sand_puff_large_back")
-                inst.components.blinkstaff.onblinkfn = onblink
-            end
             if not inst:HasTag("musha_portal") then
                 inst:AddTag("musha_portal")
             end
             inst.components.equippable.walkspeedmult = 1.1
-            inst.Light:SetRadius(.5)
-            inst.Light:SetFalloff(.5)
-            inst.Light:SetIntensity(.5)
-            inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
             inst.Light:Enable(true)
-            owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost2_boost", "swap_nightmaresword")
-            owner.AnimState:Show("ARM_carry")
-            owner.AnimState:Hide("ARM_normal")
         elseif inst.level >= 1400 then
-
             inst.components.talker:Say(STRINGS.MUSHA_WEAPON_SWORD_POWER_3 .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(15)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "(3-)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(12D/80C) \n" .. STRINGS.MUSHA_WEAPON_BLINK)
-            if not inst.components.blinkstaff and owner.components.sanity.current >= 10 and not inst.broken then
-                inst:AddComponent("blinkstaff")
-                inst.components.blinkstaff:SetFX("sand_puff_large_front", "sand_puff_large_back")
-                inst.components.blinkstaff.onblinkfn = onblink
-            end
 
             if not inst:HasTag("musha_portal") then
                 inst:AddTag("musha_portal")
             end
 
             inst.components.equippable.walkspeedmult = 1.15
-            inst.Light:SetRadius(.8)
-            inst.Light:SetFalloff(.5)
-            inst.Light:SetIntensity(.5)
-            inst.Light:SetColour(80 / 255, 120 / 255, 250 / 255)
             inst.Light:Enable(true)
-            if not inst.frostblade3rd_spear then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost3_boost", "swap_nightmaresword")
-            elseif inst.frostblade3rd_spear then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_phoenixspear3rd", "phoenixspear")
-            end
             if inst.frostblade3rd_spear_range then
                 inst.components.weapon:SetRange(1.1)
             end
-
-            owner.AnimState:Show("ARM_carry")
-            owner.AnimState:Hide("ARM_normal")
         end
         -----------
+        fns.blinkstaff(inst, owner)
 
+        fns.changeAnim(inst, owner)
         boostFX(inst)
-        --inst.components.useableitem:StopUsingItem()
     end
 end
 
@@ -721,50 +550,49 @@ local function fn()
         return inst
     end
     inst:AddComponent("weapon")
-    inst.components.weapon:SetOnAttack(Upgradedamage)
     inst.components.weapon:SetOnAttack(onattack_Frost)
 
     inst:AddComponent("inspectable")
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem:SetOnDroppedFn(OnDropped)
     inst:DoTaskInTime(0, OnDropped)
-    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory)
     inst.components.inventoryitem.atlasname = "images/inventoryimages/mushasword_frost.xml"
-
-    inst.OnLoad = OnLoad
 
     inst:AddComponent("waterproofer")
     inst.components.waterproofer.effectiveness = 0
 
     inst:AddComponent("machine")
-    inst.components.machine.turnonfn = on_boost
-    inst.components.machine.turnofffn = off_boost
+    inst.components.machine.turnonfn = fns.on_boost
+    inst.components.machine.turnofffn = fns.off_boost
     inst.components.machine.cooldowntime = 1
 
     inst:AddComponent("useableitem")
-    inst.components.useableitem:SetOnUseFn(on_boost)
-    inst.components.useableitem.mushaOnStopUseFn = off_boost
+    inst.components.useableitem:SetOnUseFn(fns.on_boost)
+    inst.components.useableitem.mushaOnStopUseFn = fns.off_boost
     inst.components.useableitem.inuse = true
 
     inst:AddComponent("equippable")
+    inst.components.equippable.restrictedtag = not getmushashare() and "musha" or nil
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
     inst:AddComponent("fueled")
+    inst.components.fueled.rate = 0.1
     inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(30000000)
-
+    inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
     inst.components.fueled:StopConsuming()
     inst.boost = false
 
+    inst.lv = 1
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
+    inst.OnLoad = OnLoad
 
     MakeHauntableLaunch(inst)
     return inst

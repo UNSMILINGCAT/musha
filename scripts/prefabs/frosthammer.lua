@@ -1,3 +1,4 @@
+local fns = {}
 local assets = {
     Asset("ANIM", "anim/frosthammer.zip"),
     Asset("ANIM", "anim/swap_frosthammer.zip"),
@@ -20,79 +21,60 @@ local function boostFX(inst)
         follower:FollowSymbol(owner.GUID, "swap_object", 1, -350, 1)
 
         local fx2 = SpawnPrefab("weaponsparks")
-        local follower2 = fx.entity:AddFollower()
+        local follower2 = fx2.entity:AddFollower()
         follower2:FollowSymbol(owner.GUID, "swap_object", 1, -350, 1)
     end
-
 end
-local function levelexp(inst, data)
 
-    local max_exp = 4100
-    local exp = math.min(inst.level, max_exp)
-
-    if inst.level >= 4005 then
-        --inst.components.talker:Say(STRINGS.MUSHA_ITEM_BLADE_A.."[]-\n[Grow Points]".. (inst.level))
+local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
+local AREAATTACK_MUST_TAGS = { "_combat" }
+local must_one_oftags = { "hostile", "locomotor", "monster" }
+local excludetags = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
+local function can_target(guy, attacker)
+    if guy == nil or attacker == nil then
+        return false
     end
-    if inst.level >= 0 and inst.level < 10 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/10")
-    elseif inst.level >= 10 and inst.level < 30 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/30")
-    elseif inst.level >= 30 and inst.level < 50 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/50")
-    elseif inst.level >= 50 and inst.level < 70 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/70")
-    elseif inst.level >= 70 and inst.level < 90 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/90")
-    elseif inst.level >= 90 and inst.level < 120 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/120")
-    elseif inst.level >= 120 and inst.level < 150 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/150")
-    elseif inst.level >= 150 and inst.level < 180 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/180")
-    elseif inst.level >= 180 and inst.level < 210 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/210")
-    elseif inst.level >= 210 and inst.level < 250 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/250")
-    elseif inst.level >= 250 and inst.level < 350 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/350")
-    elseif inst.level >= 350 and inst.level < 450 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/450")
-    elseif inst.level >= 450 and inst.level < 550 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/550")
-    elseif inst.level >= 550 and inst.level < 650 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/650")
-    elseif inst.level >= 650 and inst.level < 750 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/750")
-    elseif inst.level >= 750 and inst.level < 850 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/850")
-    elseif inst.level >= 850 and inst.level < 950 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/950")
-    elseif inst.level >= 950 and inst.level < 1050 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1050")
-    elseif inst.level >= 1050 and inst.level < 1200 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1200")
-    elseif inst.level >= 1200 and inst.level < 1400 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1400")
-    elseif inst.level >= 1400 and inst.level < 1600 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1600")
-    elseif inst.level >= 1600 and inst.level < 1800 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/1800")
-    elseif inst.level >= 1800 and inst.level < 2000 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2000")
-    elseif inst.level >= 2000 and inst.level < 2200 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2200")
-    elseif inst.level >= 2200 and inst.level < 2400 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2400")
-    elseif inst.level >= 2400 and inst.level < 2600 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2600")
-    elseif inst.level >= 2600 and inst.level < 2800 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/2800")
-    elseif inst.level >= 2800 and inst.level < 3000 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/3000")
-    elseif inst.level >= 3000 and inst.level < 4000 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/4000")
-    elseif inst.level >= 4000 and inst.level < 4005 then
-        inst.components.talker:Say("-[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. " \n[MAX]")
+    local canTarget = attacker.components.combat:CanTarget(guy)
+    if not canTarget then
+        return false
+    end
+
+    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
+    if leader and leader:HasTag("player") then
+        return false
+    end
+    if must_target[guy.prefab] then
+        return canTarget
+    end
+    local target = guy and guy.components.combat and guy.components.combat.target
+    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
+    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and (target == nil or target ~= attacker and not target:HasTag("player")) then
+        return false
+    end
+    return canTarget
+end
+
+local function doAreaAttack(inst, attacker, target, range)
+    local x, y, z = target.Transform:GetWorldPosition()
+    local ents = TheSim:FindEntities(x, y, z, range, AREAATTACK_MUST_TAGS, excludetags, must_one_oftags)
+    for _, ent in ipairs(ents) do
+        if ent ~= target and ent ~= attacker and attacker.components.combat and attacker.components.combat:IsValidTarget(ent) and can_target(ent, attacker) then
+            attacker:PushEvent("onareaattackother", { target = ent, weapon = inst, stimuli = nil })
+            ent.components.combat:GetAttacked(attacker, attacker.components.combat:CalcDamage(ent, inst, attacker.components.combat.areahitdamagepercent), inst, nil)
+        end
+    end
+end
+
+local function levelexp(inst, data)
+    local cur = math.pow(inst.lv + 1, 2) * 5
+    while (inst.level >= cur and inst.lv < 30) do
+        inst.lv = inst.lv + 1
+        cur = math.pow(inst.lv + 1, 2) * 5
+    end
+    if inst.lv < 30 then
+        inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))
+    else
+        inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[MAX]")
     end
 end
 
@@ -100,15 +82,19 @@ local function onpreload(inst, data)
     if data then
         if data.level then
             inst.level = data.level
-            levelexp(inst)
         end
     end
 end
+
+local function OnLoad(inst, data)
+    fns.Upgradedamage(inst)
+end
+
 local function onsave(inst, data)
     data.level = inst.level
 end
 
-local function Upgradedamage(inst, data)
+function fns.Upgradedamage(inst, data)
     if inst.components.fueled:IsEmpty() then
         inst.broken = true
     elseif not inst.components.fueled:IsEmpty() then
@@ -117,106 +103,16 @@ local function Upgradedamage(inst, data)
     if inst.broken then
         inst.components.weapon:SetDamage(1)
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN .. " \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (1)")
-
     elseif not inst.broken then
-
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.weapon:SetDamage(75)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV1)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (75)")
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.weapon:SetDamage(77)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV2)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (77)")
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.weapon:SetDamage(79)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV3)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (79)")
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.weapon:SetDamage(81)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV4)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (81)")
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.weapon:SetDamage(83)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV5)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (83)")
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.weapon:SetDamage(85)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV6)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (85)")
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.weapon:SetDamage(87)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV7)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (87)")
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.weapon:SetDamage(89)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV8)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (89)")
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.weapon:SetDamage(91)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV9)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (91)")
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.weapon:SetDamage(93)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV10)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (93)")
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.weapon:SetDamage(95)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV11)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (95)")
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.weapon:SetDamage(97)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV12)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (97)")
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.weapon:SetDamage(99)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV13)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (99)")
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.weapon:SetDamage(101)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV14)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (101)")
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.weapon:SetDamage(103)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV15)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (103)")
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.weapon:SetDamage(105)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV16)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (105)")
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.weapon:SetDamage(107)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV17)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (107)")
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.weapon:SetDamage(109)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV18)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (109)")
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.weapon:SetDamage(111)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV19)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (111)")
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.weapon:SetDamage(113)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV20)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (113)")
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.weapon:SetDamage(115)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV21)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (115)")
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.weapon:SetDamage(120)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV22)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (120)")
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.weapon:SetDamage(130)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV23)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (130)")
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.weapon:SetDamage(140)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV24)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (140)")
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.weapon:SetDamage(150)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV25)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (150)")
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.weapon:SetDamage(160)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV26)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (160)")
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.weapon:SetDamage(170)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV27)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (170)")
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.weapon:SetDamage(180)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV28)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (180)")
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.weapon:SetDamage(190)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(LV29)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (190)")
-        elseif inst.level >= 4000 then
-            inst.components.weapon:SetDamage(200)
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(Max30)\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (200)")
-        end
+        local strLv = inst.lv < 30 and inst.lv or "Max30"
+        inst.components.weapon:SetDamage(50 + 5 * inst.lv)
+        inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n(" .. strLv .. ")\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")")
     end
 end
 
 local function OnDurability(inst, data)
     inst.broken = true
-    Upgradedamage(inst)
+    fns.Upgradedamage(inst)
 end
 local function forgelab(inst, data)
     inst._5 = false
@@ -261,10 +157,10 @@ local function TakeItem(inst, item, data)
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(5000000)
+    inst.components.fueled:DoDelta(500)
     TakeItem_effect(inst)
     inst.broken = false
-    Upgradedamage(inst)
+    fns.Upgradedamage(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4005 then
             inst.level = inst.level + 2
@@ -318,21 +214,19 @@ local function TakeItem(inst, item, data)
     end
 end
 -------- --------
-local function OnLoad(inst, data)
-    Upgradedamage(inst)
-end
-
-local function frosta_hammer(inst, owner)
-    local player = inst.components.inventoryitem.owner
-    local weapon = player.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    if weapon and (inst.power or player.switch) then
-        player.AnimState:OverrideSymbol("swap_object", "swap_frosthammer2", "frosthammer")
-        player.AnimState:Show("ARM_carry")
-        player.AnimState:Hide("ARM_normal")
-    else
-        player.AnimState:OverrideSymbol("swap_object", "swap_frosthammer", "frosthammer")
-        player.AnimState:Show("ARM_carry")
-        player.AnimState:Hide("ARM_normal")
+local function frosta_hammer(inst)
+    local owner = inst.components.inventoryitem.owner
+    if owner then
+        local weapon = owner.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        if weapon and (inst.power or owner.switch) then
+            owner.AnimState:OverrideSymbol("swap_object", "swap_frosthammer2", "frosthammer")
+            owner.AnimState:Show("ARM_carry")
+            owner.AnimState:Hide("ARM_normal")
+        else
+            owner.AnimState:OverrideSymbol("swap_object", "swap_frosthammer", "frosthammer")
+            owner.AnimState:Show("ARM_carry")
+            owner.AnimState:Hide("ARM_normal")
+        end
     end
 end
 
@@ -362,12 +256,13 @@ local function SpawnIceFx(inst, target)
     end
 end
 local function mana_cost(inst, owner)
-    local owner = inst.components.inventoryitem.owner
-    if owner ~= nil and owner.components.spellpower ~= nil and inst.boost then
+    owner = inst.components.inventoryitem.owner
+    local consume = owner and (owner.components.spellpower or owner.components.sanity)
+    if owner ~= nil and consume ~= nil and inst.boost then
         inst.power = true
         boostFX(inst)
         if not inst.winter then
-            owner.components.spellpower:DoDelta(-2, false)
+            consume:DoDelta(-2, false)
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
         owner.AnimState:OverrideSymbol("swap_object", "swap_frosthammer2", "frosthammer")
@@ -415,13 +310,13 @@ local function onattack_FROST(inst, attacker, target)
         --levelexp(inst)
     end
     if target and not inst.broken and math.random() < damagedur1 then
-        inst.components.fueled:DoDelta(-150000)
+        inst.components.fueled:DoDelta(-15)
     elseif target and not inst.broken and math.random() < damagedur2 then
-        inst.components.fueled:DoDelta(-75000)
+        inst.components.fueled:DoDelta(-7)
     elseif target and not inst.broken and math.random() < damagedur3 then
-        inst.components.fueled:DoDelta(-35000)
+        inst.components.fueled:DoDelta(-3)
     elseif target and not inst.broken and math.random() < damagedur4 then
-        inst.components.fueled:DoDelta(-20000)
+        inst.components.fueled:DoDelta(-2)
     elseif target and inst.broken then
         TakeItem_effect(inst)
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN .. " \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (1)")
@@ -528,20 +423,22 @@ local function onattack_FROST(inst, attacker, target)
     inst.power = false
 
     if inst.boost then
+        doAreaAttack(inst, attacker, target, 5)
+    else
+        doAreaAttack(inst, attacker, target, 3)
+    end
+
+    if inst.boost then
         inst:DoTaskInTime(3, function()
             mana_cost(inst)
         end)
     end
-
     frosta_hammer(inst)
-
-
 end
 --------
 
 local TENTACLES_BLOCKED_CANT_TAGS = { "INLIMBO", "FX" }
-local function summoning(staff, target, pos)
-    --local player = inst.components.inventoryitem.owner
+local function summoning(staff, _, pos)
     local caster = staff.components.inventoryitem.owner
     local consume = caster.components.spellpower or caster.components.sanity
     if not consume then
@@ -608,155 +505,35 @@ local function yellow_reticuletargetfn()
     return Vector3(ThePlayer.entity:LocalToWorldSpace(5, 0, 0))
 end
 
-local function Release_Frost(inst, owner, data)
+local function Release_Frost(inst)
 
     inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
     if TheWorld.state.iswinter then
         inst.winter = true
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (75)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (77)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (79)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (81)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (83)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (85)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (87)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (89)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (91)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (93)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (95)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (97)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (99)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (101)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (103)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (105)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (107)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (109)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (111)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (113)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (115)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (120)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (130)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (140)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (150)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (160)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (170)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (180)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (190)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
-        elseif inst.level >= 4000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (200)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
+        if inst.lv <= 20 then
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "] \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
+        else
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "] \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n" .. STRINGS.MUSHA_WEAPON_WINTERCOST)
         end
     else
         inst.winter = false
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (75)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (77)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (79)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (81)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (83)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (85)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (87)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (89)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (91)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (93)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (95)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (97)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (99)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (101)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (103)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (105)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (107)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (109)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (111)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (113)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (115)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (120)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (130)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (140)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (150)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n")
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (160)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n")
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (170)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n")
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (180)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n")
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (190)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n")
-        elseif inst.level >= 4000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (200)\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST .. "\n")
+        if inst.lv <= 20 then
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "] \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD)
+        else
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROST_RELEASE .. "] \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")\n" .. STRINGS.MUSHA_WEAPON_AREA .. "\n" .. STRINGS.MUSHA_WEAPON_FROZENSHARD .. "\n" .. STRINGS.MUSHA_WEAPON_TENTACLE_FROST)
         end
-
-
     end
 
-    if inst.level >= 2200 then
-        --lv10
+    if inst.lv > 20 then
         if not inst.components.spellcaster then
             inst:AddComponent("spellcaster")
             inst.components.spellcaster:SetSpellFn(summoning)
             inst.components.spellcaster.canuseonpoint = true
         end
-        --[[if not inst.components.reticule then
-	inst:AddComponent("reticule")
-    inst.components.reticule.targetfn = yellow_reticuletargetfn
-    inst.components.reticule.ease = true
-		end]]
     end
 
     MakeHauntableLaunch(inst)
-    AddHauntableCustomReaction(inst, function(inst, haunter)
+    AddHauntableCustomReaction(inst, function(inst)
         if math.random() <= TUNING.HAUNT_CHANCE_RARE then
             local pos = Vector3(inst.Transform:GetWorldPosition())
             local start_angle = math.random() * 2 * PI
@@ -789,7 +566,25 @@ end
 local function OnDropped(inst, data)
 end
 local function OnPutInInventory(inst)
-    Upgradedamage(inst)
+    fns.Upgradedamage(inst)
+end
+
+function fns.changeAnim(inst, owner)
+    owner = owner or inst.components.inventoryitem and inst.components.inventoryitem.owner
+    if inst == nil or owner == nil then
+        return
+    end
+    if inst.components.equippable and inst.components.equippable:IsEquipped() then
+        if inst.boost then
+            owner.AnimState:OverrideSymbol("swap_object", "swap_frosthammer2", "frosthammer")
+            owner.AnimState:Show("ARM_carry")
+            owner.AnimState:Hide("ARM_normal")
+        else
+            owner.AnimState:OverrideSymbol("swap_object", "swap_frosthammer", "frosthammer")
+            owner.AnimState:Show("ARM_carry")
+            owner.AnimState:Hide("ARM_normal")
+        end
+    end
 end
 
 local function onunequip(inst, owner)
@@ -799,7 +594,7 @@ local function onunequip(inst, owner)
     owner.frosthammer2 = false
     inst.cost_on = false
     --if inst.task2 then inst.task2:Cancel() inst.task2 = nil end
-    Upgradedamage(inst)
+    fns.Upgradedamage(inst)
     if inst.components.heater then
         inst:RemoveComponent("heater")
     end
@@ -816,120 +611,37 @@ local function onunequip(inst, owner)
     end
     owner.AnimState:Hide("ARM_carry")
     owner.AnimState:Show("ARM_normal")
-    if inst.components.container ~= nil then
-        inst.components.container:Close(owner)
-    end
 end
 
 local function onequip(inst, owner)
-
-    if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.HANDS, true)
-        owner:DoTaskInTime(0.5, function()
-            owner.components.inventory:DropItem(inst)
-        end)
-    end
-
     inst.boost = false
     owner.frost = true
     owner.frosthammer2 = true
-    Upgradedamage(inst)
-    --inst.task2 = inst:DoPeriodicTask(3, function() mana_cost(inst, owner) end)
+    fns.Upgradedamage(inst)
     owner.AnimState:OverrideSymbol("swap_object", "swap_frosthammer", "frosthammer")
     owner.AnimState:Show("ARM_carry")
     owner.AnimState:Hide("ARM_normal")
-    --[[if inst.components.container ~= nil then
-        inst.components.container:Open(owner)
-    end]]
 end
 
 local function off_boost(inst, data)
     local owner = inst.components.inventoryitem.owner
+    inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
     if owner ~= nil then
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
         onequip(inst, owner)
     end
+    inst.boost = false
+    local musha_weapon_frost = inst.lv <= 10 and "(40C)" or (inst.lv > 10 and inst.lv <= 20 and "(50C)") or "(60C)"
+    inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "] \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (" .. inst.components.weapon:GetDamage() .. ")\n" .. STRINGS.MUSHA_WEAPON_FROST .. musha_weapon_frost .. "\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
+    Preserved_Frost(inst)
+    frosta_hammer(inst)
 end
 
 local function on_boost(inst)
-    if not inst.boost then
-
-        inst.boost = true
-        inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-        Release_Frost(inst)
-        --inst.cost_on = true
-        mana_cost(inst)
-
-    elseif inst.boost then
-
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-        if inst.level >= 0 and inst.level < 10 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (75)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (77)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (79)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 50 and inst.level < 70 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (81)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 70 and inst.level < 90 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (83)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 90 and inst.level < 120 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (85)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 120 and inst.level < 150 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (87)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 150 and inst.level < 180 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (89)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 180 and inst.level < 210 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (91)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(40C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 210 and inst.level < 250 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (93)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 250 and inst.level < 350 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (95)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 350 and inst.level < 450 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (97)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 450 and inst.level < 550 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (99)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 550 and inst.level < 650 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (101)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 650 and inst.level < 750 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (103)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 750 and inst.level < 850 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (105)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 850 and inst.level < 950 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (107)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 950 and inst.level < 1050 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (109)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 1050 and inst.level < 1200 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (111)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(50C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 1200 and inst.level < 1400 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (113)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 1400 and inst.level < 1600 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (115)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 1600 and inst.level < 1800 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (120)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 1800 and inst.level < 2000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (130)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 2000 and inst.level < 2200 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (140)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 2200 and inst.level < 2400 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (150)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 2400 and inst.level < 2600 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (160)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 2600 and inst.level < 2800 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (170)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 2800 and inst.level < 3000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (180)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 3000 and inst.level < 4000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (190)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        elseif inst.level >= 4000 then
-            inst.components.talker:Say(STRINGS.MUSHA_WEAPON_FROST_PRESERVED .. "\n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (200)\n" .. STRINGS.MUSHA_WEAPON_FROST .. "(60C)\n(" .. STRINGS.MUSHA_WEAPON_FREEZESLOW .. ")")
-        end
-        Preserved_Frost(inst)
-        inst.boost = false
-        --inst.cost_on = false
-        frosta_hammer(inst)
-
-    end
+    inst.boost = true
+    inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+    Release_Frost(inst)
+    mana_cost(inst)
+    fns.changeAnim(inst)
 end
 
 local function fn()
@@ -955,25 +667,10 @@ local function fn()
     inst.components.talker.offset = Vector3(200, -250, 0)
     inst.components.talker.symbol = "swap_object"
 
-    inst:AddComponent("tool")
-    inst.components.tool:SetAction(ACTIONS.HAMMER)
-    inst.OnLoad = OnLoad
-    inst:AddComponent("waterproofer")
-    inst.components.waterproofer.effectiveness = 0
-
-    inst:AddComponent("weapon")
-    inst.components.weapon:SetOnAttack(Upgradedamage)
-    inst.components.weapon:SetOnAttack(onattack_FROST)
-    inst.components.weapon:SetRange(1.6)
-
     inst:AddTag("musha_items")
     inst:AddTag("waterproofer")
     inst:AddTag("frost_hammer")
     inst:AddTag("musha_useitem")
-
-    inst:AddComponent("reticule")
-    inst.components.reticule.targetfn = yellow_reticuletargetfn
-    inst.components.reticule.ease = true
 
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
@@ -983,12 +680,28 @@ local function fn()
     inst.boost = false
 
     inst:AddComponent("inspectable")
-    inst:AddComponent("inventoryitem")
 
+    inst:AddComponent("inventoryitem")
     inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory)
     inst.components.inventoryitem.atlasname = "images/inventoryimages/frosthammer.xml"
 
+    inst:AddComponent("tool")
+    inst.components.tool:SetAction(ACTIONS.HAMMER)
+
+    inst:AddComponent("waterproofer")
+    inst.components.waterproofer.effectiveness = 0
+
+    inst:AddComponent("reticule")
+    inst.components.reticule.targetfn = yellow_reticuletargetfn
+    inst.components.reticule.ease = true
+
+    inst:AddComponent("weapon")
+    inst.components.weapon:SetOnAttack(fns.Upgradedamage)
+    inst.components.weapon:SetOnAttack(onattack_FROST)
+    inst.components.weapon:SetRange(1.6)
+
     inst:AddComponent("equippable")
+    inst.components.equippable.restrictedtag = not getmushashare() and "musha" or nil
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
@@ -1005,20 +718,20 @@ local function fn()
 
     inst:AddComponent("fueled")
     inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(40000000)
-
+    inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
     inst.components.fueled:StopConsuming()
 
+    inst.lv = 1
     inst.level = 0
+
     inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
-    --inst.components.equippable.walkspeedmult = 0.75
-    --inst.components.equippable.runspeedmult = 0.75
+    inst.OnLoad = OnLoad
 
     MakeHauntableLaunch(inst)
 

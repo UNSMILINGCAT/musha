@@ -18,6 +18,7 @@ local function levelexp(inst, data)
     end
     if inst.level >= cur and inst.lv < 30 then
         inst.lv = inst.lv + 1
+        inst.components.fueled.rate = -inst.lv * .1
     end
 end
 
@@ -48,7 +49,7 @@ end
 
 local function consume(inst, owner)
     if not inst.broken and inst.boost then
-        OnTakeDamage(inst, 1)
+        OnTakeDamage(inst, .1)
     end
     if inst.broken and inst.boost then
         inst.components.fueled:DoDelta(0)
@@ -317,19 +318,6 @@ local function Goggleson(inst, data, owner)
             if not inst:HasTag("goggles") then
                 inst:AddTag("goggles")
             end
-
-            --[[owner.components.playervision.forcegogglevision = false
-            owner.components.playervision:ForceGoggleVision(false)
-            owner.components.playervision:HasGoggleVision(false)
-            owner.components.playervision:SetCustomCCTable()
-            ]]
-
-            --if owner.components.inventory ~= nil then
-            --owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
-            --owner:DoTaskInTime(0, function()
-            --    owner.components.inventory:Equip(inst)
-            --end)
-            --end
         end
 
         if inst.boost then
@@ -365,10 +353,6 @@ local function Goggleson(inst, data, owner)
                 inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(VI)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(50)")
             end
 
-            --owner.components.talker:Say("Goggle on !")
-            inst.task = inst:DoPeriodicTask(1, function()
-                consume(inst, owner)
-            end)
             owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
             owner.AnimState:Show("HAT")
             owner.AnimState:Show("HAT_HAIR")
@@ -393,6 +377,9 @@ end
 
 local function onunequip(inst, owner)
     mushaprint("----卸下装备 owner" .. tostring(owner))
+    if inst:HasTag("goggles") then
+        inst:RemoveTag("goggles")
+    end
     if not owner.goggle_musha then
         inst:RemoveTag("goggles")
         if owner and owner.musha_vision then
@@ -403,7 +390,6 @@ local function onunequip(inst, owner)
     UpgradeArmor(inst)
 
     --inst.Light:Enable(false)
-    inst.components.fueled:StopConsuming()
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
     if inst.task ~= nil then
         inst.task:Cancel()
@@ -419,7 +405,6 @@ local function onunequip(inst, owner)
         owner.AnimState:Show("HEAD")
         owner.AnimState:Hide("HEAD_HAT")
     end
-
 end
 
 local function onequip(inst, owner)
@@ -429,8 +414,6 @@ local function onequip(inst, owner)
             owner.components.inventory:DropItem(inst)
         end)
     end
-
-    inst.components.fueled:StartConsuming()
 
     if owner.goggle_musha then
         inst.boost = true
@@ -456,6 +439,15 @@ local function onequip(inst, owner)
 
     elseif inst.boost then
         --inst.Light:Enable(true)
+        if not inst:HasTag("goggles") then
+            inst:DoTaskInTime(0, function()
+                inst:AddTag("goggles")
+            end)
+        end
+        if owner and owner.musha_vision:value() then
+            owner.musha_vision:set(false)
+        end
+        owner.musha_vision:set(true)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
@@ -480,7 +472,6 @@ local function onequip(inst, owner)
     end
 
     inst:ListenForEvent("attacked", inst.expfn, owner)
-
 end
 
 ---------------hat fn sim
@@ -563,16 +554,14 @@ local function fn(sim)
     inst.OnPreLoad = onpreload
 
     inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
+    inst.components.fueled.rate = -.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetUpdateFn(UpDateFn)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled:SetTakeFuelFn(TakeItem)
     inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
-
-    --UpgradeArmor(inst)
+    inst.components.fueled:StartConsuming()
 
     return inst
 end

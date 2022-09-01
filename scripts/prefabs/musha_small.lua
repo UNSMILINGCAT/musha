@@ -2291,9 +2291,14 @@ local function fetch(inst)
         if item ~= nil then
             item = inv:RemoveItem(item, true)
             if not container:GiveItem(item, nil, nil, false) then
-                inv.ignoresound = true
-                inv:GiveItem(item, i)
-                inv.ignoresound = false
+                if item.components.inventoryitem.canonlygoinpocket then
+                    inv:DropItem(item)
+                else
+                    inv.ignoresound = true
+                    inv:GiveItem(item, i)
+                    inv.ignoresound = false
+                end
+
             end
         end
     end

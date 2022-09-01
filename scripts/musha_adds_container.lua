@@ -427,12 +427,14 @@ for k, mod in pairs(ModManager.mods) do
         if mod.postinitfns and mod.postinitfns.PrefabPostInit and mod.postinitfns.PrefabPostInit.treasurechest then
             --是的 箱子的寻物已经加上去了
             mod.postinitfns.PrefabPostInit.musha_chest = mod.postinitfns.PrefabPostInit.treasurechest --musha的箱子
+            mod.postinitfns.PrefabPostInit.pirateback = mod.postinitfns.PrefabPostInit.treasurechest --musha的箱子
         end
     end
 end
 ---如果他优先级比我低 那下面这一段生效
 TUNING.MONITOR_CHESTS = TUNING.MONITOR_CHESTS or {}
 TUNING.MONITOR_CHESTS.musha_chest = true    --musha的箱子
+TUNING.MONITOR_CHESTS.pirateback = true
 
 --从beta版本抄过来的代码
 local containers = require "containers"

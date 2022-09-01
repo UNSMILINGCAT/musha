@@ -22,6 +22,7 @@ local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
     if inst.level >= cur and inst.lv < 30 then
         inst.lv = inst.lv + 1
+        inst.components.fueled.rate = -inst.lv * .1
     end
     if inst.lv < 30 then
         inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_AXE .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))
@@ -49,6 +50,7 @@ end
 
 local function OnLoad(inst, data)
     fns.Upgradedamage(inst)
+    inst.components.fueled.rate = -inst.lv * .1
 end
 
 local function onsave(inst, data)
@@ -667,12 +669,13 @@ local function fn()
     inst.components.equippable:SetOnUnequip(onunequip)
 
     inst:AddComponent("fueled")
+    inst.components.fueled.rate = -.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
+    inst.components.fueled:StartConsuming()
 
     --inst.boost = false
     inst.axe = true

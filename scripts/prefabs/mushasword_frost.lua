@@ -50,6 +50,7 @@ local function levelexp(inst)
         inst.lv = inst.lv + 1
         fns.Upgradedamage(inst)
         setLight(inst)
+        inst.components.fueled.rate = -inst.lv * .1
     end
     if inst.lv < 30 then
         inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))
@@ -81,6 +82,7 @@ local function OnLoad(inst)
     if inst.boost then
         fns.on_boost(inst)
     end
+    inst.components.fueled.rate = -inst.lv * .1
 end
 
 local function onsave(inst, data)
@@ -374,21 +376,15 @@ local function onequip(inst, owner)
         inst.Light:Enable(true)
     end
 
-    if inst.boost and inst.components.fueled then
-        inst.components.fueled:StartConsuming()
-    end
     inst._onsanitydelta = function()
         fns.blinkstaff(inst, owner)
     end
+
     inst:ListenForEvent("sanitydelta", inst._onsanitydelta, owner)
 end
 
 local function onunequip(inst, owner)
     inst.Light:Enable(false)
-
-    if inst.components.fueled then
-        inst.components.fueled:StopConsuming()
-    end
 
     owner.frost = false
 
@@ -466,9 +462,6 @@ function fns.on_boost(inst)
             inst.components.machine.ison = true
         end
 
-        if inst.components.fueled then
-            inst.components.fueled:StartConsuming()
-        end
         inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
         if inst.level < 250 then
             inst.components.talker:Say(STRINGS.MUSHA_WEAPON_SWORD_POWER_1 .. "\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "(1-)\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(4D/40C)")
@@ -577,13 +570,13 @@ local function fn()
     inst.components.equippable:SetOnUnequip(onunequip)
 
     inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
+    inst.components.fueled.rate = -.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
+    inst.components.fueled:StartConsuming()
     inst.boost = false
 
     inst.lv = 1

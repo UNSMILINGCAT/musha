@@ -69,6 +69,7 @@ local function levelexp(inst, data)
     local cur = math.pow(inst.lv + 1, 2) * 5
     while (inst.level >= cur and inst.lv < 30) do
         inst.lv = inst.lv + 1
+        inst.components.fueled.rate = -inst.lv * .1
         cur = math.pow(inst.lv + 1, 2) * 5
     end
     if inst.lv < 30 then
@@ -80,6 +81,9 @@ end
 
 local function onpreload(inst, data)
     if data then
+        if data.lv then
+            inst.lv = data.lv
+        end
         if data.level then
             inst.level = data.level
         end
@@ -88,9 +92,11 @@ end
 
 local function OnLoad(inst, data)
     fns.Upgradedamage(inst)
+    inst.components.fueled.rate = -inst.lv * .1
 end
 
 local function onsave(inst, data)
+    data.lv = inst.lv
     data.level = inst.level
 end
 
@@ -717,12 +723,13 @@ local function fn()
     ------------------------
 
     inst:AddComponent("fueled")
+    inst.components.fueled.rate = -.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
+    inst.components.fueled:StartConsuming()
 
     inst.lv = 1
     inst.level = 0

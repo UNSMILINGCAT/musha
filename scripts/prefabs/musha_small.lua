@@ -694,19 +694,6 @@ local function GetReturnPos(inst)
     return pos:Get()
 end
 
----开启闪电攻击
-local function hunting(inst)
-    if inst.active_hunt then
-        local random = 0.1
-        if math.random() < random then
-            inst.yamche_lightning = true
-            if inst.hunt then
-                inst.hunt:Cancel()
-                inst.hunt = nil
-            end
-        end
-    end
-end
 local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
 local must_one_oftags = { "hostile", "locomotor", "monster" }
 local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
@@ -772,8 +759,12 @@ local function OnPower(inst, data)
                 inst.ranger2 = false
                 inst.yamche_lightning = false
                 inst.components.combat:SetRange(2, 3)
+                inst.components.combat.damagemultiplier = 1
+                inst.components.combat.damagemultiplieronattackother = 1
                 inst:DoTaskInTime((8 - inst.lv) * 2, function()
                     inst.yamche_lightning = true
+                    inst.components.combat.damagemultiplier = 2
+                    inst.components.combat.damagemultiplieronattackother = 2
                 end)
             end
         end
@@ -1097,14 +1088,6 @@ local function OnAttackOtherFreeze(inst, data)
     local other = data.target
     if inst.iceyamche and other and (other.prefab == "cropgnat" or other.prefab == "cropgnat_infester") and other.components.health and other.components.health.invincible then
         OnHitfreeze(inst, data)
-    end
-
-    if inst.ranger2 then
-        inst.components.combat.damagemultiplier = 2
-        inst.components.combat.damagemultiplieronattackother = 2
-    else
-        inst.components.combat.damagemultiplier = 1
-        inst.components.combat.damagemultiplieronattackother = 1
     end
 
     if other and inst.lv and inst.ranger2 then
@@ -2815,6 +2798,9 @@ local function create_common(inst)
     --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)
 
     inst:AddComponent("combat")
+    inst.components.combat.damagemultiplier = 2
+    inst.components.combat.damagemultiplieronattackother = 2
+
     inst.forcefields = true
 
     local old_GetAttacked = inst.components.combat.GetAttacked
@@ -2854,7 +2840,6 @@ local function create_common(inst)
     inst.Take_order = inst:DoPeriodicTask(1, Take_order)
     inst.Peaceful = inst:DoPeriodicTask(0, Peace)
     inst.on_follow = inst:DoPeriodicTask(0, on_follow)
-    inst.hunt = inst:DoPeriodicTask(8, hunting)
 
     inst.components.combat:SetRetargetFunction(1, yamche_hunt)
     inst.components.combat:SetKeepTargetFunction(Onhunt)
@@ -3089,6 +3074,8 @@ local function create_common(inst)
     end
     --print("-----创建凤凰实例 inst = " .. tostring(inst))
     Yamche_wing(inst)
+
+    inst.yamche_lightning = true
     inst.active_hunt = true
     return inst
 end

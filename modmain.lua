@@ -4163,9 +4163,7 @@ local function yamche2(inst)
     end
     local v = inst.musha_pet.yamche
     if v and v:IsValid() then
-        if not inst.components.leader:IsFollower(v) and v:HasTag("yamcheb") and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
-        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+        if v.components.follower and v.components.follower:GetLeader() == inst and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
             v.yamche = true
             if v:HasTag("yamcheb") then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
@@ -4175,9 +4173,9 @@ local function yamche2(inst)
                 v.active_hunt = true
                 v.defense = false
                 v.crazyness = false
-
+                v.components.follower.canaccepttarget = true
             end
-        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.peace and v.active_hunt and not v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+        elseif v.components.follower and v.components.follower:GetLeader() == inst and not v.peace and v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
             v.yamche = true
             if v:HasTag("yamcheb") then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
@@ -4187,9 +4185,9 @@ local function yamche2(inst)
                 v.active_hunt = false
                 v.defense = true
                 v.crazyness = true
-
+                v.components.follower.canaccepttarget = false
             end
-        elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.peace and not v.active_hunt and v.defense and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+        elseif v.components.follower and v.components.follower:GetLeader() == inst and v.peace and not v.active_hunt and v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
             v.yamche = true
             if v:HasTag("yamcheb") then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
@@ -4199,7 +4197,7 @@ local function yamche2(inst)
                 v.active_hunt = false
                 v.defense = false
                 v.crazyness = false
-
+                v.components.follower.canaccepttarget = true
             end
         elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK)
@@ -4233,6 +4231,8 @@ local function yamche2(inst)
                 v.crazyness = false
             end
         end
+    else
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_ARONG_SLEEPY)
     end
 end
 AddModRPCHandler("musha", "yamche2", yamche2)

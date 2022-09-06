@@ -1534,7 +1534,7 @@ local function DoHurtSound(inst)
 end
 AddStategraphEvent("wilson", EventHandler("attacked",
         function(inst, data)
-            if not inst.components.health:IsDead() then
+            if not inst.components.health:IsDead() and not inst.sg:HasStateTag("dead") then
                 if inst.on_sparkshield or inst.f_attack or inst.light_shield then
                     inst.SoundEmitter:PlaySound("dontstarve/characters/wx78/spark")
                 else
@@ -1595,7 +1595,7 @@ AddStategraphEvent("wilson", EventHandler("attacked",
                             -- don't go to full hit state, just play sounds
                             inst.SoundEmitter:PlaySound("dontstarve/wilson/hit")
                             DoHurtSound(inst)
-                        else
+                        elseif not inst.components.health:IsDead() and not inst.sg:HasStateTag("dead") then
                             inst.sg.mem.laststuntime = t
                             inst.sg:GoToState("hit", data.noimpactsound and "noimpactsound" or nil)
                         end

@@ -94,6 +94,7 @@ PrefabFiles = {
     "musha_nametag",
     "arong_bell",
     "musha_bundle",
+    "musha_reskin_tool"
     --"yamchae",
 }
 
@@ -148,7 +149,6 @@ Assets = {
     --Asset( "ANIM", "anim/musha_hunger_p_old.zip"),
     ----
     Asset("ANIM", "anim/player_actions_telescope.zip"),
-    Asset("ANIM", "anim/player_actions_uniqueitem_2.zip"),
     Asset("ANIM", "anim/swap_telescope.zip"),
     Asset("ANIM", "anim/messagebottle.zip"),
     Asset("ANIM", "anim/player_actions_speargun.zip"),

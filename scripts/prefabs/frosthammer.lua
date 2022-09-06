@@ -168,46 +168,46 @@ local function TakeItem(inst, item, data)
     inst.broken = false
     fns.Upgradedamage(inst)
     if not inst.forgelab_on then
-        if math.random() < expchance1 and inst.level <= 4005 then
+        if math.random() < expchance1 and inst.level <= 4500 then
             inst.level = inst.level + 2
             levelexp(inst)
             inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance2 and inst.level <= 4005 then
+        elseif math.random() < expchance2 and inst.level <= 4500 then
             inst.level = inst.level + 5
             levelexp(inst)
             inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance3 and inst.level <= 4005 then
+        elseif math.random() < expchance3 and inst.level <= 4500 then
             inst.level = inst.level + 8
             levelexp(inst)
             inst.components.talker:Say("-" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(8)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance0 and inst.level <= 4005 then
+        elseif math.random() < expchance0 and inst.level <= 4500 then
             inst.level = inst.level + 1
             levelexp(inst)
         end
     elseif inst.forgelab_on then
         inst.active_forge = true
         forgelab(inst)
-        if inst._5 and inst.level <= 4005 then
+        if inst._5 and inst.level <= 4500 then
             inst.level = inst.level + 30
             levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(30)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._4 and inst.level <= 4005 then
+        elseif inst._4 and inst.level <= 4500 then
             inst.level = inst.level + 20
             levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(20)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._3 and inst.level <= 4005 then
+        elseif inst._3 and inst.level <= 4500 then
             inst.level = inst.level + 10
             levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(10)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._2 and inst.level <= 4005 then
+        elseif inst._2 and inst.level <= 4500 then
             inst.level = inst.level + 5
             levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif inst._1 and inst.level <= 4005 then
+        elseif inst._1 and inst.level <= 4500 then
             inst.level = inst.level + 2
             levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif not inst._5 and not inst._4 and not inst._3 and not inst._2 and not inst._1 and inst.level <= 4005 then
+        elseif not inst._5 and not inst._4 and not inst._3 and not inst._2 and not inst._1 and inst.level <= 4500 then
             inst.level = inst.level + 1
             levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_LUCKY .. "\n+(1)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))

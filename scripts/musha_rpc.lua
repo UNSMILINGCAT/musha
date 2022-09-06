@@ -30,11 +30,11 @@ local function m_tag(player, tag)
 end
 AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)
 
-local function m_give(player)
+local function m_give(player, prefab)
     if player == nil or not player:HasTag("player") then
         return
     end
-    local musha_egg = SpawnPrefab("musha_egg")
+    local musha_egg = SpawnPrefab(prefab)
     if musha_egg and player.components.inventory then
         player.components.inventory:GiveItem(musha_egg)
     end

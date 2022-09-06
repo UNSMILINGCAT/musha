@@ -14,7 +14,7 @@ end
 AddModRPCHandler("musha_moontree", "is_spawn", isSpawn)
 
 local function m_tag(player, tag)
-    if tag and type(tag) ~= "string" then
+    if type(tag) ~= "string" then
         return
     end
 
@@ -32,6 +32,9 @@ AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)
 
 local function m_give(player, prefab)
     if player == nil or not player:HasTag("player") then
+        return
+    end
+    if type(prefab) ~= "string" then
         return
     end
     local musha_egg = SpawnPrefab(prefab)

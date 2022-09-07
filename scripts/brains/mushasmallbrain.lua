@@ -186,7 +186,7 @@ end
 local function Item_1(inst)
     local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
         local invItem = item.components.inventoryitem
-        return (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and item.components.stackable and itemIgnoreList(item.prefab, itemIgnoreItems)) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
+        return (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable and itemIgnoreList(item.prefab, itemIgnoreItems)) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
     end)
     if target and not inst.item_max_full then
     end

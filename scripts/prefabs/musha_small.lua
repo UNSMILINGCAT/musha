@@ -741,7 +741,7 @@ end
 local function OnPower(inst, data)
     mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
     local other = data.target
-    if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
+    if other and other:IsValid() and not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         if inst.ranger2 then
             local shocking = SpawnPrefab("musha_spin_fx")
             shocking.Transform:SetScale(0.6, 0.6, 0.6)
@@ -750,21 +750,37 @@ local function OnPower(inst, data)
                 local follower = shocking.entity:AddFollower()
                 follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
             end
+
+            local musha_spin_fx = SpawnPrefab("musha_spin_fx")
+            if musha_spin_fx then
+                musha_spin_fx.Transform:SetPosition(other:GetPosition():Get())
+                local follower = musha_spin_fx.entity:AddFollower()
+                if not other:HasTag("cavedweller") then
+                    follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                else
+                    follower:FollowSymbol(other.GUID, "body", 0, -50, 0.5)
+                end
+            end
+            if inst:IsValid() then
+                SpawnPrefab("electrichitsparks"):AlignToTarget(other, data.projectile ~= nil and data.projectile:IsValid() and data.projectile or inst, true)
+            end
         end
         if other and inst.lv and inst.ranger2 then
-            SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
+            SpawnPrefab("lightning_blue").Transform:SetPosition(other:GetPosition():Get())
             other.components.health:DoDelta(-data.damage)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
             if inst.lv and inst.lv < 8 and not inst.super_baby then
                 inst.ranger2 = false
                 inst.yamche_lightning = false
                 inst.components.combat:SetRange(2, 3)
-                inst.components.combat.damagemultiplier = 1
-                inst.components.combat.damagemultiplieronattackother = 1
+                if inst.components.electricattacks then
+                    inst:RemoveComponent("electricattacks")
+                end
                 inst:DoTaskInTime((8 - inst.lv) * 2, function()
                     inst.yamche_lightning = true
-                    inst.components.combat.damagemultiplier = 2
-                    inst.components.combat.damagemultiplieronattackother = 2
+                    if not inst.components.electricattacks then
+                        inst:AddComponent("electricattacks")
+                    end
                 end)
             end
         end
@@ -1343,15 +1359,11 @@ local function yamche_campfire(inst)
     end
 end
 
-local function buttonInfosFn1(inst)
-    if inst.replica.container ~= nil and inst.replica.inventory ~= nil and not inst.replica.container:IsBusy() then
-        SendModRPCToServer(MOD_RPC.musha_yamche_fetch.fetch, inst)
-    end
-end
-
-local function buttonInfosValidFn1(inst)
-    return inst.replica.inventory and inst.replica.container
-end
+--local function buttonInfosFn1(inst)
+--    if inst.replica.container ~= nil and inst.replica.inventory ~= nil and not inst.replica.container:IsBusy() then
+--        SendModRPCToServer(MOD_RPC.musha_yamche_fetch.fetch, inst)
+--    end
+--end
 
 local function setyamchecontainer(inst)
     local numsolt = inst.yamchecheststate:value()
@@ -1360,14 +1372,14 @@ local function setyamchecontainer(inst)
     else
         inst.replica.container:WidgetSetup("chest_yamche" .. "_super")
     end
-    local widget = inst.replica.container:GetWidget()
-    local slotpos = widget.slotpos[#widget.slotpos].y
-    widget.buttoninfo = {
-        text = "取出",
-        position = Vector3(0, slotpos - 60, 0),
-        fn = buttonInfosFn1,
-        validfn = buttonInfosValidFn1
-    }
+    --local widget = inst.replica.container:GetWidget()
+    --local slotpos = widget.slotpos[#widget.slotpos].y
+    --widget.buttoninfo = {
+    --    text = "取出",
+    --    position = Vector3(0, slotpos - 60, 0),
+    --    fn = buttonInfosFn1,
+    --    validfn = buttonInfosValidFn1
+    --}
 end
 
 local function setSlotEquip(inst, eslot, item)
@@ -1674,7 +1686,6 @@ local function OnEat(inst, food)
         if not inst.house and food.components.edible and food.components.edible.hungervalue <= 0 then
             --inst.sg:GoToState("refuse")
             inst.components.talker:Say("foo? food?")
-            inst.components.hunger:DoDelta(18)
         end
 
         if food.components.edible then
@@ -2795,11 +2806,9 @@ local function create_common(inst)
 
     inst:AddComponent("hunger")
 
-    --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)
+    inst:AddComponent("electricattacks")
 
     inst:AddComponent("combat")
-    inst.components.combat.damagemultiplier = 2
-    inst.components.combat.damagemultiplieronattackother = 2
 
     inst.forcefields = true
 
@@ -3080,58 +3089,13 @@ local function create_common(inst)
     return inst
 end
 
-local function getNextAvailableSlot(self, item)
-    local overflow = self:GetOverflowContainer()
-    local prioritize_container = overflow and overflow:ShouldPrioritizeContainer(item)
-
-    local prefabname
-    local prefabskinname
-    if item.components.stackable ~= nil then
-        prefabname = item.prefab
-        prefabskinname = item.skinname
-
-        local inv_slot, inv_pref
-        for k, v in pairs(self.itemslots) do
-            if v.prefab == prefabname and v.skinname == prefabskinname and v.components.stackable and not v.components.stackable:IsFull() then
-                if prioritize_container then
-                    inv_slot, inv_pref = k, self.itemslots
-                    break
-                else
-                    return k, self.itemslots
-                end
-            end
-        end
-
-        if not (item.components.inventoryitem ~= nil and item.components.inventoryitem.canonlygoinpocket) then
-            if overflow ~= nil then
-                for k, v in pairs(overflow.slots) do
-                    if v.prefab == prefabname and v.skinname == prefabskinname and v.components.stackable and not v.components.stackable:IsFull() then
-                        return k, overflow
-                    end
-                end
-            end
-        end
-
-        if prioritize_container and inv_slot and inv_pref then
-            return inv_slot, inv_pref
-        end
+local function getOverflowContainer(self)
+    if self.ignoreoverflow then
+        return
     end
-
-    if prioritize_container then
-        for k = 1, overflow:GetNumSlots() do
-            if overflow:CanTakeItemInSlot(item, k) and not overflow.slots[k] then
-                return k, overflow
-            end
-        end
-    end
-
-    --check for empty space in the container
-    for k = 21, self.maxslots do
-        if self:CanTakeItemInSlot(item, k) and not self.itemslots[k] then
-            return k, self.itemslots
-        end
-    end
-    return nil, self.itemslots
+    return (self.inst.components.container ~= nil and self.inst.components.container.canbeopened)
+            and self.inst.components.container
+            or nil
 end
 
 -----------super baby yamche
@@ -3175,19 +3139,13 @@ local function create_musha_yamche()
         return inst
     end
     inst:AddComponent("inventory")
-    inst.components.inventory.maxslots = 100
-    inst.components.inventory.GetOverflowContainer = function(self)
-        if self.ignoreoverflow then
-            return
-        end
-        return (self.inst.components.container ~= nil and self.inst.components.container.canbeopened)
-                and self.inst.components.container
-                or nil
-    end
+    inst.components.inventory.maxslots = 0
+    inst.components.inventory.GetOverflowContainer = getOverflowContainer
+
     inst:ListenForEvent("equip", fns.equip)
     inst:ListenForEvent("unequip", fns.unequip)
     inst:ListenForEvent("armorbroke", fns.ArmorBroke)
-    inst.components.inventory.GetNextAvailableSlot = getNextAvailableSlot
+
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")
     inst.components.container.canbeopened = false

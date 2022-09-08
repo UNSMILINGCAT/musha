@@ -13,6 +13,7 @@ local assets = {
     Asset("ANIM", "anim/player_actions_eat.zip"),
     Asset("ANIM", "anim/player_actions_item.zip"),
     Asset("ANIM", "anim/player_actions_uniqueitem.zip"),
+    Asset("ANIM", "anim/player_actions_uniqueitem_2.zip"),
     Asset("ANIM", "anim/player_actions_speargun.zip"),
     Asset("ANIM", "anim/player_actions_telescope.zip"),
     Asset("ANIM", "anim/player_actions_bugnet.zip"),

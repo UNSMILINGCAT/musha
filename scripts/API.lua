@@ -74,7 +74,7 @@ local function musha_console(self)
         local fnstr = self.console_edit:GetString()
         old_Run(self)
         if not is_valid_time_to_use_remote and string.find(fnstr, "m_") == 1 then
-            local fn_arg = string.match(fnstr, "m_%a+%(\"([%a_]-)\"%)")
+            local fn_arg = string.match(fnstr, "m_%a+%(\"([%a_%d]-)\"%)")
             local fn_str = string.match(fnstr, "(m_%a+)%(")
             if fnstr ~= nil then
                 SendModRPCToServer(MOD_RPC.musha_consoleCommands[fn_str], fn_arg)

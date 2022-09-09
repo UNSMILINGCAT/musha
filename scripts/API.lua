@@ -311,3 +311,17 @@ local function book_gardening(inst)
     end
 end
 AddPrefabPostInit("book_gardening", book_gardening)
+
+local function cookable(self)
+    function self:GetProduct()
+        local prefab
+        if self.product then
+            prefab = self.product
+            if type(self.product) == "function" then
+                prefab = self.product(self.inst)
+            end
+        end
+        return prefab
+    end
+end
+AddComponentPostInit("cookable", cookable)

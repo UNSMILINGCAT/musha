@@ -2562,11 +2562,11 @@ local function growup(inst, lv)
             inst.DynamicShadow:SetSize(0.9 + lv * .05, .2 + lv * .1)
         end
         if inst.super_baby then
-            inst.components.hunger:SetMax(150)
+            inst.components.hunger:SetMax(300)
             inst.components.combat:SetDefaultDamage(10)
         else
             inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
-            inst.components.hunger:SetMax(70 + lv * 10)
+            inst.components.hunger:SetMax(60 + lv * 30)
             inst.components.combat:SetDefaultDamage(lv * 5)
         end
         growup_set(inst)

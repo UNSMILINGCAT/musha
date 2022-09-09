@@ -756,7 +756,7 @@ local function OnPower(inst, data)
                 musha_spin_fx.Transform:SetPosition(other:GetPosition():Get())
                 local follower = musha_spin_fx.entity:AddFollower()
                 if not other:HasTag("cavedweller") then
-                    follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                    follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, -50, 0.5)
                 else
                     follower:FollowSymbol(other.GUID, "body", 0, -50, 0.5)
                 end

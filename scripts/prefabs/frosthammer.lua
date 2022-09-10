@@ -495,11 +495,6 @@ local function summoning(staff, _, pos)
         light1.Transform:SetPosition(pos.x, pos.y, pos.z)
         monster.Transform:SetPosition(pos.x, pos.y, pos.z)
         monster.sg:GoToState("attack_pre")
-        --monster.limited = true
-        if caster.components.leader and caster.components.leader:CountFollowers("frost_tentacle") < 10 then
-            monster.components.follower:SetLeader(caster)
-        end
-
     elseif consume.current < TUNING.SANITY_HUGE then
         local fail1 = SpawnPrefab("small_puff")
         fail1.Transform:SetPosition(pos.x, pos.y, pos.z)

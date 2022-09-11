@@ -2544,6 +2544,9 @@ local function growup_set(inst)
     local pos = Vector3(inst.Transform:GetWorldPosition())
     dark2.Transform:SetPosition(pos:Get())
     inst.components.health:SetInvincible(false)
+    if inst.components.container and inst.components.container:IsOpen() then
+        inst.components.container:Close()
+    end
     inst.components.container:WidgetSetup("chest_yamche" .. inst.lv)
     inst.components.container.canbeopened = true
     if inst.super_baby then

@@ -77,6 +77,10 @@ for y = -1, 6 do
     table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162 + 75, -65 * y + 175, 0))
 end
 
+function params.pirateback.itemtestfn(container, item, slot)
+    return not (container and item and container.inst.prefab == item.prefab and item.replica.container and item.replica.container._isopen)
+end
+
 params.chester = {
     widget = {
         slotpos = {},

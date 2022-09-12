@@ -250,7 +250,11 @@ local function trygrowth(inst, maximize)
             elseif inst.components.growable.domagicgrowthfn ~= nil then
                 -- The upgraded horticulture book has a delayed start to make sure the plants get tended to first
                 inst.magic_growth_delay = maximize and 2 or nil
-                fns.domagicgrowthfn(inst)
+                if inst.plant_def then
+                    fns.domagicgrowthfn(inst)
+                else
+                    inst.components.growable:DoMagicGrowth()
+                end
                 return true
             else
                 return inst.components.growable:DoGrowth()

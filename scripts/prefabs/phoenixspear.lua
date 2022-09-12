@@ -509,7 +509,6 @@ local function fn()
     inst:AddTag("metal")
     inst:AddTag("musha_items")
     inst:AddTag("musha_useitem")
-    inst:AddTag("musha_portal")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("phoenixspear.tex")

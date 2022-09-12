@@ -78,7 +78,7 @@ for y = -1, 6 do
 end
 
 function params.pirateback.itemtestfn(container, item, slot)
-    return not (container and item and container.inst.prefab == item.prefab and item.replica.container and item.replica.container._isopen)
+    return container and container.inst ~= item
 end
 
 params.chester = {
@@ -184,6 +184,10 @@ for y = 2, 0, -1 do
     end
 end
 
+function params.chest_yamche5.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
 ---16
 params.chest_yamche6 = {
     widget = {
@@ -199,6 +203,10 @@ for y = 3, 0, -1 do
     for x = 0, 3 do
         table.insert(params.chest_yamche6.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
     end
+end
+
+function params.chest_yamche6.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
 end
 
 ---20
@@ -218,6 +226,10 @@ for y = 4, 0, -1 do
     end
 end
 
+function params.chest_yamche7.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
 params.chest_yamche8 = {
     widget = {
         slotpos = {},
@@ -235,6 +247,10 @@ for y = 4, 0, -1 do
     end
 end
 
+function params.chest_yamche8.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
 params.chest_yamche_super = {
     widget = {
         slotpos = {},
@@ -249,6 +265,10 @@ for y = 2, 0, -1 do
     for x = 0, 2 do
         table.insert(params.chest_yamche_super.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
     end
+end
+
+function params.chest_yamche_super.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
 end
 
 params.chest_arong = {

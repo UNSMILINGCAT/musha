@@ -662,9 +662,10 @@ local function Yamche_Hat(inst)
     local leader = inst.components.follower.leader
 
     if not leader and inst.components.inventoryitem == nil and not inst.picked then
-        inst:AddComponent("inventoryitem")
         local inv_name = inst.prefab
+        inst:AddComponent("inventoryitem")
         inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
+        inst.components.inventoryitem.canonlygoinpocket = true
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
         if not inst.components.equippable then
@@ -2928,6 +2929,7 @@ local function create_common(inst)
 
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
+    inst.components.inventoryitem.canonlygoinpocket = true
     inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
     inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
 

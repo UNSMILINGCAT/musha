@@ -479,13 +479,6 @@ local function fn(Sim)
     inst.components.prototyper.onactivate = complete_onactivate
     inst.components.prototyper.trees = TUNING.PROTOTYPER_TREES.ANCIENTALTAR_LOW]]
 
-    inst:AddComponent("fueled")
-
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = on_light_forge
-    inst.components.machine.turnofffn = off_light_forge
-    inst.components.machine.cooldowntime = 0
-
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 21
     inst.components.talker.font = TALKINGFONT
@@ -493,10 +486,60 @@ local function fn(Sim)
     inst.components.talker.offset = Vector3(0, -780, 0)
     inst.components.talker.symbol = "swap_object"
 
+    inst.entity:SetPristine()
+
+    if not TheWorld.ismastersim then
+        inst.OnEntityReplicated = function(inst)
+            inst.replica.container:WidgetSetup("chest_yamche2")
+        end
+        return inst
+    end
+
+    inst:AddComponent("container")
+    inst.components.container:WidgetSetup("chest_yamche2")
+    inst.components.container.onopenfn = OnOpen
+    inst.components.container.onclosefn = OnClose
+
+    inst._activecount = 0
+    inst._activetask = nil
+    inst:AddComponent("inspectable")
+
+    inst:AddComponent("lootdropper")
+    inst:AddComponent("workable")
+    inst.components.workable:SetWorkAction(ACTIONS.HAMMER)
+    inst.components.workable:SetWorkLeft(5)
+    inst.components.workable:SetOnFinishCallback(onhammered)
+    inst.components.workable:SetOnWorkCallback(onhit)
+
+    inst:DoPeriodicTask(10, function()
+        auto_upgrade(inst)
+    end)
+    inst:DoPeriodicTask(1, function()
+        forgelab(inst)
+    end)
+
+    --  MakeSnowCovered(inst)
+    inst:ListenForEvent("onbuilt", onbuilt)
+
+    --  MakeLargeBurnable(inst, nil, nil, true)
+    --   MakeMediumPropagator(inst)
+
+    inst:AddComponent("playerprox")
+    inst.components.playerprox:SetDist(4, 4)
+    inst.components.playerprox:SetOnPlayerNear(on_near)
+    inst.components.playerprox:SetOnPlayerFar(on_far)
+
+    inst:AddComponent("machine")
+    inst.components.machine.turnonfn = on_light_forge
+    inst.components.machine.turnofffn = off_light_forge
+    inst.components.machine.cooldowntime = 0
+
     inst:AddComponent("burnable")
+    inst.components.burnable:AddBurnFX("musha_ovenfire", Vector3(-0.2, -0.1, 0))
+
+    inst:AddComponent("fueled")
     --inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX*5
     inst.components.fueled.accepting = true
-
     inst.components.fueled.fueltype = "BURNABLE"
     --inst.components.fueled:InitializeFuelLevel(100)
     inst.components.fueled.maxfuel = 1000
@@ -563,54 +606,9 @@ local function fn(Sim)
             end
     )
     inst.components.fueled:InitializeFuelLevel(TUNING.FIREPIT_FUEL_START)
-    inst.components.burnable:AddBurnFX("musha_ovenfire", Vector3(-0.2, -0.1, 0))
 
     inst:ListenForEvent("onextinguish", off_light_forge)
     inst:ListenForEvent("onignite", on_light_forge)
-
-    inst.entity:SetPristine()
-
-    if not TheWorld.ismastersim then
-        inst.OnEntityReplicated = function(inst)
-            inst.replica.container:WidgetSetup("chest_yamche2")
-        end
-        return inst
-    end
-
-    inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche2")
-    inst.components.container.onopenfn = OnOpen
-    inst.components.container.onclosefn = OnClose
-
-    inst._activecount = 0
-    inst._activetask = nil
-    inst:AddComponent("inspectable")
-
-    inst:AddComponent("lootdropper")
-    inst:AddComponent("workable")
-    inst.components.workable:SetWorkAction(ACTIONS.HAMMER)
-    inst.components.workable:SetWorkLeft(5)
-    inst.components.workable:SetOnFinishCallback(onhammered)
-    inst.components.workable:SetOnWorkCallback(onhit)
-
-    inst:DoPeriodicTask(10, function()
-        auto_upgrade(inst)
-    end)
-    inst:DoPeriodicTask(1, function()
-        forgelab(inst)
-    end)
-
-    --  MakeSnowCovered(inst)
-    inst:ListenForEvent("onbuilt", onbuilt)
-
-    --  MakeLargeBurnable(inst, nil, nil, true)
-    --   MakeMediumPropagator(inst)
-
-    inst:AddComponent("playerprox")
-    inst.components.playerprox:SetDist(4, 4)
-    inst.components.playerprox:SetOnPlayerNear(on_near)
-    inst.components.playerprox:SetOnPlayerFar(on_far)
-
 
     --inst.OnSave = onsave 
     --inst.OnLoad = onload

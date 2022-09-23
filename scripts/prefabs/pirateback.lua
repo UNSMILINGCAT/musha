@@ -117,7 +117,7 @@ local function onequip(inst, owner)
             local offset = FindWalkableOffset(inst:GetPosition(), shadowangle * DEGREES, math.random(2, 2), 5, false, false)
             local tentacle = SpawnPrefab("tentacle_shadow")
             local x, y, z = inst.Transform:GetWorldPosition()
-            if not offset == nil then
+            if offset then
                 tentacle.Transform:SetPosition(x + offset.x, y + offset.y, z + offset.z)
             end
         end

@@ -146,7 +146,7 @@ local function dig_up(inst)
     --box 1
 
 
-    local chest1 = SpawnPrefab("treasurechest")
+    local chest1 = math.random() <= .01 and SpawnPrefab("musha_chest") or SpawnPrefab("treasurechest")
     chest1.Transform:SetPosition(inst:GetPosition():Get())
     if math.random() < 0.15 then
         --guardian
@@ -163,6 +163,12 @@ local function dig_up(inst)
 
     --treasure box1
     if chest1.components.container then
+        if chest1.prefab == "musha_chest" then
+            if math.random() < 0.2 then
+                local item = SpawnPrefab("exp")
+                chest1.components.container:GiveItem(item)
+            end
+        end
         if math.random() < 0.25 then
             local item1 = SpawnPrefab("glowdust")
             local item2 = SpawnPrefab("goldnugget")

@@ -3225,9 +3225,6 @@ end
 
 local function levelexp(inst, data)
 
-    local max_exp = 99999999999999997000
-    local level = math.min(inst.level, max_exp)
-
     local health_percent = inst.components.health:GetPercent()
     local sanity_percent = inst.components.sanity:GetPercent()
 
@@ -3236,509 +3233,31 @@ local function levelexp(inst, data)
     end
     --stat
     --level 1
-    if inst.easyh then
-        if inst.level < 5 then
-            inst.components.health.maxhealth = math.ceil(80)
-            inst.components.sanity.max = math.ceil(80)
-            --level 2
-        elseif inst.level >= 5 and inst.level < 10 then
-            inst.components.health.maxhealth = math.ceil(90)
-            inst.components.sanity.max = math.ceil(90)
-            --level 3
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.health.maxhealth = math.ceil(100)
-            inst.components.sanity.max = math.ceil(100)
-            --level 4
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.health.maxhealth = math.ceil(110)
-            inst.components.sanity.max = math.ceil(110)
-            --level 5
-        elseif inst.level >= 50 and inst.level < 80 then
-            inst.components.health.maxhealth = math.ceil(120)
-            inst.components.sanity.max = math.ceil(120)
-            --level 6
-        elseif inst.level >= 80 and inst.level < 125 then
-            inst.components.health.maxhealth = math.ceil(130)
-            inst.components.sanity.max = math.ceil(130)
-            --level 7
-        elseif inst.level >= 125 and inst.level < 200 then
-            inst.components.health.maxhealth = math.ceil(140)
-            inst.components.sanity.max = math.ceil(140)
-            --level 8
-        elseif inst.level >= 200 and inst.level < 340 then
-            inst.components.health.maxhealth = math.ceil(150)
-            inst.components.sanity.max = math.ceil(150)
-            --level 9
-        elseif inst.level >= 340 and inst.level < 430 then
-            inst.components.health.maxhealth = math.ceil(160)
-            inst.components.sanity.max = math.ceil(160)
-            --level 10
-        elseif inst.level >= 430 and inst.level < 530 then
-            inst.components.health.maxhealth = math.ceil(170)
-            inst.components.sanity.max = math.ceil(170)
-            --level 11
-        elseif inst.level >= 530 and inst.level < 640 then
-            inst.components.health.maxhealth = math.ceil(180)
-            inst.components.sanity.max = math.ceil(180)
-            --level 12
-        elseif inst.level >= 640 and inst.level < 760 then
-            inst.components.health.maxhealth = math.ceil(190)
-            inst.components.sanity.max = math.ceil(190)
-            --level 13
-        elseif inst.level >= 760 and inst.level < 890 then
-            inst.components.health.maxhealth = math.ceil(200)
-            inst.components.sanity.max = math.ceil(200)
-            --level 14
-        elseif inst.level >= 890 and inst.level < 1030 then
-            inst.components.health.maxhealth = math.ceil(210)
-            inst.components.sanity.max = math.ceil(210)
-            --level 15
-        elseif inst.level >= 1030 and inst.level < 1180 then
-            inst.components.health.maxhealth = math.ceil(220)
-            inst.components.sanity.max = math.ceil(220)
-            --level 16
-        elseif inst.level >= 1180 and inst.level < 1340 then
-            inst.components.health.maxhealth = math.ceil(230)
-            inst.components.sanity.max = math.ceil(230)
-            --level 17
-        elseif inst.level >= 1340 and inst.level < 1510 then
-            inst.components.health.maxhealth = math.ceil(240)
-            inst.components.sanity.max = math.ceil(240)
-            --level 18
-        elseif inst.level >= 1510 and inst.level < 1690 then
-            inst.components.health.maxhealth = math.ceil(250)
-            inst.components.sanity.max = math.ceil(250)
-            --level 19
-        elseif inst.level >= 1690 and inst.level < 1880 then
-            inst.components.health.maxhealth = math.ceil(260)
-            inst.components.sanity.max = math.ceil(260)
-            --level 20
-        elseif inst.level >= 1880 and inst.level < 2080 then
-            inst.components.health.maxhealth = math.ceil(270)
-            inst.components.sanity.max = math.ceil(270)
-            --level 21
-        elseif inst.level >= 2080 and inst.level < 2290 then
-            inst.components.health.maxhealth = math.ceil(280)
-            inst.components.sanity.max = math.ceil(280)
-            --level 22
-        elseif inst.level >= 2290 and inst.level < 2500 then
-            inst.components.health.maxhealth = math.ceil(290)
-            inst.components.sanity.max = math.ceil(290)
-            --level 23
-        elseif inst.level >= 2500 and inst.level < 2850 then
-            inst.components.health.maxhealth = math.ceil(300)
-            inst.components.sanity.max = math.ceil(300)
-            --level 24
-        elseif inst.level >= 2850 and inst.level < 3200 then
-            inst.components.health.maxhealth = math.ceil(310)
-            inst.components.sanity.max = math.ceil(310)
-            --level 25
-        elseif inst.level >= 3200 and inst.level < 3700 then
-            inst.components.health.maxhealth = math.ceil(320)
-            inst.components.sanity.max = math.ceil(320)
-            --level 26
-        elseif inst.level >= 3700 and inst.level < 4200 then
-            inst.components.health.maxhealth = math.ceil(330)
-            inst.components.sanity.max = math.ceil(330)
-            --level 27
-        elseif inst.level >= 4200 and inst.level < 4700 then
-            inst.components.health.maxhealth = math.ceil(340)
-            inst.components.sanity.max = math.ceil(340)
-            --level 28
-        elseif inst.level >= 4700 and inst.level < 5500 then
-            inst.components.health.maxhealth = math.ceil(350)
-            inst.components.sanity.max = math.ceil(350)
-            --level 29
-        elseif inst.level >= 5500 and inst.level < 7000 then
-            inst.components.health.maxhealth = math.ceil(360)
-            inst.components.sanity.max = math.ceil(360)
-            -- level 30
-        elseif inst.level >= 7000 then
-            inst.components.health.maxhealth = math.ceil(365)
-            inst.components.sanity.max = math.ceil(365 + inst.level * 0.005)
-            inst.x2damage = true
-        end
-
-    elseif inst.normalh then
-        if inst.level < 5 then
-            inst.components.health.maxhealth = math.ceil(80)
-            inst.components.sanity.max = math.ceil(80)
-            --level 2
-        elseif inst.level >= 5 and inst.level < 10 then
-            inst.components.health.maxhealth = math.ceil(85)
-            inst.components.sanity.max = math.ceil(85)
-            --level 3
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.health.maxhealth = math.ceil(90)
-            inst.components.sanity.max = math.ceil(90)
-            --level 4
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.health.maxhealth = math.ceil(95)
-            inst.components.sanity.max = math.ceil(95)
-            --level 5
-        elseif inst.level >= 50 and inst.level < 80 then
-            inst.components.health.maxhealth = math.ceil(100)
-            inst.components.sanity.max = math.ceil(100)
-            --level 6
-        elseif inst.level >= 80 and inst.level < 125 then
-            inst.components.health.maxhealth = math.ceil(105)
-            inst.components.sanity.max = math.ceil(105)
-            --level 7
-        elseif inst.level >= 125 and inst.level < 200 then
-            inst.components.health.maxhealth = math.ceil(110)
-            inst.components.sanity.max = math.ceil(110)
-            --level 8
-        elseif inst.level >= 200 and inst.level < 340 then
-            inst.components.health.maxhealth = math.ceil(115)
-            inst.components.sanity.max = math.ceil(115)
-            --level 9
-        elseif inst.level >= 340 and inst.level < 430 then
-            inst.components.health.maxhealth = math.ceil(120)
-            inst.components.sanity.max = math.ceil(120)
-            --level 10
-        elseif inst.level >= 430 and inst.level < 530 then
-            inst.components.health.maxhealth = math.ceil(125)
-            inst.components.sanity.max = math.ceil(125)
-            --level 11
-        elseif inst.level >= 530 and inst.level < 640 then
-            inst.components.health.maxhealth = math.ceil(130)
-            inst.components.sanity.max = math.ceil(130)
-            --level 12
-        elseif inst.level >= 640 and inst.level < 760 then
-            inst.components.health.maxhealth = math.ceil(135)
-            inst.components.sanity.max = math.ceil(135)
-            --level 13
-        elseif inst.level >= 760 and inst.level < 890 then
-            inst.components.health.maxhealth = math.ceil(140)
-            inst.components.sanity.max = math.ceil(140)
-            --level 14
-        elseif inst.level >= 890 and inst.level < 1030 then
-            inst.components.health.maxhealth = math.ceil(145)
-            inst.components.sanity.max = math.ceil(145)
-            --level 15
-        elseif inst.level >= 1030 and inst.level < 1180 then
-            inst.components.health.maxhealth = math.ceil(150)
-            inst.components.sanity.max = math.ceil(150)
-            --level 16
-        elseif inst.level >= 1180 and inst.level < 1340 then
-            inst.components.health.maxhealth = math.ceil(155)
-            inst.components.sanity.max = math.ceil(155)
-            --level 17
-        elseif inst.level >= 1340 and inst.level < 1510 then
-            inst.components.health.maxhealth = math.ceil(160)
-            inst.components.sanity.max = math.ceil(160)
-            --level 18
-        elseif inst.level >= 1510 and inst.level < 1690 then
-            inst.components.health.maxhealth = math.ceil(165)
-            inst.components.sanity.max = math.ceil(165)
-            --level 19
-        elseif inst.level >= 1690 and inst.level < 1880 then
-            inst.components.health.maxhealth = math.ceil(170)
-            inst.components.sanity.max = math.ceil(170)
-            --level 20
-        elseif inst.level >= 1880 and inst.level < 2080 then
-            inst.components.health.maxhealth = math.ceil(175)
-            inst.components.sanity.max = math.ceil(175)
-            --level 21
-        elseif inst.level >= 2080 and inst.level < 2290 then
-            inst.components.health.maxhealth = math.ceil(180)
-            inst.components.sanity.max = math.ceil(180)
-            --level 22
-        elseif inst.level >= 2290 and inst.level < 2500 then
-            inst.components.health.maxhealth = math.ceil(185)
-            inst.components.sanity.max = math.ceil(185)
-            --level 23
-        elseif inst.level >= 2500 and inst.level < 2850 then
-            inst.components.health.maxhealth = math.ceil(190)
-            inst.components.sanity.max = math.ceil(190)
-            --level 24
-        elseif inst.level >= 2850 and inst.level < 3200 then
-            inst.components.health.maxhealth = math.ceil(195)
-            inst.components.sanity.max = math.ceil(195)
-            --level 25
-        elseif inst.level >= 3200 and inst.level < 3700 then
-            inst.components.health.maxhealth = math.ceil(200)
-            inst.components.sanity.max = math.ceil(200)
-            --level 26
-        elseif inst.level >= 3700 and inst.level < 4200 then
-            inst.components.health.maxhealth = math.ceil(205)
-            inst.components.sanity.max = math.ceil(205)
-            --level 27
-        elseif inst.level >= 4200 and inst.level < 4700 then
-            inst.components.health.maxhealth = math.ceil(210)
-            inst.components.sanity.max = math.ceil(210)
-            --level 28
-        elseif inst.level >= 4700 and inst.level < 5500 then
-            inst.components.health.maxhealth = math.ceil(215)
-            inst.components.sanity.max = math.ceil(215)
-            --level 29
-        elseif inst.level >= 5500 and inst.level < 7000 then
-            inst.components.health.maxhealth = math.ceil(220)
-            inst.components.sanity.max = math.ceil(220)
-            -- level 30
-        elseif inst.level >= 7000 then
-            inst.components.health.maxhealth = math.ceil(225)
-            inst.components.sanity.max = math.ceil(220 + inst.level * 0.005)
-            inst.x2damage = true
-        end
-    elseif inst.hardh then
-        if inst.level < 5 then
-            inst.components.health.maxhealth = math.ceil(80)
-            inst.components.sanity.max = math.ceil(80)
-            --level 2
-        elseif inst.level >= 5 and inst.level < 10 then
-            inst.components.health.maxhealth = math.ceil(82)
-            inst.components.sanity.max = math.ceil(85)
-            --level 3
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.health.maxhealth = math.ceil(84)
-            inst.components.sanity.max = math.ceil(90)
-            --level 4
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.health.maxhealth = math.ceil(86)
-            inst.components.sanity.max = math.ceil(95)
-            --level 5
-        elseif inst.level >= 50 and inst.level < 80 then
-            inst.components.health.maxhealth = math.ceil(88)
-            inst.components.sanity.max = math.ceil(100)
-            --level 6
-        elseif inst.level >= 80 and inst.level < 125 then
-            inst.components.health.maxhealth = math.ceil(100)
-            inst.components.sanity.max = math.ceil(105)
-            --level 7
-        elseif inst.level >= 125 and inst.level < 200 then
-            inst.components.health.maxhealth = math.ceil(102)
-            inst.components.sanity.max = math.ceil(110)
-            --level 8
-        elseif inst.level >= 200 and inst.level < 340 then
-            inst.components.health.maxhealth = math.ceil(104)
-            inst.components.sanity.max = math.ceil(115)
-            --level 9
-        elseif inst.level >= 340 and inst.level < 430 then
-            inst.components.health.maxhealth = math.ceil(106)
-            inst.components.sanity.max = math.ceil(120)
-            --level 10
-        elseif inst.level >= 430 and inst.level < 530 then
-            inst.components.health.maxhealth = math.ceil(108)
-            inst.components.sanity.max = math.ceil(125)
-            --level 11
-        elseif inst.level >= 530 and inst.level < 640 then
-            inst.components.health.maxhealth = math.ceil(110)
-            inst.components.sanity.max = math.ceil(130)
-            --level 12
-        elseif inst.level >= 640 and inst.level < 760 then
-            inst.components.health.maxhealth = math.ceil(112)
-            inst.components.sanity.max = math.ceil(135)
-            --level 13
-        elseif inst.level >= 760 and inst.level < 890 then
-            inst.components.health.maxhealth = math.ceil(114)
-            inst.components.sanity.max = math.ceil(140)
-            --level 14
-        elseif inst.level >= 890 and inst.level < 1030 then
-            inst.components.health.maxhealth = math.ceil(116)
-            inst.components.sanity.max = math.ceil(145)
-            --level 15
-        elseif inst.level >= 1030 and inst.level < 1180 then
-            inst.components.health.maxhealth = math.ceil(118)
-            inst.components.sanity.max = math.ceil(150)
-            --level 16
-        elseif inst.level >= 1180 and inst.level < 1340 then
-            inst.components.health.maxhealth = math.ceil(120)
-            inst.components.sanity.max = math.ceil(155)
-            --level 17
-        elseif inst.level >= 1340 and inst.level < 1510 then
-            inst.components.health.maxhealth = math.ceil(122)
-            inst.components.sanity.max = math.ceil(160)
-            --level 18
-        elseif inst.level >= 1510 and inst.level < 1690 then
-            inst.components.health.maxhealth = math.ceil(124)
-            inst.components.sanity.max = math.ceil(165)
-            --level 19
-        elseif inst.level >= 1690 and inst.level < 1880 then
-            inst.components.health.maxhealth = math.ceil(126)
-            inst.components.sanity.max = math.ceil(170)
-            --level 20
-        elseif inst.level >= 1880 and inst.level < 2080 then
-            inst.components.health.maxhealth = math.ceil(128)
-            inst.components.sanity.max = math.ceil(175)
-            --level 21
-        elseif inst.level >= 2080 and inst.level < 2290 then
-            inst.components.health.maxhealth = math.ceil(130)
-            inst.components.sanity.max = math.ceil(180)
-            --level 22
-        elseif inst.level >= 2290 and inst.level < 2500 then
-            inst.components.health.maxhealth = math.ceil(132)
-            inst.components.sanity.max = math.ceil(185)
-            --level 23
-        elseif inst.level >= 2500 and inst.level < 2850 then
-            inst.components.health.maxhealth = math.ceil(134)
-            inst.components.sanity.max = math.ceil(190)
-            --level 24
-        elseif inst.level >= 2850 and inst.level < 3200 then
-            inst.components.health.maxhealth = math.ceil(136)
-            inst.components.sanity.max = math.ceil(195)
-            --level 25
-        elseif inst.level >= 3200 and inst.level < 3700 then
-            inst.components.health.maxhealth = math.ceil(138)
-            inst.components.sanity.max = math.ceil(200)
-            --level 26
-        elseif inst.level >= 3700 and inst.level < 4200 then
-            inst.components.health.maxhealth = math.ceil(140)
-            inst.components.sanity.max = math.ceil(205)
-            --level 27
-        elseif inst.level >= 4200 and inst.level < 4700 then
-            inst.components.health.maxhealth = math.ceil(142)
-            inst.components.sanity.max = math.ceil(210)
-            --level 28
-        elseif inst.level >= 4700 and inst.level < 5500 then
-            inst.components.health.maxhealth = math.ceil(144)
-            inst.components.sanity.max = math.ceil(215)
-            --level 29
-        elseif inst.level >= 5500 and inst.level < 7000 then
-            inst.components.health.maxhealth = math.ceil(146)
-            inst.components.sanity.max = math.ceil(220)
-            -- level 30
-        elseif inst.level >= 7000 then
-            inst.components.health.maxhealth = math.ceil(150)
-            inst.components.sanity.max = math.ceil(220 + inst.level * 0.005)
-            inst.x2damage = true
-        end
-    elseif inst.hardcoreh then
-        if inst.level < 5 then
-            inst.components.health.maxhealth = math.ceil(80)
-            inst.components.sanity.max = math.ceil(80)
-            --level 2
-        elseif inst.level >= 5 and inst.level < 10 then
-            inst.components.health.maxhealth = math.ceil(81)
-            inst.components.sanity.max = math.ceil(81)
-            --level 3
-        elseif inst.level >= 10 and inst.level < 30 then
-            inst.components.health.maxhealth = math.ceil(82)
-            inst.components.sanity.max = math.ceil(82)
-            --level 4
-        elseif inst.level >= 30 and inst.level < 50 then
-            inst.components.health.maxhealth = math.ceil(83)
-            inst.components.sanity.max = math.ceil(83)
-            --level 5
-        elseif inst.level >= 50 and inst.level < 80 then
-            inst.components.health.maxhealth = math.ceil(84)
-            inst.components.sanity.max = math.ceil(84)
-            --level 6
-        elseif inst.level >= 80 and inst.level < 125 then
-            inst.components.health.maxhealth = math.ceil(85)
-            inst.components.sanity.max = math.ceil(85)
-            --level 7
-        elseif inst.level >= 125 and inst.level < 200 then
-            inst.components.health.maxhealth = math.ceil(86)
-            inst.components.sanity.max = math.ceil(86)
-            --level 8
-        elseif inst.level >= 200 and inst.level < 340 then
-            inst.components.health.maxhealth = math.ceil(87)
-            inst.components.sanity.max = math.ceil(87)
-            --level 9
-        elseif inst.level >= 340 and inst.level < 430 then
-            inst.components.health.maxhealth = math.ceil(88)
-            inst.components.sanity.max = math.ceil(88)
-            --level 10
-        elseif inst.level >= 430 and inst.level < 530 then
-            inst.components.health.maxhealth = math.ceil(89)
-            inst.components.sanity.max = math.ceil(89)
-            --level 11
-        elseif inst.level >= 530 and inst.level < 640 then
-            inst.components.health.maxhealth = math.ceil(90)
-            inst.components.sanity.max = math.ceil(90)
-            --level 12
-        elseif inst.level >= 640 and inst.level < 760 then
-            inst.components.health.maxhealth = math.ceil(91)
-            inst.components.sanity.max = math.ceil(91)
-            --level 13
-        elseif inst.level >= 760 and inst.level < 890 then
-            inst.components.health.maxhealth = math.ceil(92)
-            inst.components.sanity.max = math.ceil(92)
-            --level 14
-        elseif inst.level >= 890 and inst.level < 1030 then
-            inst.components.health.maxhealth = math.ceil(93)
-            inst.components.sanity.max = math.ceil(93)
-            --level 15
-        elseif inst.level >= 1030 and inst.level < 1180 then
-            inst.components.health.maxhealth = math.ceil(94)
-            inst.components.sanity.max = math.ceil(94)
-            --level 16
-        elseif inst.level >= 1180 and inst.level < 1340 then
-            inst.components.health.maxhealth = math.ceil(95)
-            inst.components.sanity.max = math.ceil(95)
-            --level 17
-        elseif inst.level >= 1340 and inst.level < 1510 then
-            inst.components.health.maxhealth = math.ceil(96)
-            inst.components.sanity.max = math.ceil(96)
-            --level 18
-        elseif inst.level >= 1510 and inst.level < 1690 then
-            inst.components.health.maxhealth = math.ceil(97)
-            inst.components.sanity.max = math.ceil(97)
-            --level 19
-        elseif inst.level >= 1690 and inst.level < 1880 then
-            inst.components.health.maxhealth = math.ceil(98)
-            inst.components.sanity.max = math.ceil(98)
-            --level 20
-        elseif inst.level >= 1880 and inst.level < 2080 then
-            inst.components.health.maxhealth = math.ceil(99)
-            inst.components.sanity.max = math.ceil(99)
-            --level 21
-        elseif inst.level >= 2080 and inst.level < 2290 then
-            inst.components.health.maxhealth = math.ceil(100)
-            inst.components.sanity.max = math.ceil(100)
-            --level 22
-        elseif inst.level >= 2290 and inst.level < 2500 then
-            inst.components.health.maxhealth = math.ceil(101)
-            inst.components.sanity.max = math.ceil(101)
-            --level 23
-        elseif inst.level >= 2500 and inst.level < 2850 then
-            inst.components.health.maxhealth = math.ceil(102)
-            inst.components.sanity.max = math.ceil(102)
-            --level 24
-        elseif inst.level >= 2850 and inst.level < 3200 then
-            inst.components.health.maxhealth = math.ceil(103)
-            inst.components.sanity.max = math.ceil(103)
-            --level 25
-        elseif inst.level >= 3200 and inst.level < 3700 then
-            inst.components.health.maxhealth = math.ceil(104)
-            inst.components.sanity.max = math.ceil(104)
-            --level 26
-        elseif inst.level >= 3700 and inst.level < 4200 then
-            inst.components.health.maxhealth = math.ceil(105)
-            inst.components.sanity.max = math.ceil(105)
-            --level 27
-        elseif inst.level >= 4200 and inst.level < 4700 then
-            inst.components.health.maxhealth = math.ceil(106)
-            inst.components.sanity.max = math.ceil(106)
-            --level 28
-        elseif inst.level >= 4700 and inst.level < 5500 then
-            inst.components.health.maxhealth = math.ceil(107)
-            inst.components.sanity.max = math.ceil(107)
-            --level 29
-        elseif inst.level >= 5500 and inst.level < 7000 then
-            inst.components.health.maxhealth = math.ceil(108)
-            inst.components.sanity.max = math.ceil(108)
-            -- level 30
-        elseif inst.level >= 7000 then
-            inst.components.health.maxhealth = math.ceil(110)
-            inst.components.sanity.max = math.ceil(110 + inst.level * 0.005)
-            inst.x2damage = true
-        end
+    while inst.level >= inst.cur_level and inst.lv < 30 do
+        inst.lv = inst.lv + 1
+        inst.cur_level = inst.cur_level + math.ceil(inst.lv / 4.5) * (10 + math.floor(inst.lv / 3) * 10)
+        -- 320 200 150 120
     end
 
-    inst.components.health:SetPercent(health_percent)
-    inst.components.sanity:SetPercent(sanity_percent)
+    local multiply = inst.easyh and 8 or (inst.normalh and 4) or (inst.hardh and 2) or 1
+    local offset = inst.lv == 30 and (inst.hardh or inst.hardcoreh) and 10 or 0
+    if inst.lv > 1 then
+        inst.components.health.maxhealth = math.ceil(80 + inst.lv * multiply + offset)
+        inst.components.sanity.max = math.ceil(80 + inst.lv * multiply + offset)
+        inst.components.health:SetPercent(health_percent)
+        inst.components.sanity:SetPercent(sanity_percent)
+    end
+
+    if inst.level >= 1880 and inst.level < 2080 then
+        inst.x2damage = true
+        inst._damageMultiplier2 = 1.5
+    elseif inst.level >= 7000 then
+        inst._damageMultiplier2 = 2
+    else
+        inst._damageMultiplier2 = 1
+    end
 
     ----level and skill
-    --[[test]]
-    --[[
-if inst.level >= 0 then
-Critical_level_3(inst)  --max 7 (damage )
-Lshield_level_3(inst)  --max 4 (defense heal + reflect)
-Valkyrie_level_4(inst)	--max 14 (prototype1 + Lightning 8 + Armor 4 + Duration 1)
-inst.berserk_a_3= true  --max3 (armor + AOS attack)]]
-
 
     if inst.level > 0 and inst.level <= 4 then
 
@@ -4226,25 +3745,6 @@ local function onkilll(inst, data)
             end
         end
 
-
-        --[[if math.random() < 0.15 and victim:HasTag("antlion") then
-					     inst:DoTaskInTime(1, function() SpawnPrefab("musha_treasure2").Transform:SetPosition(inst:GetPosition():Get()) end)
-						end]]
-
-        --[[if (victim:HasTag("prey") or victim:HasTag("insect") or victim:HasTag("frog")) and victim.components.combat then
-    local delta = victim.components.combat.defaultdamage * 0.1
-		   if math.random() < smallllchance then
-    				inst.level = inst.level + 1
- 			inst.components.sanity:DoDelta(delta)
-			levelexp(inst)
-            local time = victim.components.health.destroytime or 2
-            local x, y, z = victim.Transform:GetWorldPosition()
-            local scale = (victim:HasTag("smallcreature") and smallScale)
-                        or (victim:HasTag("largecreature") and largeScale)
-                        or medScale
-					inst:DoTaskInTime(time, spawnspirit, x, y, z, scale)
-			end
-			end]]
         if (victim:HasTag("epic") or victim:HasTag("deerclops") or
                 victim:HasTag("bearger") or victim:HasTag("moose") or
                 victim:HasTag("dragonfly")) and victim.components.combat then
@@ -4392,6 +3892,7 @@ local function onkilll(inst, data)
     end
 end
 
+---吃食物回调函数
 local function expeat(inst, food)
     if inst == nil or food == nil then
         return
@@ -4623,35 +4124,7 @@ if inst.components.fatigue_sleep.current < 0 then
 
 end
 
-local function in_fire(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local delta = 0
-    local max_rad = 10
-    local ents = TheSim:FindEntities(x, y, z, max_rad, { "fire" })
-    for i, v in ipairs(ents) do
-        if v.components.burnable ~= nil and v.components.burnable:IsBurning() then
-            local rad = v.components.burnable:GetLargestLightRadius() or 1
-            local sz = TUNING.SANITYAURA_TINY * math.min(max_rad, rad) / max_rad
-            local distsq = inst:GetDistanceSqToInst(v) - 9
-            -- shift the value so that a distance of 3 is the minimum
-            delta = delta + sz / math.max(1, distsq)
-        end
-
-    end
-    return delta
-end
-
-local function onsanitydelta(inst, data)
-
-    inst.components.temperature:SetModifier("sanity",
-            (data.newpercent < TUNING.WILLOW_CHILL_END and TUNING.WILLOW_SANITY_CHILLING) or
-                    (data.newpercent < TUNING.WILLOW_CHILL_START
-                            and easing.outQuad(data.newpercent - TUNING.WILLOW_CHILL_END,
-                            TUNING.WILLOW_SANITY_CHILLING, -TUNING.WILLOW_SANITY_CHILLING,
-                            TUNING.WILLOW_CHILL_START - TUNING.WILLOW_CHILL_END))
-                    or 0)
-end
-
+---饥饿监听回调函数
 local function hungrycheck(inst, data)
     if inst.No_Sleep_Princess then
         inst.components.stamina_sleep:SetPercent(1)
@@ -4686,54 +4159,15 @@ local function phasechange(inst, data)
     if weapon and (weapon:HasTag("range_weapon") or weapon:HasTag("bowm") or weapon:HasTag("blowdart") or weapon:HasTag("ranged") or weapon:HasTag("projectile") or weapon:HasTag("thrown")) then
         inst.damage_set_melee = false
         inst.damage_set2_melee = false
-        if inst.veasy and not inst.damage_set_ranged then
-            inst.components.combat.damagemultiplier = 2.5
-        elseif inst.easy then
-            inst.components.combat.damagemultiplier = 1.75
-        elseif inst.normalr then
-            inst.components.combat.damagemultiplier = 1.25
-        elseif inst.hardr then
-            inst.components.combat.damagemultiplier = 0.75
-        elseif inst.hardcorer then
-            inst.components.combat.damagemultiplier = 0.5
+        if not inst.damage_set_ranged then
+            inst.components.combat.damagemultiplier = inst._damagemultiplier_range and inst._damagemultiplier_range or 1
         end
         inst.damage_set_ranged = true
     elseif weapon and not (weapon:HasTag("range_weapon") or weapon:HasTag("bowm") or weapon:HasTag("blowdart") or weapon:HasTag("ranged") or weapon:HasTag("projectile") or weapon:HasTag("thrown")) then
         inst.damage_set_ranged = false
-        if not inst.x2damage and not inst.damage_set_melee then
-            if inst.newbied then
-                inst.components.combat.damagemultiplier = 1.5
-            elseif inst.sveasyd then
-                inst.components.combat.damagemultiplier = 1.25
-            elseif inst.seasyd then
-                inst.components.combat.damagemultiplier = 1
-            elseif inst.easyd then
-                inst.components.combat.damagemultiplier = 0.75
-            elseif inst.normald then
-                inst.components.combat.damagemultiplier = 0.55
-            elseif inst.hardd then
-                inst.components.combat.damagemultiplier = 0.4
-            elseif inst.hardcored then
-                inst.components.combat.damagemultiplier = 0.25
-            end
+        if not inst.damage_set_melee then
+            inst.components.combat.damagemultiplier = (inst._damagemultiplier and inst._damagemultiplier or 1) * (inst._damageMultiplier2 and inst._damageMultiplier2 or 1)
             inst.damage_set_melee = true
-        elseif inst.x2damage and not inst.damage_set2_melee then
-            if inst.newbied then
-                inst.components.combat.damagemultiplier = 3
-            elseif inst.sveasyd then
-                inst.components.combat.damagemultiplier = 2.5
-            elseif inst.seasyd then
-                inst.components.combat.damagemultiplier = 2
-            elseif inst.easyd then
-                inst.components.combat.damagemultiplier = 1.5
-            elseif inst.normald then
-                inst.components.combat.damagemultiplier = 1.1
-            elseif inst.hardd then
-                inst.components.combat.damagemultiplier = 0.8
-            elseif inst.hardcored then
-                inst.components.combat.damagemultiplier = 0.5
-            end
-            inst.damage_set2_melee = true
         end
     else
         inst.components.combat.damagemultiplier = 0.5
@@ -4750,9 +4184,11 @@ local function phasechange(inst, data)
     end
     --phase change
     if inst.level >= 10 then
+        ---女武神模式
         inst.valkyrie_on = true
     end
     if inst.level >= 125 then
+        ---狂暴模式
         inst.berserk_on = true
     end
     if inst.active_valkyrie and inst.components.stamina_sleep.current >= 20 and not inst.berserks and not inst.fberserk then
@@ -4936,7 +4372,16 @@ local function phasechange(inst, data)
             inst.musha_full = true
         elseif not inst.visual_cos and not inst.change_visual and not inst.musha_full then
             if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                inst.AnimState:SetBuild("musha")
+                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                if skin_name == "musha_none" then
+                    inst.AnimState:SetBuild("musha")
+                elseif skin_name == "musha_full_k" then
+                    inst.AnimState:SetBuild("musha_full_k")
+                elseif skin_name == "musha_old" then
+                    inst.AnimState:SetBuild("musha_old")
+                elseif skin_name == "musha_full_sw2" then
+                    inst.AnimState:SetBuild("musha_full_sw2")
+                end
             elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                 inst.AnimState:SetBuild("musha")
             elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -5090,7 +4535,16 @@ local function phasechange(inst, data)
             inst.musha_normal = true
         elseif not inst.visual_cos and not inst.change_visual and not inst.musha_normal then
             if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                inst.AnimState:SetBuild("musha_normal")
+                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                if skin_name == "musha_none" then
+                    inst.AnimState:SetBuild("musha_normal")
+                elseif skin_name == "musha_full_k" then
+                    inst.AnimState:SetBuild("musha_normal_k")
+                elseif skin_name == "musha_old" then
+                    inst.AnimState:SetBuild("musha_normal_old")
+                elseif skin_name == "musha_full_sw2" then
+                    inst.AnimState:SetBuild("musha_normal_sw2")
+                end
             elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                 inst.AnimState:SetBuild("musha_normal")
             elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -5237,7 +4691,16 @@ local function phasechange(inst, data)
             inst.musha_battle = true
         elseif not inst.visual_cos and not inst.change_visual and not inst.musha_battle then
             if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                inst.AnimState:SetBuild("musha_battle")
+                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                if skin_name == "musha_none" then
+                    inst.AnimState:SetBuild("musha_battle")
+                elseif skin_name == "musha_full_k" then
+                    inst.AnimState:SetBuild("musha_battle_k")
+                elseif skin_name == "musha_old" then
+                    inst.AnimState:SetBuild("musha_battle_old")
+                elseif skin_name == "musha_full_sw2" then
+                    inst.AnimState:SetBuild("musha_battle_sw2")
+                end
             elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                 inst.AnimState:SetBuild("musha_battle")
             elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -5339,7 +4802,16 @@ local function phasechange(inst, data)
             inst.musha_hunger = true
         elseif not inst.visual_cos and not inst.change_visual and not inst.musha_hunger then
             if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                inst.AnimState:SetBuild("musha_hunger")
+                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                if skin_name == "musha_none" then
+                    inst.AnimState:SetBuild("musha_hunger")
+                elseif skin_name == "musha_full_k" then
+                    inst.AnimState:SetBuild("musha_hunger_k")
+                elseif skin_name == "musha_old" then
+                    inst.AnimState:SetBuild("musha_hunger_old")
+                elseif skin_name == "musha_full_sw2" then
+                    inst.AnimState:SetBuild("musha_hunger_sw2")
+                end
             elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                 inst.AnimState:SetBuild("musha_hunger")
             elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -5888,8 +5360,10 @@ local function onload(inst)
     end
 end
 
-function onpreload(inst, data)
+local function onpreload(inst, data)
     if data ~= nil then
+        inst.lv = data.lv or 1
+        inst.cur_level = data.cur_level or 10
         if data.yamche_egg_hunted ~= nil then
             inst.yamche_egg_hunted = true
         end
@@ -5925,12 +5399,14 @@ function onpreload(inst, data)
     end
 end
 
-function onsave(inst, data)
+local function onsave(inst, data)
 
     if data ~= nil and data.level then
         data.level = inst.level:GetSaveRecord()
     end
 
+    data.lv = inst.lv
+    data.cur_level = inst.cur_level
     data.level = inst.level > 0 and inst.level or nil
     data.music = inst.music or nil
     data.count_w = inst.count_w or nil
@@ -7009,6 +6485,11 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
             end
         end
     end)
+
+    inst.lv = 1
+
+    ---当前升级所需经验
+    inst.cur_level = 10
 
     levelexp(inst)
 

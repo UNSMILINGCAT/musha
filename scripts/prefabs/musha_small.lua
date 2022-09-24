@@ -719,9 +719,10 @@ local function yh_can_target(guy, inst)
     return canTarget
 end
 
+---寻敌
 local function yamche_hunt(inst)
 
-    if inst.active_hunt then
+    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active then
         --or inst.anti_monkey then
         local target = FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS, must_one_oftags)
         if target and inst.components.sleeper:IsAsleep() then
@@ -732,7 +733,7 @@ local function yamche_hunt(inst)
 end
 
 local function Onhunt(inst, target)
-    if target:HasTag("yamche") or target:HasTag("player") or inst.peace then
+    if target:HasTag("yamche") or target:HasTag("player") or inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active then
         return false
     end
     return inst.components.combat:CanTarget(target)
@@ -1159,11 +1160,11 @@ local function cure1_proc(inst)
         if inst:IsValid() then
             fx.kill_fx(fx)
             inst.components.health:SetAbsorptionAmount(0.3)
-            if inst.peace then
+            if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
                 inst.components.health:SetAbsorptionAmount(0.9)
-            elseif not inst.peace and not inst.fightn and not inst.active_hunt then
+            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.5)
-            elseif not inst.peace and not inst.fightn and inst.active_hunt then
+            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.3)
             end
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
@@ -2096,9 +2097,10 @@ local function updatestats(inst)
     end
 end
 
+---凤凰嘲讽
 local function taunting(inst)
     local leader = inst.components.follower.leader
-    if leader and not inst.peace and not inst.active_hunt and not inst.defense and inst.components.health:GetPercent() >= .25 then
+    if leader and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and inst.components.health:GetPercent() >= .25 then
         if leader.components.health:GetPercent() >= .5 and leader.components.health:GetPercent() < .95 then
 
             local x, y, z = inst.Transform:GetWorldPosition()
@@ -2164,11 +2166,11 @@ local function Peace(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
             inst.campfire = false
         end
-        if inst.yamche and inst.active_hunt and not inst.peace and not inst.defense and not inst.sleepn then
+        if inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.sleepn then
             SpawnPrefab("dr_hot_loop").Transform:SetPosition(inst:GetPosition():Get())
-        elseif inst.yamche and not inst.active_hunt and inst.peace and inst.defense and not inst.sleepn then
+        elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.sleepn then
             SpawnPrefab("dr_warm_loop_2").Transform:SetPosition(inst:GetPosition():Get())
-        elseif inst.yamche and not inst.active_hunt and not inst.peace and not inst.defense and not inst.sleepn then
+        elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.sleepn then
             SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
         end
 
@@ -2221,12 +2223,11 @@ local function Peace(inst)
         end
     end
 
-    if owner ~= nil and inst.follow and not inst.active_hunt then
+    if owner ~= nil and inst.follow and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.active then
         inst.components.combat:GiveUp()
     end
 
     if inst.resurrect_yamche and not inst.dead_yamche then
-        inst.peace = false
         inst.dead_yamche = true
         inst.resurrect_yamche = false
         inst.components.health:SetAbsorptionAmount(0)
@@ -2235,16 +2236,16 @@ local function Peace(inst)
     --armor
     if owner ~= nil and not inst.resurrect_yamche then
 
+        --不知道干嘛的一段代码
         if owner.berserk and not inst.crazy_dist then
             inst.crazy_dist = true
         elseif not owner.berserk and inst.crazy_dist then
             inst.crazy_dist = false
         end
 
-        if owner.berserk and not inst.peace then
-            inst.peace = true
-            inst.active_hunt = false
-            inst.defense = true
+        --检测musha是否狂暴，狂暴强制改成回避
+        if owner.berserk and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace then
+            inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.peace
         end
 
         if owner.berserk then
@@ -2254,11 +2255,11 @@ local function Peace(inst)
             if inst.shield_on or inst.forcefields then
                 inst.components.health:SetAbsorptionAmount(1)
             end
-            if inst.peace then
+            if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
                 inst.components.health:SetAbsorptionAmount(0.9)
-            elseif not inst.peace and not inst.fightn and not inst.active_hunt then
+            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.5)
-            elseif not inst.peace and not inst.fightn and inst.active_hunt then
+            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.3)
             elseif inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.9)
@@ -2488,6 +2489,7 @@ local function GetCryChance(inst)
     return cry_percent
 end
 
+---作祟
 local function OnHaunt(inst, haunter)
     local owner = inst.components.follower.leader
     if owner == nil or inst.dead_yamche or inst.components.health.currenthealth > 5000 then
@@ -2500,10 +2502,6 @@ local function OnHaunt(inst, haunter)
             inst:DoTaskInTime(1.8, function()
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_WILSON_BYE_2)
             end)
-            inst.components.locomotor.walkspeed = 0
-            if inst.components.container and inst.lv ~= 1 then
-                inst.components.container:DropEverything()
-            end
             inst:DoTaskInTime(2.8, function()
                 inst.resurrect_yamche = true
             end)
@@ -3090,7 +3088,7 @@ local function create_common(inst)
     Yamche_wing(inst)
 
     inst.yamche_lightning = true
-    inst.active_hunt = true
+    inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.active
     return inst
 end
 

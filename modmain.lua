@@ -20,8 +20,8 @@ local TheInput = GLOBAL.TheInput
 local Badge_type = GetModConfigData("badge_type")
 local Difficult = GetModConfigData("difficultover")
 local DifficultHealth = GetModConfigData("difficulthealth")
-local DifficultDamage = GetModConfigData("difficultdamage")
-local DifficultDamage_Range = GetModConfigData("difficultdamage_range")
+local damageMultiplier = GetModConfigData("difficultdamage") or 1
+local damagemultiplier_range = GetModConfigData("difficultdamage_range") or 1
 local DifficultSanity = GetModConfigData("difficultsanity")
 local death_penalty = GetModConfigData("deathPenalty")
 local Loud_Lightning = GetModConfigData("loudlightning")
@@ -54,6 +54,7 @@ modimport("scripts/API.lua")
 --use "data/components/inits"
 
 modimport("scripts/prefabasset.lua")
+modimport("scripts/musha_contact.lua")
 modimport("scripts/musha_language.lua")
 modimport("scripts/musha_adds_recipe.lua")
 -----------
@@ -4156,79 +4157,54 @@ inst.berserk_k_hold = false
 end
 AddModRPCHandler("musha", "visual_hold", visual_hold)
 
----命令
+---凤凰切换攻击命令
 local function yamche2(inst)
     if inst.prefab ~= "musha" and inst.sg:HasStateTag("busy") then
         return
     end
     local v = inst.musha_pet.yamche
     if v and v:IsValid() then
-        if v.components.follower and v.components.follower:GetLeader() == inst and not v.peace and not v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+        if not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
             v.yamche = true
             if v:HasTag("yamcheb") then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
-                --v.components.talker:Say("[Aggressive]\nArmor:40")
-                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
-                v.peace = false
-                v.active_hunt = true
-                v.defense = false
-                v.crazyness = false
-                v.components.follower.canaccepttarget = true
+                v.attack_mode = MUSHA_YAMCHE_ATTACKMODE[v.attack_mode]
+
+                if v.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNT)
+                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
+                elseif v.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
+                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
+                else
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
+                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                end
+
+                if v.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
+                    v.components.follower.canaccepttarget = false
+                else
+                    v.components.follower.canaccepttarget = true
+                end
             end
-        elseif v.components.follower and v.components.follower:GetLeader() == inst and not v.peace and v.active_hunt and not v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-            v.yamche = true
-            if v:HasTag("yamcheb") then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_RETREAT)
-                --v.components.talker:Say("[Avoidance]\nArmor:95")
-                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                v.peace = true
-                v.active_hunt = false
-                v.defense = true
-                v.crazyness = true
-                v.components.follower.canaccepttarget = false
-            end
-        elseif v.components.follower and v.components.follower:GetLeader() == inst and v.peace and not v.active_hunt and v.defense and not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-            v.yamche = true
-            if v:HasTag("yamcheb") then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_PROTECT)
-                --v.components.talker:Say("[Defensive]\nArmor:60")
-                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                v.peace = false
-                v.active_hunt = false
-                v.defense = false
-                v.crazyness = false
-                v.components.follower.canaccepttarget = true
-            end
-        elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
+        elseif not inst:HasTag("playerghost") and (inst.berserks or inst.fberserk) then
+            --musha狂暴模式
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_BERSERK)
             v.yamche = true
             if v:HasTag("yamcheb") then
                 v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                v.peace = true
-                v.active_hunt = false
-                v.defense = true
-                v.crazyness = true
-
+                v.attack_mode = MUSHA_YAMCHE_ATTACKMODE.crazyness
             end
-        elseif v.components.follower and v.components.follower.leader and not v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+        elseif inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
             v.yamche = true
             if v:HasTag("yamcheb") then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST)
-                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                v.peace = true
-                v.active_hunt = false
-                v.defense = true
-                v.crazyness = false
-            end
-        elseif v.components.follower and v.components.follower.leader and v.peace and inst.components.leader:IsFollower(v) and inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOHHHH)
-            v.yamche = true
-            if v:HasTag("yamcheb") then
-                v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                v.peace = false
-                v.active_hunt = false
-                v.defense = false
-                v.crazyness = false
+                v.attack_mode = v.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and MUSHA_YAMCHE_ATTACKMODE.defense or MUSHA_YAMCHE_ATTACKMODE.peace
+                if v.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GHOST)
+                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
+                else
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOHHHH)
+                    v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
+                end
             end
         end
     else
@@ -4598,48 +4574,19 @@ function Difficulty_health(inst)
 end
 AddPrefabPostInit("musha", Difficulty_health)
 
-function Difficulty_damage(inst)
+local function Difficulty_damage(inst)
     if IsServer then
-        if DifficultDamage == "newbie" then
-            inst.newbied = true
-            inst.components.combat.damagemultiplier = 1.5
-        elseif DifficultDamage == "sveasy" then
-            inst.sveasyd = true
-            inst.components.combat.damagemultiplier = 1.25
-        elseif DifficultDamage == "veasy" then
-            inst.seasyd = true
-            inst.components.combat.damagemultiplier = 1
-        elseif DifficultDamage == "easy" then
-            inst.easyd = true
-            inst.components.combat.damagemultiplier = .75
-        elseif DifficultDamage == "normal" then
-            inst.normald = true
-            inst.components.combat.damagemultiplier = .55
-        elseif DifficultDamage == "hard" then
-            inst.hardd = true
-            inst.components.combat.damagemultiplier = .4
-        elseif DifficultDamage == "hardcore" then
-            inst.hardcored = true
-            inst.components.combat.damagemultiplier = .25
-        end
+        inst._damagemultiplier = damageMultiplier or 1
+        inst.components.combat.damagemultiplier = inst._damagemultiplier
     end
 end
 AddPrefabPostInit("musha", Difficulty_damage)
 
---range weapon damage
-function Difficulty_damage_range(inst)
+---远程武器伤害加成
+local function Difficulty_damage_range(inst)
     if IsServer then
-        if DifficultDamage_Range == "veasy" then
-            inst.veasy = true
-        elseif DifficultDamage_Range == "easy" then
-            inst.easy = true
-        elseif DifficultDamage_Range == "normal" then
-            inst.normalr = true
-        elseif DifficultDamage_Range == "hard" then
-            inst.hardr = true
-        elseif DifficultDamage_Range == "hardcore" then
-            inst.hardcorer = true
-        end
+        ---设置远程伤害倍率
+        inst._damagemultiplier_range = damagemultiplier_range or 1
     end
 end
 AddPrefabPostInit("musha", Difficulty_damage_range)

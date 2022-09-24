@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[bug fix]" or "Musha[bug fix]"
-version = "14.2.4"
+version = "14.2.4.7"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -452,28 +452,28 @@ configuration_options = isCh and
                 label = "Musha近战伤害",
                 hover = "Musha基本近战伤害",
                 options = {
-                    { description = "新手", data = "newbie" },
-                    { description = "极度简单", data = "sveasy" },
-                    { description = "非常简单", data = "veasy" },
-                    { description = "简单(75)", data = "easy" },
-                    { description = "正常(55)", data = "normal" },
-                    { description = "困难(40)", data = "hard" },
-                    { description = "地狱(25)", data = "hardcore" },
+                    { description = "新手", data = 1.5, hover = "1.5倍伤害" },
+                    { description = "极度简单", data = 1.25, hover = "1.25倍伤害" },
+                    { description = "非常简单", data = 1, hover = "1倍伤害" },
+                    { description = "简单", data = .75, hover = "0.75倍伤害" },
+                    { description = "正常", data = .55, hover = "0.55倍伤害" },
+                    { description = "困难", data = .4, hover = "0.4倍伤害" },
+                    { description = "地狱", data = .25, hover = "0.25倍伤害" },
                 },
-                default = "normal",
+                default = .55,
             },
             {
                 name = "difficultdamage_range",
-                label = "Musha群体伤害",
-                hover = "Musha基本群体伤害",
+                label = "Musha远程伤害",
+                hover = "Musha基本远程伤害",
                 options = {
-                    { description = "萌新(250)", data = "veasy" },
-                    { description = "简单(175)", data = "easy" },
-                    { description = "正常(125)", data = "normal" },
-                    { description = "困难(75)", data = "hard" },
-                    { description = "地狱(50)", data = "hardcore" },
+                    { description = "萌新", data = 2.5, hover = "2.5倍伤害" },
+                    { description = "简单", data = 1.75, hover = "1.75倍伤害" },
+                    { description = "正常", data = 1.25, hover = "1.25倍伤害" },
+                    { description = "困难", data = .75, hover = "0.75倍伤害" },
+                    { description = "地狱", data = .5, hover = "0.5倍伤害" },
                 },
-                default = "normal",
+                default = 1.25,
             },
             {
                 name = "difficultsanity",
@@ -1091,28 +1091,28 @@ configuration_options = isCh and
                 label = "Difficulty -Melee",
                 hover = "Musha Basic Melee Damage",
                 options = {
-                    { description = "Newbie", data = "newbie" },
-                    { description = "Super Easy", data = "sveasy" },
-                    { description = "Very Easy", data = "veasy" },
-                    { description = "Easy(75)", data = "easy" },
-                    { description = "Normal(55)", data = "normal" },
-                    { description = "Hard(40)", data = "hard" },
-                    { description = "Hardcore(25)", data = "hardcore" },
+                    { description = "Newbie", data = 1.5 },
+                    { description = "Super Easy", data = 1.25 },
+                    { description = "Very Easy", data = 1 },
+                    { description = "Easy(75)", data = .75 },
+                    { description = "Normal(55)", data = .55 },
+                    { description = "Hard(40)", data = .4 },
+                    { description = "Hardcore(25)", data = .25 },
                 },
-                default = "normal",
+                default = .55,
             },
             {
                 name = "difficultdamage_range",
                 label = "Difficulty -Range",
                 hover = "Musha Basic Range Damage",
                 options = {
-                    { description = "Veasy(250)", data = "veasy" },
-                    { description = "Easy(175)", data = "easy" },
-                    { description = "Normal(125)", data = "normal" },
-                    { description = "Hard(75)", data = "hard" },
-                    { description = "Hardcore(50)", data = "hardcore" },
+                    { description = "Veasy", data = 2.5, hover = "2.5" },
+                    { description = "Easy(175)", data = 1.75 },
+                    { description = "Normal(125)", data = 1.25 },
+                    { description = "Hard(75)", data = .75 },
+                    { description = "Hardcore(50)", data = .5 },
                 },
-                default = "normal",
+                default = 1.25,
             },
             {
                 name = "difficultsanity",

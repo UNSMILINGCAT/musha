@@ -12,8 +12,6 @@ require "musha_share"
 local IsServer = GLOBAL.TheNet:GetIsServer()
 local health = GetModConfigData("difficulthealth")
 local sanity = GetModConfigData("difficultsanity")
-local Damage = GetModConfigData("difficultdamage")
-local Damage_Range = GetModConfigData("difficultdamage_range")
 --Add seting
 local Dtired = GetModConfigData("difficulttired")
 local Dsleep = GetModConfigData("difficultsleep")
@@ -77,53 +75,6 @@ function Msanity(inst)
     end
 end
 AddPrefabPostInit("musha", Msanity)
-
---Musha damage
-function Mdamage(inst)
-    if IsServer then
-        if Damage == "newbie" then
-            inst.newbied = true
-            inst.components.combat.damagemultiplier = 1.5
-        elseif Damage == "sveasy" then
-            inst.sveasyd = true
-            inst.components.combat.damagemultiplier = 1.25
-        elseif Damage == "veasy" then
-            inst.seasyd = true
-            inst.components.combat.damagemultiplier = 1
-        elseif Damage == "easy" then
-            inst.easyd = true
-            inst.components.combat.damagemultiplier = .75
-        elseif Damage == "normal" then
-            inst.normald = true
-            inst.components.combat.damagemultiplier = .55
-        elseif Damage == "hard" then
-            inst.hardd = true
-            inst.components.combat.damagemultiplier = .4
-        elseif Damage == "hardcore" then
-            inst.hardcored = true
-            inst.components.combat.damagemultiplier = .25
-        end
-    end
-end
-AddPrefabPostInit("musha", Mdamage)
-
---Range weapon damage
-function Mdamage_range(inst)
-    if IsServer then
-        if Damage_Range == "veasy" then
-            inst.veasy = true
-        elseif Damage_Range == "easy" then
-            inst.easy = true
-        elseif Damage_Range == "normal" then
-            inst.normalr = true
-        elseif Damage_Range == "hard" then
-            inst.hardr = true
-        elseif Damage_Range == "hardcore" then
-            inst.hardcorer = true
-        end
-    end
-end
-AddPrefabPostInit("musha", Mdamage_range)
 
 --Death_Penalty
 function Death_Penalty(inst)
@@ -548,19 +499,6 @@ function musha_font(inst)
     inst.components.talker.colour = Vector3(0.75, 0.9, 1, 1)
 end
 AddPrefabPostInit("musha", musha_font)
-
-function Range_Weapon(inst)
-    if IsServer then
-        inst:AddTag("range_weapon")
-    end
-end
-AddPrefabPostInit("boomerang", Range_Weapon)
-AddPrefabPostInit("blowdart_sleep", Range_Weapon)
-AddPrefabPostInit("blowdart_fire", Range_Weapon)
-AddPrefabPostInit("blowdart_pipe", Range_Weapon)
-AddPrefabPostInit("blowdart_walrus", Range_Weapon)
-AddPrefabPostInit("blowdart_poison", Range_Weapon)
-AddPrefabPostInit("blowdart_yellow", Range_Weapon)
 
 --patch
 for _, moddir in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do

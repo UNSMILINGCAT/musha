@@ -1,8 +1,40 @@
 modimport("scripts/musha_skinsapi.lua")
 
+MakeCharacterSkin("musha", "musha_none", {
+    base_prefab = "musha",
+    type = "base",
+    rarity = "Character",
+    skin_tags = { "SURVIVOR", "BASE", "musha", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha", },
+    build_name_override = "musha",
+})
 
+MakeCharacterSkin("musha", "musha_full_k", {
+    base_prefab = "musha",
+    type = "base",
+    rarity = "Character",
+    skin_tags = { "BASE", "CHARACTER", "musha", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_k", },
+    build_name_override = "musha",
+})
 
+MakeCharacterSkin("musha", "musha_old", {
+    base_prefab = "musha",
+    type = "base",
+    rarity = "Character",
+    skin_tags = { "BASE", "CHARACTER", "musha", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_old", },
+    build_name_override = "musha",
+})
 
+MakeCharacterSkin("musha", "musha_full_sw2", {
+    base_prefab = "musha",
+    type = "base",
+    rarity = "Character",
+    skin_tags = { "BASE", "CHARACTER", "musha", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_sw2", },
+    build_name_override = "musha",
+})
 
 MakeItemSkin("musha_yamche", "musha_teen",
         {

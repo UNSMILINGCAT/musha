@@ -7,6 +7,7 @@ require "behaviours/leash"
 require "behaviours/panic"
 require "behaviours/runaway"
 require "behaviours/doaction"
+require "musha_contact"
 
 local MIN_FOLLOW_DIST = 0
 local MAX_FOLLOW_DIST = 6
@@ -357,10 +358,10 @@ local function BattleCommand(inst, target)
     return inst.fightn and not inst.components.trader:IsTryingToTradeWithMe(target)
 end
 local function Peace(inst, target)
-    return inst.peace and not inst.components.trader:IsTryingToTradeWithMe(target)
+    return inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.components.trader:IsTryingToTradeWithMe(target)
 end
 local function Peace_check(inst)
-    if inst.peace then
+    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
         return false
     else
         return true
@@ -386,11 +387,11 @@ local function focus_leader(inst)
 end
 
 local function GetLeader(inst)
-    return inst.components.follower ~= nil and not inst.crazyness and inst.components.follower.leader or nil
+    return inst.components.follower ~= nil and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace and inst.components.follower.leader or nil
 end
 
 local function crazyness(inst)
-    return inst.components.follower ~= nil and inst.crazyness and inst.components.follower.leader or nil
+    return inst.components.follower ~= nil and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and inst.components.follower.leader or nil
 end
 
 --[[

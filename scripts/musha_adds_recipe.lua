@@ -6,6 +6,7 @@
 --    image = "mushatab.tex",
 --}
 --AddRecipeFilter(musha_filter)
+local TechTree = require("techtree")
 local IsServer = GLOBAL.TheNet:GetIsServer()
 
 local Difficult_Recipe = GetModConfigData("difficultrecipe")
@@ -768,7 +769,7 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
         ingredients = {
             { Ingredient(CHARACTER_INGREDIENT.SANITY, 15) }
         },
-        tech = TECH.NONE,
+        tech = TechTree.Create(TECH.LOST),
         config = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/myth_flyskill.xml",

@@ -19,7 +19,6 @@ function musha_move(btn, name)
 
         if button == MOUSEBUTTON_RIGHT and down then
             --鼠标右键按下
-            print("开始拖拽")
             self:FollowMouse()     --开启控件的鼠标跟随
         elseif button == MOUSEBUTTON_RIGHT then
             --鼠标右键抬起
@@ -27,7 +26,6 @@ function musha_move(btn, name)
             TheSim:SetPersistentString(name, string.format(
                     "return Vector3(%f,%f,%f)",
                     self:GetPosition():Get()), false)
-            print("退出拖拽")
         end
     end
 end
@@ -42,7 +40,7 @@ end
 AddComponentPostInit("playerspawner", playerspawner)
 
 if TUNING.MYTH_WORDS_MOD_OPEN then
-    local data = {
+    local myCloudData = {
         owner_prefab = "musha",
         speed = 20 / 6,
         build = "mk_cloudfx2",
@@ -61,7 +59,18 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
     local function musha_fly(inst)
         inst:DoTaskInTime(0, function()
             if inst.components.mk_flyer then
-                inst.components.mk_flyer:SetMyCloud(data)
+                inst.components.mk_flyer:SetMyCloud(myCloudData)
+            end
+            if inst.components.builder then
+                if inst.components.builder:KnowsRecipe("myth_flyskill") then
+                    inst.components.builder:UnlockRecipe("musha_myth_flyskill")
+                end
+            end
+        end)
+
+        inst:ListenForEvent("unlockrecipe", function(_, data)
+            if data and data.recipe and data.recipe == "myth_flyskill" then
+                inst.components.builder:UnlockRecipe("musha_myth_flyskill")
             end
         end)
     end
@@ -329,3 +338,23 @@ local function cookable(self)
     end
 end
 AddComponentPostInit("cookable", cookable)
+
+local function get_beefalo(inst)
+    for beef, v in pairs(inst.components.leader.followers) do
+        if v and beef and beef.prefab == "arong" then
+            return beef
+        end
+    end
+
+    return nil
+end
+local function mushaPostInit(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    if inst.GetBeefalo == nil then
+        inst.GetBeefalo = get_beefalo
+    end
+end
+AddPrefabPostInit("musha", mushaPostInit)

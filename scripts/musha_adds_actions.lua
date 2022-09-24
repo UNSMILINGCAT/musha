@@ -127,3 +127,45 @@ ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
     local act_remap = BufferedAction(doer, nil, ACTIONS.MUSHA_PORTAL, act.invobject, targetpos)
     return act_remap
 end
+
+local oldfn = ACTIONS.HITCHUP.fn
+ACTIONS.HITCHUP.fn = function(act)
+    if act.doer == nil or act.target == nil then
+        return false
+    end
+
+    if act.doer.prefab == "musha" then
+        local bell
+        if act.doer.components.inventory then
+            bell = act.doer.components.inventory:FindItem(function(item)
+                if item.GetBeefalo and item:GetBeefalo() then
+                    return true
+                end
+            end)
+        end
+        local beefalo = bell and bell:GetBeefalo() or (act.doer.GetBeefalo and act.doer:GetBeefalo())
+        if not beefalo then
+            return false, "NEEDBEEF"
+        end
+
+        local inrange = act.target:GetDistanceSqToInst(beefalo) < 400
+        if not inrange then
+            return false, "NEEDBEEF_CLOSER"
+        end
+
+        if beefalo:GetIsInMood() then
+            return false, "INMOOD"
+        end
+
+        beefalo:PushEvent("hitchto", { doer = act.doer, target = act.target })
+
+        if act.doer.components.talker ~= nil then
+            act.doer.components.talker:Say(GetString(act.doer, "ANNOUNCE_CALL_BEEF"))
+            act.doer.comment_data = nil
+        end
+
+        return true
+    else
+        return oldfn(act)
+    end
+end

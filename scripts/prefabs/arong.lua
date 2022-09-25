@@ -250,9 +250,7 @@ local function ClearBuildOverrides(inst, animstate)
 end
 
 local function getbasebuild(inst)
-    return (inst:HasTag("baby") and "arong_baby_build")
-            or (inst:HasTag("domesticated") and "beefalo_domesticated")
-            or "arong_build"
+    return "arong_build"
 end
 
 local function OnEnterMood(inst)

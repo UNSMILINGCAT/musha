@@ -111,7 +111,7 @@ local function onequip(inst, owner)
         SpawnGold(inst, owner)
     end)
 
-    inst.defense = function(attacked, data)
+    inst.defense = function(_, _)
         if math.random() < 0.76 then
             local shadowangle = math.random(1, 360)
             local offset = FindWalkableOffset(inst:GetPosition(), shadowangle * DEGREES, math.random(2, 2), 5, false, false)
@@ -174,8 +174,8 @@ local function changeToPirateBack(inst)
     if inst:HasTag("structure") then
         inst:RemoveTag("structure")
     end
-    if inst:HasTag("musha_chest") then
-        inst:RemoveTag("musha_chest")
+    if inst:HasTag("musha_dismantle") then
+        inst:RemoveTag("musha_dismantle")
     end
 
     if inst:HasTag("chest") then
@@ -230,8 +230,8 @@ local function changeToChest(inst, pt)
     if not inst:HasTag("structure") then
         inst:AddTag("structure")
     end
-    if not inst:HasTag("musha_chest") then
-        inst:AddTag("musha_chest")
+    if not inst:HasTag("musha_dismantle") then
+        inst:AddTag("musha_dismantle")
     end
 
     if not inst:HasTag("chest") then

@@ -1,37 +1,42 @@
 modimport("scripts/musha_skinsapi.lua")
 
 MakeCharacterSkin("musha", "musha_none", {
+    name = "musha",
     base_prefab = "musha",
     type = "base",
     rarity = "Character",
-    skin_tags = { "SURVIVOR", "BASE", "musha", },
+    skin_tags = { "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha", },
     build_name_override = "musha",
+    release_group = 0,
 })
 
 MakeCharacterSkin("musha", "musha_full_k", {
+    name = "公主",
     base_prefab = "musha",
     type = "base",
-    rarity = "Character",
-    skin_tags = { "BASE", "CHARACTER", "musha", },
+    rarity = "Loyal",
+    skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_k", },
     build_name_override = "musha",
 })
 
 MakeCharacterSkin("musha", "musha_old", {
+    name = "公主",
     base_prefab = "musha",
     type = "base",
-    rarity = "Character",
-    skin_tags = { "BASE", "CHARACTER", "musha", },
+    rarity = "Loyal",
+    skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_old", },
     build_name_override = "musha",
 })
 
 MakeCharacterSkin("musha", "musha_full_sw2", {
+    name = "公主",
     base_prefab = "musha",
     type = "base",
-    rarity = "Character",
-    skin_tags = { "BASE", "CHARACTER", "musha", },
+    rarity = "Loyal",
+    skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_sw2", },
     build_name_override = "musha",
 })

@@ -1,4 +1,35 @@
 local fns = {} -- copied from Beefalo.lua
+require("writeables").AddLayout("arong", {
+    prompt = STRINGS.SIGNS.MENU.PROMPT_BEEFALO,
+    animbank = "ui_board_5x3",
+    animbuild = "ui_board_5x3",
+    menuoffset = Vector3(6, -70, 0),
+    maxcharacters = TUNING.BEEFALO_NAMING_MAX_LENGTH,
+
+
+    defaulttext = function(inst, doer)
+        return subfmt("{buddy}的{name}", { buddy = doer.name, name = inst.name })
+    end,
+
+    cancelbtn = {
+        text = STRINGS.BEEFALONAMING.MENU.CANCEL,
+        cb = nil,
+        control = CONTROL_CANCEL
+    },
+    middlebtn = {
+        text = STRINGS.BEEFALONAMING.MENU.RANDOM,
+        cb = function(inst, doer, widget)
+            local name_index = math.random(#STRINGS.BEEFALONAMING.BEEFNAMES)
+            widget:OverrideText(STRINGS.BEEFALONAMING.BEEFNAMES[name_index])
+        end,
+        control = CONTROL_MENU_MISC_2
+    },
+    acceptbtn = {
+        text = STRINGS.BEEFALONAMING.MENU.ACCEPT,
+        cb = nil,
+        control = CONTROL_ACCEPT
+    },
+})
 local assets = {
     Asset("ANIM", "anim/beefalo_basic.zip"),
     Asset("ANIM", "anim/arong_build.zip"),
@@ -165,15 +196,6 @@ fns.ClearBellOwner = function(inst)
     inst:UpdateDomestication()
 end
 
-local function ClearBuildOverrides(inst, animstate)
-    --print("------ClearBuildOverrides")
-    if animstate ~= inst.AnimState then
-        animstate:ClearOverrideBuild("arong_build")
-    end
-    -- this presumes that all the face builds have the same symbols
-    animstate:ClearOverrideBuild("arong_personality_docile")
-end
-
 fns.GetBeefBellOwner = function(inst)
     local leader = inst.components.follower:GetLeader()
     return (leader ~= nil
@@ -192,16 +214,45 @@ fns.SetBeefBellOwner = function(inst, bell, bell_user)
 
         inst.persists = false
         inst:UpdateDomestication()
-        --inst.components.knownlocations:ForgetLocation("herd")
+        inst.components.knownlocations:ForgetLocation("herd")
 
-        --if bell_user ~= nil then
-        --    inst.components.writeable:BeginWriting(bell_user)
-        --end
+        if bell_user ~= nil then
+            inst.components.writeable:BeginWriting(bell_user)
+        end
 
         return true
     else
         return false, "ALREADY_USED"
     end
+end
+
+fns.OnNamedByWriteable = function(inst, new_name, writer)
+    if inst.components.named ~= nil then
+        inst.components.named:SetName(new_name, writer ~= nil and writer.userid)
+    end
+end
+
+fns.OnWritingEnded = function(inst)
+    if not inst.components.writeable:IsWritten() then
+        local leader = inst.components.follower:GetLeader()
+        if leader ~= nil and leader.components.inventoryitem ~= nil then
+            inst.components.follower:SetLeader(nil)
+        end
+    end
+end
+
+local function ClearBuildOverrides(inst, animstate)
+    if animstate ~= inst.AnimState then
+        animstate:ClearOverrideBuild("arong_build")
+    end
+    -- this presumes that all the face builds have the same symbols
+    animstate:ClearOverrideBuild("arong_personality_docile")
+end
+
+local function getbasebuild(inst)
+    return (inst:HasTag("baby") and "arong_baby_build")
+            or (inst:HasTag("domesticated") and "beefalo_domesticated")
+            or "arong_build"
 end
 
 local function OnEnterMood(inst)
@@ -223,11 +274,7 @@ end
 -- This takes an anim state so that it can apply to itself, or to its rider
 local function ApplyBuildOverrides(inst, animstate)
     --  local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
-    local basebuild = (inst:HasTag("baby") and "arong_baby_build")
-            -- or (inst.components.beard.bits == 0 and "beefalo_shaved_build")
-            -- or (inst.components.domesticatable:IsDomesticated() and "beefalo_domesticated")
-            or (inst.components.domesticatable:IsDomesticated() and "arong_build")
-            or "arong_build"
+    local basebuild = getbasebuild(inst)
     if animstate ~= nil and animstate ~= inst.AnimState then
         animstate:AddOverrideBuild(basebuild)
     else
@@ -1102,13 +1149,6 @@ local function onclothingchanged(inst, data)
     end
 end
 
-local function getbasebuild(inst)
-    return (inst:HasTag("baby") and "arong_baby_build")
-            or (not inst:HasTag("has_beard") and "beefalo_shaved_build")
-            or (inst:HasTag("domesticated") and "beefalo_domesticated")
-            or "arong_build"
-end
-
 local function GetBaseSkin(inst)
     return inst.tendency and tendencies[inst.tendency].build or getbasebuild(inst)
 end
@@ -1295,6 +1335,14 @@ local function arong()
     inst:AddComponent("timer")
     inst:AddComponent("saltlicker")
     inst.components.saltlicker:SetUp(TUNING.SALTLICK_BEEFALO_USES)
+
+    inst:AddComponent("writeable")
+    inst.components.writeable:SetDefaultWriteable(false)
+    inst.components.writeable:SetAutomaticDescriptionEnabled(false)
+    inst.components.writeable:SetWriteableDistance(TUNING.BEEFALO_NAMING_DIST)
+    inst.components.writeable:SetOnWrittenFn(fns.OnNamedByWriteable)
+    inst.components.writeable:SetOnWritingEndedFn(fns.OnWritingEnded)
+
     inst:ListenForEvent("saltchange", ToggleDomesticationDecay)
     inst:ListenForEvent("gotosleep", ToggleDomesticationDecay)
     inst:ListenForEvent("onwakeup", ToggleDomesticationDecay)

@@ -3001,7 +3001,16 @@ local function moon_berserk(inst)
                         inst.AnimState:SetBuild("musha")
                     elseif not inst.visual_cos and not inst.change_visual then
                         if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                            inst.AnimState:SetBuild("musha")
+                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                            if skin_name == "musha_none" then
+                                inst.AnimState:SetBuild("musha")
+                            elseif skin_name == "musha_full_k" then
+                                inst.AnimState:SetBuild("musha_full_k")
+                            elseif skin_name == "musha_old" then
+                                inst.AnimState:SetBuild("musha_old")
+                            elseif skin_name == "musha_full_sw2" then
+                                inst.AnimState:SetBuild("musha_full_sw2")
+                            end
                         elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                             inst.AnimState:SetBuild("musha")
                         elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -3019,7 +3028,16 @@ local function moon_berserk(inst)
                         inst.AnimState:SetBuild("musha_normal")
                     elseif not inst.visual_cos and not inst.change_visual then
                         if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                            inst.AnimState:SetBuild("musha_normal")
+                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                            if skin_name == "musha_none" then
+                                inst.AnimState:SetBuild("musha_normal")
+                            elseif skin_name == "musha_full_k" then
+                                inst.AnimState:SetBuild("musha_normal_k")
+                            elseif skin_name == "musha_old" then
+                                inst.AnimState:SetBuild("musha_normal_old")
+                            elseif skin_name == "musha_full_sw2" then
+                                inst.AnimState:SetBuild("musha_normal_sw2")
+                            end
                         elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                             inst.AnimState:SetBuild("musha_normal")
                         elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -3064,7 +3082,16 @@ local function moon_berserk(inst)
                     inst.soundsname = "wendy"
                 elseif not inst.visual_cos and not inst.change_visual then
                     if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                        inst.AnimState:SetBuild("musha_hunger")
+                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                        if skin_name == "musha_none" then
+                            inst.AnimState:SetBuild("musha_hunger")
+                        elseif skin_name == "musha_full_k" then
+                            inst.AnimState:SetBuild("musha_hunger_k")
+                        elseif skin_name == "musha_old" then
+                            inst.AnimState:SetBuild("musha_hunger_old")
+                        elseif skin_name == "musha_full_sw2" then
+                            inst.AnimState:SetBuild("musha_hunger_sw2")
+                        end
                     elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                         inst.AnimState:SetBuild("musha_hunger")
                     elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -3131,7 +3158,16 @@ local function berserk_changer(inst)
                     inst.soundsname = "wendy"
                 elseif not inst.visual_cos and not inst.change_visual and not inst.musha_hunger then
                     if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                        inst.AnimState:SetBuild("musha_hunger")
+                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                        if skin_name == "musha_none" then
+                            inst.AnimState:SetBuild("musha_hunger")
+                        elseif skin_name == "musha_full_k" then
+                            inst.AnimState:SetBuild("musha_hunger_k")
+                        elseif skin_name == "musha_old" then
+                            inst.AnimState:SetBuild("musha_hunger_old")
+                        elseif skin_name == "musha_full_sw2" then
+                            inst.AnimState:SetBuild("musha_hunger_sw2")
+                        end
                     elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                         inst.AnimState:SetBuild("musha_hunger")
                     elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -3163,7 +3199,16 @@ local function berserk_changer(inst)
                             inst.musha_full = true
                         elseif not inst.visual_cos and not inst.change_visual and not inst.musha_full then
                             if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                                inst.AnimState:SetBuild("musha")
+                                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                                if skin_name == "musha_none" then
+                                    inst.AnimState:SetBuild("musha")
+                                elseif skin_name == "musha_full_k" then
+                                    inst.AnimState:SetBuild("musha_full_k")
+                                elseif skin_name == "musha_old" then
+                                    inst.AnimState:SetBuild("musha_old")
+                                elseif skin_name == "musha_full_sw2" then
+                                    inst.AnimState:SetBuild("musha_full_sw2")
+                                end
                             elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                                 inst.AnimState:SetBuild("musha")
                             elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -3186,7 +3231,16 @@ local function berserk_changer(inst)
                             inst.musha_normal = true
                         elseif not inst.visual_cos and not inst.change_visual and not inst.musha_normal then
                             if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                                inst.AnimState:SetBuild("musha_normal")
+                                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                                if skin_name == "musha_none" then
+                                    inst.AnimState:SetBuild("musha_normal")
+                                elseif skin_name == "musha_full_k" then
+                                    inst.AnimState:SetBuild("musha_normal_k")
+                                elseif skin_name == "musha_old" then
+                                    inst.AnimState:SetBuild("musha_normal_old")
+                                elseif skin_name == "musha_full_sw2" then
+                                    inst.AnimState:SetBuild("musha_normal_sw2")
+                                end
                             elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
                                 inst.AnimState:SetBuild("musha_normal")
                             elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then

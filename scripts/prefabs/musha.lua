@@ -2632,7 +2632,9 @@ local function On_frameshield_2(attacked, data)
     if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() and not data.attacker:HasTag("buzzard") then
         data.attacker.components.burnable:Extinguish()
     end
-    data.attacker.burn = true
+    if data.attacker then
+        data.attacker.burn = true
+    end
 end
 local function On_frameshield_3(attacked, data)
     --
@@ -2643,7 +2645,9 @@ local function On_frameshield_3(attacked, data)
     if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() and not data.attacker:HasTag("buzzard") then
         data.attacker.components.burnable:Extinguish()
     end
-    data.attacker.burn = true
+    if data.attacker then
+        data.attacker.burn = true
+    end
 end
 local function On_frameshield_4(attacked, data)
     --
@@ -2654,7 +2658,9 @@ local function On_frameshield_4(attacked, data)
     if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() and not data.attacker:HasTag("buzzard") then
         data.attacker.components.burnable:Extinguish()
     end
-    data.attacker.burn = true
+    if data.attacker then
+        data.attacker.burn = true
+    end
 end
 
 local function Off_frameshield(inst)

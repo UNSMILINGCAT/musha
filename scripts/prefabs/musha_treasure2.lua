@@ -146,7 +146,7 @@ local function dig_up(inst)
     --box 1
 
 
-    local chest1 = math.random() <= .01 and SpawnPrefab("musha_chest") or SpawnPrefab("treasurechest")
+    local chest1 = math.random() <= .03 and SpawnPrefab("musha_chest") or SpawnPrefab("treasurechest")
     chest1.Transform:SetPosition(inst:GetPosition():Get())
     if math.random() < 0.15 then
         --guardian

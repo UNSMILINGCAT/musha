@@ -2058,9 +2058,9 @@ local function on_wakeup(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 4, { "musha" })
     for _, v in pairs(ents) do
-        if (v.sleep_on or v.tiny_sleep) and inst.components.follower and v.components.leader:IsFollower(inst) then
+        if (v.sleep_on or v.tiny_sleep) and v.components.leader and v.components.leader:IsFollower(inst) then
             inst.sleep_on = true
-        elseif not (v.sleep_on and v.tiny_sleep) and inst.components.follower and v.components.leader:IsFollower(inst) then
+        elseif not (v.sleep_on and v.tiny_sleep) and v.components.leader and v.components.leader:IsFollower(inst) then
             inst.sleep_on = false
             inst.fightn = false
             if not inst.campfire and inst.components.sleeper:IsAsleep() then
@@ -3061,7 +3061,7 @@ local function create_common(inst)
     end
     local old_Remove = inst.Remove
     inst.Remove = function(self, is_remove)
-        if is_remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() then
+        if is_remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() or inst.components.inventoryitem then
             old_Remove(self)
         else
             if inst.components.inventoryitem then

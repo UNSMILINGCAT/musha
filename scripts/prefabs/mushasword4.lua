@@ -18,6 +18,19 @@ local function boostFX(inst)
         follower:FollowSymbol(owner.GUID, "swap_object", 1, -100, 1)
     end
 end
+
+---工作效率
+local function work(inst)
+    if inst.boost then
+        inst.components.tool:OnRemoveFromEntity()
+        inst.components.tool:SetAction(ACTIONS.MINE, 1 + inst.lv * .3)
+    else
+        inst.components.tool:OnRemoveFromEntity()
+        inst.components.tool:SetAction(ACTIONS.CHOP, 1 + inst.lv * .3)
+    end
+
+end
+
 local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
     if inst.level >= cur and inst.lv < 30 then
@@ -443,8 +456,7 @@ function fns.off_boost(inst, data)
         inst:RemoveComponent("blinkstaff")
     end
 
-    inst.components.tool:OnRemoveFromEntity()
-    inst.components.tool:SetAction(ACTIONS.CHOP, 2)
+    work(inst)
 
     inst.components.weapon:SetRange(0)
 
@@ -471,8 +483,8 @@ local function on_boost(inst)
 
     if not inst.boost and not inst.broken then
         inst.boost = true
-        inst.components.tool:OnRemoveFromEntity()
-        inst.components.tool:SetAction(ACTIONS.MINE, 2)
+
+        work(inst)
 
         fns.Upgradedamage(inst)
         inst.pick = true

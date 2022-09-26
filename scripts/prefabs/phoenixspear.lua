@@ -11,6 +11,13 @@ local assets = {
 }
 ---------------------------
 
+---工作效率
+local function work(inst)
+    if inst.boost then
+        inst.components.tool:OnRemoveFromEntity()
+        inst.components.tool:SetAction(ACTIONS.DIG, 1 + inst.lv * .3)
+    end
+end
 
 local function levelexp(inst, data)
     local cur = math.pow(inst.lv + 1, 2) * 5
@@ -480,8 +487,8 @@ function fns.on_boost(inst)
             owner.fire = false
         end
 
-        inst.components.tool:OnRemoveFromEntity()
-        inst.components.tool:SetAction(ACTIONS.DIG)
+        work(inst)
+
         fns.Upgradedamage(inst)
         inst:AddTag("frost_spear")
         inst.blue = true

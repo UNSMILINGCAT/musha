@@ -65,12 +65,19 @@ local function doAreaAttack(inst, attacker, target, range)
     end
 end
 
+---工作效率
+local function work(inst)
+    inst.components.tool:OnRemoveFromEntity()
+    inst.components.tool:SetAction(ACTIONS.HAMMER, 1 + inst.lv * .3)
+end
+
 local function levelexp(inst, data)
     local cur = math.pow(inst.lv + 1, 2) * 5
     while (inst.level >= cur and inst.lv < 30) do
         inst.lv = inst.lv + 1
         inst.components.fueled.rate = -inst.lv * .1
         cur = math.pow(inst.lv + 1, 2) * 5
+        work(inst)
     end
     if inst.lv < 30 then
         inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_FROSTHAMMER .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))
@@ -93,6 +100,7 @@ end
 local function OnLoad(inst, data)
     fns.Upgradedamage(inst)
     inst.components.fueled.rate = -inst.lv * .1
+    work(inst)
 end
 
 local function onsave(inst, data)

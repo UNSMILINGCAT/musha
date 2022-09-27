@@ -733,7 +733,7 @@ local function yamche_hunt(inst)
 end
 
 local function Onhunt(inst, target)
-    if target:HasTag("yamche") or target:HasTag("player") or inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active then
+    if target:HasTag("yamche") or target:HasTag("player") or (inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.crazyness) then
         return false
     end
     return inst.components.combat:CanTarget(target)
@@ -2712,7 +2712,7 @@ local function onpreload(inst, data)
     end
 end
 
-local function OnLoad(inst, data)
+local function OnLoad(inst)
     if (inst.lv and inst.lv == 1 or inst.super_baby) and inst.components.equippable then
         inst.components.equippable.walkspeedmult = 1.25
     end

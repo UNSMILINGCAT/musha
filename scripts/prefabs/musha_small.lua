@@ -2712,6 +2712,12 @@ local function onpreload(inst, data)
     end
 end
 
+local function OnLoad(inst, data)
+    if (inst.lv and inst.lv == 1 or inst.super_baby) and inst.components.equippable then
+        inst.components.equippable.walkspeedmult = 1.25
+    end
+end
+
 local function isRemove(inst)
     inst:Remove(true)
 end
@@ -3055,6 +3061,7 @@ local function create_common(inst)
 
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
+    inst.OnLoad = OnLoad
     local old_GetSaveRecord = inst.GetSaveRecord
     inst.GetSaveRecord = function(self)
         mushaprint("=====凤凰 GetSaveRecord inst = " .. tostring(inst))

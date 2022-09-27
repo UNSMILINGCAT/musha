@@ -3308,11 +3308,11 @@ local function levelexp(inst, data)
         inst.components.sanity:SetPercent(sanity_percent)
     end
 
-    if inst.level >= 1880 and inst.level < 2080 then
+    if inst.level >= 7000 then
         inst.x2damage = true
-        inst._damageMultiplier2 = 1.5
-    elseif inst.level >= 7000 then
         inst._damageMultiplier2 = 2
+    elseif inst.level >= 1880 then
+        inst._damageMultiplier2 = 1.5
     else
         inst._damageMultiplier2 = 1
     end

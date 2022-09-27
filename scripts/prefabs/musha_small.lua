@@ -2152,6 +2152,12 @@ local function Peace(inst)
         inst:RemoveTag("beefalo")
     end
 
+    if owner and owner:HasTag("notarget") and not inst:HasTag("notarget") then
+        inst:AddTag("notarget")
+    elseif owner and not owner:HasTag("notarget") and inst:HasTag("notarget") then
+        inst:RemoveTag("notarget")
+    end
+
     if owner ~= nil and owner.no_growup and not inst.no_growup then
         inst.no_growup = true
     end

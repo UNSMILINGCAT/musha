@@ -38,8 +38,10 @@ local function m_give(player, prefab)
         return
     end
     local musha_egg = SpawnPrefab(prefab)
-    if musha_egg and player.components.inventory then
+    if musha_egg and musha_egg.components.inventoryitem and player.components.inventory then
         player.components.inventory:GiveItem(musha_egg)
+    elseif musha_egg then
+        musha_egg:Remove()
     end
 end
 

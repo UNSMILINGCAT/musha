@@ -7,6 +7,7 @@ MakeCharacterSkin("musha", "musha_none", {
     rarity = "Character",
     skin_tags = { "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha", },
+    share_bigportrait_name = "musha_none",
     build_name_override = "musha",
     release_group = 0,
 })
@@ -18,6 +19,7 @@ MakeCharacterSkin("musha", "musha_full_k", {
     rarity = "Loyal",
     skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_k", },
+    share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })
 
@@ -28,6 +30,7 @@ MakeCharacterSkin("musha", "musha_old", {
     rarity = "Loyal",
     skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_old", },
+    share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })
 
@@ -38,6 +41,7 @@ MakeCharacterSkin("musha", "musha_full_sw2", {
     rarity = "Loyal",
     skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
     skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_sw2", },
+    share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })
 

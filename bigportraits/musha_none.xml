@@ -1,1 +1,6 @@
-<Atlas><Texture filename="musha_none.tex" /><Elements><Element name="musha_none_oval.tex" u1="0.00048828125" u2="0.78076171875" v1="0.21923828125" v2="0.99951171875" /></Elements></Atlas>
+<Atlas>
+    <Texture filename="musha_none.tex"/>
+    <Elements>
+        <Element name="musha_none_oval.tex" u1="0.0009765625" u2="0.9580078125" v1="0.30908203125" v2="0.99951171875"/>
+    </Elements>
+</Atlas>

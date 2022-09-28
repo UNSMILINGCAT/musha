@@ -94,7 +94,6 @@ PrefabFiles = {
     "musha_nametag",
     "arong_bell",
     "musha_bundle",
-    "musha_reskin_tool"
     --"yamchae",
 }
 
@@ -523,10 +522,16 @@ Assets = {
 
     Asset("IMAGE", "bigportraits/musha.tex"),
     Asset("ATLAS", "bigportraits/musha.xml"),
+    Asset("IMAGE", "bigportraits/musha_none.tex"),
+    Asset("ATLAS", "bigportraits/musha_none.xml"),
+
     Asset("IMAGE", "images/musha.tex"),
     Asset("ATLAS", "images/musha.xml"),
     Asset("IMAGE", "images/musha_mapicon.tex"),
     Asset("ATLAS", "images/musha_mapicon.xml"),
+    Asset("IMAGE", "images/names_musha.tex"),
+    Asset("ATLAS", "images/names_musha.xml"),
+
     Asset("IMAGE", "images/avatars/avatar_musha.tex"),
     Asset("ATLAS", "images/avatars/avatar_musha.xml"),
     Asset("IMAGE", "images/avatars/avatar_ghost_musha.tex"),

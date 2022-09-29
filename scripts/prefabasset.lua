@@ -92,8 +92,8 @@ PrefabFiles = {
     "lantern_winter_fx_2",
     "arong_dog",
     "musha_nametag",
-    "arong_bell",
     "musha_bundle",
+    "musha_reskin_tool"
     --"yamchae",
 }
 

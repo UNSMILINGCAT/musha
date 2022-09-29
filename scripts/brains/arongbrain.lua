@@ -22,7 +22,7 @@ local KEEP_FACE_DIST = 6
 
 local MAX_CHASE_TIME = 6
 
-local MIN_FOLLOW_DIST = 0
+local MIN_FOLLOW_DIST = 1
 local TARGET_FOLLOW_DIST = 6
 local MAX_FOLLOW_DIST = 8
 
@@ -312,7 +312,6 @@ function ArongBrain:OnStart()
                 ChaseAndAttack(self.inst, 3, 4),
                 --Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
                 --Follow(self.inst, crazyness, 6, 9, 15),
-                FaceEntity(self.inst, Leader_close, Leader_close),
                 WhileNode(function()
                     return self.inst.components.health.takingfiredamage
                 end, "OnFire",
@@ -339,20 +338,10 @@ function ArongBrain:OnStart()
                 end, "get hitched",
                         DoAction(self.inst, gottohitchspot, "hitchup", true)),
 
-                Follow(self.inst, function()
-                    local bell_owner = self.inst:GetBeefBellOwner() or self.inst.components.follower:GetLeader()
-                    return (bell_owner ~= nil and bell_owner:IsOnValidGround() and bell_owner)
-                            or nil
-                end, MIN_BUDDY_DIST, TARGET_BUDDY_DIST, MAX_BUDDY_DIST, true),
-                Follow(self.inst, function()
-                    local follower = self.inst.components.follower
-                    return (follower ~= nil
-                            and follower.leader ~= nil
-                            and not follower.leader:HasTag("bell")
-                            and follower.leader:IsOnValidGround()
-                            and follower.leader)
-                            or nil
-                end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
+                Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
+                Follow(self.inst, crazyness, 6, 9, 15),
+
+                FaceEntity(self.inst, Leader_close, Leader_close),
                 FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn),
 
                 -- hanging around herd

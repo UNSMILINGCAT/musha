@@ -131,19 +131,6 @@ local musha_nametag = {
 AddRecipe2(musha_nametag.name, musha_nametag.ingredients[1], musha_nametag.tech, musha_nametag.config)
 local musha_recipe = {
     {
-        --musha的牛铃
-        name = "arong_bell",
-        ingredients = {
-            { Ingredient("goldnugget", 3), Ingredient("flint", 1) }
-        },
-        tech = TECH.NONE,
-        config = {
-            builder_tag = "musha",
-            atlas = "images/inventoryimages1.xml",
-            image = "beef_bell.tex",
-        }
-    },
-    {
         --光尘
         name = "glowdust",
         ingredients = { { Ingredient("ash", 1), Ingredient("honey", 5), greenfk }, { Ingredient("ash", 1), Ingredient("honey", 5), greenfk } },
@@ -167,55 +154,66 @@ local musha_recipe = {
     },
     {
         --箭
-        name = "dummy_arrow0",
-        ingredients = { { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) }, { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) } },
+        name = "arrowm1",
+        ingredients = {
+            { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) },
+            { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_crow", 1) }
+        },
         tech = TECH.SCIENCE_ONE,
         config = {
+            numtogive = 2,
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow0.xml",
-            image = "dummy_arrow0.tex"
+            image = "dummy_arrow0.tex",
+            product = "arrowm"
         }
     },
     {
         --箭
-        name = "dummy_arrow1",
+        name = "arrowm2",
         ingredients = {
             { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin", 1) },
             { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin", 1) }
         },
         tech = TECH.SCIENCE_ONE,
         config = {
+            numtogive = 2,
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow1.xml",
-            image = "dummy_arrow1.tex"
+            image = "dummy_arrow1.tex",
+            product = "arrowm"
         }
     },
     {
         --箭
-        name = "dummy_arrow2",
+        name = "arrowm3",
         ingredients = {
             { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin_winter", 1) },
             { Ingredient("stinger", 1), Ingredient("twigs", 1), Ingredient("feather_robin_winter", 1) }
         },
         tech = TECH.SCIENCE_ONE,
         config = {
+            numtogive = 2,
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow2.xml",
-            image = "dummy_arrow2.tex"
+            image = "dummy_arrow2.tex",
+            product = "arrowm"
         }
     },
     {
         --箭
-        name = "dummy_arrow4",
+        name = "arrowm4",
         ingredients = {
             { Ingredient("stinger", 3), Ingredient("twigs", 3), Ingredient("feather_canary", 1) },
             { Ingredient("stinger", 3), Ingredient("twigs", 3), Ingredient("feather_canary", 1) }
         },
         tech = TECH.SCIENCE_ONE,
         config = {
+            numtogive = 6,
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow4.xml",
-            image = "dummy_arrow4.tex"
+            image = "dummy_arrow4.tex",
+            product = "arrowm"
         }
     },
     {
@@ -313,7 +311,7 @@ local musha_recipe = {
             { glowdust, GLOBAL.Ingredient("goldnugget", 1) },
             { glowdust, GLOBAL.Ingredient("goldnugget", 2) }
         },
-        tech = TECH.SCIENCE_ONE,
+        tech = TECH.NONE,
         config = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/mushasword_base.xml",

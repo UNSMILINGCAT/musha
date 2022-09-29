@@ -1571,45 +1571,40 @@ local function ShouldSleep(inst)
 end
 
 local function abletoaccepttest(inst, item)
-    if item.components.edible and inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9 or (item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD)) then
+    if item.components.edible and inst.components.eater:CanEat(item) or (item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD)) then
         if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
+            inst.sleep_on = false
+            inst.fightn = false
+        end
+        if inst.components.burnable:IsBurning() then
+            inst.components.burnable:Extinguish()
+            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+            inst.campfire = false
         end
         return true
     end
 end
 
-local function ShouldAcceptItem(inst, item)
+local function ShouldAcceptItem(inst, item, giver)
     --判断凤凰是否可喂食
+    local leader = inst.components.follower and inst.components.follower.leader
     if item.components.edible then
+        if item.prefab == "cristal" and leader then
+            return false
+        end
         return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
     end
 
     if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
-        return true
-    end
-
-    if inst.components.sleeper:IsAsleep() then
-        inst.components.sleeper:WakeUp()
-        inst.sleep_on = false
-        inst.fightn = false
-        if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.campfire = false
+        if leader and leader ~= giver then
+            return false
         end
+        return true
     end
 end
 
 local function OnGetItemFromPlayer(inst, giver, item)
-
-    if inst.components.sleeper:IsAsleep() then
-        if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.campfire = false
-        end
-    end
     --I eat food
     if item.components.edible then
         if inst.components.combat.target and inst.components.combat.target == giver then
@@ -1892,14 +1887,20 @@ local function OnEat(inst, food)
     end
 end
 
-local function OnRefuseItem(inst)
-    inst.sg:GoToState("refuse")
-    if inst.components.sleeper:IsAsleep() then
-        if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.campfire = false
-        end
+local function OnRefuseItem(inst, giver, item)
+    local leader = inst.components.follower and inst.components.follower.leader
+    if item.prefab == "cristal" and leader and leader ~= giver then
+        inst.components.talker:Say("主人，有人要毒害你的小鸡了！！！")
+        giver.components.talker:Say("不可以给别人的小鸡喂毒糖果")
+        inst.sg:GoToState("command")
+    elseif item.prefab ~= "cristal" and inst.components.eater:CanEat(item) then
+        inst.components.talker:Say("凤凰不饿，你是要撑死凤凰吗？？？")
+        inst.sg:GoToState("command")
+    elseif item.components.equippable then
+        inst.components.talker:Say("本鸟不接受非主人给的装备")
+        inst.sg:GoToState("command")
+    else
+        inst.sg:GoToState("refuse")
     end
 end
 

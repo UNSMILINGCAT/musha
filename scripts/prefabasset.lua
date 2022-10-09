@@ -93,7 +93,6 @@ PrefabFiles = {
     "arong_dog",
     "musha_nametag",
     "musha_bundle",
-    "musha_reskin_tool"
     --"yamchae",
 }
 

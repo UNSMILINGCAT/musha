@@ -20,6 +20,7 @@ local function PlayerPostInit(inst)
             inst.components.keyhandler:AddActionListener("musha", "KEY6", "yamche")
             inst.components.keyhandler:AddActionListener("musha", "KEY8", "yamche2")
             inst.components.keyhandler:AddActionListener("musha", "KEY9", "yamche3")
+            inst.components.keyhandler:AddActionListener("musha", "KEY13", "arong")
             inst.components.keyhandler:AddActionListener("musha", "KEY14", "dall")
         end
     end)

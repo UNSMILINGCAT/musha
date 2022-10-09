@@ -49,7 +49,7 @@ end)
 
 AddComponentAction("SCENE", "mypower_musha", function(inst, doer, actions, right)
 	if right then
-		if (--[[inst:HasTag("character") or]] inst:HasTag("pig") or inst:HasTag("monster") or inst:HasTag("animal") ) and inst ~= doer and doer:HasTag("musha") then
+		if (--[[inst:HasTag("character") or]] inst:HasTag("pig") or inst:HasTag("monster") or inst:HasTag("animal") ) and inst ~= doer and doer:HasTag("musha") and doer.components.spellpower then
 			table.insert(actions, GLOBAL.ACTIONS.POWERATTACK)
 		end	
 		if inst:HasTag("musha") and inst == doer then

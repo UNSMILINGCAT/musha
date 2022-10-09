@@ -769,7 +769,9 @@ local function OnPower(inst, data)
         end
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab("lightning_blue").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(-data.damage)
+            if other.components.health then
+                other.components.health:DoDelta(-data.damage)
+            end
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
             if inst.lv and inst.lv < 8 and not inst.super_baby then
                 inst.ranger2 = false

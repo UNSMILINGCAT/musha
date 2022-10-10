@@ -662,7 +662,7 @@ local function TreasureSmelling(inst, data)
         --inst.components.health:SetInvincible(true)
         local emote = "cheer"
         if emote ~= nil then
-            MushaCommands.RunTextUserCommand(emote, inst, false)
+            MushaCommands.RunTextUserCommand(emote, inst, true)
         end
         inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_SMELL .. "\n[(X)]")
         inst:DoTaskInTime(1, function()

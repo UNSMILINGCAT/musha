@@ -2921,13 +2921,13 @@ function on_buff_act(inst)
         if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
             local emote = "sad"
             if emote ~= nil then
-                MushaCommands.RunTextUserCommand(emote, inst, false)
+                MushaCommands.RunTextUserCommand(emote, inst, true)
             end
             inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_RIDE)
         else
             local emote = "dance"
             if emote ~= nil then
-                MushaCommands.RunTextUserCommand(emote, inst, false)
+                MushaCommands.RunTextUserCommand(emote, inst, true)
             end
             if inst.treasure_sniffs then
                 on_treasure_hunt(inst)
@@ -3121,7 +3121,7 @@ function dall_update(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_DALL_FOLLOW)
                 local emote = "happy"
                 if emote ~= nil then
-                    MushaCommands.RunTextUserCommand(emote, inst, false)
+                    MushaCommands.RunTextUserCommand(emote, inst, true)
                 end
             elseif v.onsleep then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_DALL_SLEEPY)
@@ -3207,7 +3207,7 @@ function order_arong(inst)
                 end
                 local emote = "happy"
                 if emote ~= nil then
-                    MushaCommands.RunTextUserCommand(emote, inst, false)
+                    MushaCommands.RunTextUserCommand(emote, inst, true)
                 end
                 inst.components.leader:AddFollower(v)
                 inst.musha_pet.arong = v
@@ -4350,7 +4350,7 @@ local function yamche3(inst)
                     end
                     local emote = "annoyed"
                     if emote ~= nil then
-                        MushaCommands.RunTextUserCommand(emote, inst, false)
+                        MushaCommands.RunTextUserCommand(emote, inst, true)
                     end
                     v.AnimState:PlayAnimation("distress")
                     v.components.machine:TurnOff()
@@ -4371,7 +4371,7 @@ local function yamche3(inst)
                         inst.components.talker:Say(STRINGS.CRITTER_GATHERING)
                         local emote = "cheer"
                         if emote ~= nil then
-                            MushaCommands.RunTextUserCommand(emote, inst, false)
+                            MushaCommands.RunTextUserCommand(emote, inst, true)
                         end
                         v.components.machine:TurnOn()
                         v.working_on = true

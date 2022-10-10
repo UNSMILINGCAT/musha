@@ -1861,7 +1861,11 @@ local function OnEat(inst, food)
                 fx.Transform:SetScale(0.5, 0.5, 0.5)
                 fx.Transform:SetPosition(inst:GetPosition():Get())
                 if math.random() < poopchance then
-                    local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
+                    local prefab = plant_seed_prefabs[math.random(#plant_seed_prefabs)]
+                    local seed = SpawnPrefab(prefab)
+                    if seed == nil then
+                        seed = SpawnPrefab(string.sub(prefab, 1, string.len(prefab) - 1))
+                    end
                     if seed then
                         seed.Transform:SetPosition(inst:GetPosition():Get())
                         seed.Transform:SetScale(0.5, 0.5, 0.5)

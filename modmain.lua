@@ -4195,9 +4195,6 @@ AddModRPCHandler("musha", "visual_hold", visual_hold)
 
 ---凤凰切换攻击命令
 local function yamche2(inst)
-    if inst.prefab ~= "musha" and inst.sg:HasStateTag("busy") then
-        return
-    end
     local v = inst.musha_pet.yamche
     if v and v:IsValid() then
         if not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then

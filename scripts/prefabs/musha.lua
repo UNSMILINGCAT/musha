@@ -3976,7 +3976,7 @@ local function expeat(inst, food)
 
     elseif not --[[food.prefab == "coffe"]] string.find(tostring(food), "coffe") then
 
-        if food.prefab == "mandrakesoup" then
+        if food.prefab == "mandrakesoup" or food.nameoverride == "mandrakesoup" then
 
             inst.components.fatigue_sleep:DoDelta(-50)
             inst.components.stamina_sleep:DoDelta(50)

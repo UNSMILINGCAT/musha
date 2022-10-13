@@ -1695,7 +1695,7 @@ local function OnEat(inst, food)
         inst.components.combat:SetTarget(nil)
 
         --if not inst.house then
-        if food.prefab == "mandrakesoup" then
+        if food.prefab == "mandrakesoup" or food.nameoverride == "mandrakesoup" then
             inst.level = inst.level + 80
             levelexp(inst)
             inst.components.hunger:DoDelta(150)

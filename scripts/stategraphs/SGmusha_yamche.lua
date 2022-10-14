@@ -40,10 +40,8 @@ local events = {
     CommonHandlers.OnLocomote(false, true),
     CommonHandlers.OnFreeze(),
     EventHandler("attacked", function(inst, data)
-        if not inst.components.health:IsDead() and data.attacker:HasTag("musha") then
-        elseif not inst.components.health:IsDead() and not data.attacker:HasTag("musha") and inst.components.health:GetPercent() >= .5 then
+        if not inst.components.health:IsDead() and (not data.attacker or data.attacker and not data.attacker:HasTag("player")) and inst.components.health:GetPercent() >= .5 then
             inst.sg:GoToState("hit")
-        elseif not inst.components.health:IsDead() and not data.attacker:HasTag("musha") and inst.components.health:GetPercent() < .5 then
         end
     end),
     EventHandler("doattack", function(inst)

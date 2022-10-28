@@ -4827,15 +4827,18 @@ AddComponentPostInit("playeractionpicker", function(self)
     local old_GetInventoryActions = self.GetInventoryActions
     function self:GetInventoryActions(item, ...)
         local result = old_GetInventoryActions(self, item, ...)
-        local equipitem = self.inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
-        if item and item.prefab == 'pirateback' and equipitem then
-            local ret = {}
-            for i, v in ipairs(result) do
-                if v.action ~= ACTIONS.EQUIP then
-                    table.insert(ret, v)
+        if item and (item.prefab == 'pirateback' or item.prefab == "musha_yamche") then
+            local equipslot = item.replica.equippable and item.replica.equippable:EquipSlot()
+            local equipitem = self.inst.replica.inventory:GetEquippedItem(equipslot)
+            if equipitem then
+                local ret = {}
+                for _, v in ipairs(result) do
+                    if v.action ~= ACTIONS.EQUIP then
+                        table.insert(ret, v)
+                    end
                 end
+                return ret
             end
-            return ret
         end
         return result
     end

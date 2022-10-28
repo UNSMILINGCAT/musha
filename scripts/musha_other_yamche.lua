@@ -14,15 +14,17 @@ end
 AddPlayerPostInit(other_yamche)
 
 local function PlayerPostInit(inst)
-    inst:DoTaskInTime(0, function()
-        if inst:HasTag("musha") and not inst.components.keyhandler then
+    if inst:HasTag("musha") and inst.prefab ~= "musha" then
+        if not inst.components.keyhandler then
             inst:AddComponent("keyhandler")
+        end
+        if inst.components.keyhandler then
             inst.components.keyhandler:AddActionListener("musha", "KEY6", "yamche")
             inst.components.keyhandler:AddActionListener("musha", "KEY8", "yamche2")
             inst.components.keyhandler:AddActionListener("musha", "KEY9", "yamche3")
             inst.components.keyhandler:AddActionListener("musha", "KEY13", "arong")
             inst.components.keyhandler:AddActionListener("musha", "KEY14", "dall")
         end
-    end)
+    end
 end
 AddPlayerPostInit(PlayerPostInit)

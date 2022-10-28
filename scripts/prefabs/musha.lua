@@ -1488,11 +1488,13 @@ function Call_lightining_on(inst)
                         end
 
                         if v.components.locomotor and not v:HasTag("ghost") then
-                            v.components.locomotor:StopMoving()
-                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                v.sg:GoToState("hit_stunlock")
-                            else
-                                v.sg:GoToState("hit")
+                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                                v.components.locomotor:StopMoving()
+                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                    v.sg:GoToState("hit_stunlock")
+                                else
+                                    v.sg:GoToState("hit")
+                                end
                             end
                         end
                         local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1544,11 +1546,13 @@ function Call_lightining_on(inst)
                         end
 
                         if v.components.locomotor and not v:HasTag("ghost") then
-                            v.components.locomotor:StopMoving()
-                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                v.sg:GoToState("hit_stunlock")
-                            else
-                                v.sg:GoToState("hit")
+                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                                v.components.locomotor:StopMoving()
+                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                    v.sg:GoToState("hit_stunlock")
+                                else
+                                    v.sg:GoToState("hit")
+                                end
                             end
                         end
                         local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1600,11 +1604,13 @@ function Call_lightining_on(inst)
                         end
 
                         if v.components.locomotor and not v:HasTag("ghost") then
-                            v.components.locomotor:StopMoving()
-                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                v.sg:GoToState("hit_stunlock")
-                            else
-                                v.sg:GoToState("hit")
+                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                                v.components.locomotor:StopMoving()
+                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                    v.sg:GoToState("hit_stunlock")
+                                else
+                                    v.sg:GoToState("hit")
+                                end
                             end
                         end
                         local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1656,11 +1662,13 @@ function Call_lightining_on(inst)
                         end
 
                         if v.components.locomotor and not v:HasTag("ghost") then
-                            v.components.locomotor:StopMoving()
-                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                v.sg:GoToState("hit_stunlock")
-                            else
-                                v.sg:GoToState("hit")
+                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                                v.components.locomotor:StopMoving()
+                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                    v.sg:GoToState("hit_stunlock")
+                                else
+                                    v.sg:GoToState("hit")
+                                end
                             end
                         end
                         local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -6345,11 +6353,13 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
                         --SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
 
                         if v.components.locomotor and not v:HasTag("ghost") then
-                            v.components.locomotor:StopMoving()
-                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                v.sg:GoToState("hit_stunlock")
-                            else
-                                v.sg:GoToState("hit")
+                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                                v.components.locomotor:StopMoving()
+                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                    v.sg:GoToState("hit_stunlock")
+                                else
+                                    v.sg:GoToState("hit")
+                                end
                             end
                         end
                         v.components.health:DoDelta(-15)

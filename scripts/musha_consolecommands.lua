@@ -17,6 +17,7 @@ function m_tag(tag)
         else
             MainCharacter:AddTag(tag)
         end
+        MainCharacter:PushEvent("refreshcrafting")
     end
 end
 

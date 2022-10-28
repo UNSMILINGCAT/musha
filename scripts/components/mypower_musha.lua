@@ -12,7 +12,7 @@ function Mypower_musha:Boook()
     --self.inst.components.fatigue_sleep:DoDelta(10)
     local x, y, z = self.inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 18)
-    for k, v in pairs(ents) do
+    for _, v in pairs(ents) do
         if v ~= nil and v.components.health and not v.components.health:IsDead() and v.entity:IsVisible() and v.components.combat and (v.components.combat.target == self.inst or v:HasTag("monster") or v:HasTag("werepig") or v:HasTag("frog")) and not v:HasTag("player") and not v:HasTag("companion") and not v:HasTag("stalkerminion") and not v:HasTag("smashable") and not v:HasTag("alignwall") and not v:HasTag("shadowminion") then
 
             self.inst.SoundEmitter:PlaySound("dontstarve/rain/thunder_close")
@@ -30,11 +30,13 @@ function Mypower_musha:Boook()
             fx2.Transform:SetPosition(self.inst:GetPosition():Get())
 
             if v.components.locomotor and not v:HasTag("ghost") then
-                v.components.locomotor:StopMoving()
-                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                    v.sg:GoToState("hit_stunlock")
-                else
-                    v.sg:GoToState("hit")
+                if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                    v.components.locomotor:StopMoving()
+                    if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                        v.sg:GoToState("hit_stunlock")
+                    else
+                        v.sg:GoToState("hit")
+                    end
                 end
             end
             local fx_2 = SpawnPrefab("groundpoundring_fx")

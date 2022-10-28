@@ -26,6 +26,7 @@ local function m_tag(player, tag)
         else
             player:AddTag(tag)
         end
+        player:PushEvent("refreshcrafting")
     end
 end
 AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)

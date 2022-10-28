@@ -45,6 +45,7 @@ local Dmusic = GetModConfigData("difficultmusic")
 local Dsniff = GetModConfigData("difficultysniff")
 local Dmana = GetModConfigData("difficultmana")
 local bodyguard_wilson = GetModConfigData("bodyguardwilson")
+TUNING.MUSHA_LIGHTNING_SKILL_BUG = GetModConfigData("musha_lightning_skill_bug")
 
 require("musha_debug")
 modimport("libs/env.lua")
@@ -918,11 +919,13 @@ function Call_lightining_on(inst, data)
                     end
 
                     if v.components.locomotor and not v:HasTag("ghost") then
-                        v.components.locomotor:StopMoving()
-                        if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                            v.sg:GoToState("hit_stunlock")
-                        else
-                            v.sg:GoToState("hit")
+                        if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                            v.components.locomotor:StopMoving()
+                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                v.sg:GoToState("hit_stunlock")
+                            else
+                                v.sg:GoToState("hit")
+                            end
                         end
                     end
                     local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1027,11 +1030,13 @@ function Call_lightining_on(inst, data)
                     end
 
                     if v.components.locomotor and not v:HasTag("ghost") then
-                        v.components.locomotor:StopMoving()
-                        if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                            v.sg:GoToState("hit_stunlock")
-                        else
-                            v.sg:GoToState("hit")
+                        if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                            v.components.locomotor:StopMoving()
+                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                v.sg:GoToState("hit_stunlock")
+                            else
+                                v.sg:GoToState("hit")
+                            end
                         end
                     end
                     local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1129,11 +1134,13 @@ function Call_lightining_on(inst, data)
                     end
 
                     if v.components.locomotor and not v:HasTag("ghost") then
-                        v.components.locomotor:StopMoving()
-                        if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                            v.sg:GoToState("hit_stunlock")
-                        else
-                            v.sg:GoToState("hit")
+                        if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                            v.components.locomotor:StopMoving()
+                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                v.sg:GoToState("hit_stunlock")
+                            else
+                                v.sg:GoToState("hit")
+                            end
                         end
                     end
                     local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1233,11 +1240,13 @@ function Call_lightining_on(inst, data)
                     end
 
                     if v.components.locomotor and not v:HasTag("ghost") then
-                        v.components.locomotor:StopMoving()
-                        if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                            v.sg:GoToState("hit_stunlock")
-                        else
-                            v.sg:GoToState("hit")
+                        if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                            v.components.locomotor:StopMoving()
+                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                v.sg:GoToState("hit_stunlock")
+                            else
+                                v.sg:GoToState("hit")
+                            end
                         end
                     end
                     local fx_2 = SpawnPrefab("groundpoundring_fx")
@@ -1460,11 +1469,13 @@ function Lightning_a(inst)
 					v.sg:GoToState("hit")
 				end]]
                     if v.components.locomotor and not v:HasTag("ghost") then
-                        v.components.locomotor:StopMoving()
-                        if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                            v.sg:GoToState("hit_stunlock")
-                        else
-                            v.sg:GoToState("hit")
+                        if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                            v.components.locomotor:StopMoving()
+                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                v.sg:GoToState("hit_stunlock")
+                            else
+                                v.sg:GoToState("hit")
+                            end
                         end
                     end
 
@@ -2018,11 +2029,13 @@ function on_shield_act(inst)
                         end
 
                         if v.components.locomotor and not v:HasTag("ghost") then
-                            v.components.locomotor:StopMoving()
-                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                v.sg:GoToState("hit_stunlock")
-                            else
-                                v.sg:GoToState("hit")
+                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                                v.components.locomotor:StopMoving()
+                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                    v.sg:GoToState("hit_stunlock")
+                                else
+                                    v.sg:GoToState("hit")
+                                end
                             end
                         end
                         v.components.health:DoDelta(-20)
@@ -4832,11 +4845,16 @@ AddComponentPostInit("playeractionpicker", function(self)
         local result = old_GetRightClickActions(self, position, target)
         if target and (target.prefab == "musha_yamche" or target.prefab == "arong" or target.prefab == "moontree_musha") then
             local ret = {}
-            for i, v in ipairs(result) do
+            for _, v in ipairs(result) do
                 if v.action == ACTIONS.STORE then
                     table.insert(ret, v)
                     return ret
                 end
+            end
+            table.remove(result, 1)
+            local useitem = self.inst.replica.inventory:GetActiveItem()
+            if #result == 0 and useitem then
+                table.insert(result, BufferedAction(self.inst, target, ACTIONS.STORE, useitem, nil, nil, nil, nil, nil))
             end
         end
         return result

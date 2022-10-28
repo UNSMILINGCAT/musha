@@ -4845,16 +4845,18 @@ AddComponentPostInit("playeractionpicker", function(self)
         local result = old_GetRightClickActions(self, position, target)
         if target and (target.prefab == "musha_yamche" or target.prefab == "arong" or target.prefab == "moontree_musha") then
             local ret = {}
-            for _, v in ipairs(result) do
-                if v.action == ACTIONS.STORE then
+            for k, v in ipairs(result) do
+                if k ~= 1 and v.action == ACTIONS.STORE then
                     table.insert(ret, v)
                     return ret
                 end
             end
-            table.remove(result, 1)
             local useitem = self.inst.replica.inventory:GetActiveItem()
-            if #result == 0 and useitem then
-                table.insert(result, BufferedAction(self.inst, target, ACTIONS.STORE, useitem, nil, nil, nil, nil, nil))
+            if useitem then
+                table.remove(result, 1)
+                if #result == 0 then
+                    table.insert(result, BufferedAction(self.inst, target, ACTIONS.STORE, useitem, nil, nil, nil, nil, nil))
+                end
             end
         end
         return result

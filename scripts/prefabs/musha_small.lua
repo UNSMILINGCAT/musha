@@ -2853,8 +2853,6 @@ local function create_common(inst)
     inst.ystarve = inst:DoPeriodicTask(1, ystarve)
     inst.on_wakeup = inst:DoPeriodicTask(2, on_wakeup)
     --inst:ListenForEvent("hungerdelta", on_wakeup)
-    inst:AddTag("maprevealer")
-    inst:AddComponent("maprevealer")
 
     inst:ListenForEvent("onhitother", OnHitfire)
     inst:ListenForEvent("onhitother", OnHitfreeze)

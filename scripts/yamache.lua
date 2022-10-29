@@ -3,13 +3,8 @@
 --And I think we need the Shared vision,That will help players find lost birds.
 --i do this,fix finish.but something time be happen the problem，maybe need to check yamache's code.
 
---funciton
-function follower(inst)
-    --inst.components.locomotor:SetAllowPlatformHopping(true)
-    --inst:AddComponent("embarker")
-end
 
-function musha_wildness(inst)
+local function musha_wildness(inst)
     if inst:HasTag("musha") then
         if not inst.ghostenabled then
             inst.yamche_egg_hunted = true
@@ -19,22 +14,15 @@ end
 AddPrefabPostInit("musha", musha_wildness)
 
 local function init(inst)
-    if inst.icon == nil and not inst:HasTag("burnt") then
+    if inst.icon == nil then
         inst.icon = SpawnPrefab("globalmapicon")
         inst.icon.MiniMapEntity:SetIsFogRevealer(true)
         inst.icon:TrackEntity(inst)
     end
 end
 local function aaa(inst)
-    if inst.prefab ~= nil then
-    end
     if IA_CONFIG then
         inst:AddTag("flying")
-    end
-    inst:AddTag("compassbearer")
-    inst:AddTag("maprevealer")
-    if not inst.components.maprevealer then
-        inst:AddComponent("maprevealer")
     end
     if inst.components.maprevealable ~= nil then
         inst.components.maprevealable:AddRevealSource(inst, "compassbearer")
@@ -46,12 +34,12 @@ local function aaa(inst)
 end
 
 ---命令凤凰
-function order_yamche(inst)
+local function order_yamche(inst)
     if inst.prefab ~= "musha" and (inst.sg:HasStateTag("busy") or not inst:HasTag("musha")) then
         return
     end
-    local v = inst.musha_pet.yamche
-    if v and v:IsValid() then
+    local yamche = inst.musha_pet.yamche
+    if yamche and yamche:IsValid() then
         if inst:HasTag("playerghost") then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
         else
@@ -73,10 +61,10 @@ function order_yamche(inst)
         inst.musha_pet.yamche.persists = true
         inst.musha_pet.yamche = nil
         return
-    elseif not v then
+    elseif not yamche then
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
-        for k, v in pairs(ents) do
+        for _, v in pairs(ents) do
             if not v.house and v.components.follower and not v.components.follower.leader then
                 if inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
@@ -105,11 +93,7 @@ end
 
 AddModRPCHandler("musha", "yamche", order_yamche)
 
-AddPrefabPostInit("musha_rpice", aaa)
 AddPrefabPostInit("musha_yamche", aaa)
---AddPrefabPostInit( "arong", aaa)
---AddPrefabPostInit( "arom", aaa)
-
 
 function electric_weapon(inst)
     if IsServer then
@@ -131,18 +115,6 @@ function arms(inst)
 end
 AddPrefabPostInit("tentacle_pillar_arm", arms)
 
---[[
-function green_mush(inst)
-if IsServer then
-	 inst:AddComponent("follower")
-	 inst:AddTag("mushrooms")
-end end
-function veggie(inst)
-if IsServer then
-	 inst:AddComponent("follower")
-	 inst:AddTag("carrot")
-end end
-]]
 function green_mush(inst)
     inst:AddTag("mushrooms")
     if TheNet:GetIsServer() and not inst.components.follower then

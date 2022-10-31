@@ -182,6 +182,10 @@ local function changeToPirateBack(inst)
         inst:RemoveTag("chest")
     end
 
+    if not inst:HasTag("musha_backpack") then
+        inst:AddTag("musha_backpack")
+    end
+
     inst.MiniMapEntity:SetIcon("pirateback.tex")
     inst.AnimState:SetBank("pirate_booty_bag")
     inst.AnimState:SetBuild("swap_pirate_musha_bag")
@@ -236,6 +240,10 @@ local function changeToChest(inst, pt)
 
     if not inst:HasTag("chest") then
         inst:AddTag("chest")
+    end
+
+    if inst:HasTag("musha_backpack") then
+        inst:RemoveTag("musha_backpack")
     end
 
     inst.MiniMapEntity:SetIcon("musha_chest.tex")

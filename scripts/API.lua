@@ -2,6 +2,20 @@ local fns = {}
 
 AddIngredientValues({ "voltgoathorn" }, { inedible = 1 }) -- applicated for new cooking.lua code
 
+---获取局部变量
+function MushaGetLocalFn(fn, fname, nofn)
+    local index = 1
+    repeat
+        local name, val = debug.getupvalue(fn, index)
+        if name and name == fname then
+            if val and (nofn or type(val) == "function") then
+                return val
+            end
+        end
+        index = index + 1
+    until not name
+end
+
 function musha_move(btn, name)
     name = name or "default"
     TheSim:GetPersistentString(name, function(load_success, str)
@@ -358,64 +372,3 @@ local function mushaPostInit(inst)
     end
 end
 AddPrefabPostInit("musha", mushaPostInit)
-
-local function reskin_tool(inst)
-    if inst.components.spellcaster then
-        local old_spell = inst.components.spellcaster.spell
-        inst.components.spellcaster:SetSpellFn(function(tool, target, pos)
-            if target and target:IsValid() and tool:IsValid() and tool.parent and tool.parent:IsValid() and tool.parent:HasTag("legion_reskin") and target.components.skinedlegion then
-                local fx_prefab = "explode_reskin"
-                local skin_fx = SKIN_FX_PREFAB[tool:GetSkinName()]
-                if skin_fx ~= nil and skin_fx[1] ~= nil then
-                    fx_prefab = skin_fx[1]
-                end
-
-                local fx = SpawnPrefab(fx_prefab)
-
-                local fx_info = {}
-
-                local scale_override = fx_info.scale or 1
-                fx.Transform:SetScale(scale_override, scale_override, scale_override)
-
-                local fx_pos_x, fx_pos_y, fx_pos_z = target.Transform:GetWorldPosition()
-                fx_pos_y = fx_pos_y + (fx_info.offset or 0)
-                fx.Transform:SetPosition(fx_pos_x, fx_pos_y, fx_pos_z)
-
-                tool:DoTaskInTime(0, function()
-
-                    local prefab_to_skin = target.prefab
-
-                    if target:IsValid() and tool:IsValid() and tool.parent and tool.parent:IsValid() then
-                        local curr_skin = target.skinname
-                        local cached_skin = tool._cached_reskinname[prefab_to_skin]
-                        local search_for_skin = cached_skin ~= nil --also check if it's owned
-                        if curr_skin == cached_skin then
-                            local new_reskinname
-
-                            if PREFAB_SKINS[prefab_to_skin] ~= nil then
-                                for _, item_type in pairs(PREFAB_SKINS[prefab_to_skin]) do
-                                    if search_for_skin then
-                                        if cached_skin == item_type then
-                                            search_for_skin = false
-                                        end
-                                    else
-                                        new_reskinname = item_type
-                                        break
-                                    end
-                                end
-                            end
-                            tool._cached_reskinname[prefab_to_skin] = new_reskinname
-                            cached_skin = new_reskinname
-                        end
-                        target.components.skinedlegion:SetSkin(cached_skin)
-                    end
-                end)
-            else
-                old_spell(tool, target, pos)
-            end
-
-        end)
-    end
-
-end
-AddPrefabPostInit("reskin_tool", reskin_tool)

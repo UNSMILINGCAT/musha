@@ -171,7 +171,7 @@ local function Release_Frost(inst, owner)
         danger = true
     end
 
-    if owner then
+    if owner and owner.sg then
         if danger and not owner.on_sparkshield and not owner.sg:HasStateTag("book2") and not inst.shield and not owner.valkyrie and not owner.berserk and not inst.danger_wing_s then
             inst.danger_wing_s = true
             inst.danger_wing = false

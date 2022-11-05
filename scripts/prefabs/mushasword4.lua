@@ -296,7 +296,7 @@ local function onattack_FRAME(inst, attacker, target)
                             if target:HasTag("cavedweller") then
                                 follower:FollowSymbol(target.GUID, "body", 0, -10, 0.5)
                             else
-                                follower:FollowSymbol(target.GUID, target.components.combat.hiteffectsymbol, 0, -10, 0.5)
+                                follower:FollowSymbol(target.GUID, target.components.combat and target.components.combat.hiteffectsymbol, 0, -10, 0.5)
                             end
                             target.slow_poison = poison
                         end
@@ -308,7 +308,7 @@ local function onattack_FRAME(inst, attacker, target)
                     end
                     target:DoPeriodicTask(3, function()
                         mushaprint("=====slow_poison = target = " .. tostring(target))
-                        if target:HasTag("slow_poison") and not target.components.health:IsDead() then
+                        if target:HasTag("slow_poison") and target.components.health and not target.components.health:IsDead() then
                             if attacker and attacker:IsValid() then
                                 attacker.components.health:DoDelta(damage)
                             end
@@ -318,7 +318,7 @@ local function onattack_FRAME(inst, attacker, target)
                                 target.components.health:DoDelta(-damage)
                             end
                             target.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                        elseif target.components.health:IsDead() then
+                        elseif not target.components.health or target.components.health and target.components.health:IsDead() then
                             if target.slow_poison then
                                 target.slow_poison:Remove()
                                 target.slow_poison = nil

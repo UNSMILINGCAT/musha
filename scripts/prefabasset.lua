@@ -93,6 +93,7 @@ PrefabFiles = {
     "arong_dog",
     "musha_nametag",
     "musha_bundle",
+    "firepit_firebird_puff_blue_fx",
     --"yamchae",
 }
 

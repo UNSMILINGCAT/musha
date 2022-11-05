@@ -18,6 +18,7 @@ local assets = {
     Asset("ANIM", "anim/musha_ice.zip"),
     Asset("ANIM", "anim/hat_yamche.zip"),
     Asset("ANIM", "anim/hat_yamche_on.zip"),
+    Asset("ANIM", "anim/musha_small_polly.zip"),
     Asset("SOUND", "sound/tallbird.fsb"),
 
 
@@ -831,11 +832,6 @@ end
 local function OnAttacked(inst, data)
     local attacker = data.attacker
 
-    if inst.components.burnable and inst.components.burnable:IsBurning() and inst.components.fueled then
-        inst.components.fueled:MakeEmpty()
-        inst.components.burnable:Extinguish()
-    end
-
     if not inst.components.health:IsDead() then
         if inst.components.health:GetPercent() >= .7 then
             SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
@@ -1265,10 +1261,6 @@ local function onignite(inst)
             elseif inst.iceyamche then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_ON .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_FIRE_COLD)
             end
-
-            if inst.campfire then
-                inst.components.locomotor.walkspeed = 0
-            end
         end
     end
 end
@@ -1352,14 +1344,26 @@ end
 
 ---凤凰冰火切换添加对应营火组件
 local function yamche_campfire(inst)
-    if inst.components.burnable and inst.components.fueled then
-        inst.components.fueled:MakeEmpty()
-        inst.components.burnable.fxdata = {}
-    end
-    if not inst.iceyamche then
-        inst.components.burnable:AddBurnFX("campfirefire", Vector3(0, .9, 0))
-    else
-        inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, .5, 0))
+    if inst.components.burnable then
+        if #inst.components.burnable.fxdata == 1 then
+            if not inst.iceyamche then
+                inst.components.burnable.fxdata[1].prefab = "campfirefire"
+                if inst.AnimState:GetBuild() == "musha_small_polly" then
+                    inst.components.burnable:SetFXOffset(15, -80, 0)
+                else
+                    inst.components.burnable:SetFXOffset(15, -230, 0)
+                end
+                inst.components.burnable:SpawnFX()
+            else
+                inst.components.burnable.fxdata[1].prefab = "coldfirefire"
+                if inst.AnimState:GetBuild() == "musha_small_polly" then
+                    inst.components.burnable:SetFXOffset(15, -35, 0)
+                else
+                    inst.components.burnable:SetFXOffset(15, -160, 0)
+                end
+                inst.components.burnable:SpawnFX()
+            end
+        end
     end
 end
 
@@ -1489,25 +1493,8 @@ local function yamche_firecoldchange(inst)
         end
 
         if math.random() < 0.25 then
-            inst.AnimState:SetBuild("musha_small")
             inst.doctor = true
-        elseif math.random() < 0.5 then
-            inst.AnimState:SetBuild("musha_teen")
-            inst.doctor = false
-        elseif math.random() < 0.5 then
-            inst.AnimState:SetBuild("musha_tall2")
-            inst.doctor = false
-        elseif math.random() < 0.5 then
-            inst.AnimState:SetBuild("musha_tall3")
-            inst.doctor = false
-        elseif math.random() < 0.25 then
-            inst.AnimState:SetBuild("musha_tall4")
-            inst.doctor = false
-        elseif math.random() < 0.25 then
-            inst.AnimState:SetBuild("musha_tall5")
-            inst.doctor = false
         else
-            inst.AnimState:SetBuild("musha_tall")
             inst.doctor = false
         end
     else
@@ -1521,7 +1508,6 @@ local function yamche_firecoldchange(inst)
             SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
             SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
         end
-        inst.AnimState:SetBuild("musha_ice")
     end
 end
 
@@ -2713,9 +2699,6 @@ local function onpreload(inst, data)
                 end
             end
         end
-        if inst.skinname then
-            inst.AnimState:SetBuild(inst.skinname)
-        end
     end
 end
 
@@ -2996,7 +2979,9 @@ local function create_common(inst)
     inst.components.periodicspawner:Start()
 
     inst:AddComponent("burnable")
-    yamche_campfire(inst)
+    inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, 0, 0), "head")
+    inst.components.burnable:SetFXOffset(15, -160, 0)
+
     inst:ListenForEvent("onignite", onignite)
     inst:ListenForEvent("onextinguish", onextinguish)
 
@@ -3006,13 +2991,17 @@ local function create_common(inst)
     inst.components.fueled.bonusmult = 2
     inst.components.fueled:SetSections(6)
     inst.components.fueled.ontakefuelfn = function()
+        local fx = SpawnPrefab(inst.iceyamche and "firepit_firebird_puff_blue_fx" or "firepit_firebird_puff_fx")
+        if fx then
+            fx.entity:SetParent(inst.entity)
+            if fx.level and fx.level.set then
+                fx.level:set(3)
+            end
+        end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
     end
     inst.components.fueled:SetUpdateFn(
             function()
-                if not inst.inlimbo and not inst.sg:HasStateTag("sleeping") and inst.components.burnable:IsBurning() then
-                    inst.components.fueled:MakeEmpty()
-                end
                 local fueled = inst.components.fueled
 
                 fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1

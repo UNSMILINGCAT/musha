@@ -404,6 +404,24 @@ function basic_skininit_fn(inst, skinname)
     end
     if data.bank then
         inst.AnimState:SetBank(data.bank)
+        if inst.components.combat then
+            inst.components.combat.hiteffectsymbol = "polly_body"
+        end
+
+        if inst.components.burnable then
+            if data.bank == "polly_rogers" then
+                if #inst.components.burnable.fxdata == 1 then
+                    inst.components.burnable.fxdata[1].follow = "polly_head"
+                    if inst.iceyamche then
+                        inst.components.burnable:SetFXOffset(15, -35, 0)
+                    else
+                        inst.components.burnable:SetFXOffset(15, -80, 0)
+                    end
+                    inst.components.burnable:FixFX()
+                end
+            end
+        end
+
     end
     inst.AnimState:SetBuild(data.build or skinname)
     if data.anim then
@@ -426,6 +444,22 @@ function basic_skinclear_fn(inst, skinname)
     end
     if data.basebank then
         inst.AnimState:SetBank(data.basebank)
+        if inst.components.combat then
+            inst.components.combat.hiteffectsymbol = "head"
+        end
+        if inst.components.burnable then
+            if #inst.components.burnable.fxdata == 1 then
+                if data.basebank == "smallbird" then
+                    inst.components.burnable.fxdata[1].follow = "head"
+                    if inst.iceyamche then
+                        inst.components.burnable:SetFXOffset(15, -160, 0)
+                    else
+                        inst.components.burnable:SetFXOffset(15, -230, 0)
+                    end
+                    inst.components.burnable:FixFX()
+                end
+            end
+        end
     end
     if data.baseanim then
         inst.AnimState:PlayAnimation(data.baseanim)
@@ -444,6 +478,9 @@ local oldSpawnPrefab = SpawnPrefab
 GLOBAL.SpawnPrefab = function(prefab, skin, skinid, userid, ...)
     if itemskins[skin] then
         skinid = 0
+        local ent = oldSpawnPrefab(prefab, skin, skinid, userid, ...)
+        itemskins[skin].init_fn(ent)
+        return ent
     end
     return oldSpawnPrefab(prefab, skin, skinid, userid, ...)
 end

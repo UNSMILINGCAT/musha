@@ -115,6 +115,18 @@ MakeItemSkin("musha_yamche", "musha_ice",
             image = "musha_yamche",
         })
 
+MakeItemSkin("musha_yamche", "musha_small_polly",
+        {
+            basebuild = "musha_small",
+            basebank = "smallbird",
+            bank = "polly_rogers",
+            rarity = "Loyal",
+            type = "item",
+            name = STRINGS.MUSHA_RIPCE_SKIN,
+            atlas = "images/inventoryimages/musha_rpice.xml",
+            image = "musha_rpice",
+        })
+
 MakeItemSkin("musha_rpice", "musha_small",
         {
             basebuild = "musha_ice",

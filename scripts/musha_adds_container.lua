@@ -951,17 +951,15 @@ AddClassPostConstruct("widgets/invslot", function(self)
                                 musha_container[backpack] = true
                             end
                             dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
-                                    or FindBestContainer(self, container_item, musha_container, playercontainers)
                                     or FindBestContainer(self, container_item, playercontainers)
+                                    or FindBestContainer(self, container_item, musha_container, playercontainers)
                         elseif container == overflow then
                             if backpack ~= nil then
                                 musha_container[backpack] = true
                             end
                             dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
+                                    or (inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true }) or nil)
                                     or FindBestContainer(self, container_item, musha_container, { [backpack] = true })
-                                    or (inventory:IsOpenedBy(character)
-                                    and FindBestContainer(self, container_item, { [character] = true })
-                                    or nil)
                         else
                             local exclude_containers = { [container.inst] = true }
                             musha_container[container.inst] = true
@@ -970,8 +968,9 @@ AddClassPostConstruct("widgets/invslot", function(self)
                                 musha_container[backpack] = true
                             end
                             dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
+                                    or inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true })
+                                    or backpack ~= nil and FindBestContainer(self, container_item, { [backpack] = true })
                                     or FindBestContainer(self, container_item, musha_container, exclude_containers)
-                                    or (inventory:IsOpenedBy(character) and character or backpack)
                         end
 
                         --if a destination container/inv is found...

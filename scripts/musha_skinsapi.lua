@@ -405,7 +405,7 @@ function basic_skininit_fn(inst, skinname)
     if data.bank then
         inst.AnimState:SetBank(data.bank)
         if inst.components.combat then
-            inst.components.combat.hiteffectsymbol = "polly_body"
+            inst.components.combat.hiteffectsymbol = "polly_head"
         end
 
         if inst.components.burnable then

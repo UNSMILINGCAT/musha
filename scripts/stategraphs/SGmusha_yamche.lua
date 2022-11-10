@@ -492,6 +492,10 @@ local states = {
 
         events = {
             EventHandler("animover", function(inst)
+                if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
+                    inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp_short")
+                    inst.components.combat:DoAttack()
+                end
                 inst.sg:GoToState("idle")
             end),
         },

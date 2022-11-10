@@ -575,6 +575,12 @@ local function Dropped_Yamche(inst)
         inst.components.burnable:Extinguish()
     end
     Yamche_wing(inst)
+
+    if #inst.components.burnable.fxdata == 1 then
+        inst.components.burnable.fxdata[1].follow = inst.components.combat.hiteffectsymbol
+        inst.components.burnable:FixFX()
+    end
+
 end
 
 local function OnPutInInventory_Yamche(inst)
@@ -602,6 +608,12 @@ local function OnPutInInventory_Yamche(inst)
 
     inst.picked = true
     Yamche_wing(inst)
+
+    if #inst.components.burnable.fxdata == 1 then
+        inst.components.burnable.fxdata[1].follow = "hair"
+        inst.components.burnable:FixFX()
+    end
+
 end
 
 local function onyamche_house(inst, owner)
@@ -745,8 +757,9 @@ local function OnPower(inst, data)
     mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
     local other = data.target
     if other and other:IsValid() and not other:HasTag("smashable") and not other:HasTag("shadowminion") then
+        local spin_fx_prefab = inst.iceyamche and "musha_spin_blue_fx" or "musha_spin_fx"
         if inst.ranger2 then
-            local shocking = SpawnPrefab("musha_spin_fx")
+            local shocking = SpawnPrefab(spin_fx_prefab)
             shocking.Transform:SetScale(0.6, 0.6, 0.6)
             shocking.Transform:SetPosition(inst:GetPosition():Get())
             if shocking then
@@ -754,7 +767,7 @@ local function OnPower(inst, data)
                 follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
             end
 
-            local musha_spin_fx = SpawnPrefab("musha_spin_fx")
+            local musha_spin_fx = SpawnPrefab(spin_fx_prefab)
             if musha_spin_fx then
                 musha_spin_fx.Transform:SetPosition(other:GetPosition():Get())
                 local follower = musha_spin_fx.entity:AddFollower()
@@ -769,7 +782,7 @@ local function OnPower(inst, data)
             end
         end
         if other and inst.lv and inst.ranger2 then
-            SpawnPrefab("lightning_blue").Transform:SetPosition(other:GetPosition():Get())
+            SpawnPrefab(inst.iceyamche and "lightning_blue" or "lightning2").Transform:SetPosition(other:GetPosition():Get())
             if other.components.health then
                 other.components.health:DoDelta(-data.damage)
             end
@@ -1147,6 +1160,9 @@ local function cure1_proc(inst)
     fx.entity:SetParent(inst.entity)
     fx.Transform:SetScale(0.7, 0.7, 0.7)
     fx.Transform:SetPosition(0, 0.2, 0)
+    if inst.AnimState:GetBuild() == "musha_small_polly" then
+        fx.Transform:SetPosition(0, 1, 0)
+    end
     local fx_hitanim = function()
         fx.AnimState:PlayAnimation("hit")
         fx.AnimState:PushAnimation("idle_loop")
@@ -1282,39 +1298,37 @@ local function cooked(inst)
     local container = inst.components.container
 
     if not inst.iceyamche then
-        for i = 1, container:GetNumSlots() do
-            local item = container:GetItemInSlot(i)
-            if item then
-                local replacement
-                if item.components.cookable or item.prefab == "log" then
-                    inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-                    local fx = SpawnPrefab("collapse_small")
-                    local pos = Vector3(inst.Transform:GetWorldPosition())
-                    fx.Transform:SetScale(0.5, 0.5, 0.5)
-                    fx.Transform:SetPosition(pos:Get())
-                end
+        local numSlot = container:GetNumSlots()
+        local item = container:GetItemInSlot(numSlot)
+        if item then
+            local replacement
+            if item.components.cookable or item.prefab == "log" then
+                inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
+                local fx = SpawnPrefab("collapse_small")
+                local pos = Vector3(inst.Transform:GetWorldPosition())
+                fx.Transform:SetScale(0.5, 0.5, 0.5)
+                fx.Transform:SetPosition(pos:Get())
+            end
 
-                if item.components.cookable then
-                    replacement = item.components.cookable:GetProduct()
-                elseif item.prefab == "log" then
-                    replacement = "charcoal"
+            if item.components.cookable then
+                replacement = item.components.cookable:GetProduct()
+            elseif item.prefab == "log" then
+                replacement = "charcoal"
+            end
+            if replacement then
+                local stacksize = 1
+                if item.components.stackable then
+                    stacksize = item.components.stackable:StackSize()
                 end
-                if replacement then
-                    local stacksize = 1
-                    if item.components.stackable then
-                        stacksize = item.components.stackable:StackSize()
-                    end
-                    local newprefab = SpawnPrefab(replacement)
-                    if newprefab.components.stackable then
-                        newprefab.components.stackable:SetStackSize(stacksize)
-                    end
-                    container:RemoveItemBySlot(i)
-                    item:Remove()
-                    container:GiveItem(newprefab, i)
+                local newprefab = SpawnPrefab(replacement)
+                if newprefab.components.stackable then
+                    newprefab.components.stackable:SetStackSize(stacksize)
                 end
+                container:RemoveItemBySlot(numSlot)
+                item:Remove()
+                container:GiveItem(newprefab, numSlot)
             end
         end
-        return false
     end
 end
 -----------------------
@@ -1908,7 +1922,7 @@ local function resist(inst)
         inst.vampire = SpawnPrefab("debuff_bloodlp")
         inst.vampire.Transform:SetScale(0.3, 0.3, 0.3)
         local follower = inst.vampire.entity:AddFollower()
-        follower:FollowSymbol(inst.GUID, "head", 0, -130, 2)
+        follower:FollowSymbol(inst.GUID, inst.components.combat and inst.components.combat.hiteffectsymbol, 0, -130, 2)
         inst.vampire_on = true
         inst:DoTaskInTime(30, function()
             if inst.vampire then
@@ -2166,11 +2180,26 @@ local function Peace(inst)
             inst.campfire = false
         end
         if inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.sleepn then
-            SpawnPrefab("dr_hot_loop").Transform:SetPosition(inst:GetPosition():Get())
+            local hot_loop = SpawnPrefab("dr_hot_loop")
+            if hot_loop then
+                hot_loop.Transform:SetPosition(inst:GetPosition():Get())
+                local follower = hot_loop.entity:AddFollower()
+                follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
+            end
         elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.sleepn then
-            SpawnPrefab("dr_warm_loop_2").Transform:SetPosition(inst:GetPosition():Get())
+            local hot_loop = SpawnPrefab("dr_warm_loop_2")
+            if hot_loop then
+                hot_loop.Transform:SetPosition(inst:GetPosition():Get())
+                local follower = hot_loop.entity:AddFollower()
+                follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
+            end
         elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.sleepn then
-            SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
+            local hot_loop = SpawnPrefab("dr_warmer_loop")
+            if hot_loop then
+                hot_loop.Transform:SetPosition(inst:GetPosition():Get())
+                local follower = hot_loop.entity:AddFollower()
+                follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
+            end
         end
 
         inst.yamche = false
@@ -2861,6 +2890,7 @@ local function create_common(inst)
     inst.components.follower.keepleaderduringminigame = true
 
     inst:AddComponent("leader")
+
     inst.taunting = inst:DoPeriodicTask(8, taunting)
     --------------------------------------------------------------------------
 

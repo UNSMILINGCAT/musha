@@ -97,6 +97,38 @@ local function cooked(inst)
     end
 end
 
+local function changeFire(inst)
+    local isCold = inst.on_cold:value()
+    if inst.components.burnable and #inst.components.burnable.fxdata == 1 then
+        if isCold then
+            if not inst:HasTag("fridge") then
+                inst:AddTag("fridge")
+            end
+            inst.components.burnable.fxdata[1].prefab = "musha_ovenfire_cold"
+        else
+            if inst:HasTag("fridge") then
+                inst:RemoveTag("fridge")
+            end
+            inst.components.burnable.fxdata[1].prefab = "musha_ovenfire"
+        end
+        if inst.components.fueled and not inst.components.fueled:IsEmpty() and inst.components.machine:IsOn() then
+            inst.components.burnable:SpawnFX()
+        end
+    end
+end
+
+local function onSave(inst, data)
+    data.on_cold = inst.on_cold:value()
+end
+
+local function onPreload(inst, data)
+    inst.on_cold:set(data.on_cold or false)
+end
+
+local function onLoad(inst, data)
+    changeFire(inst)
+end
+
 local function onopen(inst)
     if not inst.burning then
         inst.AnimState:SetBuild("musha_oven_open")
@@ -273,7 +305,7 @@ local function fn(Sim)
         fx2.entity:SetParent(inst.entity)
         fx2.Transform:SetPosition(0, 3, 0)
     end
-    inst.components.fueled.rate = 0.5
+    inst.components.fueled.rate = 0.1
     inst.components.fueled:SetUpdateFn(updatefn)
     inst.components.fueled:SetSectionCallback(sectionfn)
     inst.components.fueled:InitializeFuelLevel(TUNING.FIREPIT_FUEL_START)
@@ -303,6 +335,11 @@ local function fn(Sim)
         inst.AnimState:PushAnimation("idle", false)
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
     end)
+
+    inst.ChangeFire = changeFire
+    inst.OnSave = onSave
+    inst.OnPreLoad = onPreload
+    inst.OnLoad = onLoad
 
     return inst
 end

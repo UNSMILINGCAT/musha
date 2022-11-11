@@ -3,10 +3,8 @@
 --- Created by Erii.
 --- DateTime: 2021/12/14 10:44
 ---
-
-local isdebug = false
-function mushaprint(pr)
-    if isdebug then
+function _G.mushaprint(pr)
+    if env.modname == "musha" then
         print(pr)
     end
 end

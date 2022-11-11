@@ -101,19 +101,20 @@ local function onopen(inst)
     if not inst.burning then
         inst.AnimState:SetBuild("musha_oven_open")
     end
+    if not inst.components.fueled:IsEmpty() then
+        inst.components.machine:TurnOn()
+    end
     inst.SoundEmitter:PlaySound("dontstarve/common/icebox_open")
-    --inst.SoundEmitter:PlaySound("dontstarve/common/craftable/icebox_open")
 end
 
 local function onclose(inst)
     if inst.burning then
         cooked(inst)
     end
-    if not inst.burning then
+    if not inst.components.burnable:IsBurning() then
         inst.AnimState:SetBuild("musha_oven")
     end
     inst.SoundEmitter:PlaySound("dontstarve/common/icebox_close")
-    --inst.SoundEmitter:PlaySound("dontstarve/common/craftable/icebox_close")
 end
 
 local function onhammered(inst, worker)
@@ -148,35 +149,24 @@ local function onignite(inst)
     if not inst.components.cooker then
         inst:AddComponent("cooker")
     end
+    if not inst.components.machine:IsOn() then
+        inst.components.machine:TurnOn()
+    end
 end
 
-local function on_fire(inst, data)
-    if not inst.on_fire and inst.components.burnable:IsBurning() then
+local function turnofffn(inst, data)
+    if inst.components.burnable:IsBurning() then
         inst.components.burnable:Extinguish()
-        inst:RemoveComponent("burnable")
     end
-    if not inst.components.burnable then
-        inst:AddComponent("burnable")
-    end
-    inst.on_fire = true
-    inst.on_cold = false
     inst:RemoveTag("fridge")
-    inst.components.talker:Say("[[Warm Fire]]\nOven-(On)")
-    inst.components.burnable:AddBurnFX("musha_ovenfire", Vector3(0, 0, 0))
 end
-local function on_cold(inst, data)
-    if not inst.on_cold and inst.components.burnable:IsBurning() then
-        inst.components.burnable:Extinguish()
-        inst:RemoveComponent("burnable")
+local function turnonfn(inst, data)
+    if not inst.components.burnable:IsBurning() then
+        inst.components.burnable:Ignite()
     end
-    if not inst.components.burnable then
-        inst:AddComponent("burnable")
+    if inst.on_cold then
+        inst:AddTag("fridge")
     end
-    inst.on_cold = true
-    inst.on_fire = false
-    inst:AddTag("fridge")
-    inst.components.talker:Say("[[Cold Fire]]\nCooler Box-(On)")
-    inst.components.burnable:AddBurnFX("musha_ovenfire_cold", Vector3(0, 0, 0))
 end
 
 local function onextinguish(inst)
@@ -185,8 +175,26 @@ local function onextinguish(inst)
     if inst.components.cooker then
         inst:RemoveComponent("cooker")
     end
-    if inst.components.fueled then
-        inst.components.fueled:InitializeFuelLevel(0)
+    if inst.components.machine:IsOn() then
+        inst.components.machine:TurnOff()
+    end
+end
+
+local function updatefn(inst)
+    if inst.components.burnable and inst.components.fueled then
+        inst.components.burnable:SetFXLevel(inst.components.fueled:GetCurrentSection(), inst.components.fueled:GetSectionPercent())
+    end
+end
+
+local function sectionfn(section, oldsection, inst)
+    if section == 0 then
+        inst.components.burnable:Extinguish()
+    else
+        if not inst.components.burnable:IsBurning() then
+            inst.components.burnable:Ignite()
+        end
+        inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
+
     end
 end
 
@@ -212,25 +220,6 @@ local function fn(Sim)
     inst.MiniMapEntity:SetIcon("musha_oven.tex")
 
     -----------------------
-    inst:AddComponent("burnable")
-    --inst.components.burnable:SetFXLevel(2)
-
-    if not inst.on_cold then
-        inst.components.burnable:AddBurnFX("musha_ovenfire", Vector3(0, 0, 0))
-    elseif inst.on_cold then
-        inst.components.burnable:AddBurnFX("musha_ovenfire_cold", Vector3(0, 0, 0))
-    end
-
-    inst:ListenForEvent("onextinguish", onextinguish)
-    inst:ListenForEvent("onignite", onignite)
-
-
-    --if inst.DLC or inst.DLC2 then
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = on_cold
-    inst.components.machine.turnofffn = on_fire
-    inst.components.machine.cooldowntime = 0
-    --end
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 30
     inst.components.talker.font = TALKINGFONT
@@ -238,23 +227,28 @@ local function fn(Sim)
     inst.components.talker.offset = Vector3(0, -500, 0)
     inst.components.talker.symbol = "swap_object"
 
+    inst.on_cold = net_bool(inst.GUID, "musha_oven.on_cold")
+    inst.on_cold:set(false)
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst:DoTaskInTime(0, function()
-            inst.replica.container:WidgetSetup("chest_yamche5")
-        end)
         return inst
     end
     -------------------------
     inst:AddComponent("container")
-    inst.components.container:WidgetSetup("chest_yamche5")
-
+    inst.components.container:WidgetSetup("musha_oven")
     inst.components.container.onopenfn = onopen
     inst.components.container.onclosefn = onclose
 
+    inst:AddComponent("machine")
+    inst.components.machine.turnonfn = turnonfn
+    inst.components.machine.turnofffn = turnofffn
+    inst.components.machine.cooldowntime = 0
+
     -------------------------
     inst:AddComponent("lootdropper")
+
     inst:AddComponent("workable")
     inst.components.workable:SetWorkAction(ACTIONS.HAMMER)
     inst.components.workable:SetWorkLeft(4)
@@ -262,10 +256,15 @@ local function fn(Sim)
     inst.components.workable:SetOnWorkCallback(onhit)
 
     -------------------------
+    inst:AddComponent("burnable")
+    inst.components.burnable:AddBurnFX("musha_ovenfire", Vector3(0, 0, 0))
+
+    inst:ListenForEvent("onextinguish", onextinguish)
+    inst:ListenForEvent("onignite", onignite)
+
     inst:AddComponent("fueled")
     inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX
     inst.components.fueled.accepting = true
-
     inst.components.fueled:SetSections(5)
     inst.components.fueled.bonusmult = 5
     inst.components.fueled.ontakefuelfn = function()
@@ -274,26 +273,9 @@ local function fn(Sim)
         fx2.entity:SetParent(inst.entity)
         fx2.Transform:SetPosition(0, 3, 0)
     end
-    inst.components.fueled.rate = 1
-
-    inst.components.fueled:SetUpdateFn(function()
-        if inst.components.burnable and inst.components.fueled then
-            inst.components.burnable:SetFXLevel(inst.components.fueled:GetCurrentSection(), inst.components.fueled:GetSectionPercent())
-        end
-    end)
-
-    inst.components.fueled:SetSectionCallback(function(section)
-        if section == 0 then
-            inst.components.burnable:Extinguish()
-        else
-            if not inst.components.burnable:IsBurning() then
-                inst.components.burnable:Ignite()
-            end
-
-            inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-
-        end
-    end)
+    inst.components.fueled.rate = 0.5
+    inst.components.fueled:SetUpdateFn(updatefn)
+    inst.components.fueled:SetSectionCallback(sectionfn)
     inst.components.fueled:InitializeFuelLevel(TUNING.FIREPIT_FUEL_START)
 
     -----------------------------

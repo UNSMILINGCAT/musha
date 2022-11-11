@@ -275,6 +275,21 @@ local musha_recipe = {
         }
     },
     {
+        --Musha的青蛙火炉
+        name = "musha_oven",
+        ingredients = {
+            { crystal, Ingredient("froglegs", 5), Ingredient("cutstone", 3), },
+            { crystal2, Ingredient("froglegs", 10), Ingredient("cutstone", 6), }
+        },
+        tech = TECH.SCIENCE_ONE,
+        config = {
+            placer = "musha_oven_placer",
+            builder_tag = "musha",
+            atlas = "images/inventoryimages/musha_oven.xml",
+            image = "musha_oven.tex"
+        }
+    },
+    {
         --Musha的熔炉
         name = "forge_musha",
         ingredients = {

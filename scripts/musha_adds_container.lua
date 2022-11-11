@@ -309,6 +309,45 @@ for y = 3, 0, -1 do
     end
 end
 
+---青蛙烤箱
+params.musha_oven = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_3x3",
+        pos = GLOBAL.Vector3(0, 180, 0),
+        side_align_tip = 160,
+        buttoninfos = {
+            {
+                position = Vector3(0, -160, 0),
+            }
+        }
+    },
+    type = "chest",
+}
+for y = 2, 0, -1 do
+    for x = 0, 2 do
+        table.insert(params.musha_oven.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
+    end
+end
+
+params.musha_oven.widget.musha_strfn = function(inst)
+    return inst.on_cold:value() and "冰火" or "热火"
+end
+
+params.musha_oven.widget.buttoninfos[1].fn = function(inst, doer)
+    local isCold = not inst.on_cold:value()
+    for _, v in ipairs(inst.replica.container.openers) do
+        if v.HUD then
+            v.HUD.controls.containers[inst].buttons[1]:SetText(isCold and "冰火" or "热火")
+        end
+    end
+    if doer.HUD then
+        doer.HUD.controls.containers[inst].buttons[1]:SetText(isCold and "冰火" or "热火")
+    end
+    SendModRPCToServer(MOD_RPC.musha_oven.is_cold, inst)
+end
+
 ---桂树
 params.chest_moon = {
     widget = {
@@ -805,7 +844,7 @@ local function newcontainerwidgetbutton(self)
                 self.buttons[k].image:SetScale(1.07)
                 self.buttons[k].text:SetPosition(2, -2)
                 self.buttons[k]:SetPosition(v.position)
-                self.buttons[k]:SetText(v.text or container.stop_spawning and "不生成" or "生成")
+                self.buttons[k]:SetText(v.text or widget.musha_strfn and widget.musha_strfn(container) or container.stop_spawning and "不生成" or "生成")
                 if v.fn ~= nil then
                     self.buttons[k]:SetOnClick(function()
                         if doer ~= nil then

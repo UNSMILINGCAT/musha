@@ -67,6 +67,8 @@ modimport("scripts/musha_adds_actions.lua")
 
 modimport("scripts/musha_adds_container.lua")
 
+modimport("scripts/musha_addPrefabPostInit.lua")
+
 modimport("scripts/musha_rpc.lua")
 
 modimport "scripts/musha_skins.lua"

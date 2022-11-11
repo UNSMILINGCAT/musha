@@ -3,7 +3,7 @@ local assets = {
     Asset("SOUND", "sound/common.fsb"),
 }
 
-local lightColour = { 0, 183 / 255, 1 }
+local lightColour = { 0, 183 / 255, 1, 192 / 255 }
 local heats = { -10, -20, -30, -40 }
 local function GetHeatFn(inst)
     return heats[inst.components.firefx.level] or -20
@@ -22,7 +22,7 @@ local function fn(Sim)
     inst.AnimState:SetBuild("musha_oven_fire_cold")
     inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
     inst.AnimState:SetRayTestOnBB(true)
-    inst.AnimState:SetFinalOffset(-1)
+    inst.AnimState:SetFinalOffset(0)
 
     inst:AddTag("fx")
 

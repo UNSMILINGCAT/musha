@@ -13,6 +13,28 @@ local function isSpawn(_, inst, stop_spawning)
 end
 AddModRPCHandler("musha_moontree", "is_spawn", isSpawn)
 
+local function isCold(_, inst)
+    local isCold = not inst.on_cold:value()
+    inst.on_cold:set(isCold)
+    if inst.components.burnable and #inst.components.burnable.fxdata == 1 then
+        if isCold then
+            if not inst:HasTag("fridge") then
+                inst:AddTag("fridge")
+            end
+            inst.components.burnable.fxdata[1].prefab = "musha_ovenfire_cold"
+        else
+            if inst:HasTag("fridge") then
+                inst:RemoveTag("fridge")
+            end
+            inst.components.burnable.fxdata[1].prefab = "musha_ovenfire"
+        end
+        if inst.components.fueled and not inst.components.fueled:IsEmpty() and inst.components.machine:IsOn() then
+            inst.components.burnable:SpawnFX()
+        end
+    end
+end
+AddModRPCHandler("musha_oven", "is_cold", isCold)
+
 local function m_tag(player, tag)
     if type(tag) ~= "string" then
         return

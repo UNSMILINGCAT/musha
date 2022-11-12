@@ -141,11 +141,12 @@ local function onLoad(inst, _)
 end
 
 local function onopen(inst)
-    if not inst.burning then
-        inst.AnimState:SetBuild("musha_oven_open")
-    end
-    if not inst.components.fueled:IsEmpty() then
-        inst.components.machine:TurnOn()
+    if inst.components.burnable and not inst.components.burnable:IsBurning() then
+        if not inst.components.fueled:IsEmpty() and not inst.components.machine:IsOn() then
+            inst.components.machine:TurnOn()
+        else
+            inst.AnimState:SetBuild("musha_oven_open")
+        end
     end
     inst.SoundEmitter:PlaySound("dontstarve/common/icebox_open")
 end
@@ -207,7 +208,7 @@ local function turnonfn(inst, _)
     if not inst.components.burnable:IsBurning() then
         inst.components.burnable:Ignite()
     end
-    if inst.on_cold then
+    if inst.on_cold:value() then
         inst:AddTag("fridge")
     end
 end

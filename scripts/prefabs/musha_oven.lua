@@ -19,7 +19,7 @@ local function cooked(inst)
         for i = 1, container:GetNumSlots() do
             local item = container:GetItemInSlot(i)
             if item then
-                local replacement = nil
+                local replacement
                 if item.components.cookable or item.prefab == "log" then
                     inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
                     local fx = SpawnPrefab("collapse_small")
@@ -62,7 +62,7 @@ local function cooked(inst)
         for i = 1, container:GetNumSlots() do
             local item = container:GetItemInSlot(i)
             if item then
-                local replacement = nil
+                local replacement
                 if item.prefab == "watermelon" or item.prefab == "butter" or item.prefab == "cave_banana" then
                     inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
                     local fx = SpawnPrefab("collapse_small")
@@ -117,6 +117,17 @@ local function changeFire(inst)
     end
 end
 
+local function onBuild(inst)
+    inst.AnimState:PlayAnimation("place")
+    inst.AnimState:PushAnimation("idle", false)
+    inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
+    inst:DoTaskInTime(.1, function()
+        if inst.components.burnable ~= nil then
+            changeFire(inst)
+        end
+    end)
+end
+
 local function onSave(inst, data)
     data.on_cold = inst.on_cold:value()
 end
@@ -125,7 +136,7 @@ local function onPreload(inst, data)
     inst.on_cold:set(data.on_cold or false)
 end
 
-local function onLoad(inst, data)
+local function onLoad(inst, _)
     changeFire(inst)
 end
 
@@ -149,7 +160,7 @@ local function onclose(inst)
     inst.SoundEmitter:PlaySound("dontstarve/common/icebox_close")
 end
 
-local function onhammered(inst, worker)
+local function onhammered(inst, _)
     inst.components.lootdropper:DropLoot()
     local ash = SpawnPrefab("ash")
     ash.Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -158,7 +169,7 @@ local function onhammered(inst, worker)
     inst:Remove()
 end
 
-local function OnHaunt(inst, haunter)
+local function OnHaunt(inst, _)
     if math.random() <= TUNING.HAUNT_CHANCE_RARE and
             inst.components.fueled ~= nil and
             not inst.components.fueled:IsEmpty() then
@@ -169,7 +180,7 @@ local function OnHaunt(inst, haunter)
     return false
 end
 
-local function onhit(inst, worker)
+local function onhit(inst, _)
     inst.components.container:DropEverything()
     inst.AnimState:PlayAnimation("hit")
     inst.AnimState:PushAnimation("idle")
@@ -186,13 +197,13 @@ local function onignite(inst)
     end
 end
 
-local function turnofffn(inst, data)
+local function turnofffn(inst, _)
     if inst.components.burnable:IsBurning() then
         inst.components.burnable:Extinguish()
     end
     inst:RemoveTag("fridge")
 end
-local function turnonfn(inst, data)
+local function turnonfn(inst, _)
     if not inst.components.burnable:IsBurning() then
         inst.components.burnable:Ignite()
     end
@@ -218,7 +229,7 @@ local function updatefn(inst)
     end
 end
 
-local function sectionfn(section, oldsection, inst)
+local function sectionfn(section, _, inst)
     if section == 0 then
         inst.components.burnable:Extinguish()
     else
@@ -230,7 +241,7 @@ local function sectionfn(section, oldsection, inst)
     end
 end
 
-local function fn(Sim)
+local function fn(_)
 
     local inst = CreateEntity()
 
@@ -320,7 +331,7 @@ local function fn(Sim)
     -----------------------------
 
     inst:AddComponent("inspectable")
-    inst.components.inspectable.getstatus = function(inst)
+    inst.components.inspectable.getstatus = function()
         local sec = inst.components.fueled:GetCurrentSection()
         if sec == 0 then
             return "OUT"
@@ -330,11 +341,7 @@ local function fn(Sim)
         end
     end
 
-    inst:ListenForEvent("onbuilt", function()
-        inst.AnimState:PlayAnimation("place")
-        inst.AnimState:PushAnimation("idle", false)
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-    end)
+    inst:ListenForEvent("onbuilt", onBuild)
 
     inst.ChangeFire = changeFire
     inst.OnSave = onSave

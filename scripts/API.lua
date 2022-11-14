@@ -102,6 +102,10 @@ local function musha_console(self)
             if fnstr ~= nil then
                 SendModRPCToServer(MOD_RPC.musha_consoleCommands[fn_str], fn_arg)
             end
+        else
+            if string.match(fnstr, "%a") then
+                SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha_key, string.lower(fnstr))
+            end
         end
     end
 end

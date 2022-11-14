@@ -3,8 +3,8 @@
 --- Created by Erii.
 --- DateTime: 2021/12/14 10:44
 ---
-function _G.mushaprint(pr)
+function _G.mushaprint(...)
     if env.modname == "musha" then
-        print(pr)
+        print(...)
     end
 end

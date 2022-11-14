@@ -33,66 +33,6 @@ local function aaa(inst)
     inst:DoTaskInTime(0, init)
 end
 
----命令凤凰
-local function order_yamche(inst)
-    if inst.prefab ~= "musha" and (inst.sg:HasStateTag("busy") or not inst:HasTag("musha")) then
-        return
-    end
-    local yamche = inst.musha_pet.yamche
-    if yamche and yamche:IsValid() then
-        if inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
-        else
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STAY)
-        end
-        inst.musha_pet.yamche.sleepn = true
-        inst.musha_pet.yamche.yamche = true
-        inst.musha_pet.yamche.fightn = true
-        inst.musha_pet.yamche.slave = false
-        --inst.musha_pet.yamche.active_hunt = false
-        --inst:DoTaskInTime(0, init)
-        --inst.MiniMapEntity:SetDrawOverFogOfWar(true)
-        if inst.musha_pet.yamche.pick1 then
-            inst.musha_pet.yamche.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
-            inst.musha_pet.yamche.pick1 = false
-            inst.musha_pet.yamche.working_food = false
-        end
-        inst.components.leader:RemoveFollowersByTag("yamcheb")
-        inst.musha_pet.yamche.persists = true
-        inst.musha_pet.yamche = nil
-        return
-    elseif not yamche then
-        local x, y, z = inst.Transform:GetWorldPosition()
-        local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
-        for _, v in pairs(ents) do
-            if not v.house and v.components.follower and not v.components.follower.leader then
-                if inst:HasTag("playerghost") then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
-                else
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_FOLLOW)
-                end
-                inst.components.leader:AddFollower(v)
-                inst.musha_pet.yamche = v
-                v.persists = false
-                v.yamche = true
-                v.sleepn = false
-                v.fightn = false
-                v.slave = true
-                --inst:DoTaskInTime(0, init)
-                --inst.MiniMapEntity:SetDrawOverFogOfWar(true)
-                return
-            end
-        end
-        if inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
-        else
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LOST)
-        end
-    end
-end
-
-AddModRPCHandler("musha", "yamche", order_yamche)
-
 AddPrefabPostInit("musha_yamche", aaa)
 
 function electric_weapon(inst)

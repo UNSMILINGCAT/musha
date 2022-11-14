@@ -52,3 +52,1969 @@ local function m_tag(player, tag)
     end
 end
 AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)
+
+--active skill?  --skill_info
+function MUSHA_SKILL_INFO(inst)
+    inst.keep_check = false
+    if not inst.keep_check then
+        inst.keep_check = true
+        --inst.sg:AddStateTag("notalking")
+        if inst.level >= 0 and inst.level <= 4 then
+            --level[1]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[0/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[0/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[0/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level > 4 and inst.level < 10 then
+            --level[2]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[0/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[0/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level > 10 and inst.level < 30 then
+            --level[3]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[1/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 30 and inst.level < 50 then
+            --level[4]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[1/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 50 and inst.level < 80 then
+            --level[5]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 80 and inst.level < 124 then
+            --level[6]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 125 and inst.level < 200 then
+            --level[7]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 200 and inst.level < 340 then
+            --level[8]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[3/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 340 and inst.level < 430 then
+            --level[9]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 430 and inst.level < 530 then
+            --level[10]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 530 and inst.level < 640 then
+            --level[11]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[2/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 640 and inst.level < 760 then
+            --level[12]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 760 and inst.level < 890 then
+            --level[13]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[5/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 890 and inst.level < 1030 then
+            --level[14]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 1030 and inst.level < 1180 then
+            --level[15]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 1180 and inst.level < 1340 then
+            --level[16]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 1340 and inst.level < 1510 then
+            --level[17]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[7/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 1510 and inst.level < 1690 then
+            --level[18]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 1690 and inst.level < 1880 then
+            --level[19]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 1880 and inst.level < 2080 then
+            --level[20]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 2080 and inst.level < 2290 then
+            --level[21]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 2290 and inst.level < 2500 then
+            --level[22]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[9/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 2500 and inst.level < 2850 then
+            --level[23]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 2850 and inst.level < 3200 then
+            --level[24]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 3200 and inst.level < 3700 then
+            --level[25]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[6/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 3700 and inst.level < 4200 then
+            --level[26]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[11/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[6/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 4200 and inst.level < 4700 then
+            --level[27]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[11/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 4700 and inst.level < 5500 then
+            --level[28]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[12/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 5500 and inst.level < 7000 then
+            --level[29]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[13/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
+        elseif inst.level >= 7000 then
+            --level[30]
+            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[4/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[4/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[6/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[14/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[1/1]")
+        end
+    elseif inst.keep_check then
+        inst.keep_check = false
+        --inst.components.talker:ShutUp()
+        --inst.sg:RemoveStateTag("notalking")
+    end
+    inst:DoTaskInTime(0.5, function()
+        if inst.keep_check then
+            inst.keep_check = false
+            --inst.sg:RemoveStateTag("notalking")
+        end
+    end)
+    ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+end
+AddModRPCHandler("musha", "INFO2", MUSHA_SKILL_INFO)
+
+function visual_cos(inst)
+    ----------------------------------------------
+    inst.writing = false
+    if not inst.writing and not inst.visual_cos then
+        inst.musha_full = false
+        inst.musha_normal = false
+        inst.musha_battle = false
+        inst.musha_hunger = false
+
+        inst.visual_cos = true
+        inst.components.talker:Say(STRINGS.MUSHA_VISUAL_BASE)
+        inst.soundsname = "willow"
+        inst.set_on = false
+        inst.visual_hold = false
+
+        inst.visual_hold2 = false
+        inst.visual_hold3 = false
+        inst.visual_hold4 = false
+        inst.full_hold = false
+        inst.normal_hold = false
+        inst.valkyrie_hold = false
+        inst.berserk_hold = false
+        inst.hold_old1 = false
+        inst.hold_old2 = false
+        inst.hold_old3 = false
+        inst.hold_old4 = false
+        inst.hold_old5 = false
+        inst.hold_old6 = false
+        inst.hold_old7 = false
+        inst.hold_old8 = false
+        inst.full_k_hold = false
+        inst.normal_k_hold = false
+        inst.valkyrie_k_hold = false
+        inst.berserk_k_hold = false
+        inst.willow = false
+        inst.wigfred = false
+        inst.change_visual = false
+    end
+
+    inst.visual_cos = false
+
+end
+
+AddModRPCHandler("musha", "visual_cos", visual_cos)
+
+function visual_hold(inst)
+    ----------------------------------------------
+    if not inst:HasTag("playerghost") then
+        if not inst.visual_cos then
+            inst.musha_full = false
+            inst.musha_normal = false
+            inst.musha_battle = false
+            inst.musha_hunger = false
+            if not inst.willow and not inst.wigfred then
+                inst.change_visual = true
+                inst.willow = true
+                inst.components.talker:Say("[Visual] : Willow \nCancel(O)key")
+                inst.AnimState:SetBuild("Willow")
+                inst.wigfred = false
+            elseif inst.willow and not inst.wigfred then
+                inst.change_visual = true
+                inst.willow = true
+                inst.components.talker:Say("[Visual] : Wigfred \nCancel(O)key")
+                inst.AnimState:SetBuild("wathgrithr")
+                inst.wigfred = true
+            elseif inst.willow and inst.wigfred then
+                inst.change_visual = false
+                if not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key\nVisual:[Auto] SET 1")
+                    inst.set_on = true
+                    inst.visual_hold = true
+                    inst.visual_hold2 = false
+                    inst.visual_hold3 = false
+                    inst.visual_hold4 = false
+                    inst.full_hold = false
+                    inst.normal_hold = false
+                    inst.valkyrie_hold = false
+                    inst.berserk_hold = false
+                    inst.hold_old1 = false
+                    inst.hold_old2 = false
+                    inst.hold_old3 = false
+                    inst.hold_old4 = false
+                    inst.hold_old5 = false
+                    inst.hold_old6 = false
+                    inst.hold_old7 = false
+                    inst.hold_old8 = false
+                    inst.full_k_hold = false
+                    inst.normal_k_hold = false
+                    inst.valkyrie_k_hold = false
+                    inst.berserk_k_hold = false
+                    --inst.AnimState:SetBuild("musha")
+
+                elseif inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 2")
+                    inst.set_on = true
+                    inst.visual_hold = false
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = false
+                    inst.visual_hold4 = false
+                    inst.full_hold = false
+                    inst.normal_hold = false
+                    inst.valkyrie_hold = false
+                    inst.berserk_hold = false
+                    inst.hold_old1 = false
+                    inst.hold_old2 = false
+                    inst.hold_old3 = false
+                    inst.hold_old4 = false
+                    inst.hold_old5 = false
+                    inst.hold_old6 = false
+                    inst.hold_old7 = false
+                    inst.hold_old8 = false
+                    inst.full_k_hold = false
+                    inst.normal_k_hold = false
+                    inst.valkyrie_k_hold = false
+                    inst.berserk_k_hold = false
+
+                elseif not inst.visual_hold and inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 3")
+                    inst.set_on = true
+                    inst.visual_hold = false
+                    inst.visual_hold2 = false
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = false
+                    inst.full_hold = false
+                    inst.normal_hold = false
+                    inst.valkyrie_hold = false
+                    inst.berserk_hold = false
+                    inst.hold_old1 = false
+                    inst.hold_old2 = false
+                    inst.hold_old3 = false
+                    inst.hold_old4 = false
+                    inst.hold_old5 = false
+                    inst.hold_old6 = false
+                    inst.hold_old7 = false
+                    inst.hold_old8 = false
+                    inst.full_k_hold = false
+                    inst.normal_k_hold = false
+                    inst.valkyrie_k_hold = false
+                    inst.berserk_k_hold = false
+
+                elseif not inst.visual_hold and not inst.visual_hold2 and inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 4")
+                    inst.set_on = true
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = false
+                    inst.normal_hold = false
+                    inst.valkyrie_hold = false
+                    inst.berserk_hold = false
+                    inst.hold_old1 = false
+                    inst.hold_old2 = false
+                    inst.hold_old3 = false
+                    inst.hold_old4 = false
+                    inst.hold_old5 = false
+                    inst.hold_old6 = false
+                    inst.hold_old7 = false
+                    inst.hold_old8 = false
+                    inst.full_k_hold = false
+                    inst.normal_k_hold = false
+                    inst.valkyrie_k_hold = false
+                    inst.berserk_k_hold = false
+                    --[[
+elseif not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
+inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 5")
+inst.visual_hold = true
+inst.visual_hold2 = true
+inst.visual_hold3 = true
+inst.visual_hold4 = true
+inst.full_hold = false
+inst.normal_hold = false
+inst.valkyrie_hold = false
+inst.berserk_hold = false
+inst.hold_old1 = false
+inst.hold_old2 = false
+inst.hold_old3 = false
+inst.hold_old4 = false
+inst.hold_old5 = false
+inst.hold_old6 = false
+inst.hold_old7 = false
+inst.hold_old8 = false
+inst.full_k_hold = false
+inst.normal_k_hold = false
+inst.valkyrie_k_hold = false
+inst.berserk_k_hold = false
+]]
+                    ----------------------------------------------
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Full]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = false
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and not inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Normal]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = false
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_normal")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and not inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Valkyrie]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = false
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+
+                    inst.AnimState:SetBuild("musha_battle")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and not inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Berserk]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = false
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_hunger")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and not inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 1]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = false
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_old")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and not inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 2]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = false
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_normal_old")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and not inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 3]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = false
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_battle_old")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and not inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 4]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = false
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_hunger_old")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and not inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 5]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = false
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_full_sw2")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and not inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 6]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = false
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_normal_sw2")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and not inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 7]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = false
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+                    inst.AnimState:SetBuild("musha_battle_sw2")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and not inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 8]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = false
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+
+                    inst.AnimState:SetBuild("musha_hunger_sw2")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and not inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 9]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = false
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+
+                    inst.AnimState:SetBuild("musha_full_k")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and not inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 10]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = false
+                    inst.berserk_k_hold = true
+
+                    inst.AnimState:SetBuild("musha_normal_k")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and not inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 11]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = false
+
+                    inst.AnimState:SetBuild("musha_battle_k")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and not inst.berserk_k_hold then
+                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 12]")
+                    inst.set_on = false
+                    inst.visual_hold = true
+                    inst.visual_hold2 = true
+                    inst.visual_hold3 = true
+                    inst.visual_hold4 = true
+                    inst.full_hold = true
+                    inst.normal_hold = true
+                    inst.valkyrie_hold = true
+                    inst.berserk_hold = true
+                    inst.hold_old1 = true
+                    inst.hold_old2 = true
+                    inst.hold_old3 = true
+                    inst.hold_old4 = true
+                    inst.hold_old5 = true
+                    inst.hold_old6 = true
+                    inst.hold_old7 = true
+                    inst.hold_old8 = true
+                    inst.full_k_hold = true
+                    inst.normal_k_hold = true
+                    inst.valkyrie_k_hold = true
+                    inst.berserk_k_hold = true
+
+                    inst.AnimState:SetBuild("musha_hunger_k")
+
+                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
+                    inst.components.talker:Say("[Visual Hold - Off] \nVisual:[Auto]")
+                    inst.set_on = false
+                    inst.visual_hold = false
+                    inst.visual_hold = false
+                    inst.visual_hold2 = false
+                    inst.visual_hold3 = false
+                    inst.visual_hold4 = false
+                    inst.full_hold = false
+                    inst.normal_hold = false
+                    inst.valkyrie_hold = false
+                    inst.berserk_hold = false
+                    inst.hold_old1 = false
+                    inst.hold_old2 = false
+                    inst.hold_old3 = false
+                    inst.hold_old4 = false
+                    inst.hold_old5 = false
+                    inst.hold_old6 = false
+                    inst.hold_old7 = false
+                    inst.hold_old8 = false
+                    inst.full_k_hold = false
+                    inst.normal_k_hold = false
+                    inst.valkyrie_k_hold = false
+                    inst.berserk_k_hold = false
+                    inst.willow = false
+                    inst.wigfred = false
+                    inst.change_visual = false
+                end
+            end
+            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        end
+    end
+end
+AddModRPCHandler("musha", "visual_hold", visual_hold)
+
+function musha_egghunt(inst, data)
+    -- egghunt --
+
+    if not inst.yamche_egg_hunted then
+        local pos1 = inst:GetPosition()
+        local offset1 = FindWalkableOffset(pos1, math.random() * 2 * math.pi, math.random(5, 10), 10)
+        local spawn_pos1 = pos1 + offset1
+
+        if offset1 ~= nil then
+            local hidden_egg = SpawnPrefab("musha_hidden_egg")
+            hidden_egg.Transform:SetPosition(spawn_pos1:Get())
+            local puff = SpawnPrefab("small_puff")
+            puff.Transform:SetPosition(spawn_pos1:Get())
+            local shovel = SpawnPrefab("shovel")
+            shovel.Transform:SetPosition(spawn_pos1:Get())
+            hidden_egg:SetTreasureHunt()
+            inst.yamche_egg_hunted = true
+            inst:DoTaskInTime(0.5, function()
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FIRST)
+                inst:DoTaskInTime(2, function()
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_YAMCHE)
+                end)
+            end)
+
+        elseif not offset1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAILED)
+            inst.treasure = inst.treasure + 95
+        end
+    end
+end
+
+function musha_treasurehunt(inst, isload)
+
+    if not inst.yamche_egg_hunted then
+        musha_egghunt(inst)
+        --elseif not inst.arong_egg_hunted then
+        --musha_egghunt(inst)
+    elseif inst.yamche_egg_hunted --[[and inst.arong_egg_hunted]] then
+
+        local pos1 = inst:GetPosition()
+        local offset1 = FindWalkableOffset(pos1, math.random() * 800 * math.pi, math.random(900, 1000), 500)
+        local offset2 = FindWalkableOffset(pos1, math.random() * 200 * math.pi, math.random(250, 300), 180)
+        local offset3 = FindWalkableOffset(pos1, math.random() * 3 * math.pi, math.random(25, 30), 18)
+        local guard1 = FindWalkableOffset(pos1, math.random() * 1 * math.pi, math.random(1, 3), 1)
+        local guard2 = FindWalkableOffset(pos1, math.random() * 1 * math.pi, math.random(1, 2), 2)
+        local guard3 = FindWalkableOffset(pos1, math.random() * 1 * math.pi, math.random(1, 1), 3)
+        --test
+        --[[
+			if offset3 then
+		inst.treasure3 = true
+		inst:DoTaskInTime(0.5, function() inst.components.talker:Say("It is near !!") end)
+			local spawn_pos3 = pos1 + offset3
+			local treasure3 = SpawnPrefab("musha_treasure2")
+			treasure3.Transform:SetPosition(spawn_pos3:Get())
+			treasure3:SetTreasureHunt()
+			SpawnPrefab("musha_spore").Transform:SetPosition(spawn_pos3:Get())
+			treasure3:AddTag("treasure")
+			inst.treasure = inst.treasure + 100 end
+		]]
+
+        if math.random() < 0.5 and offset1 ~= nil then
+            inst.treasure1 = true
+            inst:DoTaskInTime(1, function()
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAR)
+            end)
+            local spawn_pos1 = pos1 + offset1
+            local treasure1 = SpawnPrefab("musha_treasure2")
+            treasure1.Transform:SetPosition(spawn_pos1:Get())
+            treasure1:SetTreasureHunt()
+            SpawnPrefab("musha_spore").Transform:SetPosition(spawn_pos1:Get())
+            --treasure1:AddTag("treasure")
+            -- green worm
+            if math.random() < 0.5 and guard1 ~= nil then
+                local spawn_pos1_gw = pos1 + offset1 + guard1
+                local gworm = SpawnPrefab("greenworm")
+                gworm.Transform:SetPosition(spawn_pos1_gw:Get())
+                gworm.sg:GoToState("lure_enter")
+            end
+            -- green fruit
+            if math.random() < 0.5 and guard2 ~= nil then
+                local spawn_pos1_gw = pos1 + offset1 + guard2
+                local gworm = SpawnPrefab("green_apple_plant")
+                gworm.Transform:SetPosition(spawn_pos1_gw:Get())
+            end
+            if math.random() < 0.25 and guard3 ~= nil then
+                local spawn_pos1_gw = pos1 + offset1 + guard3
+                local gworm = SpawnPrefab("green_apple_plant")
+                gworm.Transform:SetPosition(spawn_pos1_gw:Get())
+            end
+
+        elseif math.random() < 0.6 and not inst.treasure1 and offset2 ~= nil then
+            inst.treasure2 = true
+            inst:DoTaskInTime(1, function()
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MED)
+            end)
+            local spawn_pos2 = pos1 + offset2
+            local treasure2 = SpawnPrefab("musha_treasure2")
+            treasure2.Transform:SetPosition(spawn_pos2:Get())
+            treasure2:SetTreasureHunt()
+            SpawnPrefab("musha_spore").Transform:SetPosition(spawn_pos2:Get())
+            --treasure2:AddTag("treasure")
+            -- green worm
+            if math.random() < 0.55 and guard1 ~= nil then
+                local spawn_pos2_gw = pos1 + offset2 + guard1
+                local gworm = SpawnPrefab("greenworm")
+                gworm.Transform:SetPosition(spawn_pos2_gw:Get())
+                gworm.sg:GoToState("lure_enter")
+            end
+            -- green fruit
+            if math.random() < 0.5 and guard2 ~= nil then
+                local spawn_pos2_gw = pos1 + offset2 + guard2
+                local gworm = SpawnPrefab("green_apple_plant")
+                gworm.Transform:SetPosition(spawn_pos2_gw:Get())
+            end
+            -- green fruit
+            if math.random() < 0.25 and guard3 ~= nil then
+                local spawn_pos2_gw = pos1 + offset2 + guard3
+                local gworm = SpawnPrefab("green_apple_plant")
+                gworm.Transform:SetPosition(spawn_pos2_gw:Get())
+            end
+
+        elseif not inst.treasure1 and not inst.treasure2 and offset3 ~= nil then
+            inst.treasure3 = true
+            inst:DoTaskInTime(0.5, function()
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_NEAR)
+            end)
+            local spawn_pos3 = pos1 + offset3
+            local treasure3 = SpawnPrefab("musha_treasure2")
+            treasure3.Transform:SetPosition(spawn_pos3:Get())
+            treasure3:SetTreasureHunt()
+            SpawnPrefab("musha_spore").Transform:SetPosition(spawn_pos3:Get())
+            --treasure3.near_treasure = true
+            -- green worm
+            if math.random() < 0.5 and guard1 ~= nil then
+                local spawn_pos3_gw = pos1 + offset3 + guard1
+                local gworm = SpawnPrefab("greenworm")
+                gworm.Transform:SetPosition(spawn_pos3_gw:Get())
+                gworm.sg:GoToState("lure_enter")
+            end
+            -- green fruit
+            if math.random() < 0.5 and guard2 ~= nil then
+                local spawn_pos3_gw = pos1 + offset3 + guard2
+                local gworm = SpawnPrefab("green_apple_plant")
+                gworm.Transform:SetPosition(spawn_pos3_gw:Get())
+            end
+            if math.random() < 0.25 and guard3 ~= nil then
+                local spawn_pos3_gw = pos1 + offset3 + guard3
+                local gworm = SpawnPrefab("green_apple_plant")
+                gworm.Transform:SetPosition(spawn_pos3_gw:Get())
+            end
+
+        elseif not inst.treasure1 and not inst.treasure2 and not inst.treasure3 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAILED)
+            inst.treasure = inst.treasure + 90
+        end
+
+        -------------
+
+        --test
+        --[[
+	if IsServer then
+	local minimap_fog = TheSim:FindFirstEntityWithTag("minimap")
+		if minimap_fog then
+			minimap_fog.MiniMap:EnableFogOfWar(false)
+			minimap_fog.MiniMap:DrawForgottenFogOfWar(true)
+		inst:DoTaskInTime( 5, function() if minimap_fog then
+			minimap_fog.MiniMap:EnableFogOfWar(true)
+		end end)
+		end
+	end]]
+
+        -------------
+
+        if inst.treasure1 or inst.treasure2 or inst.treasure3 then
+            inst.treasure1 = false
+            inst.treasure2 = false
+            inst.treasure3 = false
+        end
+    end
+end
+
+function on_treasure_hunt(inst)
+    if inst.components.playercontroller then
+        inst.components.playercontroller:Enable(false)
+
+        --[[	if TheSim:FindFirstEntityWithTag("musha_treasure") then
+	local treasures = TheSim:FindFirstEntityWithTag("musha_treasure")
+	local x, y, z = treasures.Transform:GetWorldPosition()
+	local minimap = TheWorld.minimap.MiniMap
+	minimap:ShowArea(x, y, z, 20)
+			end]]
+
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_SNIFF)
+        local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        if item then
+            inst.sg:GoToState("talk")
+            inst.components.inventory:Unequip(EQUIPSLOTS.HANDS, true)
+            inst.components.inventory:GiveItem(item)
+        end
+        inst:DoTaskInTime(1.5, function()
+            inst.components.playercontroller:Enable(false)
+            inst.sg:GoToState("peertelescope2")
+            inst.components.talker.colour = Vector3(1, 0.85, 0.7, 1)
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FOUND)
+            inst:DoTaskInTime(3, function()
+                inst.components.playercontroller:Enable(false)
+                inst.sg:GoToState("map")
+                inst.components.talker.colour = Vector3(1, 0.85, 0.7, 1)
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MARK)
+                inst:DoTaskInTime(3.5, function()
+                    inst.components.playercontroller:Enable(true)
+                    inst.components.talker.colour = Vector3(1, 1, 1, 1)
+                    musha_treasurehunt(inst)
+                end)
+            end)
+        end)
+    end
+end
+
+local PLANTS_RANGE = 1
+local MAX_PLANTS = 18
+local PLANTFX_TAGS = { "wormwood_plant_fx" }
+local function PlantTick(inst)
+    if inst.sg:HasStateTag("ghostbuild") or inst.components.health:IsDead() or not inst.entity:IsVisible() then
+        return
+    end
+
+    local t = inst.components.bloomness.timer
+    local chance = TheWorld.state.isspring and 1
+            or t <= TUNING.WORMWOOD_BLOOM_PLANTS_WARNING_TIME_LOW and 1 / 3
+            or t <= TUNING.WORMWOOD_BLOOM_PLANTS_WARNING_TIME_MED and 2 / 3
+            or 1
+
+    if chance < 1 and math.random() > chance then
+        return
+    end
+
+    if inst:GetCurrentPlatform() ~= nil then
+        return
+    end
+
+    local x, y, z = inst.Transform:GetWorldPosition()
+    if #TheSim:FindEntities(x, y, z, PLANTS_RANGE, PLANTFX_TAGS) < MAX_PLANTS then
+        local map = TheWorld.Map
+        local pt = Vector3(0, 0, 0)
+        local offset = FindValidPositionByFan(
+                math.random() * 2 * PI,
+                math.random() * PLANTS_RANGE,
+                3,
+                function(offset)
+                    pt.x = x + offset.x
+                    pt.z = z + offset.z
+                    return map:CanPlantAtPoint(pt.x, 0, pt.z)
+                            and #TheSim:FindEntities(pt.x, 0, pt.z, .5, PLANTFX_TAGS) < 3
+                            and map:IsDeployPointClear(pt, nil, .5)
+                            and not map:IsPointNearHole(pt, .4)
+                end
+        )
+        if offset ~= nil then
+            local plant = SpawnPrefab("wormwood_plant_fx")
+            plant.Transform:SetPosition(x + offset.x, 0, z + offset.z)
+            --randomize, favoring ones that haven't been used recently
+            local rnd = math.random()
+            inst.plantpool = { 1, 2, 3, 4 }
+            rnd = table.remove(inst.plantpool, math.clamp(math.ceil(rnd * rnd * #inst.plantpool), 1, #inst.plantpool))
+            table.insert(inst.plantpool, rnd)
+            plant:SetVariation(rnd)
+        end
+    end
+end
+
+function on_buff_act(inst)
+    inst.writing = false
+    if not inst.writing then
+        local performance0 = 1
+        local performance1 = 0.25
+        local performance2 = 0.3
+        local performance3 = 0.1
+        local performance4 = 0.15
+        if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
+            local emote = "sad"
+            if emote ~= nil then
+                MushaCommands.RunTextUserCommand(emote, inst, true)
+            end
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_RIDE)
+        else
+            local emote = "dance"
+            if emote ~= nil then
+                MushaCommands.RunTextUserCommand(emote, inst, true)
+            end
+            if inst.treasure_sniffs then
+                on_treasure_hunt(inst)
+                inst.treasure = inst.treasure * 0
+                inst.treasure_sniffs = false
+            elseif not inst.treasure_sniffs then
+
+                if inst.switlight and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.start_music then
+                    inst.start_music = true
+                    inst.music = inst.music * 0
+                    inst.switlight = false
+                    if math.random() < 0.5 then
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_TYPE .. "1")
+                        on_music_act1(inst)
+                    elseif math.random() < 0.3 then
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_TYPE .. "2")
+                        on_music_act2(inst)
+                    elseif math.random() < 0.15 then
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_TYPE .. "3")
+                        on_music_act3(inst)
+                    else
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_TYPE .. "4")
+                        on_music_act1(inst)
+                    end
+
+                    if inst.planttask == nil then
+                        inst.planttask = inst:DoPeriodicTask(.25, PlantTick)
+                    end
+
+
+                elseif not inst.switlight and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
+                    if inst.music < 100 then
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SLEEP)
+                    elseif inst.music >= 100 then
+                        inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_READY)
+                        inst.switlight = true
+                    end
+
+                elseif inst.components.health:IsDead() or inst:HasTag("playerghost") then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_MUSIC)
+                end
+                ----inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
+            end
+        end
+    end
+end
+AddModRPCHandler("musha", "buff", on_buff_act)
+
+function on_music_act1(inst)
+    if inst.components.playercontroller then
+        local lightorb = SpawnPrefab("musha_spore2")
+        local hounds = SpawnPrefab("ghosthound")
+        inst.components.playercontroller:Enable(false)
+        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+        inst.sg:GoToState("play_flute2")
+        inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+        inst.entity:AddLight()
+        inst.Light:SetRadius(0.5)
+        inst.Light:SetFalloff(.75)
+        inst.Light:SetIntensity(.1)
+        inst.Light:SetColour(90 / 255, 90 / 255, 90 / 255)
+
+        inst.music_armor = true
+        inst.nsleep = true
+        inst.start_music = false
+        --[[inst.components.health:SetInvincible(true)]]
+        inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE * 5)
+        inst:DoTaskInTime(3, function()
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+            inst.sg:GoToState("play_flute2")
+            inst:DoTaskInTime(3, function()
+                SpawnPrefab("balloonparty_confetti_cloud").Transform:SetPosition(inst.Transform:GetWorldPosition())
+                inst.sg:GoToState("enter_onemanband")
+                inst:DoTaskInTime(3, function()
+                    inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                    inst.sg:GoToState("play_flute2")
+                    inst:DoTaskInTime(3, function()
+                        inst.components.playercontroller:Enable(true)
+                        inst.AnimState:SetBloomEffectHandle("")
+                        inst.Light:Enable(true)  --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]] lightorb.Transform:SetPosition(inst:GetPosition():Get())
+                        lightorb.components.follower:SetLeader(inst)
+                        inst.small_light = true
+                        inst.lightaura = true
+                        inst.moondrake_on = true
+                        inst.sg:GoToState("play_horn2")
+                        inst.nsleep = false
+                        SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                        hounds.Transform:SetPosition(inst:GetPosition():Get())
+                        hounds.Transform:SetPosition(inst:GetPosition():Get())
+                        hounds.followdog = true --[[hounds.components.follower:SetLeader(inst)]] inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
+                        inst.components.sanity:DoDelta(10)
+                        inst.music_armor = false --[[inst.components.health:SetInvincible(false)]] inst:DoTaskInTime(180, function()
+                            --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
+                            inst.lightaura = false
+                            inst.moondrake_on = false
+                            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                            inst.components.sanityaura.aura = 0
+                            inst.Light:SetRadius(0.5)
+                            inst:DoTaskInTime(5, function()
+                                inst.Light:Enable(false)
+                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                if inst.planttask ~= nil then
+                                    inst.planttask:Cancel()
+                                end
+                            end)
+                        end)
+                    end)
+                end)
+            end)
+        end)
+    end
+end
+
+function on_music_act2(inst)
+    if inst.components.playercontroller then
+        local lightorb = SpawnPrefab("musha_spore2")
+        local shadows = SpawnPrefab("shadowmusha")
+        inst.components.playercontroller:Enable(false)
+        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+        inst.sg:GoToState("play_flute2")
+        inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+        inst.entity:AddLight()
+        inst.Light:SetRadius(0.5)
+        inst.Light:SetFalloff(.75)
+        inst.Light:SetIntensity(.1)
+        inst.Light:SetColour(90 / 255, 90 / 255, 90 / 255)
+
+        inst.music_armor = true
+        inst.nsleep = true
+        inst.start_music = false
+        --[[inst.components.health:SetInvincible(true)]]
+        inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE * 5)
+        inst:DoTaskInTime(3, function()
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+            inst.sg:GoToState("play_flute2")
+            inst:DoTaskInTime(3, function()
+                SpawnPrefab("balloonparty_confetti_cloud").Transform:SetPosition(inst.Transform:GetWorldPosition())
+                inst.sg:GoToState("enter_onemanband")
+                inst:DoTaskInTime(3, function()
+                    inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                    inst.sg:GoToState("play_flute2")
+                    inst:DoTaskInTime(3, function()
+                        inst.sg:GoToState("enter_onemanband")
+                        inst:DoTaskInTime(3, function()
+                            inst.components.playercontroller:Enable(true)
+                            inst.AnimState:SetBloomEffectHandle("")
+                            inst.Light:Enable(true)  --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]] lightorb.Transform:SetPosition(inst:GetPosition():Get())
+                            lightorb.components.follower:SetLeader(inst)
+                            inst.small_light = true
+                            inst.lightaura = true
+                            inst.moondrake_on = true
+                            inst.sg:GoToState("play_horn2")
+                            inst.nsleep = false
+                            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                            shadows.Transform:SetPosition(inst:GetPosition():Get())
+                            shadows.followdog = true
+                            inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
+                            inst.components.sanity:DoDelta(10)
+                            inst.music_armor = false --[[inst.components.health:SetInvincible(false)]] inst:DoTaskInTime(180, function()
+                                --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
+                                inst.lightaura = false
+                                inst.moondrake_on = false
+                                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                inst.components.sanityaura.aura = 0
+                                inst.Light:SetRadius(0.5)
+                                inst:DoTaskInTime(5, function()
+                                    inst.Light:Enable(false)
+                                    inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                    if inst.planttask ~= nil then
+                                        inst.planttask:Cancel()
+                                    end
+                                end)
+                            end)
+                        end)
+                    end)
+                end)
+            end)
+        end)
+    end
+end
+
+function on_music_act3(inst)
+    local drakeangle = math.random(1, 360)
+
+    local offset0 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+    local offset1 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+    local offset2 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+    local offset3 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+    local offset4 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+    local offset5 = FindWalkableOffset(inst:GetPosition(), drakeangle * DEGREES, math.random(2, 8), 30, false, false)
+    if offset0 ~= nil and offset1 ~= nil and offset2 ~= nil and offset3 ~= nil and offset4 ~= nil and offset5 ~= nil then
+        local tentacle_frost0 = SpawnPrefab("tentacle_frost")
+        local tentacle_frost1 = SpawnPrefab("tentacle_frost")
+        local tentacle_frost2 = SpawnPrefab("tentacle_frost")
+        local tentacle_frost3 = SpawnPrefab("tentacle_frost")
+        local tentacle_frost4 = SpawnPrefab("tentacle_frost")
+        local tentacle_frost5 = SpawnPrefab("tentacle_frost")
+        if inst.components.playercontroller then
+            local lightorb = SpawnPrefab("musha_spore2")
+            inst.components.playercontroller:Enable(false)
+            inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+            inst.sg:GoToState("play_flute2")
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+            inst.entity:AddLight()
+            inst.Light:SetRadius(0.5)
+            inst.Light:SetFalloff(.75)
+            inst.Light:SetIntensity(.1)
+            inst.Light:SetColour(90 / 255, 90 / 255, 90 / 255)
+
+            inst.music_armor = true
+            inst.nsleep = true
+            inst.start_music = false
+            --[[inst.components.health:SetInvincible(true)]]
+            inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE * 5)
+            inst:DoTaskInTime(3, function()
+                inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                inst.sg:GoToState("play_flute2")
+                inst:DoTaskInTime(3, function()
+                    SpawnPrefab("balloonparty_confetti_cloud").Transform:SetPosition(inst.Transform:GetWorldPosition())
+                    inst.sg:GoToState("enter_onemanband")
+                    inst:DoTaskInTime(3, function()
+                        inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+                        inst.sg:GoToState("play_flute2")
+                        inst:DoTaskInTime(3, function()
+                            inst.sg:GoToState("enter_onemanband")
+                            inst:DoTaskInTime(3, function()
+                                inst.components.playercontroller:Enable(true)
+                                inst.AnimState:SetBloomEffectHandle("")
+                                inst.Light:Enable(true)  --[[inst.components.talker:Say("[Light Aura] -ON     \n- Sanity Regen UP    \n- Sleep/Tired Regen UP")]] lightorb.Transform:SetPosition(inst:GetPosition():Get())
+                                lightorb.components.follower:SetLeader(inst)
+                                inst.small_light = true
+                                inst.lightaura = true
+                                inst.moondrake_on = true
+                                inst.sg:GoToState("play_horn2")
+                                inst.nsleep = false
+                                local x, y, z = inst.Transform:GetWorldPosition()
+                                tentacle_frost0.Transform:SetPosition(x + offset0.x, y + offset0.y, z + offset0.z)
+                                SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost0:GetPosition():Get())
+                                inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                inst:DoTaskInTime(3, function()
+                                    tentacle_frost1.Transform:SetPosition(x + offset1.x, y + offset1.y, z + offset1.z)
+                                    SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost1:GetPosition():Get())
+                                    tentacle_frost1.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                end)
+                                inst:DoTaskInTime(6, function()
+                                    tentacle_frost2.Transform:SetPosition(x + offset2.x, y + offset2.y, z + offset2.z)
+                                    SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost2:GetPosition():Get())
+                                    tentacle_frost2.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                end)
+                                inst:DoTaskInTime(9, function()
+                                    tentacle_frost3.Transform:SetPosition(x + offset3.x, y + offset3.y, z + offset3.z)
+                                    SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost3:GetPosition():Get())
+                                    tentacle_frost3.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                end)
+                                inst:DoTaskInTime(12, function()
+                                    tentacle_frost4.Transform:SetPosition(x + offset4.x, y + offset4.y, z + offset4.z)
+                                    SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost4:GetPosition():Get())
+                                    tentacle_frost4.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                end)
+                                inst:DoTaskInTime(15, function()
+                                    tentacle_frost5.Transform:SetPosition(x + offset5.x, y + offset5.y, z + offset5.z)
+                                    SpawnPrefab("statue_transition").Transform:SetPosition(tentacle_frost5:GetPosition():Get())
+                                    tentacle_frost5.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                                end)
+                                inst.components.sanityaura.aura = (TUNING.SANITYAURA_HUGE)
+                                inst.components.sanity:DoDelta(10)
+                                inst.music_armor = false --[[inst.components.health:SetInvincible(false)]] inst:DoTaskInTime(180, function()
+                                    --[[inst.components.talker:Say("[Light Aura] -OFF")]] inst.small_light = false
+                                    inst.lightaura = false
+                                    inst.moondrake_on = false
+                                    inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                                    inst.components.sanityaura.aura = 0
+                                    inst.Light:SetRadius(0.5)
+                                    inst:DoTaskInTime(5, function()
+                                        inst.Light:Enable(false)
+                                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                                        if inst.planttask ~= nil then
+                                            inst.planttask:Cancel()
+                                        end
+                                    end)
+                                end)
+                            end)
+                        end)
+                    end)
+                end)
+            end)
+        end
+    end
+end
+
+function on_sleep(inst)
+    if inst.fberserk or inst.berserks and not inst:HasTag("playerghost") then
+        inst.berserks = false
+        inst.fberserk = false
+        SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
+        SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+        if not inst:HasTag("playerghost") then
+            if inst.components.hunger.current >= 160 then
+                inst.strength = "full"
+                if inst.visual_cos then
+                    inst.AnimState:SetBuild("musha")
+                elseif not inst.visual_cos and not inst.change_visual then
+                    if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
+                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                        if skin_name == "musha_none" then
+                            inst.AnimState:SetBuild("musha")
+                        elseif skin_name == "musha_full_k" then
+                            inst.AnimState:SetBuild("musha_full_k")
+                        elseif skin_name == "musha_old" then
+                            inst.AnimState:SetBuild("musha_old")
+                        elseif skin_name == "musha_full_sw2" then
+                            inst.AnimState:SetBuild("musha_full_sw2")
+                        end
+                    elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
+                        inst.AnimState:SetBuild("musha")
+                    elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                        inst.AnimState:SetBuild("musha_full_k")
+                    elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
+                        inst.AnimState:SetBuild("musha_old")
+                    elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
+                        inst.AnimState:SetBuild("musha_full_sw2")
+                    end
+                end
+            elseif inst.components.hunger.current < 160 then
+                inst.strength = "normal"
+                if inst.visual_cos then
+                    inst.AnimState:SetBuild("musha_normal")
+                elseif not inst.visual_cos and not inst.change_visual then
+                    if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
+                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                        if skin_name == "musha_none" then
+                            inst.AnimState:SetBuild("musha_normal")
+                        elseif skin_name == "musha_full_k" then
+                            inst.AnimState:SetBuild("musha_normal_k")
+                        elseif skin_name == "musha_old" then
+                            inst.AnimState:SetBuild("musha_normal_old")
+                        elseif skin_name == "musha_full_sw2" then
+                            inst.AnimState:SetBuild("musha_normal_sw2")
+                        end
+                    elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
+                        inst.AnimState:SetBuild("musha_normal")
+                    elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                        inst.AnimState:SetBuild("musha_normal_k")
+                    elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
+                        inst.AnimState:SetBuild("musha_normal_old")
+                    elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
+                        inst.AnimState:SetBuild("musha_normal_sw2")
+                    end
+                end
+            end
+        end
+    end
+
+    inst:RemoveTag("notarget")
+    if inst.sneaka or inst.sneak_pang then
+        inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
+    end
+    inst.sneaka = false
+    inst.poison_sneaka = false
+    inst.sneak_pang = false
+    if inst.wormlight == nil then
+        inst.AnimState:SetBloomEffectHandle("")
+    end
+    inst.switch = false
+    inst.active_valkyrie = false
+
+    local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    if weapon and weapon.components.weapon and weapon:HasTag("musha_items") then
+        weapon.components.weapon.stimuli = nil
+    end
+    inst.components.locomotor:Stop()
+    --local bedroll = inst.sg:GoToState("bedroll2")
+    --inst.sg:AddStateTag("sleeping")
+    inst.sg:AddStateTag("busy")
+    --inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_straw", "bedroll_straw")
+
+    if inst.components.temperature:GetCurrent() < 10 then
+
+        inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_furry", "bedroll_furry")
+    else
+        inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_straw", "bedroll_straw")
+    end
+    if inst.components.health and not inst.components.health:IsDead() then
+        --inst.AnimState:PlayAnimation("bedroll")
+        inst.sg:GoToState("bedroll2")
+        inst:DoTaskInTime(2, function()
+            inst.sleep_on = true
+        end)
+        --inst.sleepheal = inst:DoPeriodicTask(5, function() onsleepheal(inst) end)
+    end
+end
+
+function on_tiny_sleep(inst)
+    if inst.components.health and not inst.components.health:IsDead() then
+        if inst.fberserk or inst.berserks and not inst:HasTag("playerghost") then
+            inst.berserks = false
+            inst.fberserk = false
+            SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
+            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+            if not inst:HasTag("playerghost") then
+                if inst.components.hunger.current >= 160 then
+                    inst.strength = "full"
+                    if inst.visual_cos then
+                        inst.AnimState:SetBuild("musha")
+                    elseif not inst.visual_cos and not inst.change_visual then
+                        if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
+                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                            if skin_name == "musha_none" then
+                                inst.AnimState:SetBuild("musha")
+                            elseif skin_name == "musha_full_k" then
+                                inst.AnimState:SetBuild("musha_full_k")
+                            elseif skin_name == "musha_old" then
+                                inst.AnimState:SetBuild("musha_old")
+                            elseif skin_name == "musha_full_sw2" then
+                                inst.AnimState:SetBuild("musha_full_sw2")
+                            end
+                        elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
+                            inst.AnimState:SetBuild("musha")
+                        elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                            inst.AnimState:SetBuild("musha_full_k")
+                        elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
+                            inst.AnimState:SetBuild("musha_old")
+                        elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
+                            inst.AnimState:SetBuild("musha_full_sw2")
+                        end
+                    end
+                elseif inst.components.hunger.current < 160 then
+                    inst.strength = "normal"
+                    if inst.visual_cos then
+                        inst.AnimState:SetBuild("musha_normal")
+                    elseif not inst.visual_cos and not inst.change_visual then
+                        if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
+                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
+                            if skin_name == "musha_none" then
+                                inst.AnimState:SetBuild("musha_normal")
+                            elseif skin_name == "musha_full_k" then
+                                inst.AnimState:SetBuild("musha_normal_k")
+                            elseif skin_name == "musha_old" then
+                                inst.AnimState:SetBuild("musha_normal_old")
+                            elseif skin_name == "musha_full_sw2" then
+                                inst.AnimState:SetBuild("musha_normal_sw2")
+                            end
+                        elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
+                            inst.AnimState:SetBuild("musha_normal")
+                        elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                            inst.AnimState:SetBuild("musha_normal_k")
+                        elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
+                            inst.AnimState:SetBuild("musha_normal_old")
+                        elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
+                            inst.AnimState:SetBuild("musha_normal_sw2")
+                        end
+                    end
+                end
+            end
+        end
+
+        inst:RemoveTag("notarget")
+        if inst.sneaka or inst.sneak_pang then
+            inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
+        end
+        inst.sneaka = false
+        inst.poison_sneaka = false
+        inst.sneak_pang = false
+        if inst.wormlight == nil then
+            inst.AnimState:SetBloomEffectHandle("")
+        end
+        inst.switch = false
+        inst.active_valkyrie = false
+        inst.berserks = false
+        inst.fberserk = false
+        local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        if weapon and weapon.components.weapon and weapon:HasTag("musha_items") then
+            weapon.components.weapon.stimuli = nil
+        end
+        if not inst:HasTag("playerghost") then
+            inst.sg:GoToState("knockout")
+            inst.tiny_sleep = true
+        elseif inst:HasTag("playerghost") then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_SLEEP)
+        end
+
+    end
+end
+
+function on_wakeup(inst)
+
+    if not inst.music_check and inst.sleep_on then
+        inst.sleep_on = false
+        inst.sg:GoToState("wakeup")
+        inst.entity:AddLight()
+        inst.Light:SetRadius(1)
+        inst.Light:SetFalloff(.8)
+        inst.Light:SetIntensity(.8)
+        inst.Light:SetColour(150 / 255, 150 / 255, 150 / 255)
+        --inst.components.health:SetAbsorptionAmount(1)
+        inst.music_armor = true
+        inst.Light:Enable(true)
+        inst:DoTaskInTime(1.5, function()
+            inst.Light:Enable(false)
+            inst.music_armor = false
+            inst.musha_press = false
+            if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                if math.random() < 0.3 then
+                    inst.AnimState:PushAnimation("mime1", false)
+                elseif math.random() < 0.3 then
+                    inst.AnimState:PushAnimation("mime4", false)
+                else
+                    inst.AnimState:PushAnimation("mime3", false)
+                end
+            else
+                if inst.components.stamina_sleep.current < 99 then
+                    inst.AnimState:PlayAnimation("yawn")
+                elseif inst.components.stamina_sleep.current >= 99 then
+                    if math.random() < 0.3 then
+                        inst.AnimState:PlayAnimation("yawn")
+                    elseif math.random() < 0.3 then
+                        inst.AnimState:PushAnimation("mime1", false)
+                    elseif math.random() < 0.3 then
+                        inst.AnimState:PushAnimation("mime4", false)
+                    else
+                        inst.AnimState:PushAnimation("mime3", false)
+                    end
+                end
+            end
+        end)
+    elseif not inst.music_check and inst.tiny_sleep then
+        inst.tiny_sleep = false
+        inst.sg:GoToState("wakeup")
+        inst.entity:AddLight()
+        inst.Light:SetRadius(1)
+        inst.Light:SetFalloff(.8)
+        inst.Light:SetIntensity(.8)
+        inst.Light:SetColour(150 / 255, 150 / 255, 150 / 255)
+        --inst.components.health:SetAbsorptionAmount(1)
+        inst.music_armor = true
+        inst.Light:Enable(true)
+        inst:DoTaskInTime(3.1, function()
+            inst.Light:Enable(false)
+            inst.music_armor = false
+            --inst.sg:GoToState("yawn")
+            inst.musha_press = false
+
+            if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
+                if math.random() < 0.3 then
+                    inst.AnimState:PushAnimation("mime1", false)
+                elseif math.random() < 0.3 then
+                    inst.AnimState:PushAnimation("mime4", false)
+                else
+                    inst.AnimState:PushAnimation("mime3", false)
+                end
+            else
+                inst.AnimState:PlayAnimation("yawn")
+            end
+
+            --inst.AnimState:PlayAnimation("yawn")
+
+        end)
+
+        --if inst.sleepheal then inst.sleepheal:Cancel() inst.sleepheal = nil end
+    elseif inst.music_check then
+        inst.components.playercontroller:Enable(false)
+        inst.sleep_on = false
+        inst.tiny_sleep = false
+        --inst.sg.statemem.iswaking = true
+        inst.sg:GoToState("wakeup")
+        inst.entity:AddLight()
+        inst.Light:SetRadius(1)
+        inst.Light:SetFalloff(.8)
+        inst.Light:SetIntensity(.8)
+        inst.Light:SetColour(150 / 255, 150 / 255, 150 / 255)
+        --inst.components.health:SetAbsorptionAmount(1)
+        --inst.music_armor = true
+        inst.Light:Enable(true)
+        if inst.wormlight == nil then
+            inst.AnimState:SetBloomEffectHandle("")
+        end
+        inst.music_check = false
+        inst.switlight = true
+        inst:DoTaskInTime(2, function()
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_MUSIC_READY)
+            inst.sg:GoToState("play_flute2")
+            inst.Light:Enable(false)
+            inst.music_armor = false
+            inst.music_check = false
+            if inst.wormlight == nil then
+                inst.AnimState:SetBloomEffectHandle("")
+            end
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/onemanband")
+            inst.musha_press = false
+            inst.components.playercontroller:Enable(true)
+        end)
+
+    end
+end
+
+function on_sleeping(inst)
+    inst.writing = false
+    if not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
+        if TheWorld.state.isday and not inst.tiny_sleep then
+
+            if math.random() < 0.2 then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_1)
+            elseif math.random() < 0.2 then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_2)
+            elseif math.random() < 0.2 then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_3)
+            elseif math.random() < 0.2 then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_4)
+            else
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_5)
+            end
+
+        elseif TheWorld.state.isday and inst.tiny_sleep and not inst.musha_press then
+            inst.musha_press = true
+            on_wakeup(inst)
+        end
+    elseif not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current < 90 then
+        if TheWorld.state.isday and not inst.tiny_sleep then
+            if (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_3)
+            end
+            if inst.components.stamina_sleep.current >= 40 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_1)
+            elseif inst.components.stamina_sleep.current < 40 and inst.components.stamina_sleep.current >= 25 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_2)
+            elseif inst.components.stamina_sleep.current < 25 and inst.components.stamina_sleep.current >= 5 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_3)
+            elseif inst.components.stamina_sleep.current < 5 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_4)
+            end
+            inst:DoTaskInTime(1, function()
+                on_tiny_sleep(inst)
+            end)
+            inst.sg:AddStateTag("busy")
+        elseif TheWorld.state.isday and inst.tiny_sleep and not inst.musha_press then
+            inst.musha_press = true
+            on_wakeup(inst)
+        end
+    end
+    if not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and not TheWorld.state.isday and not inst.sleep_on and not inst.tiny_sleep and not inst.nsleep and not (inst.warm_on or inst.warm_tent) then
+        if not TheWorld.state.isnight then
+            if inst.components.stamina_sleep.current >= 40 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_1)
+            elseif inst.components.stamina_sleep.current < 40 and inst.components.stamina_sleep.current >= 25 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_2)
+            elseif inst.components.stamina_sleep.current < 25 and inst.components.stamina_sleep.current >= 5 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_3)
+            elseif inst.components.stamina_sleep.current < 5 and not (inst.warm_on or inst.warm_tent) then
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_4)
+            end
+            inst:DoTaskInTime(1, function()
+                on_tiny_sleep(inst)
+            end)
+            inst.sg:AddStateTag("busy")
+        elseif TheWorld.state.isnight then
+            local random1 = 0.2
+            local last = 1
+            if not inst.LightWatcher:IsInLight() then
+                if math.random() < random1 then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NEED_LIGHT_1)
+                elseif math.random() < random1 then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NEED_LIGHT_2)
+                elseif math.random() < random1 then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NEED_LIGHT_3)
+                elseif math.random() < random1 then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NEED_LIGHT_4)
+                elseif math.random() <= last then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NEED_LIGHT_5)
+                end
+            elseif inst.LightWatcher:IsInLight() then
+                if inst.components.stamina_sleep.current >= 40 and not (inst.warm_on or inst.warm_tent) then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_1)
+                elseif inst.components.stamina_sleep.current < 40 and inst.components.stamina_sleep.current >= 25 and not (inst.warm_on or inst.warm_tent) then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_2)
+                elseif inst.components.stamina_sleep.current < 25 and inst.components.stamina_sleep.current >= 5 and not (inst.warm_on or inst.warm_tent) then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_3)
+                elseif inst.components.stamina_sleep.current < 5 and not (inst.warm_on or inst.warm_tent) then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_4)
+                end
+                inst:DoTaskInTime(1, function()
+                    on_tiny_sleep(inst)
+                end)
+            end
+        end
+
+    elseif not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and not TheWorld.state.isday and not inst.sleep_on and not inst.tiny_sleep and not inst.nsleep and (inst.warm_on or inst.warm_tent) and not inst.sleep_no then
+
+        local random1 = 0.2
+        if math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_GOOD_1)
+        elseif math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_GOOD_2)
+        elseif math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_GOOD_3)
+        elseif math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_GOOD_4)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_GOOD)
+        end
+        on_sleep(inst)
+
+    elseif not TheWorld.state.isday and not inst.sleep_on and not inst.tiny_sleep and not inst.nsleep and (inst.warm_on or inst.warm_tent) and inst.sleep_no then
+        local random1 = 0.2
+        if math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DANGER_1)
+        elseif math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DANGER_2)
+        elseif math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DANGER_3)
+        elseif math.random() < random1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DANGER_4)
+        elseif math.random() <= 1 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DANGER_5)
+        end
+    elseif not inst.components.health:IsDead() and (inst.sleep_on or inst.tiny_sleep) and not inst.nsleep and not inst:HasTag("playerghost") and not inst.musha_press then
+        inst.musha_press = true
+        on_wakeup(inst)
+
+    elseif inst.components.health:IsDead() or inst:HasTag("playerghost") then
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
+    end
+    ----inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
+end
+--end
+AddModRPCHandler("musha", "sleeping", on_sleeping)
+
+function on_yamcheinfo(inst)
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local ents = TheSim:FindEntities(x, y, z, 25, { "yamche" })
+    for k, v in pairs(ents) do
+        if inst.components.leader:IsFollower(v) and v.components.follower.leader then
+            v.yamcheinfo = true
+        end
+    end
+end
+function on_critterinfo(inst)
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local ents = TheSim:FindEntities(x, y, z, 25, { "critter" })
+    for k, v in pairs(ents) do
+        if inst.components.leader:IsFollower(v) and v.components.follower.leader then
+            v.yamcheinfo = true
+        end
+    end
+end
+function INFO(inst)
+    --Active info level?
+    inst.writing = false
+    if not inst.writing then
+        local TheInput = TheInput
+        local max_exp = 999997000
+        local level = math.min(inst.level, max_exp)
+        local max_stamina = 100
+        local min_stamina = 0
+        local max_fatigue = 100
+        local min_fatigue = 0
+        local max_music = 100
+        local min_music = 0
+        local max_treasure = 100
+        local min_treasure = 0
+        local stamina_sleep = inst.components.stamina_sleep.current
+        local fatigue_sleep = inst.components.fatigue_sleep.current
+        local mx = math.floor(max_stamina - min_stamina)
+        local cur = math.floor(stamina_sleep - min_stamina)
+        local mx2 = math.floor(max_fatigue - min_fatigue)
+        local cur2 = math.floor(fatigue_sleep - min_fatigue)
+        local mxx = math.floor(max_music - min_music)
+        local curr = math.floor(inst.music - min_music)
+        local mxt = math.floor(max_treasure - min_treasure)
+        local curt = math.floor(inst.treasure - min_treasure)
+
+        sleep = "" .. math.floor(cur * 100 / mx) .. "%"
+        sleepy = "" .. math.floor(cur2 * 100 / mx2) .. "%"
+        musics = "" .. math.floor(curr * 100 / mxx) .. "%"
+        treasures = "" .. math.floor(curt * 100 / mxt) .. "%"
+        inst.keep_check = false
+        if not inst.keep_check then
+            inst.keep_check = true
+            --inst.sg:AddStateTag("notalking")
+
+            inst.components.talker:Say("[" .. STRINGS.MUSHA_LEVEL_NEXT_LEVEL_UP .. "] " .. STRINGS.MUSHA_LEVEL_EXP .. ":" .. (inst.level) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            on_yamcheinfo(inst)
+            on_critterinfo(inst)
+            if inst.level < 5 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "1 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 5" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 5 and inst.level < 9 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "2 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 10" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 10 and inst.level < 29 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "3 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 30" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 30 and inst.level < 49 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "4 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 50" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 50 and inst.level < 79 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "5 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 80" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 80 and inst.level < 124 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "6 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 125" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 125 and inst.level < 199 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "7 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 200" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 200 and inst.level < 339 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "8 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 340" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 340 and inst.level < 429 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "9 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 430" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 430 and inst.level < 529 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "10 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 530" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 530 and inst.level < 639 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "11 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 640" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 640 and inst.level < 759 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "12 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 760" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 760 and inst.level < 889 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "13 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 890" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 890 and inst.level < 1029 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "14 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1030" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 1030 and inst.level < 1179 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "15 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1180" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 1180 and inst.level < 1339 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "16 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1340" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 1340 and inst.level < 1509 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "17 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1510" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 1510 and inst.level < 1689 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "18 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1690" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 1690 and inst.level < 1879 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "19 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1880" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 1880 and inst.level < 2079 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "20 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2080" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 2080 and inst.level < 2289 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "21 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2289" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 2290 and inst.level < 2499 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "22 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2500" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 2500 and inst.level < 2849 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "23 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2850" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 2850 and inst.level < 3199 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "24 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 3200" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 3200 and inst.level < 3699 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "25 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 3700" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 3700 and inst.level < 4199 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "26 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 4200" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 4200 and inst.level < 4699 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "27 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 4700" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 4700 and inst.level < 5499 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "28 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 5500" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 5500 and inst.level < 6999 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "29 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 7000" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            elseif inst.level >= 7000 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "30 \n[MAX]\n Extra EXP " .. (inst.level - 7000) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+
+            end
+        elseif inst.keep_check then
+            inst.keep_check = false
+            --inst.components.talker:ShutUp()
+            --inst.sg:RemoveStateTag("notalking")
+        end
+        inst:DoTaskInTime(0.5, function()
+            if inst.keep_check then
+                inst.keep_check = false
+                --inst.sg:RemoveStateTag("notalking")
+            end
+        end)
+        ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        for k, v in pairs(inst.musha_pet) do
+            mushaprint(tostring(k) .. "  =  " .. tostring(v))
+        end
+    end
+end
+AddModRPCHandler("musha", "INFO", INFO)
+
+---命令凤凰
+local function order_yamche(inst)
+    if inst.prefab ~= "musha" and (inst.sg:HasStateTag("busy") or not inst:HasTag("musha")) then
+        return
+    end
+    local yamche = inst.musha_pet.yamche
+    if yamche and yamche:IsValid() then
+        if inst:HasTag("playerghost") then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STAY)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STAY)
+        end
+        inst.musha_pet.yamche.sleepn = true
+        inst.musha_pet.yamche.yamche = true
+        inst.musha_pet.yamche.fightn = true
+        inst.musha_pet.yamche.slave = false
+        --inst.musha_pet.yamche.active_hunt = false
+        --inst:DoTaskInTime(0, init)
+        --inst.MiniMapEntity:SetDrawOverFogOfWar(true)
+        if inst.musha_pet.yamche.pick1 then
+            inst.musha_pet.yamche.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
+            inst.musha_pet.yamche.pick1 = false
+            inst.musha_pet.yamche.working_food = false
+        end
+        inst.components.leader:RemoveFollowersByTag("yamcheb")
+        inst.musha_pet.yamche.persists = true
+        inst.musha_pet.yamche = nil
+        return
+    elseif not yamche then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        local ents = TheSim:FindEntities(x, y, z, 25, { "yamcheb" })
+        for _, v in pairs(ents) do
+            if not v.house and v.components.follower and not v.components.follower.leader then
+                if inst:HasTag("playerghost") then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_FOLLOW)
+                else
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_FOLLOW)
+                end
+                inst.components.leader:AddFollower(v)
+                inst.musha_pet.yamche = v
+                v.persists = false
+                v.yamche = true
+                v.sleepn = false
+                v.fightn = false
+                v.slave = true
+                --inst:DoTaskInTime(0, init)
+                --inst.MiniMapEntity:SetDrawOverFogOfWar(true)
+                return
+            end
+        end
+        if inst:HasTag("playerghost") then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LOST)
+        end
+    end
+end
+
+AddModRPCHandler("musha", "yamche", order_yamche)
+
+local map_key = { l = INFO, k = MUSHA_SKILL_INFO, x = on_buff_act, t = on_sleeping, p = visual_cos, o = visual_hold, z = order_yamche }
+local function musha_key(player, key)
+    key = string.lower(key)
+    if type(map_key[key]) == "function" then
+        mushaprint("=====musha_key key = ", key)
+        map_key[key](player)
+    end
+end
+AddModRPCHandler("musha_consoleCommands", "musha_key", musha_key)

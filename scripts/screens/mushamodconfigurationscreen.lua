@@ -15,6 +15,7 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
 
     self.client_config = client_config
 
+    ---配置表
     self.options = {}
 
     local is_client_only = KnownModIndex:GetModInfo(modname) and KnownModIndex:GetModInfo(modname).client_only_mod
@@ -106,10 +107,13 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
 
     local function ScrollWidgetsCtor(context, idx)
         local widget = Widget("option" .. idx)
+        local function onClick()
+            self:MapControl(widget, idx)
+        end
         widget.bg = widget:AddChild(TEMPLATES.ListItemBackground(item_width, item_height))
-        widget.opt = widget:AddChild(TEMPLATES.LabelSpinner("", {}, label_width, spinner_width, item_height))
-
-        widget.opt.spinner:EnablePendingModificationBackground()
+        widget.opt = widget:AddChild(TEMPLATES.LabelButton(onClick, "", "", label_width, spinner_width, item_height, 0))
+        widget.opt.button:SetTextures("images/global_redux.xml", "blank.tex", "spinner_focus.tex")
+        widget.opt.button:SetTextColour(UICOLOURS.GOLD)
 
         widget.ApplyDescription = function(_)
             local option = widget.opt.data and widget.opt.data.option.hover or ""
@@ -124,10 +128,10 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
         end)
 
         widget.real_index = idx
-        widget.opt.spinner.OnChanged = function(_, data)
+        widget.opt.button.OnChanged = function(_, data)
             self.options[widget.real_index].value = data
-            widget.opt.data.selected_value = data
-            widget.opt.spinner:SetHasModification(widget.opt.data.selected_value ~= widget.opt.data.initial_value)
+            widget.opt.data.initial_value = data
+            _:SetText(STRINGS.UI.CONTROLSSCREEN.INPUTS[1][data])
             widget:ApplyDescription()
             self:MakeDirty()
         end
@@ -142,19 +146,19 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
             widget.real_index = idx
 
             widget.opt:Show()
-            widget.opt.spinner:SetOptions(data.spin_options)
+            --widget.opt.spinner:SetOptions(data.spin_options)
 
             if data.is_header then
                 widget.bg:Hide()
-                widget.opt.spinner:Hide()
+                widget.opt.button:Hide()
                 widget.opt.label:SetSize(30)
             else
                 widget.bg:Show()
-                widget.opt.spinner:Show()
+                widget.opt.button:Show()
                 widget.opt.label:SetSize(25) -- same as LabelSpinner's default.
             end
 
-            widget.opt.spinner:SetSelected(data.selected_value)
+            --widget.opt.spinner:SetSelected(data.selected_value)
 
             local label = (data.option.label or data.option.name or STRINGS.UI.MODSSCREEN.UNKNOWN_MOD_CONFIG_SETTING)
             if not data.is_header then
@@ -162,7 +166,7 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
             end
             widget.opt.label:SetString(label)
 
-            widget.opt.spinner:SetHasModification(widget.opt.data.selected_value ~= widget.opt.data.initial_value)
+            widget.opt.button:SetText(STRINGS.UI.CONTROLSSCREEN.INPUTS[1][data.initial_value])
 
             if widget.focus then
                 widget:ApplyDescription()
@@ -227,7 +231,7 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
 end)
 
 function MushaModConfigurationScreen:CollectSettings()
-    local settings = nil
+    local settings
     for i, v in pairs(self.options) do
         if not settings then
             settings = {}
@@ -365,6 +369,52 @@ function MushaModConfigurationScreen:GetHelpText()
     end
 
     return table.concat(t, "  ")
+end
+
+function MushaModConfigurationScreen:MapControl(widget, idx)
+    local data = widget.opt.data
+    local default = data.option.default
+    local loc_text = STRINGS.UI.CONTROLSSCREEN.INPUTS[1][default]
+    local default_text = string.format(STRINGS.UI.CONTROLSSCREEN.DEFAULT_CONTROL_TEXT, loc_text)
+    local body_text = STRINGS.UI.CONTROLSSCREEN.CONTROL_SELECT .. "\n按ESC键取消绑定\n" .. default_text
+    local popup = PopupDialogScreen(data.option.label, body_text, {})
+
+    -- Better position within dialog.
+    popup.dialog.body:SetPosition(0, 0)
+
+    popup.OnRawKey = function(_, key, down)
+        if down then
+            if not popup.down then
+                popup.down = true
+            end
+        else
+            if popup.down then
+                popup.down = false
+                if key ~= 27 and key ~= data.initial_value then
+                    widget.opt.button:OnChanged(key)
+                elseif key == 27 and data.initial_value ~= 0 then
+                    widget.opt.button:OnChanged(0)
+                end
+                TheFrontEnd:PopScreen(popup)
+            end
+        end
+        return true
+    end
+
+    -- Prevent any inputs from being consumed so TheInputProxy can work.
+    popup.OnMouseButton = function(_, button, down)
+        if down then
+            if not popup.down then
+                popup.down = true
+            end
+        else
+            if popup.down then
+                popup.down = false
+                TheFrontEnd:PopScreen(popup)
+            end
+        end
+    end
+    TheFrontEnd:PushScreen(popup)
 end
 
 return MushaModConfigurationScreen

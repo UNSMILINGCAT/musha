@@ -2836,6 +2836,7 @@ local function create_common(inst)
 
     inst:AddComponent("sanity")
     inst.components.sanity.ignore = true
+    inst.components.sanity:SetPlayerGhostImmunity(true)
 
     inst:AddComponent("hunger")
 

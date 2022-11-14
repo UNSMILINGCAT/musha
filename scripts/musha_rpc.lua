@@ -4,6 +4,7 @@
 --- DateTime: 2022/5/6 18:34
 ---
 
+local MushaCommands = GLOBAL.require("usercommands")
 local function isSpawn(_, inst, stop_spawning)
     inst.stop_spawning = stop_spawning and stop_spawning or false
     if inst.moontree_stop_spawning then

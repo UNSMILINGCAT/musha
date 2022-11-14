@@ -248,7 +248,7 @@ function MushaModConfigurationScreen:ResetToDefaultValues()
     local function reset()
         for i, v in pairs(self.optionwidgets) do
             self.options[i].value = self.options[i].default
-            v.selected_value = self.options[i].default
+            v.initial_value = self.options[i].default
         end
         self.options_scroll_list:RefreshView()
     end

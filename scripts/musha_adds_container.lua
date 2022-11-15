@@ -946,89 +946,151 @@ end
 AddClassPostConstruct("widgets/containerwidget", newcontainerwidgetbutton)
 
 ---调整容器优先级
+local function FindBestContainer(self, item, containers, exclude_containers)
+    if item == nil or containers == nil then
+        return
+    end
+
+    --Construction containers
+    --NOTE: reusing containerwithsameitem variable
+    local containerwithsameitem = self.owner ~= nil and self.owner.components.constructionbuilderuidata ~= nil and self.owner.components.constructionbuilderuidata:GetContainer() or nil
+    if containerwithsameitem ~= nil then
+        if containers[containerwithsameitem] ~= nil and (exclude_containers == nil or not exclude_containers[containerwithsameitem]) then
+            local slot = self.owner.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+            if slot ~= nil then
+                local container = containerwithsameitem.replica.container
+                if container ~= nil and container:CanTakeItemInSlot(item, slot) then
+                    local existingitem = container:GetItemInSlot(slot)
+                    if existingitem == nil or (container:AcceptsStacks() and existingitem.replica.stackable ~= nil and not existingitem.replica.stackable:IsFull()) then
+                        return containerwithsameitem
+                    end
+                end
+            end
+        end
+        containerwithsameitem = nil
+    end
+
+    --local containerwithsameitem = nil --reused with construction containers code above
+    local containerwithemptyslot
+    local containerwithnonstackableslot
+    local current_container = self.container.inst
+    for k, v in pairs(containers) do
+        if current_container ~= k then
+            local container = k.replica.container or k.replica.inventory
+            if container ~= nil and container:CanTakeItemInSlot(item) then
+                local isfull = container:IsFull()
+                if container:AcceptsStacks() then
+                    if not isfull and containerwithemptyslot == nil and (exclude_containers == nil or not exclude_containers[k]) then
+                        containerwithemptyslot = k
+                    end
+                    if item.replica.equippable ~= nil and container == k.replica.inventory then
+                        local equip = container:GetEquippedItem(item.replica.equippable:EquipSlot())
+                        if equip ~= nil and equip.prefab == item.prefab and equip.skinname == item.skinname then
+                            if equip.replica.stackable ~= nil and not equip.replica.stackable:IsFull() then
+                                return k
+                            elseif not isfull and containerwithsameitem == nil then
+                                containerwithsameitem = k
+                            end
+                        end
+                    end
+                    for _, v1 in pairs(container:GetItems()) do
+                        if v1.prefab == item.prefab and v1.skinname == item.skinname then
+                            if v1.replica.stackable ~= nil and not v1.replica.stackable:IsFull() then
+                                return k
+                            elseif not isfull and containerwithsameitem == nil then
+                                containerwithsameitem = k
+                            end
+                        end
+                    end
+                elseif not isfull and containerwithnonstackableslot == nil then
+                    containerwithnonstackableslot = k
+                end
+            end
+        end
+    end
+
+    return containerwithsameitem or containerwithnonstackableslot or containerwithemptyslot
+end
 AddClassPostConstruct("widgets/invslot", function(self)
     local oldTradeItem = self.TradeItem
     if oldTradeItem then
-        local FindBestContainer = MushaGetLocalFn(oldTradeItem, "FindBestContainer")
-        if FindBestContainer then
-            function self:TradeItem(stack_mod)
-                local slot_number = self.num
-                local character = ThePlayer
-                local inventory = character and character.replica.inventory or nil
-                local container = self.container
-                local container_item = container and container:GetItemInSlot(slot_number) or nil
+        function self:TradeItem(stack_mod)
+            local slot_number = self.num
+            local character = ThePlayer
+            local inventory = character and character.replica.inventory or nil
+            local container = self.container
+            local container_item = container and container:GetItemInSlot(slot_number) or nil
 
-                if character ~= nil and inventory ~= nil and container_item ~= nil then
-                    local opencontainers = inventory:GetOpenContainers()
-                    if next(opencontainers) == nil then
-                        return
+            if character ~= nil and inventory ~= nil and container_item ~= nil then
+                local opencontainers = inventory:GetOpenContainers()
+                if next(opencontainers) == nil then
+                    return
+                end
+                local musha_container = {}
+                for k in pairs(opencontainers) do
+                    if k:HasTag("musha_backpack") then
+                        musha_container[k] = true
                     end
-                    local musha_container = {}
-                    for k in pairs(opencontainers) do
-                        if k:HasTag("musha_backpack") then
-                            musha_container[k] = true
+                end
+                if next(musha_container) then
+                    local overflow = inventory:GetOverflowContainer()
+                    local backpack
+                    if overflow ~= nil and overflow:IsOpenedBy(character) then
+                        backpack = overflow.inst
+                        overflow = backpack.replica.container
+                        if overflow == nil then
+                            backpack = nil
                         end
-                    end
-                    if next(musha_container) then
-                        local overflow = inventory:GetOverflowContainer()
-                        local backpack
-                        if overflow ~= nil and overflow:IsOpenedBy(character) then
-                            backpack = overflow.inst
-                            overflow = backpack.replica.container
-                            if overflow == nil then
-                                backpack = nil
-                            end
-                        else
-                            overflow = nil
-                        end
-
-                        --find our destination container
-                        local dest_inst
-                        if container == inventory then
-                            local playercontainers = backpack ~= nil and { [backpack] = true } or nil
-                            if backpack ~= nil then
-                                musha_container[backpack] = true
-                            end
-                            dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
-                                    or FindBestContainer(self, container_item, playercontainers)
-                                    or FindBestContainer(self, container_item, musha_container, playercontainers)
-                        elseif container == overflow then
-                            if backpack ~= nil then
-                                musha_container[backpack] = true
-                            end
-                            dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
-                                    or (inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true }) or nil)
-                                    or FindBestContainer(self, container_item, musha_container, { [backpack] = true })
-                        else
-                            local exclude_containers = { [container.inst] = true }
-                            musha_container[container.inst] = true
-                            if backpack ~= nil then
-                                exclude_containers[backpack] = true
-                                musha_container[backpack] = true
-                            end
-                            dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
-                                    or inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true })
-                                    or backpack ~= nil and FindBestContainer(self, container_item, { [backpack] = true })
-                                    or FindBestContainer(self, container_item, musha_container, exclude_containers)
-                        end
-
-                        --if a destination container/inv is found...
-                        if dest_inst ~= nil then
-                            if stack_mod and
-                                    container_item.replica.stackable ~= nil and
-                                    container_item.replica.stackable:IsStack() then
-                                container:MoveItemFromHalfOfSlot(slot_number, dest_inst)
-                            else
-                                container:MoveItemFromAllOfSlot(slot_number, dest_inst)
-                            end
-                            TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_object")
-                        else
-                            TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
-                        end
-
                     else
-                        oldTradeItem(self, stack_mod)
+                        overflow = nil
                     end
+
+                    --find our destination container
+                    local dest_inst
+                    if container == inventory then
+                        local playercontainers = backpack ~= nil and { [backpack] = true } or nil
+                        if backpack ~= nil then
+                            musha_container[backpack] = true
+                        end
+                        dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
+                                or FindBestContainer(self, container_item, playercontainers)
+                                or FindBestContainer(self, container_item, musha_container, playercontainers)
+                    elseif container == overflow then
+                        if backpack ~= nil then
+                            musha_container[backpack] = true
+                        end
+                        dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
+                                or (inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true }) or nil)
+                                or FindBestContainer(self, container_item, musha_container, { [backpack] = true })
+                    else
+                        local exclude_containers = { [container.inst] = true }
+                        musha_container[container.inst] = true
+                        if backpack ~= nil then
+                            exclude_containers[backpack] = true
+                            musha_container[backpack] = true
+                        end
+                        dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
+                                or inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true })
+                                or backpack ~= nil and FindBestContainer(self, container_item, { [backpack] = true })
+                                or FindBestContainer(self, container_item, musha_container, exclude_containers)
+                    end
+
+                    --if a destination container/inv is found...
+                    if dest_inst ~= nil then
+                        if stack_mod and
+                                container_item.replica.stackable ~= nil and
+                                container_item.replica.stackable:IsStack() then
+                            container:MoveItemFromHalfOfSlot(slot_number, dest_inst)
+                        else
+                            container:MoveItemFromAllOfSlot(slot_number, dest_inst)
+                        end
+                        TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_object")
+                    else
+                        TheFocalPoint.SoundEmitter:PlaySound("dontstarve/HUD/click_negative")
+                    end
+
+                else
+                    oldTradeItem(self, stack_mod)
                 end
             end
         end

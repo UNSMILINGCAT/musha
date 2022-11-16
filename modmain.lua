@@ -2856,17 +2856,6 @@ AddPrefabPostInit("musha", bodyguardwilson)
 AddModCharacter("musha", "FEMALE")
 --table.insert(GLOBAL.CHARACTER_GENDERS.FEMALE, "musha")
 
-local function mushaPostInit(inst)
-    if not GLOBAL.TheWorld.ismastersim then
-        return
-    end
-
-    if not inst.components.tourguide then
-        inst:AddComponent("tourguide")
-    end
-end
-AddPrefabPostInit("musha", mushaPostInit)
-
 ---代码参考神话书说mod
 AddComponentPostInit("playeractionpicker", function(self)
 

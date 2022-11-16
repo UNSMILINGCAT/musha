@@ -3,3 +3,103 @@
 --- Created by Erii.
 --- DateTime: 2022/11/10 8:46
 ---
+local function FindBestContainer(self, item, containers, exclude_containers)
+    if item == nil or containers == nil then
+        return
+    end
+
+    --Construction containers
+    --NOTE: reusing containerwithsameitem variable
+    local containerwithsameitem = self.inst ~= nil and self.inst.components.constructionbuilderuidata ~= nil and self.inst.components.constructionbuilderuidata:GetContainer() or nil
+    local containerwithsameinst
+    if containerwithsameitem ~= nil then
+        if containers[containerwithsameitem] ~= nil then
+            local slot = self.owner.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+            if slot ~= nil then
+                local container = containerwithsameitem.components.container
+                if container ~= nil and container:CanTakeItemInSlot(item, slot) then
+                    local existingitem = container:GetItemInSlot(slot)
+                    if existingitem == nil or (container:AcceptsStacks() and existingitem.components.stackable ~= nil and not existingitem.components.stackable:IsFull()) then
+                        return containerwithsameitem
+                    end
+                end
+            end
+        end
+        containerwithsameitem = nil
+    end
+
+    --local containerwithsameitem = nil --reused with construction containers code above
+    local containerwithemptyslot
+    local containerwithemptyinst
+    local containerwithnonstackableslot
+    local overflowContainer = self:GetOverflowContainer()
+    for k, v in pairs(containers) do
+        local container = k.components.container or k.components.inventory
+        if container ~= nil and container:CanTakeItemInSlot(item) then
+            local isfull = container:IsFull()
+            if container:AcceptsStacks() then
+                if not isfull and (containerwithemptyslot == nil or containerwithemptyinst ~= self.inst and k == (overflowContainer and overflowContainer.inst) or k == self.inst) then
+                    containerwithemptyslot = k
+                    containerwithemptyinst = k
+                end
+                if item.components.equippable ~= nil and container == k.components.inventory then
+                    local equip = container:GetEquippedItem(item.components.equippable.equipslot)
+                    if equip ~= nil and equip.prefab == item.prefab and equip.skinname == item.skinname then
+                        if equip.components.stackable ~= nil and not equip.components.stackable:IsFull() then
+                            return k
+                        elseif not isfull and (containerwithsameitem == nil or containerwithsameinst ~= self.inst and k == (overflowContainer and overflowContainer.inst) or k == self.inst) then
+                            containerwithsameitem = k
+                            containerwithsameinst = k
+                        end
+                    end
+                end
+                for _, v1 in pairs(container.itemslots or container.slots) do
+                    if v1 and v1.prefab == item.prefab and v1.skinname == item.skinname then
+                        if v1.components.stackable ~= nil and not v1.components.stackable:IsFull() then
+                            return k
+                        elseif not isfull and (containerwithsameitem == nil or containerwithsameinst ~= self.inst and k == (overflowContainer and overflowContainer.inst) or k == self.inst) then
+                            containerwithsameitem = k
+                            containerwithsameinst = k
+                        end
+                    end
+                end
+            elseif not isfull and containerwithnonstackableslot == nil then
+                containerwithnonstackableslot = k
+            end
+        end
+    end
+
+    return containerwithsameitem or containerwithnonstackableslot or containerwithemptyslot
+end
+local function inventory(self)
+
+    local OldGiveItem = self.GiveItem
+    function self:GiveItem(item, slot, src_pos, drop_on_fail)
+        local result
+        if slot == nil and drop_on_fail == nil then
+            result = self:TradeItem(item, slot, src_pos)
+        end
+        if not result then
+            return OldGiveItem(self, item, slot, src_pos)
+        end
+        return result
+    end
+    function self:TradeItem(item, slot, src_pos)
+        if item ~= nil then
+            local opencontainers = self.opencontainers
+            if next(opencontainers) == nil then
+                return
+            end
+            opencontainers[self.inst] = true
+            local dest_inst
+            dest_inst = FindBestContainer(self, item, opencontainers)
+            opencontainers[self.inst] = nil
+            if dest_inst and dest_inst ~= self.inst then
+                dest_inst.components.container:GiveItem(item, slot, src_pos)
+                return true
+            end
+        end
+        return false
+    end
+end
+AddComponentPostInit("inventory", inventory)

@@ -14,7 +14,7 @@ local function FindBestContainer(self, item, containers, exclude_containers)
     local containerwithsameinst
     if containerwithsameitem ~= nil then
         if containers[containerwithsameitem] ~= nil then
-            local slot = self.owner.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+            local slot = self.inst.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
             if slot ~= nil then
                 local container = containerwithsameitem.components.container
                 if container ~= nil and container:CanTakeItemInSlot(item, slot) then

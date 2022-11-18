@@ -75,6 +75,14 @@ local function inventory(self)
 
     local OldGiveItem = self.GiveItem
     function self:GiveItem(item, slot, src_pos, drop_on_fail)
+        if item.components.inventoryitem == nil or not item:IsValid() then
+            print("Warning: Can't give item because it's not an inventory item.")
+            return
+        end
+        local objectDestroyed = item.components.inventoryitem:OnPickup(self.inst, src_pos)
+        if objectDestroyed then
+            return
+        end
         local result
         if slot == nil and drop_on_fail == nil then
             result = self:TradeItem(item, slot, src_pos)

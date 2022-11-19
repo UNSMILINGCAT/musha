@@ -44,7 +44,7 @@ local function FindBestContainer(self, item, containers, exclude_containers)
                 end
                 if item.components.equippable ~= nil and container == k.components.inventory then
                     local equip = container:GetEquippedItem(item.components.equippable.equipslot)
-                    if equip ~= nil and equip.prefab == item.prefab and equip.skinname == item.skinname then
+                    if equip and equip.prefab == item.prefab and equip.skinname == item.skinname then
                         if equip.components.stackable ~= nil and not equip.components.stackable:IsFull() then
                             return k
                         elseif not isfull and (containerwithsameitem == nil or containerwithsameinst ~= self.inst and k == (overflowContainer and overflowContainer.inst) or k == self.inst) then

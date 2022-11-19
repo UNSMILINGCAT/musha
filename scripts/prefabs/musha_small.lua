@@ -2834,9 +2834,11 @@ local function create_common(inst)
         end
     end
 
-    inst:AddComponent("sanity")
-    inst.components.sanity.ignore = true
-    inst.components.sanity:SetPlayerGhostImmunity(true)
+    if TheWorld.shard then
+        inst:AddComponent("sanity")
+        inst.components.sanity.ignore = true
+        inst.components.sanity:SetPlayerGhostImmunity(true)
+    end
 
     inst:AddComponent("hunger")
 

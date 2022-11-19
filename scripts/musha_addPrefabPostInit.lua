@@ -15,3 +15,19 @@ local function firesuppressor(inst)
     end
 end
 AddPrefabPostInit("firesuppressor", firesuppressor)
+
+local function drawn(inst)
+    if inst.components.drawable then
+        local ondrawnfn = inst.components.drawable.ondrawnfn
+        inst.components.drawable:SetOnDrawnFn(function(_, image, src, atlas, bgimage, bgatlas)
+            if atlas then
+                atlas = resolvefilepath_soft(atlas)
+            end
+            if ondrawnfn then
+                ondrawnfn(inst, image, src, atlas, bgimage, bgatlas)
+            end
+        end)
+    end
+end
+AddPrefabPostInit("minisign", drawn)
+AddPrefabPostInit("minisign_drawn", drawn)

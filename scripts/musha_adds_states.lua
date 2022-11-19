@@ -5,6 +5,25 @@ local TimeEvent = GLOBAL.TimeEvent
 local EventHandler = GLOBAL.EventHandler
 local EQUIPSLOTS = GLOBAL.EQUIPSLOTS
 ]]
+
+local SGWilson = require "stategraphs/SGwilson"
+local SGWilsonClient = require "stategraphs/SGwilson_client"
+local Attack_Old
+local ClientAttack_Old
+
+for _, v in pairs(SGWilson.actionhandlers) do
+    if v["action"]["id"] == "ATTACK" then
+        Attack_Old = v["deststate"]
+    end
+end
+--Client
+for _, v in pairs(SGWilsonClient.actionhandlers) do
+    if v["action"]["id"] == "ATTACK" then
+        ClientAttack_Old = v["deststate"]
+    end
+end
+package.loaded["stategraphs/SGwilson"] = nil
+package.loaded["stategraphs/SGwilson_client"] = nil
 -------------------------------------------------
 local function DoMountSound(inst, mount, sound)
     if mount ~= nil and mount.sounds ~= nil then
@@ -1486,41 +1505,24 @@ AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.ATTACK,
             inst.sg.mem.localchainattack = not action.forced or nil
             if not (inst.sg:HasStateTag("attack") and action.target == inst.sg.statemem.attacktarget or inst.components.health:IsDead()) then
                 local weapon = inst.components.combat ~= nil and inst.components.combat:GetWeapon() or nil
-                return (weapon == nil and "attack")
-                        or (weapon:HasTag("blowdart") and "blowdart")
-                        or (weapon:HasTag("thrown") and "throw")
-                        or (weapon:HasTag("propweapon") and "attack_prop_pre")
-                        or (weapon:HasTag("multithruster") and "multithrust_pre")
-                        or (weapon:HasTag("helmsplitter") and "helmsplitter_pre")
-                        or (weapon:HasTag("frost_hammer") and "attack2")
-                        or (weapon:HasTag("phoenix_axe") and "attack2")
-                        or (weapon:HasTag("frost_spear") and "attack2")
-                        or inst.sneaka and (weapon == nil and "attack2")
-                        or "attack"
+                if weapon and (weapon:HasTag("frost_hammer") or weapon:HasTag("phoenix_axe") or weapon:HasTag("frost_spear")) then
+                    return "attack2"
+                end
+                return Attack_Old(inst, action)
             end
         end)
 )
 
 AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.ATTACK,
-        function(inst)
+        function(inst, action)
             if not (inst.replica.health:IsDead() or inst.sg:HasStateTag("attack")) then
                 local equip = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                if equip == nil then
-                    return "attack"
+                if equip and (equip:HasTag("frost_hammer") or equip:HasTag("phoenix_axe") or equip:HasTag("frost_spear")) then
+                    return "attack2"
                 end
                 local inventoryitem = equip.replica.inventoryitem
                 --local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                return (not (inventoryitem ~= nil and inventoryitem:IsWeapon()) and "attack")
-                        or (equip:HasTag("blowdart") and "blowdart")
-                        or (equip:HasTag("thrown") and "throw")
-                        or (equip:HasTag("propweapon") and "attack_prop_pre")
-                        or (equip:HasTag("multithruster") and "multithrust_pre")
-                        or (equip:HasTag("helmsplitter") and "helmsplitter_pre")
-                        or (equip:HasTag("frost_hammer") and "attack2")
-                        or (equip:HasTag("phoenix_axe") and "attack2")
-                        or (equip:HasTag("frost_spear") and "attack2")
-                        or inst.sneaka and (equip == nil and "attack2")
-                        or "attack"
+                return ClientAttack_Old(inst, action)
             end
         end)
 )

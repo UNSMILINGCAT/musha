@@ -79,6 +79,13 @@ local function inventory(self)
             print("Warning: Can't give item because it's not an inventory item.")
             return
         end
+
+        local eslot = self:IsItemEquipped(item)
+
+        if eslot then
+            self:Unequip(eslot)
+        end
+
         local objectDestroyed = item.components.inventoryitem:OnPickup(self.inst, src_pos)
         if objectDestroyed then
             return

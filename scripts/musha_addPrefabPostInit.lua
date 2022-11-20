@@ -31,3 +31,61 @@ local function drawn(inst)
 end
 AddPrefabPostInit("minisign", drawn)
 AddPrefabPostInit("minisign_drawn", drawn)
+
+local musha_repair = {
+    "mushasword_base", --破损的凤凰剑
+    "mushasword", --火焰凤凰剑
+    "mushasword_frost", --冰霜凤凰剑
+    "phoenixspear", --凤凰长剑
+    "bowm", --凤凰弓剑
+    "mushasword4", --凤凰斧
+    "frosthammer", --冰霜锤
+    "armor_mushaa", --原型甲
+    "armor_mushab", --公主甲
+    "broken_frosthammer", --冰霜甲
+    "hat_mprincess", --精灵公主皇冠
+    "hat_mbunny", --兔子侦察帽
+    "hat_mbunnya", --钢铁兔子帽
+    "hat_mphoenix", --凤凰头盔
+    "hat_mwildcat", --钢铁猫头盔
+}
+local item_fuel = {
+    goldnugget = TUNING.LARGE_FUEL, --黄金
+    rocks = TUNING.MED_LARGE_FUEL, --石头
+    flint = TUNING.MED_LARGE_FUEL, --燧石
+    stinger = TUNING.SMALL_FUEL, --蜂刺
+    spidergland = TUNING.SMALL_FUEL, --蜘蛛腺体
+    houndstooth = TUNING.SMALL_FUEL, --狗牙
+    snakeskin = TUNING.SMALL_FUEL, --蛇皮
+    slurtle_shellpieces = TUNING.SMALL_FUEL, --壳碎片
+    silk = TUNING.SMALL_FUEL, --蜘蛛丝
+}
+
+for _, v in pairs(musha_repair) do
+    AddPrefabPostInit(v, function(inst)
+        if not TheWorld.ismastersim then
+            return inst
+        end
+        if inst.components.fueled then
+            inst.components.fueled.CanAcceptFuelItem = Musha_CanAcceptFuelItem
+        end
+    end)
+end
+
+for k, v in pairs(item_fuel) do
+    AddPrefabPostInit(k, function(inst)
+        if not TheWorld.ismastersim then
+            return inst
+        end
+        if inst.components.fuel == nil then
+            inst:AddComponent("fuel")
+        end
+        local fueltype = inst.components.fuel.fueltype
+        inst.components.fuel.fueltype = fueltype == FUELTYPE.BURNABLE and "CHEMICAL" or fueltype
+        inst.components.fuel.musha_secondaryfueltype = "CHEMICAL"
+        local fuelvalue = inst.components.fuel.fuelvalue
+        local item_fuelvalue = v or TUNING.SMALL_FUEL
+        inst.components.fuel.fuelvalue = fuelvalue == 1 and item_fuelvalue or fuelvalue
+        inst:AddTag("elements")
+    end)
+end

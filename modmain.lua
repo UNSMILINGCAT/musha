@@ -1,24 +1,22 @@
+GLOBAL.setmetatable(env, { __index = function(_, k)
+    return GLOBAL.rawget(GLOBAL, k)
+end })
 -----------
 local require = GLOBAL.require
-local Ingredient = GLOBAL.Ingredient
-local RECIPETABS = GLOBAL.RECIPETABS
 Recipe = GLOBAL.Recipe
 local STRINGS = GLOBAL.STRINGS
 local ACTIONS = GLOBAL.ACTIONS
 local Vector3 = GLOBAL.Vector3
 TECH = GLOBAL.TECH
 local IsServer = GLOBAL.TheNet:GetIsServer()
-local containers = require("containers")
 
 ACTIONS.ADDFUEL.priority = 4
 ACTIONS.USEITEM.priority = 3
 
-local ThePlayer = GLOBAL.ThePlayer
 -----------
 local TheInput = GLOBAL.TheInput
 -----------sleep--------
 local Badge_type = GetModConfigData("badge_type")
-local Difficult = GetModConfigData("difficultover")
 local DifficultHealth = GetModConfigData("difficulthealth")
 local damageMultiplier = GetModConfigData("difficultdamage") or 1
 local damagemultiplier_range = GetModConfigData("difficultdamage_range") or 1
@@ -48,6 +46,7 @@ local bodyguard_wilson = GetModConfigData("bodyguardwilson")
 TUNING.MUSHA_LIGHTNING_SKILL_BUG = GetModConfigData("musha_lightning_skill_bug")
 
 require("musha_debug")
+modimport("scripts/musha_utils.lua")
 modimport("libs/env.lua")
 modimport("scripts/API.lua")
 -----------specific
@@ -174,40 +173,6 @@ AddPrefabPostInit("icecream", yamche_blue)
 --end
 --AddPrefabPostInit("musha", rockss)
 --elemental
-local function elemental(inst)
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.SMALL_FUEL
-    --inst.components.fuel.fuelvalue = TUNING.MED_LARGE_FUEL
-    inst.components.fuel.fueltype = "CHEMICAL"
-    inst:AddTag("elements")
-end
-local function elemental_ore(inst)
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.MED_LARGE_FUEL
-    inst.components.fuel.fueltype = "CHEMICAL"
-    inst:AddTag("elements")
-end
-local function elemental_gold(inst)
-    inst:AddComponent("fuel")
-    inst.components.fuel.fuelvalue = TUNING.LARGE_FUEL
-    inst.components.fuel.fueltype = "CHEMICAL"
-    inst:AddTag("elements")
-end
-
-AddPrefabPostInit("goldnugget", elemental_gold)
-AddPrefabPostInit("thulecite", elemental_gold)
-AddPrefabPostInit("rocks", elemental_ore)
-AddPrefabPostInit("flint", elemental_ore)
-AddPrefabPostInit("marble", elemental_ore)
-AddPrefabPostInit("moonrocknugget", elemental_ore)
-AddPrefabPostInit("thulecite_pieces", elemental_ore)
-AddPrefabPostInit("boneshard", elemental_ore)
-AddPrefabPostInit("stinger", elemental)
-AddPrefabPostInit("spidergland", elemental)
-AddPrefabPostInit("houndstooth", elemental)
-AddPrefabPostInit("snakeskin", elemental)
-AddPrefabPostInit("slurtle_shellpieces", elemental)
-AddPrefabPostInit("silk", elemental)
 
 local function musha_wildness(inst)
     if inst:HasTag("musha") then

@@ -2100,12 +2100,14 @@ function HideIn(inst)
 
         if not (inst.tiny_sleep or inst.sleep_on) then
             if inst.level < 50 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_NEED_EXP)
-                if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-                    inst.sg:GoToState("repelled")
-                else
-                    --inst.sg:GoToState("mindcontrolled")
-                    inst.sg:GoToState("mindcontrolled_pst")
+                if inst.components.health and not inst.components.health:IsDead() then
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_NEED_EXP)
+                    if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
+                        inst.sg:GoToState("repelled")
+                    else
+                        --inst.sg:GoToState("mindcontrolled")
+                        inst.sg:GoToState("mindcontrolled_pst")
+                    end
                 end
             elseif inst.level >= 50 then
                 if not inst.sneak_pang and inst.components.sanity.current >= 50 and inst.components.stamina_sleep.current >= 30 then
@@ -2156,28 +2158,16 @@ function HideIn(inst)
                     inst:ListenForEvent("onhitother", on_Sneak_pang)
                     inst:ListenForEvent("attacked", hide_discorved)
 
-                elseif not inst.sneak_pang and inst.components.sanity.current < 50 and inst.components.stamina_sleep.current >= 30 then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SANITY)
-                    if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-                        inst.sg:GoToState("repelled")
-                    else
-                        inst.sg:GoToState("mindcontrolled_pst")
+                elseif not inst.sneak_pang and inst.components.sanity.current < 50 or inst.components.stamina_sleep.current < 30 then
+                    if inst.components.health and not inst.components.health:IsDead() then
+                        local say = inst.components.sanity.current < 50 and STRINGS.MUSHA_TALK_NEED_SANITY or STRINGS.MUSHA_TALK_NEED_SLEEPY
+                        inst.components.talker:Say(say)
+                        if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
+                            inst.sg:GoToState("repelled")
+                        else
+                            inst.sg:GoToState("mindcontrolled_pst")
+                        end
                     end
-                elseif not inst.sneak_pang and inst.components.sanity.current > 50 and inst.components.stamina_sleep.current < 30 then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SLEEPY)
-                    if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-                        inst.sg:GoToState("repelled")
-                    else
-                        inst.sg:GoToState("mindcontrolled_pst")
-                    end
-                elseif not inst.sneak_pang and inst.components.sanity.current < 50 and inst.components.stamina_sleep.current < 30 then
-                    inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SLEEP)
-                    if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-                        inst.sg:GoToState("repelled")
-                    else
-                        inst.sg:GoToState("mindcontrolled_pst")
-                    end
-
                 elseif inst.sneak_pang then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_UNHIDE)
                     inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)

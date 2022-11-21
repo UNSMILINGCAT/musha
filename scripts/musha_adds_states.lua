@@ -1520,8 +1520,6 @@ AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.ATTACK,
                 if equip and (equip:HasTag("frost_hammer") or equip:HasTag("phoenix_axe") or equip:HasTag("frost_spear")) then
                     return "attack2"
                 end
-                local inventoryitem = equip.replica.inventoryitem
-                --local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
                 return ClientAttack_Old(inst, action)
             end
         end)

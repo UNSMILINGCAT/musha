@@ -2100,7 +2100,7 @@ function HideIn(inst)
 
         if not (inst.tiny_sleep or inst.sleep_on) then
             if inst.level < 50 then
-                if inst.components.health and not inst.components.health:IsDead() then
+                if inst.sg and not inst.sg:HasStateTag("dead") and inst.components.health and not inst.components.health:IsDead() then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_SNEAK_NEED_EXP)
                     if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
                         inst.sg:GoToState("repelled")
@@ -2159,7 +2159,7 @@ function HideIn(inst)
                     inst:ListenForEvent("attacked", hide_discorved)
 
                 elseif not inst.sneak_pang and inst.components.sanity.current < 50 or inst.components.stamina_sleep.current < 30 then
-                    if inst.components.health and not inst.components.health:IsDead() then
+                    if inst.sg and not inst.sg:HasStateTag("dead") and inst.components.health and not inst.components.health:IsDead() then
                         local say = inst.components.sanity.current < 50 and STRINGS.MUSHA_TALK_NEED_SANITY or STRINGS.MUSHA_TALK_NEED_SLEEPY
                         inst.components.talker:Say(say)
                         if inst.components.rider ~= nil and inst.components.rider:IsRiding() then

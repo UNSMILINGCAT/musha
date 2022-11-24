@@ -734,3 +734,12 @@ STRINGS.MUSHA_ITEM_MANA_REGEN = "Mana Regen♥"
 STRINGS.NAMES.MUSHA_NAMETAG = "Name Tag"
 STRINGS.RECIPE_DESC.MUSHA_NAMETAG = "When Yamche or Pet need a new name"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_NAMETAG = " still thinking .. "
+
+STRINGS.MUSHA_SPELLS = {
+    MUSHA_SHADOW_WORKER = "Musha的影子工具人",
+    MUSHA_SHADOW_PROTECTOR = "Musha的影子战士",
+    SHADOW_TRAP = "Shadow Sneak",
+    SHADOW_PILLARS = "Shadow Prison",
+    SHADOW_UNSUMMON = "Return Shadows",
+    --SHADOW_TOPHAT = "Imbue Top Hat",
+}

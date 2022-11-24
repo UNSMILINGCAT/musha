@@ -614,7 +614,7 @@ function Call_lightining_on(inst, data)
                     if inst.components.spellpower then
                         inst.components.spellpower:DoDelta(-10)
                     end
-                    inst.sg:GoToState("book2")
+                    inst.sg:GoToState("musha_book")
                 end
 
                 if inst.level < 430 then
@@ -2879,8 +2879,8 @@ AddComponentPostInit("playeractionpicker", function(self)
     end
 
     local old_GetRightClickActions = self.GetRightClickActions
-    function self:GetRightClickActions(position, target)
-        local result = old_GetRightClickActions(self, position, target)
+    function self:GetRightClickActions(position, target, ...)
+        local result = old_GetRightClickActions(self, position, target, ...)
         if target and (target.prefab == "musha_yamche" or target.prefab == "arong" or target.prefab == "moontree_musha") then
             local ret = {}
             for k, v in ipairs(result) do

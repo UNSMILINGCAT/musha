@@ -60,11 +60,24 @@ local function onkilll(inst, data)
 end
 
 local function OnAttacked(inst, data)
-    inst.components.combat:SuggestTarget(data.attacker)
-    inst.components.combat:ShareTarget(data.attacker, 10, function(dude)
-        return dude:HasTag("yamche") and not dude.components.health:IsDead()
-    end, 5)
 
+    if data.attacker ~= nil then
+        if data.attacker.components.petleash ~= nil and
+                data.attacker.components.petleash:IsPet(inst) then
+            if inst.despawnpetloot then
+                if inst.components.lootdropper == nil then
+                    inst:AddComponent("lootdropper")
+                end
+                inst.components.lootdropper:SpawnLootPrefab("nightmarefuel", inst:GetPosition())
+            end
+            data.attacker.components.petleash:DespawnPet(inst)
+        elseif data.attacker.components.combat ~= nil then
+            inst.components.combat:SuggestTarget(data.attacker)
+            inst.components.combat:ShareTarget(data.attacker, 10, function(dude)
+                return dude:HasTag("yamche") and not dude.components.health:IsDead()
+            end, 5)
+        end
+    end
 end
 local function ondeath(inst)
     SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
@@ -99,39 +112,11 @@ end
 end
 end]]
 
-local function EquipItem(inst, item)
-    if item then
-        inst.AnimState:OverrideSymbol("swap_object", item, item)
-        inst.AnimState:Show("ARM_carry")
-        inst.AnimState:Hide("ARM_normal")
+local function KeepTarget(inst, target)
+    if target:HasTag("yamche") or target:HasTag("player") then
+        return false
     end
-end
-
-local function resume(inst, time)
-    if inst.death then
-        inst.death:Cancel()
-        inst.death = nil
-    end
-    inst.death = inst:DoTaskInTime(time, die)
-end
-
-local function onsave(inst, data)
-    data.timeleft = (inst.lifetime - inst:GetTimeAlive())
-end
-
-local function KeepTarget(isnt, target)
-    return target and target:IsValid()
-end
-
-local function onload(inst, data)
-    if data.timeleft then
-        inst.lifetime = data.timeleft
-        if inst.lifetime > 0 then
-            resume(inst, inst.lifetime)
-        else
-            die(inst)
-        end
-    end
+    return inst.components.combat:CanTarget(target)
 end
 
 local function entitydeathfn(inst, data)
@@ -187,29 +172,40 @@ local function leader_yamche(inst, data)
         end
     end
 end
-local function hound_hunt(inst)
+
+local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
+local must_one_oftags = { "hostile", "locomotor", "monster" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
+local function musha_can_target(guy, inst)
+    local canTarget = inst.components.combat:CanTarget(guy)
+    if not canTarget then
+        return false
+    end
+
+    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
+    if leader and leader:HasTag("player") then
+        return false
+    end
+    if must_target[guy.prefab] then
+        return canTarget
+    end
+    local target = guy and guy.components.combat and guy.components.combat.target
+    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
+    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player") and not target:HasTag("shadowmusha")) then
+        return false
+    end
+    return canTarget
+end
+
+local function musha_retargetfn(inst)
     local owner = inst.components.follower.leader
     if owner ~= nil and owner.f_attack then
         inst.components.health:SetAbsorptionAmount(1)
     else
-        if not inst.active_hunt and not inst.peace then
-            inst.components.health:SetAbsorptionAmount(0.5)
-        end
-        local dist = 30
-        if inst.active_hunt then
-            inst.components.health:SetAbsorptionAmount(0.4)
-            return FindEntity(inst, dist, function(guy)
-                return inst.components.combat:CanTarget(guy)
-            end,
-                    nil,
-                    { "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "beefalo", "koalefant", "koalefant", "arongb", "pig", "bee", "rocky", "bird", "statue", "character", "abigail", "smashable", "veggie", "shadowminion", "catcoon" })
-
-        elseif not inst.active_hunt and inst.peace then
-            inst.components.combat:SetTarget(nil)
-            inst.components.health:SetAbsorptionAmount(0.6)
-
-        end
+        inst.components.health:SetAbsorptionAmount(0.5)
     end
+    local target = FindEntity(inst, 20, musha_can_target, nil, YH_CANT_TAGS, must_one_oftags)
+    return target
 end
 
 local function OnHitfreeze(inst, data)
@@ -274,7 +270,6 @@ local function dead(inst, data)
         --inst.components.combat:SetDefaultDamage(30)
 
     elseif inst.components.hunger.current == 0 then
-
         die(inst)
     end
 end
@@ -294,17 +289,17 @@ local function far(inst)
 end
 
 local function musha_update(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 10, { "player" })
-    for k, v in pairs(ents) do
-        if inst.gmusha and not inst.components.follower.leader then
-            v.components.leader:AddFollower(inst)
-            --inst.components.hunger:SetRate(100/TUNING.TEENBIRD_STARVE_TIME)
-        elseif not inst.gmusha then
-            inst.components.follower:SetLeader(nil)
-            --inst.components.hunger:SetRate(0)
-        end
-    end
+    --local x, y, z = inst.Transform:GetWorldPosition()
+    --local ents = TheSim:FindEntities(x, y, z, 10, { "player" })
+    --for k, v in pairs(ents) do
+    --    if inst.gmusha and not inst.components.follower.leader then
+    --        v.components.leader:AddFollower(inst)
+    --        --inst.components.hunger:SetRate(100/TUNING.TEENBIRD_STARVE_TIME)
+    --    elseif not inst.gmusha then
+    --        inst.components.follower:SetLeader(nil)
+    --        --inst.components.hunger:SetRate(0)
+    --    end
+    --end
 end
 
 local function onusemusha(inst, data)
@@ -315,7 +310,7 @@ local function onusemusha(inst, data)
         inst.sg:GoToState("hit")
         --inst.components.talker:Say("Follow\nSummon time(start)")
         inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-        inst.components.hunger:SetRate(100 / TUNING.TEENBIRD_STARVE_TIME)
+        --inst.components.hunger:SetRate(100 / TUNING.TEENBIRD_STARVE_TIME)
         if inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
         end
@@ -337,6 +332,130 @@ local function offusemusha(inst, data)
     end
 end
 
+local function OnRippleAnimOver(inst)
+    if inst.pool.invalid then
+        inst:Remove()
+    else
+        inst:Hide()
+        table.insert(inst.pool, inst)
+    end
+end
+
+local function CreateRipple(pool)
+    local inst
+    if #pool > 0 then
+        inst = table.remove(pool)
+        inst:Show()
+    else
+        inst = CreateEntity()
+
+        inst:AddTag("FX")
+        inst:AddTag("NOCLICK")
+        --[[Non-networked entity]]
+        inst.entity:SetCanSleep(false)
+        inst.persists = false
+
+        inst.entity:AddTransform()
+        inst.entity:AddAnimState()
+
+        inst.AnimState:SetBank("splash_weregoose_fx")
+        inst.AnimState:SetBuild("splash_water_drop")
+        inst.AnimState:SetLayer(LAYER_WORLD_BACKGROUND)
+        inst.AnimState:SetOceanBlendParams(TUNING.OCEAN_SHADER.EFFECT_TINT_AMOUNT)
+
+        inst.pool = pool
+        inst:ListenForEvent("animover", OnRippleAnimOver)
+    end
+
+    inst.AnimState:PlayAnimation(math.random() < .5 and "no_splash" or "no_splash2")
+    local scale = .6 + math.random() * .2
+    inst.AnimState:SetScale(math.random() < .5 and -scale or scale, scale)
+
+    return inst
+end
+
+local function TryRipple(inst, map)
+    if not (inst:HasTag("moving") or
+            inst.AnimState:IsCurrentAnimation("appear") or
+            inst.AnimState:IsCurrentAnimation("disappear") or
+            inst.AnimState:IsCurrentAnimation("lunge_pst")
+    ) then
+        local x, y, z = inst.Transform:GetWorldPosition()
+        if map:IsOceanAtPoint(x, 0, z) then
+            CreateRipple(inst.ripple_pool).Transform:SetPosition(x, 0, z)
+        end
+    end
+end
+
+local function OnRemoveEntity(inst)
+    for i, v in ipairs(inst.ripple_pool) do
+        v:Remove()
+    end
+    inst.ripple_pool.invalid = true
+end
+
+local function setJob(inst, job)
+    inst.job = job
+    inst:RestartBrain()
+    if job == "musha_protector" then
+        inst.AnimState:AddOverrideBuild("lavaarena_shadow_lunge")
+        inst.AnimState:OverrideSymbol("swap_object", "swap_nightmaresword_shadow", "swap_nightmaresword_shadow")
+        inst.AnimState:Show("ARM_carry")
+        inst.AnimState:Hide("ARM_normal")
+    end
+end
+
+local function SaveSpawnPoint(inst, dont_overwrite, pt)
+    if not dont_overwrite or inst.components.knownlocations:GetLocation("worker_location") == nil and inst.components.knownlocations:GetLocation("spawnplatform") == nil then
+        if pt then
+            inst.components.entitytracker:ForgetEntity("spawnplatform")
+            inst.components.knownlocations:ForgetLocation("spawnplatform")
+            inst.components.knownlocations:RememberLocation("worker_location", pt)
+        else
+            local x, y, z = inst.Transform:GetWorldPosition()
+            local platform = TheWorld.Map:GetPlatformAtPoint(x, z)
+            if platform ~= nil then
+                x, y, z = platform.entity:WorldToLocalSpace(x, 0, z)
+                inst.components.knownlocations:ForgetLocation("worker_location")
+                inst.components.knownlocations:RememberLocation("spawnplatform", Vector3(x, 0, z))
+                inst.components.entitytracker:TrackEntity("spawnplatform", platform)
+            else
+                inst.components.entitytracker:ForgetEntity("spawnplatform")
+                inst.components.knownlocations:ForgetLocation("spawnplatform")
+                inst.components.knownlocations:RememberLocation("worker_location", Vector3(x, 0, z))
+            end
+
+        end
+    end
+end
+
+local function GetSpawnPoint(inst)
+    local pt = inst.components.knownlocations:GetLocation("worker_location")
+    if pt ~= nil then
+        return pt
+    end
+    pt = inst.components.knownlocations:GetLocation("spawnplatform")
+    if pt ~= nil then
+        local platform = inst.components.entitytracker:GetEntity("spawnplatform")
+        if platform ~= nil then
+            local x, y, z = platform.entity:LocalToWorldSpace(pt:Get())
+            return Vector3(x, 0, z)
+        end
+    end
+end
+
+local function onSave(inst, data)
+    data.job = inst.job
+end
+
+local function onPreLoad(inst, data)
+    inst:SetJob(data.job)
+end
+
+local function onLoad(inst)
+    dead(inst)
+end
+
 local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -345,39 +464,37 @@ local function fn()
     inst.entity:AddDynamicShadow()
     inst.entity:AddNetwork()
 
+    inst:SetPhysicsRadiusOverride(.5)
+    MakeGhostPhysics(inst, 1, .5)
+
     inst.Transform:SetFourFaced(inst)
 
-    MakeGhostPhysics(inst, 1, .5)
     RemovePhysicsColliders(inst)
 
     inst.AnimState:SetBank("wilson")
     inst.AnimState:SetBuild("musha_h")
-    inst.AnimState:PlayAnimation("idle")
+    inst.AnimState:PlayAnimation("minion_spawn")
+
+    inst.AnimState:AddOverrideBuild("waxwell_minion_spawn")
+    inst.AnimState:AddOverrideBuild("waxwell_minion_appear")
 
     inst.AnimState:Hide("ARM_carry")
     inst.AnimState:Hide("hat")
     inst.AnimState:Hide("hat_hair")
 
+    inst:AddTag("shadowmusha")
+    inst:AddTag("shadowminion")
     inst:AddTag("scarytoprey")
-    --inst:AddTag("NOCLICK")
-    --inst:AddTag("notraptrigger")
-    inst:AddTag("flying")
-    --inst:AddTag("character")
+    inst:AddTag("NOBLOCK")
     inst:AddTag("companion")
-    inst:AddTag("noauradamage")
     inst:AddTag("yamche")
     inst:AddTag("musha_s2")
     inst:AddTag("soulless")
     inst:AddTag("crazy")
-    --inst:AddTag("ghost")
+
     if inst.DLC2_fly then
         MakeAmphibiousCharacterPhysics(inst, 2, .5)
     end
-    --inst.Transform:SetScale(1, 1, 1)
-
-    inst:AddComponent("colourtweener")
-    inst.components.colourtweener:StartTween({ 1, 1, 1, .7 }, 0)
-    --inst.Transform:SetScale(0.7, 0.7, 0.7)
     inst.entity:AddLight()
     inst.Light:SetRadius(.3)
     inst.Light:SetFalloff(.5)
@@ -388,50 +505,49 @@ local function fn()
     inst.components.talker.fontsize = 22
     inst.components.talker.colour = Vector3(0.7, 0.75, 0.95, 1)
 
+    if not TheNet:IsDedicated() then
+        inst.ripple_pool = {}
+        inst:DoPeriodicTask(.6, TryRipple, math.random() * .6, TheWorld.Map)
+        inst.OnRemoveEntity = OnRemoveEntity
+    end
+
+    inst.entity:SetPristine()
+
     if not TheWorld.ismastersim then
         return inst
     end
-    inst.entity:SetPristine()
+
     inst:AddComponent("inspectable")
     inst:AddComponent("locomotor")
-    --inst.components.locomotor:SetSlowMultiplier( 0.6 )
-
     inst.components.locomotor.pathcaps = { ignorecreep = true }
     inst.components.locomotor.runspeed = TUNING.SHADOWWAXWELL_SPEED
 
     inst:AddComponent("combat")
     inst.components.combat.playerdamagepercent = 0
     inst.components.combat.hiteffectsymbol = "torso"
-    -- inst.components.combat:SetRetargetFunction(1, Retarget)
     inst.components.combat:SetKeepTargetFunction(KeepTarget)
     inst.components.combat:SetAttackPeriod(TUNING.SHADOWWAXWELL_ATTACK_PERIOD)
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(TUNING.SHADOWWAXWELL_DAMAGE)
+    inst.components.combat:SetRange(5, 10)
+    inst.components.combat:SetDefaultDamage(TUNING.SHADOWWAXWELL_PROTECTOR_DAMAGE)
+    inst.components.combat:SetRetargetFunction(1, musha_retargetfn)
+
     --40
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(150)
     inst.components.health:SetAbsorptionAmount(0.5)
     inst.components.health:StartRegen(1, 3)
     inst.components.health.nofadeout = true
+
     inst:ListenForEvent("attacked", OnAttacked)
-    --inst:ListenForEvent("death", ondeath)
+
     inst:AddComponent("hunger")
     inst.components.hunger:SetMax(1000)
-    inst.components.hunger:SetRate(0)
-    inst:AddComponent("inventory")
-    inst.components.inventory.dropondeath = false
+    inst.components.hunger:SetRate(1)
+
     inst:AddComponent("sleeper")
     inst.components.sleeper:SetResistance(0)
     inst.components.sleeper:SetSleepTest(ShouldSleep)
     inst.components.sleeper:SetWakeTest(ShouldWakeUp)
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = onusemusha
-    inst.components.machine.turnofffn = offusemusha
-    inst.components.machine.cooldowntime = 0
-
-    --[[inst:AddComponent("sanityaura")
-     inst.components.sanityaura.penalty = 20
-         player.components.sanity:RecalculatePenalty()]]
 
     --------------------
     inst:AddComponent("playerprox")
@@ -440,51 +556,41 @@ local function fn()
     inst.components.playerprox:SetOnPlayerFar(far)
     -------------------
 
-    inst.items = items
-    inst.equipfn = EquipItem
+    inst:AddComponent("inventory")
+    inst.components.inventory.maxslots = 1
 
-    --    inst.lifetime = TUNING.SHADOWWAXWELL_LIFETIME
-    --    inst.death = inst:DoTaskInTime(inst.lifetime, die)
-    -- inst.OnSave = onsave
-    -- inst.OnLoad = onload
-    inst.stop = true
-    offusemusha(inst)
-    dead(inst)
     inst:AddComponent("follower")
-    inst:DoPeriodicTask(0, leader_yamche)
-    inst.components.combat:SetRetargetFunction(1, hound_hunt)
+    inst.components.follower:KeepLeaderOnAttacked()
+    inst.components.follower.keepdeadleader = true
+    inst.components.follower.keepleaderduringminigame = true
+
+    inst:AddComponent("knownlocations")
+
+    inst:AddComponent("entitytracker")
+
+    --inst:DoPeriodicTask(0, leader_yamche)
     inst:ListenForEvent("death", ondeath)
     inst:ListenForEvent("hungerdelta", dead)
     inst:ListenForEvent("onhitother", OnHitfreeze)
     inst:ListenForEvent("killed", onkilll)
     inst:ListenForEvent("onhitother", OnHitvampire)
     inst:ListenForEvent("hungerdelta", musha_update)
-    EquipItem(inst)
 
     inst:ListenForEvent("entity_death", function(world, data)
         entitydeathfn(inst, data)
     end, TheWorld)
 
-    local leader = inst.components.follower.leader
-    if not inst.components.follower.leader then
-        inst.components.hunger:SetRate(0)
-    elseif inst.components.follower.leader then
-        inst.ghound = true
-        inst.components.hunger:SetRate(100 / TUNING.TEENBIRD_STARVE_TIME)
-    end
-    --local brain = require"brains/shadowwaxwellbrain"
     inst:SetBrain(brain)
     inst:SetStateGraph("SGshadowmusha")
 
-    inst:DoPeriodicTask(0.3, function()
-        if inst.followdog then
-            inst.followdog = false
-            inst.stop = false
-            onusemusha(inst)
-            inst.components.machine:TurnOn()
-            musha_update(inst)
-        end
-    end)
+    inst.SetJob = setJob
+
+    inst.SaveSpawnPoint = SaveSpawnPoint
+    inst.GetSpawnPoint = GetSpawnPoint
+
+    inst.OnSave = onSave
+    inst.OnPreLoad = onPreLoad
+    inst.OnLoad = onLoad
 
     return inst
 end

@@ -1,54 +1,290 @@
 require("stategraphs/commonstates")
 
-local actionhandlers =
-{    
-    ActionHandler(ACTIONS.CHOP, 
-        function(inst)
-            if not inst.sg:HasStateTag("prechop") then 
-                if inst.sg:HasStateTag("chopping") then
-                    return "chop"
+local function FixupWorkerCarry(inst, swap)
+    if inst.job == "musha_worker" then
+        if inst.sg.mem.swaptool == swap then
+            return false
+        end
+        inst.sg.mem.swaptool = swap
+        if swap == nil then
+            inst.AnimState:ClearOverrideSymbol("swap_object")
+            inst.AnimState:Hide("ARM_carry")
+            inst.AnimState:Show("ARM_normal")
+        else
+            inst.AnimState:Show("ARM_carry")
+            inst.AnimState:Hide("ARM_normal")
+            inst.AnimState:OverrideSymbol("swap_object", swap, swap)
+        end
+        return true
+    else
+        if swap == nil then
+            -- DEPRECATED workers.
+            inst.AnimState:Hide("swap_arm_carry")
+            --'else' case cannot exist old workers had one item only assumed.
+        end
+    end
+end
+
+local function NotBlocked(pt)
+    return not TheWorld.Map:IsGroundTargetBlocked(pt)
+end
+
+local function IsNearTarget(inst, target, range)
+    return inst:IsNear(target, range + target:GetPhysicsRadius(0))
+end
+
+local function IsLeaderNear(inst, leader, target, range)
+    --leader is in range of us or our target
+    return inst:IsNear(leader, range) or (target ~= nil and IsNearTarget(leader, target, range))
+end
+
+local COMBAT_TIMEOUT = 6
+local function CheckCombatLeader(inst, target)
+    local score = 0
+    local leader = inst.components.follower:GetLeader()
+    if leader ~= nil then
+        local isnear = IsLeaderNear(inst, leader, target, TUNING.SHADOWWAXWELL_PROTECTOR_ACTIVE_LEADER_RANGE)
+        local leader_combat = leader.components.combat
+        if leader_combat ~= nil then
+            local t = GetTime()
+            if math.max(leader_combat.laststartattacktime or 0, leader_combat.lastdoattacktime or 0) + COMBAT_TIMEOUT > t then
+                if target ~= nil and leader_combat:IsRecentTarget(target) then
+                    --leader attacking same target as me, ignore range
+                    score = 4
+                elseif isnear then
+                    --leader is near me, but fighting something else
+                    score = 3.5
                 else
-                    return "chop_start"
+                    local leader_target = Ents[leader_combat.lasttargetGUID]
+                    if leader_target ~= nil and leader_target:IsValid() and inst:IsNear(leader_target, TUNING.SHADOWWAXWELL_PROTECTOR_ACTIVE_LEADER_RANGE) then
+                        --i'm near my leader's target, so that counts too
+                        score = 3.5
+                    end
                 end
-            end 
-        end),
-    ActionHandler(ACTIONS.MINE, 
-        function(inst) 
-            if not inst.sg:HasStateTag("premine") then 
-                if inst.sg:HasStateTag("mining") then
-                    return "mine"
+            end
+            if score == 0 and leader_combat:GetLastAttackedTime() + COMBAT_TIMEOUT > t then
+                if target ~= nil and leader_combat.lastattacker == target then
+                    --leader got hit by my target, ignore range
+                    score = 3
+                elseif isnear then
+                    --leader is near me, but got hit by something else
+                    score = 2.5
                 else
-                    return "mine_start"
+                    local attacker = leader_combat.lastattacker
+                    if attacker ~= nil and attacker:IsValid() and IsNearTarget(inst, attacker, TUNING.SHADOWWAXWELL_PROTECTOR_ACTIVE_LEADER_RANGE) then
+                        --i'm near my leader's attacker, so that counts too
+                        score = 2.5
+                    end
                 end
-            end 
-        end),
+            end
+        end
+        if score == 0 and isnear then
+            score = 1.5
+        end
+    end
+
+    --0 is most inactive, 4 is most active, convert score to %
+    score = score / 4
+
+    --Scale attack speed
+    inst.components.combat:SetAttackPeriod(Lerp(TUNING.SHADOWWAXWELL_PROTECTOR_ATTACK_PERIOD_INACTIVE_LEADER, TUNING.SHADOWWAXWELL_PROTECTOR_ATTACK_PERIOD, score))
+
+    --Scale shadowstrike cooldown
+    local elapsed = inst.components.timer ~= nil and inst.components.timer:GetTimeElapsed("shadowstrike_cd") or nil
+    if elapsed ~= nil then
+        inst.components.timer:StopTimer("shadowstrike_cd")
+        local cd = Lerp(TUNING.SHADOWWAXWELL_SHADOWSTRIKE_COOLDOWN_INACTIVE_LEADER, TUNING.SHADOWWAXWELL_SHADOWSTRIKE_COOLDOWN, score)
+        if elapsed < cd then
+            inst.components.timer:StartTimer("shadowstrike_cd", cd - elapsed, nil, cd)
+        end
+    end
+end
+
+local function CheckLeaderShadowLevel(inst, target)
+    local level = 0
+    local leader = inst.components.follower:GetLeader()
+    if leader ~= nil and
+            leader.components.inventory ~= nil and
+            IsLeaderNear(inst, leader, target, TUNING.SHADOWWAXWELL_PROTECTOR_SHADOW_LEADER_RADIUS)
+    then
+        for k, v in pairs(EQUIPSLOTS) do
+            local equip = leader.components.inventory:GetEquippedItem(v)
+            if equip ~= nil and equip.components.shadowlevel ~= nil then
+                level = level + equip.components.shadowlevel:GetCurrentLevel()
+            end
+        end
+    end
+
+    --Scale damage
+    inst.components.combat:SetDefaultDamage(TUNING.SHADOWWAXWELL_PROTECTOR_DAMAGE + level * TUNING.SHADOWWAXWELL_PROTECTOR_DAMAGE_BONUS_PER_LEVEL)
+end
+
+local function TryRepeatAction(inst, buffaction, right)
+    if buffaction ~= nil and
+            buffaction:IsValid() and
+            buffaction.target ~= nil and
+            buffaction.target.components.workable ~= nil and
+            buffaction.target.components.workable:CanBeWorked() and
+            buffaction.target:IsActionValid(buffaction.action, right)
+    then
+        local otheraction = inst:GetBufferedAction()
+        if otheraction == nil or (
+                otheraction.target == buffaction.target and
+                        otheraction.action == buffaction.action
+        ) then
+            inst.components.locomotor:Stop()
+            inst:ClearBufferedAction()
+            inst:PushBufferedAction(buffaction)
+            return true
+        end
+    end
+    return false
+end
+
+local function DoSound(inst, sound)
+    inst.SoundEmitter:PlaySound(sound)
+end
+
+local function TrySplashFX(inst, size)
+    local x, y, z = inst.Transform:GetWorldPosition()
+    if TheWorld.Map:IsOceanAtPoint(x, 0, z) then
+        SpawnPrefab("ocean_splash_" .. (size or "med") .. tostring(math.random(2))).Transform:SetPosition(x, 0, z)
+        return true
+    end
+end
+
+local actionhandlers = {
+    ActionHandler(ACTIONS.CHOP, function(inst)
+        if FixupWorkerCarry(inst, "swap_axe") then
+            return "item_out_chop"
+        elseif not inst.sg:HasStateTag("prechop") then
+            return inst.sg:HasStateTag("chopping") and "chop" or "chop_start"
+        end
+    end),
+    ActionHandler(ACTIONS.MINE, function(inst)
+        if FixupWorkerCarry(inst, "swap_pickaxe") then
+            return "item_out_mine"
+        elseif not inst.sg:HasStateTag("premine") then
+            return inst.sg:HasStateTag("mining") and "mine" or "mine_start"
+        end
+    end),
+    ActionHandler(ACTIONS.DIG, function(inst)
+        if FixupWorkerCarry(inst, "swap_shovel") then
+            return "item_out_dig"
+        elseif not inst.sg:HasStateTag("predig") then
+            return inst.sg:HasStateTag("digging") and "dig" or "dig_start"
+        end
+    end),
+    ActionHandler(ACTIONS.GIVE, "give"),
+    ActionHandler(ACTIONS.GIVEALLTOPLAYER, "give"),
+    ActionHandler(ACTIONS.DROP, "give"),
+    ActionHandler(ACTIONS.PICKUP, "take"),
+    ActionHandler(ACTIONS.CHECKTRAP, "take"),
+    ActionHandler(ACTIONS.PICK, function(inst, action)
+        return action.target ~= nil and action.target.components.pickable ~= nil
+                and ((action.target.components.pickable.jostlepick and "doshortaction") or -- Short action for jostling.
+                (action.target.components.pickable.quickpick and "doshortaction") or
+                "dolongaction")
+                or nil
+    end),
 }
 
-local events = 
-{
+local events = {
     CommonHandlers.OnLocomote(true, false),
     CommonHandlers.OnAttacked(),
     CommonHandlers.OnDeath(),
     CommonHandlers.OnAttack(),
+
+    EventHandler("attacked", function(inst, data)
+        if not (inst.components.health:IsDead() or inst.components.health:IsInvincible()) then
+            inst.sg:GoToState("disappear", data ~= nil and data.attacker or nil)
+        end
+    end),
+
+    EventHandler("doattack", function(inst, data)
+        if inst.components.health ~= nil and not inst.components.health:IsDead() and not inst.sg:HasStateTag("busy") then
+            inst.sg:GoToState("lunge_pre", data ~= nil and data.target or nil)
+        end
+    end),
+
+    EventHandler("dance", function(inst)
+        if not inst.sg:HasStateTag("busy") and (inst._brain_dancedata ~= nil or not inst.sg:HasStateTag("dancing")) then
+            inst.sg:GoToState("dance")
+        end
+    end),
 }
 
-local states =
-{
-    State{
+local states = {
+    State {
+        name = "spawn",
+        tags = { "busy", "noattack", "temp_invincible" },
+
+        onenter = function(inst, mult)
+            inst.Physics:Stop()
+            ToggleOffCharacterCollisions(inst)
+            inst.AnimState:PlayAnimation("minion_spawn")
+            inst.AnimState:SetMultColour(0, 0, 0, 1)
+            -- inst.SoundEmitter:PlaySound("maxwell_rework/shadow_worker/spawn")
+            mult = mult or .8 + math.random() * .2
+            inst.AnimState:SetDeltaTimeMultiplier(mult)
+
+            mult = 1 / mult
+            inst.sg.statemem.tasks = {
+                inst:DoTaskInTime(0 * FRAMES * mult, DoSound, "maxwell_rework/shadow_worker/spawn"),
+                inst:DoTaskInTime(0 * FRAMES * mult, TrySplashFX),
+                inst:DoTaskInTime(20 * FRAMES * mult, TrySplashFX),
+                inst:DoTaskInTime(44 * FRAMES * mult, TrySplashFX, "small"),
+            }
+            inst.sg:SetTimeout(70 * FRAMES * mult)
+        end,
+
+        timeline = {
+            TimeEvent(90 * FRAMES, function(inst)
+                inst.AnimState:SetMultColour(1, 1, 1, 1)
+            end),
+        },
+
+        ontimeout = function(inst)
+            inst.sg:AddStateTag("caninterrupt")
+            ToggleOnCharacterCollisions(inst)
+            inst.AnimState:SetDeltaTimeMultiplier(1)
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                --inst.AnimState:SetMultColour(1, 1, 1, 1)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if not inst.sg.statemem.spawn then
+                ToggleOnCharacterCollisions(inst)
+                inst.AnimState:SetDeltaTimeMultiplier(1)
+            end
+            for i, v in ipairs(inst.sg.statemem.tasks) do
+                v:Cancel()
+            end
+        end,
+    },
+
+    State {
         name = "idle",
-        tags = {"idle", "canrotate"},
-        onenter = function(inst, pushanim)    
+        tags = { "idle", "canrotate" },
+        onenter = function(inst, pushanim)
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("idle_loop", true)
         end,
     },
 
-    State{
+    State {
         name = "run_start",
-        tags = {"moving", "running", "canrotate"},
-        
+        tags = { "moving", "running", "canrotate" },
+
         onenter = function(inst)
-			inst.components.locomotor:RunForward()
+            inst.components.locomotor:RunForward()
             inst.AnimState:PlayAnimation("run_pre")
             inst.sg.mem.foosteps = 0
         end,
@@ -57,165 +293,214 @@ local states =
             inst.components.locomotor:RunForward()
         end,
 
-        events=
-        {   
-            EventHandler("animover", function(inst) inst.sg:GoToState("run") end ),        
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("run")
+            end),
         },
-        
-        timeline=
-        {        
-            TimeEvent(4*FRAMES, function(inst)
+
+        timeline = {
+            TimeEvent(4 * FRAMES, function(inst)
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_step")
             end),
-        },        
-        
+        },
+
     },
 
-    State{
+    State {
         name = "run",
-        tags = {"moving", "running", "canrotate"},
-        
-        onenter = function(inst) 
+        tags = { "moving", "running", "canrotate" },
+
+        onenter = function(inst)
             inst.components.locomotor:RunForward()
             inst.AnimState:PlayAnimation("run_loop")
-            
+
         end,
-        
+
         onupdate = function(inst)
             inst.components.locomotor:RunForward()
         end,
 
-        timeline=
-        {
-            TimeEvent(7*FRAMES, function(inst)
-				inst.sg.mem.foosteps = inst.sg.mem.foosteps + 1
+        timeline = {
+            TimeEvent(7 * FRAMES, function(inst)
+                inst.sg.mem.foosteps = inst.sg.mem.foosteps + 1
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_step")
             end),
-            TimeEvent(15*FRAMES, function(inst)
-				inst.sg.mem.foosteps = inst.sg.mem.foosteps + 1
+            TimeEvent(15 * FRAMES, function(inst)
+                inst.sg.mem.foosteps = inst.sg.mem.foosteps + 1
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_step")
             end),
         },
-        
-        events=
-        {   
-            EventHandler("animover", function(inst) inst.sg:GoToState("run") end ),        
+
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("run")
+            end),
         },
     },
-    
-    State{
-    
+
+    State {
+
         name = "run_stop",
-        tags = {"canrotate", "idle"},
-        
-        onenter = function(inst) 
+        tags = { "canrotate", "idle" },
+
+        onenter = function(inst)
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("run_pst")
         end,
-        
-        events=
-        {   
-            EventHandler("animover", function(inst) inst.sg:GoToState("idle") end ),        
+
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("idle")
+            end),
         },
-        
+
     },
 
-    State{
+    State {
         name = "attack",
-        tags = {"attack", "notalking", "abouttoattack", "busy"},
-        
+        tags = { "attack", "notalking", "abouttoattack", "busy" },
+
         onenter = function(inst)
-            inst.equipfn(inst, inst.items["SWORD"])        
+            inst.equipfn(inst, inst.items["SWORD"])
 
             inst.sg.statemem.target = inst.components.combat.target
             inst.components.combat:StartAttack()
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("atk")
             inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_nightsword")
-            
+
             if inst.components.combat.target then
                 if inst.components.combat.target and inst.components.combat.target:IsValid() then
                     inst:FacePoint(Point(inst.components.combat.target.Transform:GetWorldPosition()))
                 end
             end
-            
+
         end,
-        
-        timeline=
-        {
-            TimeEvent(8*FRAMES, function(inst) inst.components.combat:DoAttack(inst.sg.statemem.target) inst.sg:RemoveStateTag("abouttoattack") end),
-            TimeEvent(12*FRAMES, function(inst) 
+
+        timeline = {
+            TimeEvent(8 * FRAMES, function(inst)
+                inst.components.combat:DoAttack(inst.sg.statemem.target)
+                inst.sg:RemoveStateTag("abouttoattack")
+            end),
+            TimeEvent(12 * FRAMES, function(inst)
                 inst.sg:RemoveStateTag("busy")
-            end),               
-            TimeEvent(13*FRAMES, function(inst)
+            end),
+            TimeEvent(13 * FRAMES, function(inst)
                 if not inst.sg.statemem.slow then
                     inst.sg:RemoveStateTag("attack")
                 end
             end),
-            TimeEvent(24*FRAMES, function(inst)
+            TimeEvent(24 * FRAMES, function(inst)
                 if inst.sg.statemem.slow then
                     inst.sg:RemoveStateTag("attack")
                 end
-            end),           
+            end),
         },
-        
-        events=
-        {
+
+        events = {
             EventHandler("animover", function(inst)
                 inst.sg:GoToState("idle")
-            end ),
+            end),
         },
-    },  
+    },
 
-    State{
+    State {
         name = "death",
-        tags = {"busy"},
-        
+        tags = { "busy" },
+
         onenter = function(inst)
             inst.Physics:Stop()
             inst.AnimState:Hide("swap_arm_carry")
             inst.AnimState:PlayAnimation("death")
         end,
 
-        events =
-        {
+        events = {
             EventHandler("animover", function(inst)
-                inst:DoTaskInTime(1, function() 
+                inst:DoTaskInTime(1, function()
                     SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
                     SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
                     inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_despawn")
                     inst:Remove()
                 end)
-            end ),
+            end),
         },
-    },  
-   
-    State{
+    },
+
+    State {
+        name = "take",
+        tags = { "busy" },
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("pickup")
+            inst.AnimState:PushAnimation("pickup_pst", false)
+        end,
+
+        timeline = {
+            TimeEvent(6 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+            end),
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+    },
+
+    State {
+        name = "give",
+        tags = { "busy" },
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("give")
+            inst.AnimState:PushAnimation("give_pst", false)
+        end,
+
+        timeline = {
+            TimeEvent(14 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+            end),
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+    },
+
+    State {
         name = "hit",
-        tags = {"busy"},
-        
+        tags = { "busy" },
+
         onenter = function(inst)
             inst:ClearBufferedAction()
             inst.AnimState:PlayAnimation("hit")
-            inst.Physics:Stop()            
+            inst.Physics:Stop()
         end,
-        
-        events=
-        {
-            EventHandler("animover", function(inst) inst.sg:GoToState("idle") end ),
-        }, 
-        
-        timeline =
-        {
-            TimeEvent(3*FRAMES, function(inst)
+
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("idle")
+            end),
+        },
+
+        timeline = {
+            TimeEvent(3 * FRAMES, function(inst)
                 inst.sg:RemoveStateTag("busy")
             end),
-        },               
+        },
     },
 
-    State{
+    State {
         name = "stunned",
-        tags = {"busy", "canrotate"},
+        tags = { "busy", "canrotate" },
 
         onenter = function(inst)
             inst:ClearBufferedAction()
@@ -230,99 +515,657 @@ local states =
         end,
     },
 
-        State{ name = "chop_start",
-        tags = {"prechop", "chopping", "working"},
+    State {
+        name = "chop_start",
+        tags = { "prechop", "working" },
+
         onenter = function(inst)
-            inst.equipfn(inst, inst.items["AXE"])
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("chop_pre")
-
         end,
-        
-        events=
-        {
-            EventHandler("animover", function(inst) inst.sg:GoToState("chop") end),
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("chop")
+                end
+            end),
         },
     },
-    
-    State{
+
+    State {
         name = "chop",
-        tags = {"prechop", "chopping", "working"},
+        tags = { "prechop", "chopping", "working" },
+
         onenter = function(inst)
-            inst.AnimState:PlayAnimation("chop_loop")        
+            inst.sg.statemem.action = inst:GetBufferedAction()
+            inst.AnimState:PlayAnimation("chop_loop")
         end,
 
-        timeline=
-        {
-            TimeEvent(5*FRAMES, function(inst) 
-                    inst:PerformBufferedAction() 
+        timeline = {
+            TimeEvent(2 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
             end),
-
-            TimeEvent(9*FRAMES, function(inst)
-                    inst.sg:RemoveStateTag("prechop")
+            TimeEvent(14 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("prechop")
+                TryRepeatAction(inst, inst.sg.statemem.action)
             end),
-
-            TimeEvent(16*FRAMES, function(inst) 
+            TimeEvent(16 * FRAMES, function(inst)
                 inst.sg:RemoveStateTag("chopping")
             end),
         },
-        
-        events=
-        {
-            EventHandler("animover", function(inst) 
-                inst.sg:GoToState("idle")
-            end ),            
-        },        
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
     },
 
-    State{ 
+    State {
         name = "mine_start",
-        tags = {"premine", "working"},
+        tags = { "premine", "working" },
+
         onenter = function(inst)
-            inst.equipfn(inst, inst.items["PICK"])
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("pickaxe_pre")
         end,
-        
-        events=
-        {
-            EventHandler("animover", function(inst) inst.sg:GoToState("mine") end),
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("mine")
+                end
+            end),
         },
     },
-    
-    State{
+
+    State {
         name = "mine",
-        tags = {"premine", "mining", "working"},
+        tags = { "premine", "mining", "working" },
+
         onenter = function(inst)
+            inst.sg.statemem.action = inst:GetBufferedAction()
             inst.AnimState:PlayAnimation("pickaxe_loop")
         end,
 
-        timeline=
-        {
-            TimeEvent(9*FRAMES, function(inst) 
-                inst:PerformBufferedAction() 
-                inst.sg:RemoveStateTag("premine") 
-                inst.SoundEmitter:PlaySound("dontstarve/wilson/use_pick_rock")
+        timeline = {
+            TimeEvent(7 * FRAMES, function(inst)
+                if inst.sg.statemem.action ~= nil then
+                    PlayMiningFX(inst, inst.sg.statemem.action.target)
+                    inst:PerformBufferedAction()
+                end
             end),
-            
-            -- TimeEvent(14*FRAMES, function(inst)
-            --     if  inst.sg.statemem.action and 
-            --         inst.sg.statemem.action.target and 
-            --         inst.sg.statemem.action.target:IsActionValid(inst.sg.statemem.action.action) and 
-            --         inst.sg.statemem.action.target.components.workable then
-            --             inst:ClearBufferedAction()
-            --             inst:PushBufferedAction(inst.sg.statemem.action)
-            --     end
-            -- end),            
+            TimeEvent(14 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("premine")
+                TryRepeatAction(inst, inst.sg.statemem.action)
+            end),
         },
-        
-        events=
-        {
-            EventHandler("animover", function(inst) 
-                inst.AnimState:PlayAnimation("pickaxe_pst") 
-                inst.sg:GoToState("idle", true)
-            end ),            
-        },        
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.AnimState:PlayAnimation("pickaxe_pst")
+                    inst.sg:GoToState("idle", true)
+                end
+            end),
+        },
+    },
+
+    State {
+        name = "dig_start",
+        tags = { "predig", "working" },
+
+        onenter = function(inst)
+            inst.Physics:Stop()
+            inst.AnimState:PlayAnimation("shovel_pre")
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("dig")
+                end
+            end),
+        },
+    },
+
+    State {
+        name = "dig",
+        tags = { "predig", "digging", "working" },
+
+        onenter = function(inst)
+            inst.sg.statemem.action = inst:GetBufferedAction()
+            inst.AnimState:PlayAnimation("shovel_loop")
+        end,
+
+        timeline = {
+            TimeEvent(15 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+                inst.SoundEmitter:PlaySound("dontstarve/wilson/dig")
+            end),
+            TimeEvent(35 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("predig")
+                TryRepeatAction(inst, inst.sg.statemem.action, true)
+            end),
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.AnimState:PlayAnimation("shovel_pst")
+                    inst.sg:GoToState("idle", true)
+                end
+            end),
+        },
+    },
+    State {
+        name = "dance",
+        tags = { "idle", "dancing" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            inst:ClearBufferedAction()
+            local ignoreplay = inst.AnimState:IsCurrentAnimation("run_pst")
+            if inst._brain_dancedata and #inst._brain_dancedata > 0 then
+                for _, data in ipairs(inst._brain_dancedata) do
+                    if data.play and not ignoreplay then
+                        inst.AnimState:PlayAnimation(data.anim, data.loop)
+                    else
+                        inst.AnimState:PushAnimation(data.anim, data.loop)
+                    end
+                end
+            else
+                -- NOTES(JBK): No dance data do default dance.
+                if ignoreplay then
+                    inst.AnimState:PushAnimation("emoteXL_pre_dance0")
+                else
+                    inst.AnimState:PlayAnimation("emoteXL_pre_dance0")
+                end
+                inst.AnimState:PushAnimation("emoteXL_loop_dance0", true)
+            end
+            inst._brain_dancedata = nil -- Remove reference no matter what so garbage collector can pick up the memory.
+        end,
+    },
+    State {
+        name = "dolongaction",
+        tags = { "doing", "busy", "nodangle" },
+
+        onenter = function(inst, timeout)
+            if timeout == nil then
+                timeout = 1
+            elseif timeout > 1 then
+                inst.sg:AddStateTag("slowaction")
+            end
+            inst.sg:SetTimeout(timeout)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("build_pre")
+            inst.AnimState:PushAnimation("build_loop", true)
+            if inst.bufferedaction ~= nil then
+                inst.sg.statemem.action = inst.bufferedaction
+                if inst.bufferedaction.target ~= nil and inst.bufferedaction.target:IsValid() then
+                    inst.bufferedaction.target:PushEvent("startlongaction")
+                end
+            end
+        end,
+
+        timeline = {
+            TimeEvent(4 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("busy")
+            end),
+        },
+
+        ontimeout = function(inst)
+            inst.AnimState:PlayAnimation("build_pst")
+            inst:PerformBufferedAction()
+        end,
+
+        events = {
+            EventHandler("animqueueover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            inst:ClearBufferedAction()
+        end,
+    },
+    State {
+        name = "doshortaction",
+        tags = { "doing", "busy" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("pickup")
+            inst.AnimState:PushAnimation("pickup_pst", false)
+
+            inst.sg.statemem.action = inst.bufferedaction
+            inst.sg:SetTimeout(10 * FRAMES)
+        end,
+
+        timeline = {
+            TimeEvent(4 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("busy")
+            end),
+            TimeEvent(6 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+            end),
+        },
+
+        ontimeout = function(inst)
+            --pickup_pst should still be playing
+            inst.sg:GoToState("idle", true)
+        end,
+
+        onexit = function(inst)
+            if inst.bufferedaction == inst.sg.statemem.action then
+                inst:ClearBufferedAction()
+            end
+        end,
+    },
+
+    State {
+        name = "jumpout",
+        tags = { "busy", "canrotate", "jumping" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            inst.AnimState:PlayAnimation("jumpout")
+            inst.Physics:SetMotorVel(4, 0, 0)
+            inst.Physics:ClearCollisionMask()
+            inst.Physics:CollidesWith(COLLISION.GROUND)
+        end,
+
+        timeline = {
+            TimeEvent(10 * FRAMES, function(inst)
+                inst.Physics:SetMotorVel(3, 0, 0)
+            end),
+            TimeEvent(15 * FRAMES, function(inst)
+                inst.Physics:SetMotorVel(2, 0, 0)
+            end),
+            TimeEvent(15.2 * FRAMES, function(inst)
+                inst.sg.statemem.physicson = true
+                inst.Physics:ClearCollisionMask()
+                inst.Physics:CollidesWith(COLLISION.WORLD)
+                inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+                inst.Physics:CollidesWith(COLLISION.GIANTS)
+            end),
+            TimeEvent(17 * FRAMES, function(inst)
+                inst.Physics:SetMotorVel(1, 0, 0)
+            end),
+            TimeEvent(18 * FRAMES, function(inst)
+                inst.Physics:Stop()
+            end),
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if not inst.sg.statemem.physicson then
+                inst.Physics:ClearCollisionMask()
+                inst.Physics:CollidesWith(COLLISION.WORLD)
+                inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+                inst.Physics:CollidesWith(COLLISION.GIANTS)
+            end
+        end,
+    },
+
+    State {
+        name = "disappear",
+        tags = { "busy", "noattack", "temp_invincible", "phasing" },
+
+        onenter = function(inst, attacker)
+            inst.components.locomotor:Stop()
+            inst:ClearBufferedAction()
+            ToggleOffCharacterCollisions(inst)
+            inst.AnimState:PlayAnimation("disappear")
+            if attacker ~= nil and attacker:IsValid() then
+                inst.sg.statemem.attackerpos = attacker:GetPosition()
+            end
+            TrySplashFX(inst, "small")
+            --inst:DropAggro()
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    local theta = inst.sg.statemem.attackerpos ~= nil and
+                            inst:GetAngleToPoint(inst.sg.statemem.attackerpos) or
+                            inst.Transform:GetRotation()
+
+                    theta = (theta + 165 + math.random() * 30) * DEGREES
+
+                    local pos = inst:GetPosition()
+                    pos.y = 0
+
+                    local offs = FindWalkableOffset(pos, theta, 4 + math.random(), 8, false, true, NotBlocked, true, true) or
+                            FindWalkableOffset(pos, theta, 2 + math.random(), 6, false, true, NotBlocked, true, true)
+
+                    if offs ~= nil then
+                        pos.x = pos.x + offs.x
+                        pos.z = pos.z + offs.z
+                    end
+                    inst.Physics:Teleport(pos:Get())
+                    if inst.sg.statemem.attackerpos ~= nil then
+                        inst:ForceFacePoint(inst.sg.statemem.attackerpos)
+                    end
+
+                    inst.sg.statemem.appearing = true
+                    inst.sg:GoToState("appear")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if not inst.sg.statemem.appearing then
+                ToggleOnCharacterCollisions(inst)
+            end
+        end,
+    },
+
+    State {
+        name = "appear",
+        tags = { "busy", "noattack", "temp_invincible", "phasing" },
+
+        onenter = function(inst)
+            inst.components.locomotor:Stop()
+            ToggleOffCharacterCollisions(inst)
+            inst.AnimState:PlayAnimation("appear")
+        end,
+
+        timeline = {
+            TimeEvent(9 * FRAMES, function(inst)
+                TrySplashFX(inst, "small")
+            end),
+            TimeEvent(11 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("temp_invincible")
+                inst.sg:RemoveStateTag("phasing")
+                ToggleOnCharacterCollisions(inst)
+            end),
+            TimeEvent(13 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("busy")
+            end),
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
+
+        onexit = ToggleOnCharacterCollisions,
+    },
+
+    State {
+        name = "lunge_pre",
+        tags = { "attack", "busy" },
+
+        onenter = function(inst, target)
+            inst:StopBrain()
+            inst.components.locomotor:Stop()
+            inst.AnimState:SetBankAndPlayAnimation("lavaarena_shadow_lunge", "lunge_pre")
+
+            inst.components.combat:StartAttack()
+            if target == nil then
+                target = inst.components.combat.target
+            end
+            if target ~= nil and target:IsValid() then
+                inst.sg.statemem.target = target
+                inst.sg.statemem.targetpos = target:GetPosition()
+                inst:ForceFacePoint(inst.sg.statemem.targetpos:Get())
+            else
+                target = nil
+            end
+            --CheckCombatLeader(inst, target)
+        end,
+
+        onupdate = function(inst)
+            if inst.sg.statemem.target ~= nil then
+                if inst.sg.statemem.target:IsValid() then
+                    inst.sg.statemem.targetpos = inst.sg.statemem.target:GetPosition()
+                else
+                    inst.sg.statemem.target = nil
+                end
+            end
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg.statemem.lunge = true
+                    inst.sg:GoToState("lunge_loop", { target = inst.sg.statemem.target, targetpos = inst.sg.statemem.targetpos })
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            if not inst.sg.statemem.lunge then
+                inst.components.combat:CancelAttack()
+                inst:RestartBrain()
+                inst.AnimState:SetBank("wilson")
+            end
+        end,
+    },
+
+    State {
+        name = "lunge_loop",
+        tags = { "attack", "busy", "noattack", "temp_invincible" },
+
+        onenter = function(inst, data)
+            inst.AnimState:PlayAnimation("lunge_loop") --NOTE: this anim NOT a loop yo
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_nightsword")
+            inst.SoundEmitter:PlaySound("dontstarve/impacts/impact_shadow_med_sharp")
+            inst.Physics:ClearCollidesWith(COLLISION.GIANTS)
+            ToggleOffCharacterCollisions(inst)
+            TrySplashFX(inst)
+            --inst:DropAggro()
+
+            if inst.components.timer ~= nil then
+                inst.components.timer:StopTimer("shadowstrike_cd")
+                inst.components.timer:StartTimer("shadowstrike_cd", TUNING.SHADOWWAXWELL_SHADOWSTRIKE_COOLDOWN)
+            end
+
+            if data ~= nil then
+                if data.target ~= nil and data.target:IsValid() then
+                    inst.sg.statemem.target = data.target
+                    inst:ForceFacePoint(data.target.Transform:GetWorldPosition())
+                elseif data.targetpos ~= nil then
+                    inst:ForceFacePoint(data.targetpos)
+                end
+            end
+            inst.Physics:SetMotorVelOverride(35, 0, 0)
+
+            inst.sg:SetTimeout(8 * FRAMES)
+        end,
+
+        onupdate = function(inst)
+            if inst.sg.statemem.attackdone then
+                return
+            end
+            local target = inst.sg.statemem.target
+            if target == nil or not target:IsValid() then
+                if inst.sg.statemem.animdone then
+                    inst.sg.statemem.lunge = true
+                    inst.sg:GoToState("lunge_pst")
+                    return
+                end
+                inst.sg.statemem.target = nil
+            elseif inst:IsNear(target, 1) then
+                local fx = SpawnPrefab(math.random() < .5 and "shadowstrike_slash_fx" or "shadowstrike_slash2_fx")
+                local x, y, z = target.Transform:GetWorldPosition()
+                fx.Transform:SetPosition(x, y + 1.5, z)
+                fx.Transform:SetRotation(inst.Transform:GetRotation())
+
+                CheckLeaderShadowLevel(inst, target)
+                inst.components.combat.externaldamagemultipliers:SetModifier(inst, TUNING.SHADOWWAXWELL_SHADOWSTRIKE_DAMAGE_MULT, "shadowstrike")
+                inst.components.combat:DoAttack(target)
+                --Drop aggro again here, since we're in i-frames, and we might've
+                --triggered spawners, and they will be initially targeted on me.
+                --inst:DropAggro()
+                if inst.sg.statemem.animdone then
+                    inst.sg.statemem.lunge = true
+                    inst.sg:GoToState("lunge_pst", target)
+                    return
+                end
+                inst.sg.statemem.attackdone = true
+            end
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    if inst.sg.statemem.attackdone or inst.sg.statemem.target == nil then
+                        inst.sg.statemem.lunge = true
+                        inst.sg:GoToState("lunge_pst", inst.sg.statemem.target)
+                        return
+                    end
+                    inst.sg.statemem.animdone = true
+                end
+            end),
+        },
+
+        ontimeout = function(inst)
+            inst.sg.statemem.lunge = true
+            inst.sg:GoToState("lunge_pst")
+        end,
+
+        onexit = function(inst)
+            inst.components.combat.externaldamagemultipliers:RemoveModifier(inst, "shadowstrike")
+            --inst.components.combat:SetRange(2)
+            if not inst.sg.statemem.lunge then
+                inst:RestartBrain()
+                inst.AnimState:SetBank("wilson")
+                inst.Physics:CollidesWith(COLLISION.GIANTS)
+                ToggleOnCharacterCollisions(inst)
+            end
+        end,
+    },
+
+    State {
+        name = "lunge_pst",
+        tags = { "busy", "noattack", "temp_invincible", "phasing" },
+
+        onenter = function(inst, target)
+            inst.AnimState:PlayAnimation("lunge_pst")
+            inst.Physics:SetMotorVelOverride(12, 0, 0)
+            inst.sg.statemem.target = target
+        end,
+
+        onupdate = function(inst)
+            inst.Physics:SetMotorVelOverride(inst.Physics:GetMotorVel() * .8, 0, 0)
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    local target = inst.sg.statemem.target
+                    local pos = inst:GetPosition()
+                    pos.y = 0
+                    local moved = false
+                    if target ~= nil then
+                        if target:IsValid() then
+                            local targetpos = target:GetPosition()
+                            local dx, dz = targetpos.x - pos.x, targetpos.z - pos.z
+                            local radius = math.sqrt(dx * dx + dz * dz)
+                            local theta = math.atan2(dz, -dx)
+                            local offs = FindWalkableOffset(targetpos, theta, radius + 3 + math.random(), 8, false, true, NotBlocked, true, true)
+                            if offs ~= nil then
+                                pos.x = targetpos.x + offs.x
+                                pos.z = targetpos.z + offs.z
+                                inst.Physics:Teleport(pos:Get())
+                                moved = true
+                            end
+                        else
+                            target = nil
+                        end
+                    end
+                    if not moved and not TheWorld.Map:IsPassableAtPoint(pos.x, 0, pos.z, true) then
+                        pos = FindNearbyLand(pos, 1) or FindNearbyLand(pos, 2)
+                        if pos ~= nil then
+                            inst.Physics:Teleport(pos.x, 0, pos.z)
+                        end
+                    end
+
+                    if target ~= nil then
+                        inst:ForceFacePoint(target.Transform:GetWorldPosition())
+                    end
+
+                    inst.sg.statemem.appearing = true
+                    inst.sg:GoToState("appear")
+                end
+            end),
+        },
+
+        onexit = function(inst)
+            inst:RestartBrain()
+            inst.AnimState:SetBank("wilson")
+            inst.Physics:CollidesWith(COLLISION.GIANTS)
+            if not inst.sg.statemem.appearing then
+                ToggleOnCharacterCollisions(inst)
+            end
+        end,
+    },
+
+    State {
+        name = "item_out_chop",
+        onenter = function(inst)
+            inst.sg:GoToState("item_out", "chop")
+        end,
+    },
+
+    State {
+        name = "item_out_mine",
+        onenter = function(inst)
+            inst.sg:GoToState("item_out", "mine")
+        end,
+    },
+
+    State {
+        name = "item_out_dig",
+        onenter = function(inst)
+            inst.sg:GoToState("item_out", "dig")
+        end,
+    },
+    State {
+        name = "item_out",
+        tags = { "working" },
+
+        onenter = function(inst, action)
+            inst.components.locomotor:StopMoving()
+            inst.AnimState:PlayAnimation("item_out")
+            if action ~= nil then
+                inst.sg:AddStateTag("pre" .. action)
+                inst.sg.statemem.action = action
+                inst.sg:SetTimeout(9 * FRAMES)
+            else
+                inst.sg:RemoveStateTag("working")
+                inst.sg:AddStateTag("idle")
+            end
+        end,
+
+        ontimeout = function(inst)
+            inst.sg:GoToState(inst.sg.statemem.action .. "_start")
+        end,
+
+        events = {
+            EventHandler("animover", function(inst)
+                if inst.AnimState:AnimDone() then
+                    inst.sg:GoToState("idle")
+                end
+            end),
+        },
     },
 }
 

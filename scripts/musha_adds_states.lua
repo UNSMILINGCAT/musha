@@ -394,8 +394,8 @@ local map = GLOBAL.State(
 )
 AddStategraphState("wilson", map)
 
-local book2 = GLOBAL.State(
-        { name = "book2",
+local musha_book = GLOBAL.State(
+        { name = "musha_book",
           tags = { "doing", "busy", "notalking" },
 
           onenter = function(inst)
@@ -507,7 +507,7 @@ local book2 = GLOBAL.State(
           end,
         }
 )
-AddStategraphState("wilson", book2)
+AddStategraphState("wilson", musha_book)
 
 local bowm = GLOBAL.State(
         { name = "blowdart",
@@ -1027,7 +1027,7 @@ local bedroll2_c = GLOBAL.State(
 AddStategraphState("wilson_client", bedroll2_c)
 
 local book2_c = GLOBAL.State(
-        { name = "book2",
+        { name = "musha_book",
           tags = { "doing", "busy", "notalking" },
 
           onenter = function(inst)

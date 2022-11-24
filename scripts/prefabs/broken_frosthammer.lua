@@ -172,7 +172,7 @@ local function Release_Frost(inst, owner)
     end
 
     if owner and owner.sg then
-        if danger and not owner.on_sparkshield and not owner.sg:HasStateTag("book2") and not inst.shield and not owner.valkyrie and not owner.berserk and not inst.danger_wing_s then
+        if danger and not owner.on_sparkshield and not owner.sg:HasStateTag("musha_book") and not inst.shield and not owner.valkyrie and not owner.berserk and not inst.danger_wing_s then
             inst.danger_wing_s = true
             inst.danger_wing = false
             inst.peace_wing = false
@@ -190,7 +190,7 @@ local function Release_Frost(inst, owner)
                 inst.components.equippable.walkspeedmult = 1.35
             end
             owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_s", "swap_body_tall")
-        elseif danger and not owner.on_sparkshield and not owner.sg:HasStateTag("book2") and not inst.shield and (owner.valkyrie or owner.berserk) and not inst.danger_wing then
+        elseif danger and not owner.on_sparkshield and not owner.sg:HasStateTag("musha_book") and not inst.shield and (owner.valkyrie or owner.berserk) and not inst.danger_wing then
             inst.danger_wing_s = false
             inst.danger_wing = true
             inst.peace_wing = false
@@ -208,7 +208,7 @@ local function Release_Frost(inst, owner)
                 inst.components.equippable.walkspeedmult = 1.4
             end
             owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly", "swap_body_tall")
-        elseif not owner.on_sparkshield and not owner.sg:HasStateTag("book2") and not danger and not inst.shield and not inst.peace_wing then
+        elseif not owner.on_sparkshield and not owner.sg:HasStateTag("musha_book") and not danger and not inst.shield and not inst.peace_wing then
             inst.danger_wing_s = false
             inst.danger_wing = false
             inst.peace_wing = true
@@ -216,7 +216,7 @@ local function Release_Frost(inst, owner)
             inst.blue_wing = false
             inst.components.equippable.walkspeedmult = 1.0
             owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_green_s", "swap_body_tall")
-        elseif owner.sg:HasStateTag("book2") and not inst.blue_wing_s and not inst.shield then
+        elseif owner.sg:HasStateTag("musha_book") and not inst.blue_wing_s and not inst.shield then
             inst.danger_wing_s = false
             inst.danger_wing = false
             inst.peace_wing = false
@@ -224,7 +224,7 @@ local function Release_Frost(inst, owner)
             inst.blue_wing = false
             inst.components.equippable.walkspeedmult = 1.0
             owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_blue", "swap_body_tall")
-        elseif not owner.sg:HasStateTag("book2") and (owner.on_sparkshield or inst.shield) and not inst.blue_wing then
+        elseif not owner.sg:HasStateTag("musha_book") and (owner.on_sparkshield or inst.shield) and not inst.blue_wing then
             inst.danger_wing_s = false
             inst.danger_wing = false
             inst.peace_wing = false

@@ -759,3 +759,12 @@ STRINGS.RECIPE_DESC.MUSHA_NAMETAG = "可以给你的Yamche或宠物替换一个�
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_NAMETAG = " 正在思考 .. "
 
 STRINGS.MUSHA_KEY_BUTTON = "配置快捷键"
+
+STRINGS.MUSHA_SPELLS = {
+    MUSHA_SHADOW_WORKER = "Musha的影子工具人",
+    MUSHA_SHADOW_PROTECTOR = "Musha的影子战士",
+    SHADOW_TRAP = "Shadow Sneak",
+    SHADOW_PILLARS = "Shadow Prison",
+    SHADOW_UNSUMMON = "Return Shadows",
+    --SHADOW_TOPHAT = "Imbue Top Hat",
+}

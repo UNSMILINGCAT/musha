@@ -5765,6 +5765,7 @@ local function common_postinit (inst)
     inst:AddTag("musha")
     --inst:AddTag("swimming")
     --warly
+    inst:AddTag("shadowmagic")
     inst:AddTag("masterchef")
     inst:AddTag("professionalchef")
     inst:AddTag("expertchef")
@@ -5842,10 +5843,10 @@ local function master_postinit(inst)
     if inst.components.petleash ~= nil then
         inst._OnSpawnPet = inst.components.petleash.onspawnfn
         inst._OnDespawnPet = inst.components.petleash.ondespawnfn
-        inst.components.petleash:SetMaxPets(inst.components.petleash:GetMaxPets() + 4)
+        inst.components.petleash:SetMaxPets(inst.components.petleash:GetMaxPets() + 6)
     else
         inst:AddComponent("petleash")
-        inst.components.petleash:SetMaxPets(4)
+        inst.components.petleash:SetMaxPets(6)
     end
     inst.components.petleash:SetOnSpawnFn(OnSpawnPet)
     inst.components.petleash:SetOnDespawnFn(OnDespawnPet)

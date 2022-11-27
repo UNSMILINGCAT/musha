@@ -91,7 +91,7 @@ local function inventory(self)
             return
         end
         local result
-        if slot == nil and drop_on_fail == nil then
+        if slot == nil and drop_on_fail == nil and src_pos then
             result = self:TradeItem(item, slot, src_pos)
         end
         if not result then

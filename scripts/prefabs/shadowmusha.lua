@@ -16,13 +16,6 @@ local prefabs = {
 
 }
 
-local items = {
-    AXE = "swap_axe",
-    PICK = "swap_pickaxe",
-    SWORD = "swap_nightmaresword"
-
-}
-
 local function onkilll(inst, data)
     local smallllchance = 0.05
     local normalchance = 0.1
@@ -71,6 +64,8 @@ local function OnAttacked(inst, data)
                 inst.components.lootdropper:SpawnLootPrefab("nightmarefuel", inst:GetPosition())
             end
             data.attacker.components.petleash:DespawnPet(inst)
+        elseif inst.components.follower and inst.components.follower.leader == data.attacker then
+            inst.components.health:Kill()
         elseif data.attacker.components.combat ~= nil then
             inst.components.combat:SuggestTarget(data.attacker)
             inst.components.combat:ShareTarget(data.attacker, 10, function(dude)
@@ -119,58 +114,12 @@ local function KeepTarget(inst, target)
     return inst.components.combat:CanTarget(target)
 end
 
-local function entitydeathfn(inst, data)
-    if data.inst:HasTag("player") then
-        inst:DoTaskInTime(math.random(), function()
-            inst.components.health:Kill()
-        end)
-    end
-end
-
 local function ShouldWakeUp(inst)
     return not inst.stop
 end
 
 local function ShouldSleep(inst)
     return inst.stop
-end
-
-local function leader_yamche(inst, data)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 20, { "yamcheb" })
-    for k, v in pairs(ents) do
-        local leader = inst.components.follower.leader
-        if inst.components.follower.leader and not v.sleep_on and v.active_hunt and not v.peace and not v.defense then
-            inst.peace = false
-            inst.active_hunt = true
-            inst.defense = false
-            if inst.yamche then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_OFFENSE)
-                SpawnPrefab("dr_hot_loop").Transform:SetPosition(inst:GetPosition():Get())
-                inst.yamche = false
-            end
-
-        elseif inst.components.follower.leader and not v.sleep_on and not v.active_hunt and v.peace and v.defense then
-            inst.peace = true
-            inst.active_hunt = false
-            inst.defense = true
-            if inst.yamche then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_AVOID)
-                SpawnPrefab("dr_warm_loop_2").Transform:SetPosition(inst:GetPosition():Get())
-                inst.yamche = false
-            end
-
-        elseif not v.sleep_on and not v.active_hunt and not v.peace and not v.defense then
-            inst.peace = false
-            inst.active_hunt = false
-            inst.defense = false
-            if inst.yamche then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DEFFENSE)
-                SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
-                inst.yamche = false
-            end
-        end
-    end
 end
 
 local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
@@ -575,10 +524,6 @@ local function fn()
     inst:ListenForEvent("killed", onkilll)
     inst:ListenForEvent("onhitother", OnHitvampire)
     inst:ListenForEvent("hungerdelta", musha_update)
-
-    inst:ListenForEvent("entity_death", function(world, data)
-        entitydeathfn(inst, data)
-    end, TheWorld)
 
     inst:SetBrain(brain)
     inst:SetStateGraph("SGshadowmusha")

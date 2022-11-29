@@ -196,40 +196,6 @@ local function ProtectorSpellFn(inst, doer, pos)
     return false
 end
 
-local function WorkerSpellFn_book(inst, doer)
-    local pt = doer:GetPosition()
-    local offset = FindWalkableOffset(pt, math.random() * 2 * PI, 3 + math.random(), 16, false, true, noentcheckfn, true, true)
-            or FindWalkableOffset(pt, math.random() * 2 * PI, 5 + math.random(), 16, false, true, noentcheckfn, true, true)
-            or FindWalkableOffset(pt, math.random() * 2 * PI, 7 + math.random(), 16, false, true, noentcheckfn, true, true)
-    if offset ~= nil then
-        pt = pt + offset
-    end
-
-    if inst.components.fueled:IsEmpty() then
-        return false, "NO_FUEL"
-    elseif TrySpawnMinions("shadowmusha", doer, pt, "musha_worker") then
-        return true
-    end
-    return false
-end
-
-local function ProtectorSpellFn_book(inst, doer)
-    local pt = doer:GetPosition()
-    local offset = FindWalkableOffset(pt, math.random() * 2 * PI, 3 + math.random(), 16, false, true, noentcheckfn, true, true)
-            or FindWalkableOffset(pt, math.random() * 2 * PI, 5 + math.random(), 16, false, true, noentcheckfn, true, true)
-            or FindWalkableOffset(pt, math.random() * 2 * PI, 7 + math.random(), 16, false, true, noentcheckfn, true, true)
-    if offset ~= nil then
-        pt = pt + offset
-    end
-
-    if inst.components.fueled:IsEmpty() then
-        return false, "NO_FUEL"
-    elseif TrySpawnMinions("shadowmusha", doer, pt, "musha_protector") then
-        return true
-    end
-    return false
-end
-
 local _items = {
     {
         label = STRINGS.MUSHA_SPELLS.MUSHA_SHADOW_WORKER,
@@ -243,28 +209,10 @@ local _items = {
             inst.components.aoetargeting.reticule.pingprefab = "reticuleaoeping_1d2_12"
             if TheWorld.ismastersim then
                 inst.components.aoetargeting:SetTargetFX("reticuleaoesummontarget_1d2")
-                if TUNING.MYTH_CHARACTER_MOD_OPEN then
-                    inst.components.aoespell:SetSpellFn(nil)
-                    inst.components.spellbook:SetSpellFn(WorkerSpellFn_book)
-                else
                     inst.components.aoespell:SetSpellFn(WorkerSpellFn)
                     inst.components.spellbook:SetSpellFn(nil)
                 end
             end
-        end,
-        execute = function(inst)
-            if TUNING.MYTH_CHARACTER_MOD_OPEN then
-                local inventory = ThePlayer.replica.inventory
-                if inventory ~= nil then
-                    inventory:CastSpellBookFromInv(inst)
-                end
-            else
-                local playercontroller = ThePlayer.components.playercontroller
-                if playercontroller ~= nil then
-                    playercontroller:StartAOETargetingUsing(inst)
-                end
-            end
-        end,
     },
     {
         label = STRINGS.MUSHA_SPELLS.MUSHA_SHADOW_PROTECTOR,
@@ -278,27 +226,9 @@ local _items = {
             inst.components.aoetargeting.reticule.pingprefab = "reticuleaoeping_1d2_12"
             if TheWorld.ismastersim then
                 inst.components.aoetargeting:SetTargetFX("reticuleaoesummontarget_1d2")
-                if TUNING.MYTH_CHARACTER_MOD_OPEN then
-                    inst.components.aoespell:SetSpellFn(nil)
-                    inst.components.spellbook:SetSpellFn(ProtectorSpellFn_book)
-                else
                     inst.components.aoespell:SetSpellFn(ProtectorSpellFn)
                     inst.components.spellbook:SetSpellFn(nil)
                 end
-            end
-        end,
-        execute = function(inst)
-            if TUNING.MYTH_CHARACTER_MOD_OPEN then
-                local inventory = ThePlayer.replica.inventory
-                if inventory ~= nil then
-                    inventory:CastSpellBookFromInv(inst)
-                end
-            else
-                local playercontroller = ThePlayer.components.playercontroller
-                if playercontroller ~= nil then
-                    playercontroller:StartAOETargetingUsing(inst)
-                end
-            end
         end,
     }
 }

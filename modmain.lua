@@ -2,7 +2,6 @@ GLOBAL.setmetatable(env, { __index = function(_, k)
     return GLOBAL.rawget(GLOBAL, k)
 end })
 -----------
-package.loaded["components/playeractionpicker"] = nil
 local require = GLOBAL.require
 Recipe = GLOBAL.Recipe
 local STRINGS = GLOBAL.STRINGS

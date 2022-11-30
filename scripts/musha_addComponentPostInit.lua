@@ -247,8 +247,7 @@ local function inventory(self)
             dest_inst = FindBestContainer(self, item, opencontainers)
             opencontainers[self.inst] = nil
             if dest_inst and dest_inst ~= self.inst then
-                dest_inst.components.container:GiveItem(item, slot, src_pos)
-                return true
+                return dest_inst.components.container:GiveItem(item, slot, src_pos)
             end
         end
         return false

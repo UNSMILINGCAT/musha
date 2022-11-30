@@ -63,6 +63,9 @@ local function OnAttacked(inst, data)
                 end
                 inst.components.lootdropper:SpawnLootPrefab("nightmarefuel", inst:GetPosition())
             end
+            if inst.components.inventory ~= nil then
+                inst.components.inventory:DropEverything(true)
+            end
             data.attacker.components.petleash:DespawnPet(inst)
         elseif inst.components.follower and inst.components.follower.leader == data.attacker then
             inst.components.health:Kill()
@@ -77,6 +80,11 @@ end
 local function ondeath(inst)
     SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
     inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+
+    if inst.components.inventory ~= nil then
+        inst.components.inventory:DropEverything(true)
+    end
+
 end
 local function die(inst)
     inst.components.health:Kill()

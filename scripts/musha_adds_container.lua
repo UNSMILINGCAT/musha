@@ -525,7 +525,7 @@ AddComponentPostInit("inventory", function(self)
     self.Hide = function(self)
         local musha_pirateback = {}
         for k, v in pairs(self.opencontainers) do
-            if k.prefab == "pirateback" then
+            if k:HasTag("musha_backpack") then
                 table.insert(musha_pirateback, k)
             end
         end

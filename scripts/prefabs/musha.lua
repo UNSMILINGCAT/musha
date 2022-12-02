@@ -1735,7 +1735,7 @@ local function on_hitLightnings_1(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -1779,7 +1779,7 @@ local function on_hitLightnings_2(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -1821,7 +1821,7 @@ local function on_hitLightnings_3(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -1865,7 +1865,7 @@ local function on_hitLightnings_4(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -1909,7 +1909,7 @@ local function on_hitLightnings_5(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -1953,7 +1953,7 @@ local function on_hitLightnings_6(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -1997,7 +1997,7 @@ local function on_hitLightnings_7(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -2041,7 +2041,7 @@ local function on_hitLightnings_8(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 
@@ -2086,7 +2086,7 @@ local function on_hitLightnings_9(inst, data)
             if shocking then
                 local follower = shocking.entity:AddFollower()
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
-                follower:FollowSymbol(other.GUID, other.components.combat.hiteffectsymbol, 0, 0, 0)
+                follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
             inst.components.combat:SetRange(2)
 

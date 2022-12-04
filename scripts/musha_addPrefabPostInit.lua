@@ -177,6 +177,13 @@ local function TrySpawnMinions(prefab, doer, pos, job)
     return false
 end
 
+local function ShouldRepeatCastWorker(inst, doer)
+    if inst and doer then
+
+    end
+    return true
+end
+
 local function WorkerSpellFn(inst, doer, pos)
     if inst.components.fueled:IsEmpty() then
         return false, "NO_FUEL"
@@ -190,7 +197,12 @@ end
 local function ProtectorSpellFn(inst, doer, pos)
     if inst.components.fueled:IsEmpty() then
         return false, "NO_FUEL"
+    elseif doer.components.spellpower and doer.components.spellpower.current < TUNING.MUSHA_SHADOW_PROTECTOR then
+        return false, "NO_SPELLPOWER"
     elseif TrySpawnMinions("shadowmusha", doer, pos, "musha_protector") then
+        if doer.components.spellpower then
+            doer.components.spellpower:DoDelta(-TUNING.MUSHA_SHADOW_PROTECTOR)
+        end
         return true
     end
     return false
@@ -202,17 +214,15 @@ local _items = {
         onselect = function(inst)
             inst.components.spellbook:SetSpellName(STRINGS.MUSHA_SPELLS.MUSHA_SHADOW_WORKER)
             inst.components.aoetargeting:SetDeployRadius(0)
-            inst.components.aoetargeting:SetShouldRepeatCastFn(function()
-                return true
-            end)
+            inst.components.aoetargeting:SetShouldRepeatCastFn(ShouldRepeatCastWorker)
             inst.components.aoetargeting.reticule.reticuleprefab = "reticuleaoe_1d2_12"
             inst.components.aoetargeting.reticule.pingprefab = "reticuleaoeping_1d2_12"
             if TheWorld.ismastersim then
                 inst.components.aoetargeting:SetTargetFX("reticuleaoesummontarget_1d2")
-                    inst.components.aoespell:SetSpellFn(WorkerSpellFn)
-                    inst.components.spellbook:SetSpellFn(nil)
-                end
+                inst.components.aoespell:SetSpellFn(WorkerSpellFn)
+                inst.components.spellbook:SetSpellFn(nil)
             end
+        end
     },
     {
         label = STRINGS.MUSHA_SPELLS.MUSHA_SHADOW_PROTECTOR,
@@ -226,9 +236,9 @@ local _items = {
             inst.components.aoetargeting.reticule.pingprefab = "reticuleaoeping_1d2_12"
             if TheWorld.ismastersim then
                 inst.components.aoetargeting:SetTargetFX("reticuleaoesummontarget_1d2")
-                    inst.components.aoespell:SetSpellFn(ProtectorSpellFn)
-                    inst.components.spellbook:SetSpellFn(nil)
-                end
+                inst.components.aoespell:SetSpellFn(ProtectorSpellFn)
+                inst.components.spellbook:SetSpellFn(nil)
+            end
         end,
     }
 }

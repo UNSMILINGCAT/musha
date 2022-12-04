@@ -1,5 +1,7 @@
 local fns = {}
 
+local musha_mk_flyer = GetModConfigData("musha_mk_flyer")
+
 AddIngredientValues({ "voltgoathorn" }, { inedible = 1 }) -- applicated for new cooking.lua code
 
 ---获取局部变量
@@ -53,7 +55,7 @@ local function playerspawner(self)
 end
 AddComponentPostInit("playerspawner", playerspawner)
 
-if TUNING.MYTH_WORDS_MOD_OPEN then
+if TUNING.MYTH_WORDS_MOD_OPEN and musha_mk_flyer then
     local myCloudData = {
         owner_prefab = "musha",
         speed = 20 / 6,

@@ -46,6 +46,7 @@ local bodyguard_wilson = GetModConfigData("bodyguardwilson")
 TUNING.MUSHA_LIGHTNING_SKILL_BUG = GetModConfigData("musha_lightning_skill_bug")
 
 require("musha_debug")
+modimport("scripts/musha_tuning.lua")
 modimport("scripts/musha_utils.lua")
 modimport("libs/env.lua")
 modimport("scripts/API.lua")

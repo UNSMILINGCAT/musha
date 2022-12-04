@@ -1161,5 +1161,8 @@ return {
             NOMOONINCAVES = "这个地下位置影响不到月亮。",
             ALREADYFULLMOON = "这一次不需要魔法了。",
         },
+        CASTAOE = {
+            NO_SPELLPOWER = "musha需要更多的能量来召唤影武士",
+        }
     }
 }

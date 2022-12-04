@@ -6,24 +6,6 @@ local EventHandler = GLOBAL.EventHandler
 local EQUIPSLOTS = GLOBAL.EQUIPSLOTS
 ]]
 
-local SGWilson = require "stategraphs/SGwilson"
-local SGWilsonClient = require "stategraphs/SGwilson_client"
-local Attack_Old
-local ClientAttack_Old
-
-for _, v in pairs(SGWilson.actionhandlers) do
-    if v["action"]["id"] == "ATTACK" then
-        Attack_Old = v["deststate"]
-    end
-end
---Client
-for _, v in pairs(SGWilsonClient.actionhandlers) do
-    if v["action"]["id"] == "ATTACK" then
-        ClientAttack_Old = v["deststate"]
-    end
-end
-package.loaded["stategraphs/SGwilson"] = nil
-package.loaded["stategraphs/SGwilson_client"] = nil
 -------------------------------------------------
 local function DoMountSound(inst, mount, sound)
     if mount ~= nil and mount.sounds ~= nil then
@@ -1500,30 +1482,54 @@ AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.EAT,
         end)
 )
 
-AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.ATTACK,
-        function(inst, action)
-            inst.sg.mem.localchainattack = not action.forced or nil
-            if not (inst.sg:HasStateTag("attack") and action.target == inst.sg.statemem.attacktarget or inst.components.health:IsDead()) then
-                local weapon = inst.components.combat ~= nil and inst.components.combat:GetWeapon() or nil
-                if weapon and (weapon:HasTag("frost_hammer") or weapon:HasTag("phoenix_axe") or weapon:HasTag("frost_spear")) then
-                    return "attack2"
-                end
-                return Attack_Old(inst, action)
-            end
-        end)
-)
+AddStategraphPostInit("wilson", function(self)
+    local old_attack
 
-AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.ATTACK,
-        function(inst, action)
-            if not (inst.replica.health:IsDead() or inst.sg:HasStateTag("attack")) then
-                local equip = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                if equip and (equip:HasTag("frost_hammer") or equip:HasTag("phoenix_axe") or equip:HasTag("frost_spear")) then
-                    return "attack2"
-                end
-                return ClientAttack_Old(inst, action)
+    local function musha_attack(inst, action, ...)
+        inst.sg.mem.localchainattack = not action.forced or nil
+        if not (inst.sg:HasStateTag("attack") and action.target == inst.sg.statemem.attacktarget or inst.components.health:IsDead()) then
+            local weapon = inst.components.combat ~= nil and inst.components.combat:GetWeapon() or nil
+            if weapon and (weapon:HasTag("frost_hammer") or weapon:HasTag("phoenix_axe") or weapon:HasTag("frost_spear")) then
+                return "attack2"
             end
-        end)
-)
+            if old_attack then
+                return old_attack(inst, action, ...)
+            end
+        end
+    end
+
+    for _, v in pairs(self.actionhandlers) do
+        if v.action == ACTIONS.ATTACK then
+            old_attack = v.deststate
+            v.deststate = musha_attack
+            break
+        end
+    end
+end)
+
+AddStategraphPostInit("wilson_client", function(self)
+    local old_attack
+
+    local function musha_attack(inst, action, ...)
+        if not (inst.replica.health:IsDead() or inst.sg:HasStateTag("attack")) then
+            local equip = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+            if equip and (equip:HasTag("frost_hammer") or equip:HasTag("phoenix_axe") or equip:HasTag("frost_spear")) then
+                return "attack2"
+            end
+            if old_attack then
+                return old_attack(inst, action, ...)
+            end
+        end
+    end
+
+    for _, v in pairs(self.actionhandlers) do
+        if v.action == ACTIONS.ATTACK then
+            old_attack = v.deststate
+            v.deststate = musha_attack
+            break
+        end
+    end
+end)
 
 local function DoHurtSound(inst)
     if inst.hurtsoundoverride ~= nil then

@@ -15,7 +15,42 @@ local function cooked(inst)
 
     local container = inst.components.container
 
-    if not inst.on_cold then
+    if inst.on_cold:value() then
+        for i = 1, container:GetNumSlots() do
+            local item = container:GetItemInSlot(i)
+            if item then
+                local replacement
+                if item.prefab == "watermelon" or item.prefab == "butter" or item.prefab == "cave_banana" then
+                    inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
+                    local fx = SpawnPrefab("collapse_small")
+                    local pos = Vector3(inst.Transform:GetWorldPosition())
+                    fx.Transform:SetScale(0.5, 0.5, 0.5)
+                    fx.Transform:SetPosition(pos:Get())
+                end
+
+                if item.prefab == "watermelon" then
+                    replacement = "watermelonicle"
+                elseif item.prefab == "butter" then
+                    replacement = "icecream"
+                elseif item.prefab == "cave_banana" then
+                    replacement = "bananapop"
+                end
+                if replacement then
+                    local stacksize = 1
+                    if item.components.stackable then
+                        stacksize = item.components.stackable:StackSize()
+                    end
+                    local newprefab = SpawnPrefab(replacement)
+                    if newprefab.components.stackable then
+                        newprefab.components.stackable:SetStackSize(stacksize)
+                    end
+                    container:RemoveItemBySlot(i)
+                    item:Remove()
+                    container:GiveItem(newprefab, i)
+                end
+            end
+        end
+    else
         for i = 1, container:GetNumSlots() do
             local item = container:GetItemInSlot(i)
             if item then
@@ -56,44 +91,6 @@ local function cooked(inst)
                 end
             end
         end
-        return false
-    end
-    if inst.on_cold then
-        for i = 1, container:GetNumSlots() do
-            local item = container:GetItemInSlot(i)
-            if item then
-                local replacement
-                if item.prefab == "watermelon" or item.prefab == "butter" or item.prefab == "cave_banana" then
-                    inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                    local fx = SpawnPrefab("collapse_small")
-                    local pos = Vector3(inst.Transform:GetWorldPosition())
-                    fx.Transform:SetScale(0.5, 0.5, 0.5)
-                    fx.Transform:SetPosition(pos:Get())
-                end
-
-                if item.prefab == "watermelon" then
-                    replacement = "watermelonicle"
-                elseif item.prefab == "butter" then
-                    replacement = "icecream"
-                elseif item.prefab == "cave_banana" then
-                    replacement = "bananapop"
-                end
-                if replacement then
-                    local stacksize = 1
-                    if item.components.stackable then
-                        stacksize = item.components.stackable:StackSize()
-                    end
-                    local newprefab = SpawnPrefab(replacement)
-                    if newprefab.components.stackable then
-                        newprefab.components.stackable:SetStackSize(stacksize)
-                    end
-                    container:RemoveItemBySlot(i)
-                    item:Remove()
-                    container:GiveItem(newprefab, i)
-                end
-            end
-        end
-        return false
     end
 end
 

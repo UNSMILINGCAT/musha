@@ -320,3 +320,114 @@ local function waxwelljournal(inst)
     end
 end
 AddPrefabPostInit("waxwelljournal", waxwelljournal)
+
+local GroundTiles = require("worldtiledefs")
+
+local function custom_candeploy_fn(inst, pt, mouseover, deployer, rotation, isturf)
+
+    local tile = TheWorld.Map:GetTileAtPoint(pt.x, 0, pt.z)
+    if isturf then
+        local turf = GroundTiles.turf[tile] or nil
+        if turf and "turf_" .. turf.name == inst.prefab then
+            return false
+        end
+    end
+    if isturf and IsLandTile(tile) and tile ~= WORLD_TILES.DIRT and tile ~= WORLD_TILES.FARMING_SOIL and tile ~= WORLD_TILES.MONKEY_DOCK then
+        return true
+    end
+    return false
+end
+
+local function add_turf_postInit(tile, data)
+
+    local function on_deploy(inst, pt, deployer)
+        if TheWorld.components.dockmanager ~= nil then
+            if deployer ~= nil and deployer.SoundEmitter ~= nil then
+                deployer.SoundEmitter:PlaySound("dontstarve/wilson/dig")
+            end
+
+            local map = TheWorld.Map
+            local _x, _y, _z = pt:Get()
+            local x, y = map:GetTileCoordsAtPoint(_x, _y, _z)
+            local original_tile_type = map:GetTileAtPoint(_x, _y, _z)
+
+            if IsOceanTile(original_tile_type) then
+                TheWorld.components.dockmanager:CreateDockAtPoint(pt.x, pt.y, pt.z, tile)
+            else
+                local underneath = TheWorld.components.undertile:GetTileUnderneath(x, y)
+                map:SetTile(x, y, tile)
+                if underneath ~= TheWorld.components.undertile:GetTileUnderneath(x, y) then
+                    TheWorld.components.undertile:SetTileUnderneath(x, y, underneath)
+                end
+            end
+            local spawnturf = GroundTiles.turf[original_tile_type] or nil
+            if spawnturf ~= nil then
+                local loot = SpawnPrefab("turf_" .. spawnturf.name)
+                if loot.components.inventoryitem ~= nil then
+                    loot.components.inventoryitem:InheritMoisture(TheWorld.state.wetness, TheWorld.state.iswet)
+                end
+                loot.Transform:SetPosition(_x, _y, _z)
+                if loot.Physics ~= nil then
+                    local angle = math.random() * 2 * PI
+                    loot.Physics:SetVel(2 * math.cos(angle), 10, 2 * math.sin(angle))
+                end
+            end
+
+            if deployer ~= nil then
+                deployer:PushEvent("onterraform")
+            end
+
+            -- Since this tile was player-deployed; let's see if it can actually hold its position.
+            local dock_unsafe = TheWorld.components.dockmanager:ResolveDockSafetyAtPoint(pt.x, pt.y, pt.z)
+
+            if dock_unsafe and deployer.components.talker ~= nil then
+                deployer.components.talker:Say(GetString(deployer, "ANNOUNCE_BOAT_SINK"))
+            end
+        end
+
+        inst.components.stackable:Get():Remove()
+    end
+
+    local function turf_road(inst)
+
+        local old_CLIENT_CanDeployDockKit = inst._custom_candeploy_fn
+        inst._custom_candeploy_fn = function(_, pt, mouseover, deployer, rotation)
+            local result = false
+            if old_CLIENT_CanDeployDockKit then
+                result = old_CLIENT_CanDeployDockKit(inst, pt, mouseover, deployer, rotation)
+            end
+            if result then
+                return result
+            else
+                local tile = TheWorld.Map:GetTileAtPoint(pt.x, 0, pt.z)
+                if IsLandTile(tile) and tile ~= WORLD_TILES.DIRT and tile ~= WORLD_TILES.FARMING_SOIL and tile ~= WORLD_TILES.MONKEY_DOCK then
+                    return custom_candeploy_fn(inst, pt, mouseover, deployer, rotation, true)
+                else
+                    return TheWorld.Map:CanPlaceTurfAtPoint(pt:Get())
+                end
+            end
+        end
+
+        if not TheWorld.ismastersim then
+            return inst
+        end
+
+        if inst.components.deployable then
+            inst._deploy_mode = inst.components.deployable.mode
+            inst.components.deployable:SetDeployMode(DEPLOYMODE.CUSTOM)
+            local old_ondeploy = inst.components.deployable.ondeploy
+            inst.components.deployable.ondeploy = function(_, pt, deployer)
+                local tile = TheWorld.Map:GetTileAtPoint(pt.x, 0, pt.z)
+                if IsLandTile(tile) and tile ~= WORLD_TILES.DIRT and tile ~= WORLD_TILES.FARMING_SOIL and tile ~= WORLD_TILES.MONKEY_DOCK then
+                    on_deploy(inst, pt, deployer)
+                else
+                    old_ondeploy(inst, pt, deployer)
+                end
+            end
+        end
+    end
+    AddPrefabPostInit("turf_" .. data.name, turf_road)
+end
+for k, v in pairs(GroundTiles.turf) do
+    add_turf_postInit(k, v)
+end

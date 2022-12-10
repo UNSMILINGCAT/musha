@@ -115,6 +115,34 @@ end
 end
 end]]
 
+local function shouldAggro(inst)
+    if inst.components.combat then
+        local old_ShouldAggro = inst.components.combat.ShouldAggro
+        function inst.components.combat:ShouldAggro(target, ignore_forbidden, ...)
+            local result = old_ShouldAggro(self, target, ignore_forbidden, ...)
+            if not result and target ~= nil
+                    and (self.shouldaggrofn == nil or self.shouldaggrofn(self.inst, target))
+                    and (self.shouldavoidaggro == nil or not self.shouldavoidaggro[target])
+                    and (target.components.combat == nil or target.components.combat.shouldavoidaggrofn == nil or target.components.combat.shouldavoidaggrofn(self.inst, target))
+            then
+                if not ignore_forbidden and self.forbiddenaggrotags ~= nil then
+                    for _, tag in ipairs(self.forbiddenaggrotags) do
+                        if target:HasTag(tag) then
+                            return false
+                        end
+                    end
+                end
+
+                if target.components.health ~= nil and target.components.health.minhealth and target.components.health.currenthealth > target.components.health.minhealth then
+                    return true
+                end
+
+            end
+            return result
+        end
+    end
+end
+
 local function KeepTarget(inst, target)
     if target:HasTag("yamche") or target:HasTag("player") then
         return false
@@ -487,6 +515,7 @@ local function fn()
     inst.components.combat:SetRange(5, 10)
     inst.components.combat:SetDefaultDamage(TUNING.SHADOWWAXWELL_PROTECTOR_DAMAGE)
     inst.components.combat:SetRetargetFunction(1, musha_retargetfn)
+    shouldAggro(inst)
 
     --40
     inst:AddComponent("health")

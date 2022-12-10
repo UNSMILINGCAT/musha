@@ -752,6 +752,33 @@ local function Onhunt(inst, target)
     return inst.components.combat:CanTarget(target)
 end
 
+local function shouldAggro(inst)
+    if inst.components.combat then
+        local old_ShouldAggro = inst.components.combat.ShouldAggro
+        function inst.components.combat:ShouldAggro(target, ignore_forbidden, ...)
+            local result = old_ShouldAggro(self, target, ignore_forbidden, ...)
+            if not result and target ~= nil
+                    and (self.shouldaggrofn == nil or self.shouldaggrofn(self.inst, target))
+                    and (self.shouldavoidaggro == nil or not self.shouldavoidaggro[target])
+                    and (target.components.combat == nil or target.components.combat.shouldavoidaggrofn == nil or target.components.combat.shouldavoidaggrofn(self.inst, target))
+            then
+                if not ignore_forbidden and self.forbiddenaggrotags ~= nil then
+                    for _, tag in ipairs(self.forbiddenaggrotags) do
+                        if target:HasTag(tag) then
+                            return false
+                        end
+                    end
+                end
+
+                if target.components.health ~= nil and target.components.health.minhealth and target.components.health.currenthealth > target.components.health.minhealth then
+                    return true
+                end
+            end
+            return result
+        end
+    end
+end
+
 ---闪电攻击
 local function OnPower(inst, data)
     mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
@@ -1132,7 +1159,7 @@ local function OnHitvampire(inst, data)
         --[[inst.darkyamche]]
         if other and inst.vampire and inst.vampire_on and data.damageresolved and type(data.damageresolved) == "number" then
             SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
-            inst.components.health:DoDelta(data.damageresolved * (1 - inst.components.health:GetPercent()))
+            inst.components.health:DoDelta(data.damageresolved * math.max(0.8 - inst.components.health:GetPercent(), 0))
         end
     end
 end
@@ -1367,7 +1394,6 @@ local function yamche_campfire(inst)
                 else
                     inst.components.burnable:SetFXOffset(15, -230, 0)
                 end
-                inst.components.burnable:SpawnFX()
             else
                 inst.components.burnable.fxdata[1].prefab = "coldfirefire"
                 if inst.AnimState:GetBuild() == "musha_small_polly" then
@@ -1375,6 +1401,8 @@ local function yamche_campfire(inst)
                 else
                     inst.components.burnable:SetFXOffset(15, -160, 0)
                 end
+            end
+            if inst.components.fueled and not inst.components.fueled:IsEmpty() and inst.components.burnable:IsBurning() then
                 inst.components.burnable:SpawnFX()
             end
         end
@@ -2159,9 +2187,9 @@ local function Peace(inst)
         inst:RemoveTag("beefalo")
     end
 
-    if owner and owner:HasTag("notarget") and not inst:HasTag("notarget") then
+    if owner and owner:HasTag("notarget") and not inst:HasTag("notarget") and not inst.components.combat.target then
         inst:AddTag("notarget")
-    elseif owner and not owner:HasTag("notarget") and inst:HasTag("notarget") then
+    elseif (owner and not owner:HasTag("notarget") or inst.components.combat.target) and inst:HasTag("notarget") then
         inst:RemoveTag("notarget")
     end
 
@@ -2845,6 +2873,7 @@ local function create_common(inst)
     inst:AddComponent("electricattacks")
 
     inst:AddComponent("combat")
+    shouldAggro(inst)
 
     inst.forcefields = true
 

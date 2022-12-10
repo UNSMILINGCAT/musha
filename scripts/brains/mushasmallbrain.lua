@@ -361,7 +361,7 @@ local function Peace(inst, target)
     return inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.components.trader:IsTryingToTradeWithMe(target)
 end
 local function Peace_check(inst)
-    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
+    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.crazyness then
         return false
     else
         return true
@@ -527,17 +527,18 @@ function mushasmallbrain:OnStart()
 
                 --WhileNode(function() return self.inst.components.health:GetPercent() < 0.2 end, "LowHealth", StandStill(self.inst, CanStandStill, Follow(self.inst, function() return self.inst.components.follower.leader end, 1, 2, 3 ))),
                 WhileNode(function()
-                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() < 0.3 and self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown()
-                end, "AttackMomentarily", ChaseAndAttack(self.inst, 8, 12)),
-                WhileNode(function()
-                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() < 0.3 and self.inst.components.combat.target and self.inst.components.combat:InCooldown()
-                end, "Dodge",
-                        RunAway(self.inst, function()
-                            return self.inst.components.combat.target
-                        end, 3, 10)),
-                WhileNode(function()
-                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() >= 0.3
+                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() > 0.3 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
                 end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
+                RunAway(self.inst, function(guy)
+                    local target = self.inst.components.combat.target
+                    local target_isFrozen = target and target.components.freezable and target.components.freezable:IsFrozen()
+                    local is_attack = target and target.sg and target.sg:HasStateTag("attack")
+                    local isNear = self.inst:IsNear(target, 10)
+                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 0.5 and target == guy and not target_isFrozen and (is_attack and isNear or self.inst:IsNear(target, 8))
+                end, 20, 10),
+                WhileNode(function()
+                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 0.3 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
+                end, "AttackMomentarily", ChaseAndAttack(self.inst, 8, 12)),
 
                 --ChaseAndAttack(self.inst, 10,14),
 

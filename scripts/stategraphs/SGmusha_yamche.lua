@@ -32,6 +32,17 @@ local actionhandlers = {
                     end
                 end
             end),
+
+    ActionHandler(ACTIONS.DIG,
+            function(inst)
+                if not inst.sg:HasStateTag("predig") then
+                    if inst.sg:HasStateTag("digging") then
+                        return "dig"
+                    else
+                        return "dig_start"
+                    end
+                end
+            end),
 }
 
 local events = {
@@ -140,11 +151,49 @@ local states = {
         onenter = function(inst)
             inst.AnimState:PlayAnimation("atk")
         end,
-        timeline = { TimeEvent(10 * FRAMES, function(inst)
-            inst:PerformBufferedAction()
-            inst.sg:RemoveStateTag("premine")
-            inst.SoundEmitter:PlaySound("dontstarve/wilson/use_pick_rock")
-        end), },
+        timeline = {
+            TimeEvent(10 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+                inst.sg:RemoveStateTag("premine")
+                inst.SoundEmitter:PlaySound("dontstarve/wilson/use_pick_rock")
+            end),
+        },
+
+        events = {
+            EventHandler("animover", function(inst)
+                inst.AnimState:PlayAnimation("atk")
+                inst.sg:GoToState("idle", true)
+            end),
+        },
+    },
+
+    State {
+        name = "dig_start",
+        tags = { "predig", "working" },
+        onenter = function(inst)
+            inst.Physics:Stop()
+            inst.AnimState:PlayAnimation("idle")
+        end,
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("dig")
+            end),
+        }, },
+    -------------------------------------------------------------------
+    State {
+        name = "dig",
+        tags = { "predig", "diging", "working" },
+        onenter = function(inst)
+            inst.AnimState:PlayAnimation("atk")
+            inst.sg:SetTimeout((inst.AnimState:GetCurrentAnimationLength() or 1) + math.random())
+        end,
+        timeline = {
+            TimeEvent(10 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+                inst.sg:RemoveStateTag("predig")
+                inst.SoundEmitter:PlaySound("dontstarve/wilson/dig")
+            end),
+        },
         events = {
             EventHandler("animover", function(inst)
                 inst.AnimState:PlayAnimation("atk")

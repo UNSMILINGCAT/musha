@@ -431,3 +431,10 @@ end
 for k, v in pairs(GroundTiles.turf) do
     add_turf_postInit(k, v)
 end
+
+local function statueglommer(inst)
+    if not inst:HasTag("statueglommer") then
+        inst:AddTag("statueglommer")
+    end
+end
+AddPrefabPostInit("statueglommer", statueglommer)

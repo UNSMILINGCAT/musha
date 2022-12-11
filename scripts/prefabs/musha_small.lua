@@ -2821,6 +2821,45 @@ local function FollowPlayer(inst)
     end
 end
 
+local function SaveSpawnPoint(inst, dont_overwrite, pt)
+    if not dont_overwrite or inst.components.knownlocations:GetLocation("worker_location") == nil and inst.components.knownlocations:GetLocation("spawnplatform") == nil then
+        if pt then
+            inst.components.entitytracker:ForgetEntity("spawnplatform")
+            inst.components.knownlocations:ForgetLocation("spawnplatform")
+            inst.components.knownlocations:RememberLocation("worker_location", pt)
+        else
+            local x, y, z = inst.Transform:GetWorldPosition()
+            local platform = TheWorld.Map:GetPlatformAtPoint(x, z)
+            if platform ~= nil then
+                x, y, z = platform.entity:WorldToLocalSpace(x, 0, z)
+                inst.components.knownlocations:ForgetLocation("worker_location")
+                inst.components.knownlocations:RememberLocation("spawnplatform", Vector3(x, 0, z))
+                inst.components.entitytracker:TrackEntity("spawnplatform", platform)
+            else
+                inst.components.entitytracker:ForgetEntity("spawnplatform")
+                inst.components.knownlocations:ForgetLocation("spawnplatform")
+                inst.components.knownlocations:RememberLocation("worker_location", Vector3(x, 0, z))
+            end
+
+        end
+    end
+end
+
+local function GetSpawnPoint(inst)
+    local pt = inst.components.knownlocations:GetLocation("worker_location")
+    if pt ~= nil then
+        return pt
+    end
+    pt = inst.components.knownlocations:GetLocation("spawnplatform")
+    if pt ~= nil then
+        local platform = inst.components.entitytracker:GetEntity("spawnplatform")
+        if platform ~= nil then
+            local x, y, z = platform.entity:LocalToWorldSpace(pt:Get())
+            return Vector3(x, 0, z)
+        end
+    end
+end
+
 ---通用
 local function create_common(inst)
     inst:SetBrain(brain)
@@ -3097,6 +3136,10 @@ local function create_common(inst)
 
     inst:AddComponent("cooker")
 
+    inst:AddComponent("knownlocations")
+
+    inst:AddComponent("entitytracker")
+
     ----------------------------------------------------
     inst.Light:Enable(false)
     inst.light_on = false
@@ -3266,6 +3309,9 @@ local function create_musha_yamche()
     inst.components.growable.stages = growth_stages
     inst.components.growable:SetStage(1)
     inst.components.growable:StopGrowing()
+
+    inst.SaveSpawnPoint = SaveSpawnPoint
+    inst.GetSpawnPoint = GetSpawnPoint
 
     return inst
 end

@@ -811,7 +811,9 @@ local function OnPower(inst, data)
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab(inst.iceyamche and "lightning_blue" or "lightning2").Transform:SetPosition(other:GetPosition():Get())
             if other.components.health then
-                other.components.health:DoDelta(-data.damage)
+                local health_per = inst.components.health:GetPercent()
+                local mult = (1 - health_per) * TUNING.MUSHA_YAMCHE_ATTACK_MULT
+                other.components.health:DoDelta(-data.damage * math.min(mult, 1))
             end
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
             if inst.lv and inst.lv < 8 and not inst.super_baby then

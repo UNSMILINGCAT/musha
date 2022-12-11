@@ -4,20 +4,6 @@ local musha_mk_flyer = GetModConfigData("musha_mk_flyer")
 
 AddIngredientValues({ "voltgoathorn" }, { inedible = 1 }) -- applicated for new cooking.lua code
 
----获取局部变量
-function MushaGetLocalFn(fn, fname, nofn)
-    local index = 1
-    repeat
-        local name, val = debug.getupvalue(fn, index)
-        if name and name == fname then
-            if val and (nofn or type(val) == "function") then
-                return val
-            end
-        end
-        index = index + 1
-    until not name
-end
-
 function musha_move(btn, name)
     name = name or "default"
     TheSim:GetPersistentString(name, function(load_success, str)
@@ -125,13 +111,25 @@ end
 AddPrefabPostInit("alterguardian_hat_equipped", alterGuardianHatEquipped)
 
 local function playercontroller(self)
+
+    local function remapMapAction(inst, act, position)
+        local act_remap
+        if act and Musha_ACTIONS_MAP_REMAP and Musha_ACTIONS_MAP_REMAP[act.action.code] then
+            local px, py, pz = position:Get()
+            if inst:CanSeePointOnMiniMap(px, py, pz) then
+                act_remap = Musha_ACTIONS_MAP_REMAP[act.action.code](act, Vector3(px, py, pz))
+            end
+        end
+        return act_remap
+    end
+
     local old_GetMapActions = self.GetMapActions
     function self:GetMapActions(position)
         local LMBaction, RMBaction = old_GetMapActions(self, position)
         local inventory = self.inst.components.inventory or self.inst.replica.inventory
-        if inventory and inventory:EquipHasTag("musha_portal") then
+        if TUNING.MUSHA_PORTAL and inventory and inventory:EquipHasTag("musha_portal") then
             local act = BufferedAction(self.inst, nil, ACTIONS.MUSHA_PORTAL)
-            RMBaction = self:RemapMapAction(act, position)
+            RMBaction = remapMapAction(self.inst, act, position)
             return LMBaction, RMBaction
         end
         return LMBaction, RMBaction
@@ -157,7 +155,7 @@ local function playercontroller(self)
         elseif self.locomotor == nil and not self.inst.musha_portal then
             self.inst.musha_portal = true
             if self.inst.musha_task_portal == nil then
-                self.inst.musha_task_portal = self.inst:DoTaskInTime(9, function()
+                self.inst.musha_task_portal = self.inst:DoTaskInTime(TUNING.MUSHA_PORTAL_CD, function()
                     self.inst.musha_portal = false
                     self.inst.musha_task_portal = nil
                 end)

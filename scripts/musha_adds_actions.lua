@@ -88,7 +88,8 @@ AddStategraphActionHandler("wilson", ActionHandler(GLOBAL.ACTIONS.MUSHA_PORTAL, 
 AddStategraphActionHandler("wilson_client", ActionHandler(GLOBAL.ACTIONS.MUSHA_PORTAL, nil))
 
 local BLINK_MAP_MUST = { "CLASSIFIED", "globalmapicon", "fogrevealer" }
-ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
+Musha_ACTIONS_MAP_REMAP = {}
+Musha_ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
     local doer = act.doer
     if doer == nil then
         return nil

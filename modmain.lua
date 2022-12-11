@@ -45,7 +45,7 @@ local Dmana = GetModConfigData("difficultmana")
 local bodyguard_wilson = GetModConfigData("bodyguardwilson")
 TUNING.MUSHA_LIGHTNING_SKILL_BUG = GetModConfigData("musha_lightning_skill_bug")
 
-require("musha_debug")
+modimport("scripts/musha_debug")
 modimport("scripts/musha_tuning.lua")
 modimport("scripts/musha_utils.lua")
 modimport("libs/env.lua")
@@ -78,6 +78,9 @@ modimport("scripts/musha_debug.lua")
 modimport("scripts/musha_other_yamche.lua")
 modimport "scripts/optimize"
 modimport "scripts/yamache"
+
+TUNING.MUSHA_PORTAL = GetModConfigData("musha_portal")
+TUNING.MUSHA_PORTAL_CD = math.max(GetModConfigData("musha_portal_cd"), 9)
 
 --bodyguard wilson
 function bodyguardwilson(inst)

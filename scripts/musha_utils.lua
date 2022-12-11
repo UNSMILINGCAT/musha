@@ -3,6 +3,11 @@
 --- Created by Erii.
 --- DateTime: 2022/11/10 21:07
 ---
+function _G.mushaprint(...)
+    if env and env.modname == "musha" then
+        print(...)
+    end
+end
 
 function _G.Musha_CanAcceptFuelItem(self, item)
     if self.accepting and item then
@@ -10,4 +15,21 @@ function _G.Musha_CanAcceptFuelItem(self, item)
         return fuel.fueltype == self.fueltype or fuel.fueltype == self.secondaryfueltype or fuel.musha_secondaryfueltype == self.fueltype or fuel.musha_secondaryfueltype == self.secondaryfueltype
     end
     return false
+end
+
+---获取局部变量
+function _G.MushaGetLocalFn(fn, fname, nofn)
+    if not (fn and fname) then
+        return
+    end
+    local index = 1
+    repeat
+        local name, val = debug.getupvalue(fn, index)
+        if name and name == fname then
+            if val and (nofn or type(val) == "function") then
+                return val
+            end
+        end
+        index = index + 1
+    until not name
 end

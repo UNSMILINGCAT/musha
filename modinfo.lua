@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[bug fix]" or "Musha[bug fix]"
-version = "14.2.7.8"
+version = "14.2.9"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -753,6 +753,29 @@ configuration_options = isCh and
                     { description = "打开", data = true },
                 },
                 default = false,
+            },
+            {
+                name = "musha_portal",
+                label = "传送",
+                hover = "是否开启传送",
+                options = {
+                    { description = "关闭", data = false },
+                    { description = "打开", data = true },
+                },
+                default = true,
+            },
+            {
+                name = "musha_portal_cd",
+                label = "传送cd",
+                hover = "设置传送cd",
+                options = {
+                    { description = "9秒", data = 9 },
+                    { description = "30秒", data = 30 },
+                    { description = "60秒", data = 60 },
+                    { description = "120秒", data = 120 },
+                    { description = "240秒", data = 240 },
+                },
+                default = 9,
             }
 
             --[[{

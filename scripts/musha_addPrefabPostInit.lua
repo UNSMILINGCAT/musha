@@ -438,3 +438,20 @@ local function statueglommer(inst)
     end
 end
 AddPrefabPostInit("statueglommer", statueglommer)
+
+local not_work_prefab = { "marbleshrub", "marbletree", "statuemaxwell" }
+local function musah_not_work_fn(inst)
+    if not inst.components.growable then
+        if not inst:HasTag("musha_not_work") then
+            inst:AddTag("musha_not_work")
+        end
+    end
+    if inst.components.growable and inst.components.growable.stages and inst.components.growable:GetStage() < #inst.components.growable.stages then
+        if not inst:HasTag("musha_not_work") then
+            inst:AddTag("musha_not_work")
+        end
+    end
+end
+for k, v in pairs(not_work_prefab) do
+    AddPrefabPostInit(v, musah_not_work_fn)
+end

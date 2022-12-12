@@ -390,9 +390,9 @@ local function setJob(inst, job)
     end
 end
 
-local function SaveSpawnPoint(inst, dont_overwrite, pt)
+local function SaveSpawnPoint(inst, dont_overwrite, pt, clear_location)
     if not dont_overwrite or inst.components.knownlocations:GetLocation("worker_location") == nil and inst.components.knownlocations:GetLocation("spawnplatform") == nil then
-        if pt then
+        if pt or clear_location then
             inst.components.entitytracker:ForgetEntity("spawnplatform")
             inst.components.knownlocations:ForgetLocation("spawnplatform")
             inst.components.knownlocations:RememberLocation("worker_location", pt)

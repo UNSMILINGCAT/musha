@@ -126,7 +126,7 @@ local function IsNearLeader(inst, dist)
     return leader ~= nil and inst:IsNear(leader, dist)
 end
 
-local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part" }
+local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer", "musha_not_work" }
 local function FindEntityToWorkAction(inst, action, addtltags)
     -- DEPRECATED, use FindAnyEntityToWorkActionsOn.
     local leader = GetLeader(inst)
@@ -196,6 +196,9 @@ local function FilterAnyWorkableTargets(targets, ignorethese, leader, worker)
                 end
             else
                 -- CHOP_workable and MINE_workable has no special cases to handle.
+                if sometarget.components.pickable then
+                    break
+                end
                 if sometarget.components.workable:GetWorkLeft() == 1 then
                     IgnoreThis(sometarget, ignorethese, leader, worker)
                 end
@@ -242,6 +245,14 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     local spawn = GetSpawn(inst)
     if spawn == nil then
         return nil
+    end
+
+    if inst.SaveSpawnPoint then
+        local px, _, pz = leader.Transform:GetWorldPosition()
+        local dx, dz = px - spawn.x, pz - spawn.z
+        if dx * dx + dz * dz > 50 * 50 then
+            inst:SaveSpawnPoint(nil, nil, true)
+        end
     end
 
     local px, py, pz = inst.Transform:GetWorldPosition()

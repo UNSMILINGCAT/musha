@@ -2303,12 +2303,18 @@ local function Peace(inst)
 
         --检测musha是否狂暴，狂暴强制改成回避
         if owner.berserk and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace then
-            inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.peace
+            inst.pre_berserk_attack_mode = inst.attack_mode
+            if not TheWorld.state.isfullmoon then
+                inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.peace
+            end
+        elseif not owner.berserk and inst.pre_berserk_attack_mode then
+            inst.attack_mode = inst.pre_berserk_attack_mode
+            inst.pre_berserk_attack_mode = nil
         end
 
-        if owner.berserk then
+        if owner.berserk and not TheWorld.state.isfullmoon then
             inst.components.health:SetAbsorptionAmount(1)
-        elseif owner ~= nil and not owner.berserk then
+        elseif owner ~= nil and (not owner.berserk or TheWorld.state.isfullmoon) then
 
             if inst.shield_on or inst.forcefields then
                 inst.components.health:SetAbsorptionAmount(1)
@@ -2821,9 +2827,9 @@ local function FollowPlayer(inst)
     end
 end
 
-local function SaveSpawnPoint(inst, dont_overwrite, pt)
+local function SaveSpawnPoint(inst, dont_overwrite, pt, clear_location)
     if not dont_overwrite or inst.components.knownlocations:GetLocation("worker_location") == nil and inst.components.knownlocations:GetLocation("spawnplatform") == nil then
-        if pt then
+        if pt or clear_location then
             inst.components.entitytracker:ForgetEntity("spawnplatform")
             inst.components.knownlocations:ForgetLocation("spawnplatform")
             inst.components.knownlocations:RememberLocation("worker_location", pt)

@@ -568,7 +568,7 @@ local function dodge(inst, range_offset)
     return result
 end
 
-local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer" }
+local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer", "musha_not_work" }
 
 local ANY_TOWORK_ACTIONS = { ACTIONS.CHOP, ACTIONS.MINE, ACTIONS.DIG }
 local ANY_TOWORK_MUSTONE_TAGS = { "CHOP_workable", "MINE_workable", "DIG_workable" }
@@ -616,6 +616,9 @@ local function FilterAnyWorkableTargets(targets, ignorethese, leader, worker)
                 end
             else
                 -- CHOP_workable and MINE_workable has no special cases to handle.
+                if sometarget.components.pickable then
+                    break
+                end
                 if sometarget.components.workable:GetWorkLeft() == 1 then
                     IgnoreThis(sometarget, ignorethese, leader, worker)
                 end
@@ -664,17 +667,25 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
         return nil
     end
 
+    if inst.SaveSpawnPoint then
+        local px, _, pz = leader.Transform:GetWorldPosition()
+        local dx, dz = px - spawn.x, pz - spawn.z
+        if dx * dx + dz * dz > 50 * 50 then
+            inst:SaveSpawnPoint(nil, nil, true)
+        end
+    end
+
     local px, py, pz = inst.Transform:GetWorldPosition()
-    local target = FilterAnyWorkableTargets(TheSim:FindEntities(px, py, pz, TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS_LOCAL, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
+    local target = FilterAnyWorkableTargets(TheSim:FindEntities(px, py, pz, TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
     if target ~= nil then
-        local maxdist = TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS + TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS_LOCAL
+        local maxdist = TUNING.MUSHA_WORKER_WORK_RADIUS + TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL
         local dx, dz = px - spawn.x, pz - spawn.z
         if dx * dx + dz * dz > maxdist * maxdist then
             target = nil
         end
     end
     if target == nil then
-        target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
+        target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.MUSHA_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
     end
     action = target ~= nil and PickValidActionFrom(target) or nil
     return action ~= nil and BufferedAction(inst, target, action) or nil

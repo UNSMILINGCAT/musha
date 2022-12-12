@@ -33,3 +33,123 @@ function _G.MushaGetLocalFn(fn, fname, nofn)
         index = index + 1
     until not name
 end
+
+local productIgnoreItems = {
+    --花         恶魔花            植物勋章            风铃花
+    "petals", "petals_evil", "plant_certificate", "sora_flh_helper"
+}
+local PICKUP_MUST_ONEOF_TAGS = { "_inventoryitem", "pickable" }
+local PICKUP_CANT_TAGS = {
+    -- Items
+    "INLIMBO", "NOCLICK", "irreplaceable", "knockbackdelayinteraction",
+    "minesprung", "mineactive", "catchable",
+    "fire", "light", "spider", "cursed", "paired", "bundle",
+    "heatrock", "deploykititem", "boatbuilder", "singingshell",
+    "archive_lockbox", "simplebook",
+    -- Pickables
+    "gemsocket", "structure",
+    -- Either
+    "donotautopick",
+}
+
+local function itemIgnoreList(item, list)
+    if item == nil then
+        return false
+    end
+    for _, v in pairs(list) do
+        if v == item then
+            return true
+        end
+    end
+    return false
+end
+
+local function FindPickupableItem_filter(v, ba, owner, radius, furthestfirst, positionoverride, ignorethese, onlytheseprefabs, allowpickables, ispickable, worker)
+    if AllBuilderTaggedRecipes[v.prefab] then
+        return false
+    end
+    -- NOTES(JBK): "donotautopick" for general class components here.
+    if v.components.armor or v.components.weapon or v.components.tool or v.components.equippable or v.components.sewing or v.components.erasablepaper then
+        return false
+    end
+    if v.components.burnable ~= nil and (v.components.burnable:IsBurning() or v.components.burnable:IsSmoldering()) then
+        return false
+    end
+    if ispickable then
+        if not allowpickables then
+            return false
+        end
+    else
+        if not (v.components.inventoryitem ~= nil and
+                v.components.inventoryitem.canbepickedup and
+                v.components.inventoryitem.cangoincontainer and
+                not v.components.inventoryitem:IsHeld()) then
+            return false
+        end
+    end
+    if ignorethese ~= nil and ignorethese[v] ~= nil and ignorethese[v].worker ~= worker then
+        return false
+    end
+
+    if ispickable and itemIgnoreList(v.components.pickable.product or v.components.pickable.use_lootdropper_for_product, productIgnoreItems) then
+        return false
+    end
+
+    if onlytheseprefabs ~= nil and onlytheseprefabs[ispickable and (v.components.pickable.product or v.components.pickable.use_lootdropper_for_product) or v.prefab] == nil then
+        return false
+    end
+
+    if v.components.container ~= nil then
+        -- Containers are most likely sorted and placed by the player do not pick them up.
+        return false
+    end
+    if v.components.bundlemaker ~= nil then
+        -- Bundle creators are aesthetically placed do not pick them up.
+        return false
+    end
+    if v.components.bait ~= nil and v.components.bait.trap ~= nil then
+        -- Do not steal baits.
+        return false
+    end
+    if v.components.trap ~= nil and not (v.components.trap:IsSprung() and v.components.trap:HasLoot()) then
+        -- Only interact with traps that have something in it to take.
+        return false
+    end
+    if not ispickable and owner.components.inventory:CanAcceptCount(v, 1) <= 0 then
+        return false
+    end
+    if ba ~= nil and ba.target == v and (ba.action == ACTIONS.PICKUP or ba.action == ACTIONS.CHECKTRAP or ba.action == ACTIONS.PICK) then
+        return false
+    end
+    return v, ispickable
+end
+local Old_FindPickupableItem = FindPickupableItem
+function _G.FindPickupableItem(owner, radius, furthestfirst, positionoverride, ignorethese, onlytheseprefabs, allowpickables, worker)
+    mushaprint("=====FindPickupableItem")
+    if owner == nil or owner.components.inventory == nil then
+        return nil
+    end
+    if worker and not worker:HasTag("shadowmusha") and Old_FindPickupableItem then
+        return Old_FindPickupableItem(owner, radius, furthestfirst, positionoverride, ignorethese, onlytheseprefabs, allowpickables, worker)
+    end
+    local ba = owner:GetBufferedAction()
+    local x, y, z
+    if positionoverride then
+        x, y, z = positionoverride:Get()
+    else
+        x, y, z = owner.Transform:GetWorldPosition()
+    end
+    local ents = TheSim:FindEntities(x, y, z, radius, nil, PICKUP_CANT_TAGS, PICKUP_MUST_ONEOF_TAGS)
+    local istart, iend, idiff = 1, #ents, 1
+    if furthestfirst then
+        istart, iend, idiff = iend, istart, -1
+    end
+    for i = istart, iend, idiff do
+        local v = ents[i]
+        local ispickable = v:HasTag("pickable")
+        if FindPickupableItem_filter(v, ba, owner, radius, furthestfirst, positionoverride, ignorethese, onlytheseprefabs, allowpickables, ispickable, worker) then
+            return v, ispickable
+        end
+    end
+    return nil, nil
+end

@@ -2260,7 +2260,8 @@ AddModRPCHandler("musha", "visual_human", visual_human)
 local function yamche2(inst)
     local v = inst.musha_pet.yamche
     if v and v:IsValid() then
-        if not inst:HasTag("playerghost") and not inst.berserks and not inst.fberserk then
+        if not inst:HasTag("playerghost") and (not inst.berserks and not inst.fberserk or TheWorld.state.isfullmoon) then
+            mushaprint("=====TheWorld.state.isfullmoon = ", TheWorld.state.isfullmoon)
             v.yamche = true
             if v:HasTag("yamcheb") then
                 v.attack_mode = MUSHA_YAMCHE_ATTACKMODE[v.attack_mode]

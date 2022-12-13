@@ -557,7 +557,7 @@ local states = {
         onenter = function(inst, cb)
             inst.Physics:Stop()
             inst.components.combat:StartAttack()
-            inst.AnimState:PushAnimation("atk", false)
+            inst.AnimState:PlayAnimation("atk", false)
         end,
 
         timeline = {

@@ -57,18 +57,6 @@ local function StartWorkingCondition(inst, actiontags)
     return inst.components.follower.leader and HasStateTags(inst.components.follower.leader, actiontags) and not HasStateTags(inst, actiontags)
 end
 
-local function spawnWorkerLocation(inst)
-    local leader = inst.components.follower.leader
-    if not leader then
-        return nil
-    end
-    if inst.SaveSpawnPoint then
-        local pt = leader:GetPosition()
-        inst:SaveSpawnPoint(false, pt)
-    end
-    return nil
-end
-
 local function FindObjectToWorkAction(inst, action)
     if inst.sg:HasStateTag("working") then
         return
@@ -216,6 +204,18 @@ local function GetSpawn(inst)
     return inst.GetSpawnPoint ~= nil and inst:GetSpawnPoint() or nil
 end
 
+local function spawnWorkerLocation(inst)
+    local leader = inst.components.follower.leader
+    if not leader then
+        return nil
+    end
+    if inst.SaveSpawnPoint and not GetSpawn(inst) then
+        local pt = leader:GetPosition()
+        inst:SaveSpawnPoint(false, pt)
+    end
+    return nil
+end
+
 local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     -- This is similar to FindEntityToWorkAction, but to be very mod safe FindEntityToWorkAction has been deprecated.
     if inst.sg:HasStateTag("busy") then
@@ -269,6 +269,9 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     end
     if target == nil then
         target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
+    end
+    if not target and inst.SaveSpawnPoint then
+        inst:SaveSpawnPoint(nil, nil, true)
     end
     action = target ~= nil and PickValidActionFrom(target) or nil
     return action ~= nil and BufferedAction(inst, target, action) or nil

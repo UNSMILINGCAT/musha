@@ -196,6 +196,9 @@ local function FilterAnyWorkableTargets(targets, ignorethese, leader, worker)
                 end
             else
                 -- CHOP_workable and MINE_workable has no special cases to handle.
+                if AllBuilderTaggedRecipes[sometarget.prefab] then
+                    break
+                end
                 if sometarget.components.pickable then
                     break
                 end

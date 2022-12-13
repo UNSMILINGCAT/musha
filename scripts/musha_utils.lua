@@ -125,7 +125,6 @@ local function FindPickupableItem_filter(v, ba, owner, radius, furthestfirst, po
 end
 local Old_FindPickupableItem = FindPickupableItem
 function _G.FindPickupableItem(owner, radius, furthestfirst, positionoverride, ignorethese, onlytheseprefabs, allowpickables, worker)
-    mushaprint("=====FindPickupableItem")
     if owner == nil or owner.components.inventory == nil then
         return nil
     end

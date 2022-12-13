@@ -439,7 +439,7 @@ local function statueglommer(inst)
 end
 AddPrefabPostInit("statueglommer", statueglommer)
 
-local not_work_prefab = { "marbleshrub", "marbletree", "statuemaxwell" }
+local not_work_prefab = { "marbleshrub", "marbletree", "statuemaxwell", "elecourmaline" }
 local function musah_not_work_fn(inst)
     if not inst.components.growable then
         if not inst:HasTag("musha_not_work") then

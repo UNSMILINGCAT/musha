@@ -2,6 +2,7 @@ Musha_Dodge = Class(BehaviourNode, function(self, inst)
     BehaviourNode._ctor(self, "Musha_Dodge")
     self.inst = inst
     self.waittime = 0
+    self.angle = 0
 end)
 
 function Musha_Dodge:Visit()
@@ -9,9 +10,7 @@ function Musha_Dodge:Visit()
         self:PickNewDirection()
         self.status = RUNNING
     else
-        if GetTime() > self.waittime then
-            self:PickNewDirection()
-        end
+        self:PickNewDirection()
         self:Sleep(.1)
     end
 end
@@ -27,13 +26,16 @@ function Musha_Dodge:PickNewDirection()
         end
     end
     if angle then
-        local random = math.random(90) - 45
+        local random = math.random(180) - 90
         angle = angle + random
         mushaprint("=====Musha_Dodge:PickNewDirection 45 angle = ", angle)
     else
         angle = math.random() * 360
         mushaprint("=====Musha_Dodge:PickNewDirection 360 angle = ", angle)
     end
-    self.inst.components.locomotor:RunInDirection(angle)
-    self.waittime = GetTime()
+    if GetTime() > self.waittime then
+        self.angle = angle
+    end
+    self.inst.components.locomotor:RunInDirection(self.angle)
+    self.waittime = GetTime() + 0.25
 end

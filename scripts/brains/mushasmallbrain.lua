@@ -516,6 +516,16 @@ local function ValidateCombatAvoidance(self)
     return true
 end
 
+local function getAttackOrHitRange(inst, target, hitRange)
+    if inst and inst.components.combat then
+        target = target or inst.components.combat.target
+        local physicsRadius = target and target:GetPhysicsRadius(0) or 0
+        local range = hitRange and inst.components.combat:GetHitRange() or inst.components.combat:GetAttackRange()
+        return physicsRadius + range
+    end
+    return 0
+end
+
 local function dodge(inst, range_offset)
     range_offset = range_offset or 0
     local target = inst.components.combat.target
@@ -525,8 +535,11 @@ local function dodge(inst, range_offset)
     local is_attack = target.sg and target.sg:HasStateTag("attack")
     local rotation = target:GetRotation()
     local range = target.components.combat:GetAttackRange()
-    local hit_range = target.components.combat:GetHitRange()
-    local dodge_range = hit_range and hit_range + range_offset or 0
+    local hit_range = getAttackOrHitRange(target, inst, true)
+
+    local y_attack_range = getAttackOrHitRange(inst, target)
+
+    local dodge_range = getAttackOrHitRange(target, inst, true) + range_offset
     local laststartattacktime = target.components.combat.laststartattacktime
     local curr_time = GetTime()
     local is_attack_time
@@ -539,16 +552,16 @@ local function dodge(inst, range_offset)
         local attack_time = curr_time - laststartattacktime
         is_attack_time = attack_time <= currentAnimationLength
     end
-    local angle = inst:GetAngleToPoint(target:GetPosition())
-    local rotation_angle = math.abs(rotation) + math.abs(angle)
-    local is_attack_ro = rotation_angle >= 135 and rotation_angle <= 225
+    local angle = target:GetAngleToPoint(inst:GetPosition())
+    local rotation_angle = math.abs(rotation - angle)
+    local is_attack_ro = rotation_angle <= 45
 
     is_attack = is_attack or is_attack_time and is_attack_ro or is_atk
 
     local currentAnimationTime = target.AnimState:GetCurrentAnimationTime()
 
     local currentstate_name = target.sg and target.sg.currentstate.name
-    local result = Peace_check(inst) and inst.components.health:GetPercent() <= 0.5 and target and is_attack and inst:IsNear(target, dodge_range)
+    local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, dodge_range) or inst.components.health:GetPercent() <= 0.5 and is_attack_ro and inst:IsNear(target, dodge_range) or inst.components.health:GetPercent() <= 0.2 and inst:IsNear(target, math.max(dodge_range, y_attack_range * 0.8)))
     mushaprint("=============================================================================================")
     mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", range, " hit_range = ", hit_range)
     mushaprint("=====laststartattacktime = ", laststartattacktime, " curr_time = ", curr_time, " currentstate_name = ", currentstate_name)
@@ -762,178 +775,167 @@ function mushasmallbrain:OnStart()
     --
     --ChaseAndAttack(self.inst, 10),
     --return self.inst.components.health:GetPercent() < 0.15 end,
-    PriorityNode(
-            {
+    PriorityNode({
 
-                --[[RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
-                RunAway(self.inst, {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"}, fn=CombatAvoidanceFindEntityCheck(self)}, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST, function(target) return CrazyMusha(self.inst, target) end),]]
+        --[[RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
+        RunAway(self.inst, {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"}, fn=CombatAvoidanceFindEntityCheck(self)}, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST, function(target) return CrazyMusha(self.inst, target) end),]]
 
-                --WhileNode(function() return self.inst.components.health:GetPercent() < 0.2 end, "LowHealth", StandStill(self.inst, CanStandStill, Follow(self.inst, function() return self.inst.components.follower.leader end, 1, 2, 3 ))),
-                WhileNode(function()
-                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() > 0.5 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
-                end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
+        --WhileNode(function() return self.inst.components.health:GetPercent() < 0.2 end, "LowHealth", StandStill(self.inst, CanStandStill, Follow(self.inst, function() return self.inst.components.follower.leader end, 1, 2, 3 ))),
+        --WhileNode(function()
+        --    return Peace_check(self.inst) and self.inst.components.health:GetPercent() > 1 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
+        --end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
 
-                WhileNode(function()
-                    return dodge(self.inst, 3)
-                end, "Dodge", Musha_Dodge(self.inst)),
+        WhileNode(function()
+            return dodge(self.inst, 3)
+        end, "Dodge", Musha_Dodge(self.inst)),
 
-                RunAway(self.inst, function(_)
-                    local target = self.inst.components.combat.target
-                    if not target then
-                        return
-                    end
-                    local target_isFrozen = target.components.freezable and target.components.freezable:IsFrozen()
-                    local hit_range = target.components.combat and target.components.combat:GetHitRange()
-                    local dodge_range = hit_range or 0
-                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 0.3 and target and not target_isFrozen and self.inst:IsNear(target, dodge_range * .9)
-                end, 20, 10),
-                WhileNode(function()
-                    return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 1 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
-                end, "AttackMomentarily", ChaseAndAttack(self.inst, 8, 12)),
+        WhileNode(function()
+            return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 1 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
+        end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
 
-                --ChaseAndAttack(self.inst, 10,14),
+        --ChaseAndAttack(self.inst, 10,14),
 
+        PriorityNode {
+            RunAway(self.inst, { tags = { "_combat", "_health" }, notags = { "wall", "INLIMBO" }, fn = CombatAvoidanceFindEntityCheck(self) }, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST),
+            WhileNode(function()
+                return ValidateCombatAvoidance(self)
+            end, "Is Near Combat",
+                    FaceEntity(self.inst, GetOwner, KeepFaceTargetFn)),
+        },
+
+        --Follow( self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+        --WhileNode( function() return self.inst.components.follower.leader and self.inst.follow end, self.inst.components.combat:GiveUp()),
+        FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
+
+        -- when starving prefer finding food over fighting
+        SequenceNode {
+            ConditionNode(function()
+                return IsStarving(self.inst) and CanSeeFood(self.inst)
+            end, "SeesFoodToEat"),
+            ParallelNodeAny {
+                WaitNode(math.random() * .4),
                 PriorityNode {
-                    RunAway(self.inst, { tags = { "_combat", "_health" }, notags = { "wall", "INLIMBO" }, fn = CombatAvoidanceFindEntityCheck(self) }, COMBAT_TOO_CLOSE_DIST, COMBAT_SAFE_TO_WATCH_FROM_DIST),
-                    WhileNode(function()
-                        return ValidateCombatAvoidance(self)
-                    end, "Is Near Combat",
-                            FaceEntity(self.inst, GetOwner, KeepFaceTargetFn)),
+                    StandStill(self.inst, ShouldStandStill),
+                    Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
                 },
+            },
+            DoAction(self.inst, function()
+                return FindFoodAction(self.inst)
+            end), },
 
-                --Follow( self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
-                --WhileNode( function() return self.inst.components.follower.leader and self.inst.follow end, self.inst.components.combat:GiveUp()),
-                FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
+        -- RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
 
-                -- when starving prefer finding food over fighting
-                SequenceNode {
-                    ConditionNode(function()
-                        return IsStarving(self.inst) and CanSeeFood(self.inst)
-                    end, "SeesFoodToEat"),
-                    ParallelNodeAny {
-                        WaitNode(math.random() * .4),
-                        PriorityNode {
-                            StandStill(self.inst, ShouldStandStill),
-                            Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
-                        },
-                    },
-                    DoAction(self.inst, function()
-                        return FindFoodAction(self.inst)
-                    end), },
+        RunAway(self.inst, "epic", 8, 12, function(target)
+            return Peace(self.inst, target)
+        end),
+        RunAway(self.inst, "monster", 5, 7, function(target)
+            return Peace(self.inst, target)
+        end),
+        RunAway(self.inst, "insect", 1, 1, function(target)
+            return Peace(self.inst, target)
+        end),
+        RunAway(self.inst, "frog", 3, 4, function(target)
+            return Peace(self.inst, target)
+        end),
+        RunAway(self.inst, "guard", 2, 4, function(target)
+            return Peace(self.inst, target)
+        end),
+        RunAway(self.inst, "spider", 2, 4, function(target)
+            return Peace(self.inst, target)
+        end),
+        RunAway(self.inst, "hostile", 3, 4, function(target)
+            return Peace(self.inst, target)
+        end),
 
-                -- RunAway(self.inst,  {tags={"_combat", "_health"}, notags={"wall", "INLIMBO"},fn=CombatAvoidanceFindEntityCheck(self)}, 7, 10, function(target) return BattleCommand(self.inst, target) end ),
+        WhileNode(function()
+            return self.inst.fightn and not self.inst.components.health.takingfiredamage
+        end, Wander(self.inst, GetHomePos, 0)),
 
-                RunAway(self.inst, "epic", 8, 12, function(target)
-                    return Peace(self.inst, target)
-                end),
-                RunAway(self.inst, "monster", 5, 7, function(target)
-                    return Peace(self.inst, target)
-                end),
-                RunAway(self.inst, "insect", 1, 1, function(target)
-                    return Peace(self.inst, target)
-                end),
-                RunAway(self.inst, "frog", 3, 4, function(target)
-                    return Peace(self.inst, target)
-                end),
-                RunAway(self.inst, "guard", 2, 4, function(target)
-                    return Peace(self.inst, target)
-                end),
-                RunAway(self.inst, "spider", 2, 4, function(target)
-                    return Peace(self.inst, target)
-                end),
-                RunAway(self.inst, "hostile", 3, 4, function(target)
-                    return Peace(self.inst, target)
-                end),
+        --WhileNode(function()
+        --    return StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
+        --            KeepWorkingAction(self.inst, { "chopping", "prechop" })
+        --end, "keep chopping",
+        --        DoAction(self.inst, function()
+        --            return FindObjectToWorkAction(self.inst, ACTIONS.CHOP)
+        --        end)),
+        --
+        --WhileNode(function()
+        --    return StartWorkingCondition(self.inst, { "mining", "premine" }) and
+        --            KeepWorkingAction(self.inst, { "mining", "premine" })
+        --end, "keep mining",
+        --        DoAction(self.inst, function()
+        --            return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
+        --        end)),
 
-                WhileNode(function()
-                    return self.inst.fightn and not self.inst.components.health.takingfiredamage
-                end, Wander(self.inst, GetHomePos, 0)),
+        WhileNode(function()
+            return StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
+        end, "worker location", DoAction(self.inst, function()
+            spawnWorkerLocation(self.inst)
+        end)),
 
-                --WhileNode(function()
-                --    return StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
-                --            KeepWorkingAction(self.inst, { "chopping", "prechop" })
-                --end, "keep chopping",
-                --        DoAction(self.inst, function()
-                --            return FindObjectToWorkAction(self.inst, ACTIONS.CHOP)
-                --        end)),
-                --
-                --WhileNode(function()
-                --    return StartWorkingCondition(self.inst, { "mining", "premine" }) and
-                --            KeepWorkingAction(self.inst, { "mining", "premine" })
-                --end, "keep mining",
-                --        DoAction(self.inst, function()
-                --            return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
-                --        end)),
+        WhileNode(function()
+            return not self.inst.sg:HasStateTag("phasing")
+        end, "Keep Working",
+                DoAction(self.inst, function()
+                    return FindAnyEntityToWorkActionsOn(self.inst, pickupparams.ignorethese)
+                end, nil, nil, 1)),
 
-                WhileNode(function()
-                    return StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
-                end, "worker location", DoAction(self.inst, function()
-                    spawnWorkerLocation(self.inst)
-                end)),
+        SequenceNode {
+            ConditionNode(function()
+                return IsHungry(self.inst) and CanSeeFood(self.inst)
+            end, "SeesFoodToEat"),
+            ParallelNodeAny {
+                WaitNode(1 + math.random() * 2),
+                --[[  PriorityNode {
+                      StandStill(self.inst, ShouldStandStill),
+                      Follow(self.inst, function() return self.inst.components.follower.leader end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),},]]
+            },
+            DoAction(self.inst, function()
+                return FindFoodAction(self.inst)
+            end), },
 
-                WhileNode(function()
-                    return not self.inst.sg:HasStateTag("phasing")
-                end, "Keep Working",
-                        DoAction(self.inst, function()
-                            return FindAnyEntityToWorkActionsOn(self.inst, pickupparams.ignorethese)
-                        end, nil, nil, 1)),
-
-                SequenceNode {
-                    ConditionNode(function()
-                        return IsHungry(self.inst) and CanSeeFood(self.inst)
-                    end, "SeesFoodToEat"),
-                    ParallelNodeAny {
-                        WaitNode(1 + math.random() * 2),
-                        --[[  PriorityNode {
-                              StandStill(self.inst, ShouldStandStill),
-                              Follow(self.inst, function() return self.inst.components.follower.leader end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),},]]
-                    },
-                    DoAction(self.inst, function()
-                        return FindFoodAction(self.inst)
-                    end), },
-
-                WhileNode(function()
-                    return IsHungry2(self.inst)
-                end, "Should Eat",
-                        DoAction(self.inst, EatFoodAction)),
+        WhileNode(function()
+            return IsHungry2(self.inst)
+        end, "Should Eat",
+                DoAction(self.inst, EatFoodAction)),
 
 
-                SequenceNode {
-                    ConditionNode(function()
-                        return Pick1(self.inst) and Item_2(self.inst)
-                    end, "collect item"),
-                    ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function(item)
-                        return Find_Item_2(self.inst)
-                    end), }, },
-                SequenceNode {
-                    ConditionNode(function()
-                        return Pick1(self.inst) and Item_1(self.inst)
-                    end, "collect item"),
-                    ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function(item)
-                        return Find_Item_1(self.inst)
-                    end), }, },
+        SequenceNode {
+            ConditionNode(function()
+                return Pick1(self.inst) and Item_2(self.inst)
+            end, "collect item"),
+            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function(item)
+                return Find_Item_2(self.inst)
+            end), }, },
+        SequenceNode {
+            ConditionNode(function()
+                return Pick1(self.inst) and Item_1(self.inst)
+            end, "collect item"),
+            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function(item)
+                return Find_Item_1(self.inst)
+            end), }, },
 
-                SequenceNode {
-                    ConditionNode(function()
-                        return Working_yamche(self.inst)
-                    end, "collect item"),
-                    ParallelNodeAny { WaitNode(1 + math.random() * 2), DoAction(self.inst, function()
-                        return Working_food(self.inst)
-                    end), }, },
+        SequenceNode {
+            ConditionNode(function()
+                return Working_yamche(self.inst)
+            end, "collect item"),
+            ParallelNodeAny { WaitNode(1 + math.random() * 2), DoAction(self.inst, function()
+                return Working_food(self.inst)
+            end), }, },
 
-                --MAX_FOLLOW_LEADER
-                Follow(self.inst, GetLeader, 0, 3, 6),
-                Follow(self.inst, crazyness, 2, 8, 15),
-                --FaceEntity(self.inst, GetLeader, GetLeader),
-                FaceEntity(self.inst, focus_leader, focus_leader),
-                FaceEntity(self.inst, crazyness, crazyness),
-                Wander(self.inst, function()
-                    if self.inst.components.follower.leader then
-                        return Vector3(self.inst.components.follower.leader.Transform:GetWorldPosition())
-                    end
-                end, MAX_FOLLOW_DIST - 1, { minwalktime = .5, randwalktime = .5, minwaittime = 6, randwaittime = 3 }),
+        --MAX_FOLLOW_LEADER
+        Follow(self.inst, GetLeader, 0, 3, 6),
+        Follow(self.inst, crazyness, 2, 8, 15),
+        --FaceEntity(self.inst, GetLeader, GetLeader),
+        FaceEntity(self.inst, focus_leader, focus_leader),
+        FaceEntity(self.inst, crazyness, crazyness),
+        Wander(self.inst, function()
+            if self.inst.components.follower.leader then
+                return Vector3(self.inst.components.follower.leader.Transform:GetWorldPosition())
+            end
+        end, MAX_FOLLOW_DIST - 1, { minwalktime = .5, randwalktime = .5, minwaittime = 6, randwaittime = 3 }),
 
-            }, .25)
+    }, .25)
     self.bt = BT(self.inst, root)
 end
 

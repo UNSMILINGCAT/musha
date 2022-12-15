@@ -532,40 +532,50 @@ local function dodge(inst, range_offset)
     if not (target and target.components.combat) then
         return
     end
-    local is_attack = target.sg and target.sg:HasStateTag("attack")
+    local is_attack = target.sg and (target.sg:HasStateTag("attack") or target.sg:HasStateTag("attacking"))
     local rotation = target:GetRotation()
     local range = target.components.combat:GetAttackRange()
     local hit_range = getAttackOrHitRange(target, inst, true)
 
     local y_attack_range = getAttackOrHitRange(inst, target)
 
-    local dodge_range = getAttackOrHitRange(target, inst, true) + range_offset
+    local dodge_range = getAttackOrHitRange(target, inst) + range_offset
     local laststartattacktime = target.components.combat.laststartattacktime
     local curr_time = GetTime()
-    local is_attack_time
     local currentAnimationLength = target.AnimState:GetCurrentAnimationLength()
+    local currentstate_name = target.sg and target.sg.currentstate.name
+
+    if target.sg_currentstate_name ~= currentstate_name then
+        target.sg_currentstate_name = currentstate_name
+        if target.musha_laststartattacktime ~= laststartattacktime then
+            target.musha_laststartattacktime = laststartattacktime
+            if laststartattacktime then
+                currentAnimationLength = currentAnimationLength or 1
+                local attack_time = curr_time - laststartattacktime
+                target.is_attack_time = attack_time <= currentAnimationLength
+            end
+        else
+            target.is_attack_time = false
+        end
+    end
 
     local is_atk = target.AnimState:IsCurrentAnimation("atk")
 
-    if laststartattacktime then
-        currentAnimationLength = currentAnimationLength or 1
-        local attack_time = curr_time - laststartattacktime
-        is_attack_time = attack_time <= currentAnimationLength
-    end
+    local is_attack_state = inst.components.musha_record:IsAttackState(target)
+
     local angle = target:GetAngleToPoint(inst:GetPosition())
     local rotation_angle = math.abs(rotation - angle)
     local is_attack_ro = rotation_angle <= 45
 
-    is_attack = is_attack or is_attack_time and is_attack_ro or is_atk
+    is_attack = is_attack or target.is_attack_time and is_attack_ro or is_attack_state or is_atk
 
     local currentAnimationTime = target.AnimState:GetCurrentAnimationTime()
 
-    local currentstate_name = target.sg and target.sg.currentstate.name
-    local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, dodge_range) or inst.components.health:GetPercent() <= 0.5 and is_attack_ro and inst:IsNear(target, dodge_range) or inst.components.health:GetPercent() <= 0.2 and inst:IsNear(target, math.max(dodge_range, y_attack_range * 0.8)))
+    local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, dodge_range) or inst.components.health:GetPercent() <= 0.2 and inst:IsNear(target, math.max(dodge_range, y_attack_range * 0.8)))
     mushaprint("=============================================================================================")
     mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", range, " hit_range = ", hit_range)
     mushaprint("=====laststartattacktime = ", laststartattacktime, " curr_time = ", curr_time, " currentstate_name = ", currentstate_name)
-    mushaprint("=====is_attack_time = ", is_attack_time, " is_attack_ro = ", is_attack_ro, " currentAnimationTime = ", currentAnimationTime, " currentAnimationLength = ", currentAnimationLength)
+    mushaprint("=====is_attack_time =", target.is_attack_time, " is_attack_ro = ", is_attack_ro, " currentAnimationTime = ", currentAnimationTime, " currentAnimationLength = ", currentAnimationLength)
     return result
 end
 
@@ -791,7 +801,7 @@ function mushasmallbrain:OnStart()
 
         WhileNode(function()
             return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 1 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
-        end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
+        end, "AttackMomentarily", ChaseAndAttack(self.inst, 10, 20)),
 
         --ChaseAndAttack(self.inst, 10,14),
 

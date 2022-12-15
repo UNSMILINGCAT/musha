@@ -455,3 +455,13 @@ end
 for k, v in pairs(not_work_prefab) do
     AddPrefabPostInit(v, musah_not_work_fn)
 end
+
+local function dodge(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+    if not inst.components.musha_record then
+        inst:AddComponent("musha_record")
+    end
+end
+AddPrefabPostInit("musha_yamche", dodge)

@@ -1004,15 +1004,18 @@ local function OnRanger(inst, data)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
 
             inst.ranger = false
-            inst.components.combat:SetRange(2, 3)
+            if not inst.ranger2 then
+                inst.components.combat:SetRange(2, 3)
+            end
         elseif other and inst.super_baby and inst.ranger then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
             other.components.health:DoDelta(-15)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
 
             inst.ranger = false
-            inst.components.combat:SetRange(2, 3)
-
+            if not inst.ranger2 then
+                inst.components.combat:SetRange(2, 3)
+            end
         end
     end
 end
@@ -1239,7 +1242,7 @@ local function on_close(inst)
         if inst.super_baby then
             inst.components.locomotor.walkspeed = 8
         else
-            inst.components.locomotor.walkspeed = 6
+            inst.components.locomotor.walkspeed = 8
         end
     end
 end
@@ -1268,7 +1271,7 @@ local function on_far(inst)
         end
 
     elseif owner == nil then
-        inst.components.locomotor.walkspeed = 6
+        inst.components.locomotor.walkspeed = 8
     end
 
 end

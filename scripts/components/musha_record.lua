@@ -9,13 +9,17 @@ local function attacked(inst, data)
     if attacker == nil then
         return
     end
+
+    local currentstate_name = attacker.sg and attacker.sg.currentstate.name
     local mushaRecord = inst.components.musha_record
+    if mushaRecord and mushaRecord:IsIgnoreState(attacker) then
+        return
+    end
     if not mushaRecord.record[attacker.prefab] then
         mushaRecord.record[attacker.prefab] = {}
     end
     local record_attacker = mushaRecord.record[attacker.prefab]
 
-    local currentstate_name = attacker.sg and attacker.sg.currentstate.name
     if currentstate_name then
         if not record_attacker.states then
             record_attacker.states = {}
@@ -24,12 +28,12 @@ local function attacked(inst, data)
             record_attacker.states[currentstate_name] = true
         end
     end
-    mushaprint("=====当前攻击者是 =", attacker, " 当前攻击状态是 =", currentstate_name)
 end
 
 local MushaRecord = Class(function(self, inst)
     self.inst = inst
     self.record = {}
+    self.ignoreState = { "idle", "hit", "walk_start", "walk", "death" }
     self:Init()
 end)
 
@@ -45,8 +49,22 @@ function MushaRecord:IsAttackState(attacker)
     if not (attacker and attacker.sg and self.record[attacker.prefab] and self.record[attacker.prefab].states) then
         return false
     end
+    if self:IsIgnoreState(attacker) then
+        return false
+    end
     local currentstate_name = attacker.sg.currentstate.name
-    return self.record[attacker.prefab][currentstate_name]
+    return self.record[attacker.prefab].states[currentstate_name]
+end
+
+function MushaRecord:IsIgnoreState(attacker)
+    if attacker and attacker.sg then
+        for _, v in pairs(self.ignoreState) do
+            if attacker.sg.currentstate.name == v then
+                return true
+            end
+        end
+    end
+    return false
 end
 
 function MushaRecord:OnSave()

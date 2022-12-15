@@ -526,20 +526,71 @@ local function getAttackOrHitRange(inst, target, hitRange)
     return 0
 end
 
+local function targetIsAttack(inst)
+    local target = inst.components.combat.target
+    if not (target and target.components.combat) then
+        return
+    end
+    local is_attack = target.sg and (target.sg:HasStateTag("attack") or target.sg:HasStateTag("attacking"))
+
+    local rotation = target:GetRotation()
+    local angle = target:GetAngleToPoint(inst:GetPosition())
+    local rotation_angle = math.abs(rotation - angle)
+    local is_attack_ro = rotation_angle <= 45
+
+    if is_attack then
+        return is_attack and is_attack_ro
+    end
+    local laststartattacktime = target.components.combat.laststartattacktime
+    local curr_time = GetTime()
+    local currentAnimationLength = target.AnimState:GetCurrentAnimationLength()
+    local currentstate_name = target.sg and target.sg.currentstate.name
+    if target.sg_currentstate_name ~= currentstate_name then
+        target.sg_currentstate_name = currentstate_name
+        if target.musha_laststartattacktime ~= laststartattacktime then
+            target.musha_laststartattacktime = laststartattacktime
+            if laststartattacktime then
+                currentAnimationLength = currentAnimationLength or 1
+                local attack_time = curr_time - laststartattacktime
+                target.is_attack_time = attack_time <= currentAnimationLength
+            end
+        else
+            target.is_attack_time = false
+        end
+    end
+
+    local is_attack_state = inst.components.musha_record and inst.components.musha_record:IsAttackState(target)
+    is_attack = is_attack or target.is_attack_time or is_attack_state
+    return is_attack and is_attack_ro
+end
+
 local function dodge(inst, range_offset)
     range_offset = range_offset or 0
     local target = inst.components.combat.target
     if not (target and target.components.combat) then
         return
     end
+
+    local target_isFrozen = target.components.freezable and target.components.freezable:IsFrozen()
+
+    if target_isFrozen then
+        return
+    end
+
     local is_attack = target.sg and (target.sg:HasStateTag("attack") or target.sg:HasStateTag("attacking"))
     local rotation = target:GetRotation()
-    local range = target.components.combat:GetAttackRange()
     local hit_range = getAttackOrHitRange(target, inst, true)
 
     local y_attack_range = getAttackOrHitRange(inst, target)
 
-    local dodge_range = getAttackOrHitRange(target, inst) + range_offset
+    local dodge_range = math.max(getAttackOrHitRange(target, inst), getAttackOrHitRange(target, inst, true))
+    local max_range = math.max(dodge_range, y_attack_range)
+    dodge_range = math.random(math.ceil(math.min(dodge_range, y_attack_range)), math.ceil(max_range))
+
+    if not inst.waittime or GetTime() > inst.waittime or not inst.dodge_range then
+        inst.dodge_range = dodge_range
+    end
+
     local laststartattacktime = target.components.combat.laststartattacktime
     local curr_time = GetTime()
     local currentAnimationLength = target.AnimState:GetCurrentAnimationLength()
@@ -561,7 +612,7 @@ local function dodge(inst, range_offset)
 
     local is_atk = target.AnimState:IsCurrentAnimation("atk")
 
-    local is_attack_state = inst.components.musha_record:IsAttackState(target)
+    local is_attack_state = inst.components.musha_record and inst.components.musha_record:IsAttackState(target)
 
     local angle = target:GetAngleToPoint(inst:GetPosition())
     local rotation_angle = math.abs(rotation - angle)
@@ -571,11 +622,14 @@ local function dodge(inst, range_offset)
 
     local currentAnimationTime = target.AnimState:GetCurrentAnimationTime()
 
-    local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, dodge_range) or inst.components.health:GetPercent() <= 0.2 and inst:IsNear(target, math.max(dodge_range, y_attack_range * 0.8)))
+    local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, inst.dodge_range) or inst.components.health:GetPercent() <= 0.3 and inst:IsNear(target, max_range))
     mushaprint("=============================================================================================")
-    mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", range, " hit_range = ", hit_range)
+    mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", inst.dodge_range, " hit_range = ", hit_range)
     mushaprint("=====laststartattacktime = ", laststartattacktime, " curr_time = ", curr_time, " currentstate_name = ", currentstate_name)
     mushaprint("=====is_attack_time =", target.is_attack_time, " is_attack_ro = ", is_attack_ro, " currentAnimationTime = ", currentAnimationTime, " currentAnimationLength = ", currentAnimationLength)
+    if result then
+        inst.waittime = GetTime() + .25
+    end
     return result
 end
 
@@ -796,10 +850,28 @@ function mushasmallbrain:OnStart()
         --end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
 
         WhileNode(function()
-            return dodge(self.inst, 3)
+            return dodge(self.inst)
         end, "Dodge", Musha_Dodge(self.inst)),
 
+        RunAway(self.inst, function(ent)
+            if not (ent.components.combat and ent.components.combat.target == self.inst) then
+                return
+            end
+            local target_isFrozen = ent.components.freezable and ent.components.freezable:IsFrozen()
+            if target_isFrozen then
+                return
+            end
+            local dodge_range = math.max(getAttackOrHitRange(ent, self.inst), getAttackOrHitRange(ent, self.inst, true))
+            return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 0.3 and self.inst:IsNear(ent, dodge_range)
+        end, 10, 10),
+
         WhileNode(function()
+            local target = self.inst.components.combat.target
+            if target and target.components.combat then
+                if getAttackOrHitRange(target, self.inst) > getAttackOrHitRange(self.inst, target) and targetIsAttack(self.inst) then
+                    return false
+                end
+            end
             return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 1 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
         end, "AttackMomentarily", ChaseAndAttack(self.inst, 10, 20)),
 
@@ -939,12 +1011,13 @@ function mushasmallbrain:OnStart()
         --FaceEntity(self.inst, GetLeader, GetLeader),
         FaceEntity(self.inst, focus_leader, focus_leader),
         FaceEntity(self.inst, crazyness, crazyness),
-        Wander(self.inst, function()
+        WhileNode(function()
+            return not self.inst.components.combat.target
+        end, "wander", Wander(self.inst, function()
             if self.inst.components.follower.leader then
                 return Vector3(self.inst.components.follower.leader.Transform:GetWorldPosition())
             end
-        end, MAX_FOLLOW_DIST - 1, { minwalktime = .5, randwalktime = .5, minwaittime = 6, randwaittime = 3 }),
-
+        end, MAX_FOLLOW_DIST - 1, { minwalktime = .5, randwalktime = .5, minwaittime = 6, randwaittime = 3 }))
     }, .25)
     self.bt = BT(self.inst, root)
 end

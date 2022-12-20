@@ -633,7 +633,7 @@ local function dodge(inst, range_offset)
     return result
 end
 
-local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer", "musha_not_work" }
+local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer", "grave", "musha_not_work" }
 
 local ANY_TOWORK_ACTIONS = { ACTIONS.CHOP, ACTIONS.MINE, ACTIONS.DIG }
 local ANY_TOWORK_MUSTONE_TAGS = { "CHOP_workable", "MINE_workable", "DIG_workable" }
@@ -950,7 +950,7 @@ function mushasmallbrain:OnStart()
         --        end)),
 
         WhileNode(function()
-            return StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
+            return self.inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace and StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
         end, "worker location", DoAction(self.inst, function()
             spawnWorkerLocation(self.inst)
         end)),

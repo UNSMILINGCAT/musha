@@ -710,7 +710,7 @@ end
 
 local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
 local must_one_oftags = { "hostile", "locomotor", "monster" }
-local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "warg" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "eyeplant", "warg" }
 local function yh_can_target(guy, inst)
     local canTarget = inst.components.combat:CanTarget(guy)
     if not canTarget then
@@ -1237,12 +1237,12 @@ local function on_close(inst)
     end
     if inst.pick1 then
 
-        inst.components.locomotor.walkspeed = 8
+        inst.components.locomotor.walkspeed = 10
     else
         if inst.super_baby then
-            inst.components.locomotor.walkspeed = 8
+            inst.components.locomotor.walkspeed = 10
         else
-            inst.components.locomotor.walkspeed = 8
+            inst.components.locomotor.walkspeed = 10
         end
     end
 end
@@ -1271,7 +1271,7 @@ local function on_far(inst)
         end
 
     elseif owner == nil then
-        inst.components.locomotor.walkspeed = 8
+        inst.components.locomotor.walkspeed = 10
     end
 
 end
@@ -1318,7 +1318,7 @@ local function onextinguish(inst)
     if inst.campfire and inst.components.sleeper:IsAsleep() then
         inst.components.sleeper:WakeUp()
     end
-    inst.components.locomotor.walkspeed = 8
+    inst.components.locomotor.walkspeed = 10
     if inst.components.fueled then
         inst.components.fueled:InitializeFuelLevel(0)
     end
@@ -3066,7 +3066,7 @@ local function create_common(inst)
     MakeSmallFreezableCharacter(inst, "head")
 
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
-    inst.components.locomotor.walkspeed = 8
+    inst.components.locomotor.walkspeed = 10
     inst.components.locomotor.pathcaps = { allowocean = true }
     --inst.components.locomotor:SetAllowPlatformHopping(true)
 

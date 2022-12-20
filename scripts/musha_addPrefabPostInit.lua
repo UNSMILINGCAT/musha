@@ -439,7 +439,7 @@ local function statueglommer(inst)
 end
 AddPrefabPostInit("statueglommer", statueglommer)
 
-local not_work_prefab = { "marbleshrub", "marbletree", "statuemaxwell", "elecourmaline" }
+local not_work_prefab = { "marbleshrub", "marbletree", "statuemaxwell", "elecourmaline", "palmconetree" }
 local function musah_not_work_fn(inst)
     if not inst.components.growable then
         if not inst:HasTag("musha_not_work") then
@@ -449,6 +449,20 @@ local function musah_not_work_fn(inst)
     if inst.components.growable and inst.components.growable.stages and inst.components.growable:GetStage() < #inst.components.growable.stages then
         if not inst:HasTag("musha_not_work") then
             inst:AddTag("musha_not_work")
+        end
+    end
+
+    if inst.components.growable then
+        local old_DoGrowth = inst.components.growable.DoGrowth
+        function inst.components.growable:DoGrowth(...)
+            local result = old_DoGrowth(self, ...)
+            if result then
+                if inst.components.growable:GetStage() < #inst.components.growable.stages and not inst:HasTag("musha_not_work") then
+                    inst:AddTag("musha_not_work")
+                elseif inst.components.growable:GetStage() == #inst.components.growable.stages and inst:HasTag("musha_not_work") then
+                    inst:RemoveTag("musha_not_work")
+                end
+            end
         end
     end
 end

@@ -108,7 +108,7 @@ params.chest_yamche1 = {
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 
 ---2
@@ -120,7 +120,7 @@ params.chest_yamche2 = {
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 -- function params.chest_yamche0.itemtestfn(container, item, slot)
 -- return item:HasTag("mk_pills")
@@ -142,7 +142,7 @@ params.chest_yamche3 = {
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 for y = 1, 0, -1 do
     for x = 0, 1 do
@@ -159,7 +159,7 @@ params.chest_yamche4 = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 for y = 2, 0, -1 do
     for x = 0, 1 do
@@ -176,7 +176,7 @@ params.chest_yamche5 = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 for y = 2, 0, -1 do
     for x = 0, 2 do
@@ -197,7 +197,7 @@ params.chest_yamche6 = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 for y = 3, 0, -1 do
     for x = 0, 3 do
@@ -218,7 +218,7 @@ params.chest_yamche7 = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 for y = 4, 0, -1 do
     for x = 0, 3 do
@@ -238,7 +238,7 @@ params.chest_yamche8 = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 
 for y = 4, 0, -1 do
@@ -259,7 +259,7 @@ params.chest_yamche_super = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "yamche",
 }
 for y = 2, 0, -1 do
     for x = 0, 2 do
@@ -279,7 +279,7 @@ params.chest_arong = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
-    type = "chest",
+    type = "arong",
 }
 for y = 4, 0, -1 do
     for x = 0, 3 do

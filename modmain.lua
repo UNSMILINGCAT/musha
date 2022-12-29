@@ -189,8 +189,8 @@ AddPrefabPostInit("musha", musha_wildness)
 
 modimport("scripts/mypower_musha_1.lua")
 modimport("scripts/widgets/spellpower_statusdisplays.lua")
-modimport("scripts/widgets/fatigue_sleep_statusdisplays.lua")
-modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
+--modimport("scripts/widgets/fatigue_sleep_statusdisplays.lua")
+--modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
 modimport("scripts/difficulty_monster_dst.lua")
 modimport("scripts/musha_ui.lua")
 require("musha_consolecommands")
@@ -208,7 +208,7 @@ use "data/screens/consolescreen"
 local MushaCommands = GLOBAL.require("usercommands")
 
 GLOBAL.TUNING.MUSHA = {}
-function updateMushaKey()
+function _G.updateMushaKey()
     GLOBAL.TUNING.MUSHA.KEY = GetModConfigData("key", true) or 108  --L
     GLOBAL.TUNING.MUSHA.KEY2 = GetModConfigData("key2", true) or 114  --R
     GLOBAL.TUNING.MUSHA.KEY3 = GetModConfigData("key3", true) or 99  --C

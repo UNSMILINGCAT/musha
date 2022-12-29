@@ -17,6 +17,23 @@ function musha_move(btn, name)
             end
         end
     end)
+
+    function btn:UpdatePosition(x, y)
+        local local_pos = self:GetPosition()
+        local world_pos = self:GetWorldPosition()
+        local dx = world_pos.x - local_pos.x
+        local dy = world_pos.y - local_pos.y
+        btn:SetPosition(x - dx, y - dy, 0)
+    end
+
+    function btn:FollowMouse()
+        if self.followhandler == nil then
+            self.followhandler = TheInput:AddMoveHandler(function(x, y)
+                self:UpdatePosition(x, y)
+            end)
+        end
+    end
+
     btn.OnMouseButton = function(self, button, down)
 
         if button == MOUSEBUTTON_RIGHT and down then

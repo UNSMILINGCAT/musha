@@ -25,6 +25,31 @@ local function FixupWorkerCarry(inst, swap)
     end
 end
 
+local function DetachFX(fx)
+    fx.Transform:SetPosition(fx.Transform:GetWorldPosition())
+    fx.entity:SetParent(nil)
+end
+
+local function DoDespawnFX(inst)
+    --shadow_despawn is in the air => detaches from sinking boats
+    --shadow_glob_fx is on ground => dies with sinking boats
+    local x, y, z = inst.Transform:GetWorldPosition()
+    local fx1 = SpawnPrefab("shadow_despawn")
+    local fx2 = SpawnPrefab("shadow_glob_fx")
+    fx2.AnimState:SetScale(math.random() < .5 and -1.3 or 1.3, 1.3, 1.3)
+    local platform = inst:GetCurrentPlatform()
+    if platform ~= nil then
+        fx1.entity:SetParent(platform.entity)
+        fx2.entity:SetParent(platform.entity)
+        fx1:ListenForEvent("onremove", function()
+            DetachFX(fx1)
+        end, platform)
+        x, y, z = platform.entity:WorldToLocalSpace(x, y, z)
+    end
+    fx1.Transform:SetPosition(x, y, z)
+    fx2.Transform:SetPosition(x, y, z)
+end
+
 local function NotBlocked(pt)
     return not TheWorld.Map:IsGroundTargetBlocked(pt)
 end
@@ -271,6 +296,18 @@ local states = {
     },
 
     State {
+        name = "quickdespawn",
+
+        onenter = function(inst)
+            DoDespawnFX(inst)
+            if inst.sg.mem.laststepsplash ~= GetTime() then
+                TrySplashFX(inst)
+            end
+            inst:Remove()
+        end,
+    },
+
+    State {
         name = "idle",
         tags = { "idle", "canrotate" },
         onenter = function(inst, pushanim)
@@ -417,12 +454,10 @@ local states = {
 
         events = {
             EventHandler("animover", function(inst)
-                inst:DoTaskInTime(1, function()
-                    SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-                    inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_despawn")
-                    inst:Remove()
-                end)
+                SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
+                SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+                inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_despawn")
+                inst:Remove()
             end),
         },
     },

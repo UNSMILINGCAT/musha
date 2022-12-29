@@ -16,13 +16,71 @@ local function player_despawn(inst)
         end)
     end
 end
+
+local function KillPet(pet)
+    if pet.components.health:IsInvincible() then
+        --reschedule
+        pet._killtask = pet:DoTaskInTime(.5, KillPet)
+    else
+        pet.components.health:Kill()
+    end
+end
+
+local function OnSpawnPet(inst, pet)
+    if pet:HasTag("shadowminion") then
+        if not (inst.components.health:IsDead() or inst:HasTag("playerghost")) then
+            inst.components.sanity:AddSanityPenalty(pet, TUNING.SHADOWWAXWELL_SANITY_PENALTY[string.upper(pet.prefab)])
+            inst:ListenForEvent("onremove", inst._onpetlost, pet)
+            if not pet:HasTag("shadowmusha") and pet.components.skinner then
+                pet.components.skinner:CopySkinsFromPlayer(inst)
+            end
+        elseif pet._killtask == nil then
+            pet._killtask = pet:DoTaskInTime(math.random(), KillPet)
+        end
+    elseif inst._Musha_OnSpawnPet ~= nil then
+        inst:_Musha_OnSpawnPet(pet)
+    end
+end
+
+local function OnDespawnPet(inst, pet)
+    if pet:HasTag("shadowminion") then
+        if not inst.is_snapshot_user_session and pet.sg ~= nil then
+            pet.sg:GoToState("quickdespawn")
+        else
+            pet:Remove()
+        end
+    elseif inst._Musha_OnDespawnPet ~= nil then
+        inst:_Musha_OnDespawnPet(pet)
+    end
+end
+
 local function player(inst)
     if not TheWorld.ismastersim then
         return inst
     end
-    if inst:HasTag("musha") then
-        inst:ListenForEvent("player_despawn", player_despawn)
-    end
+    inst:DoTaskInTime(0, function()
+        if inst:HasTag("musha") then
+            inst:ListenForEvent("player_despawn", player_despawn)
+
+            if inst.prefab ~= "musha" then
+                if inst.components.petleash ~= nil then
+                    inst._Musha_OnSpawnPet = inst.components.petleash.onspawnfn
+                    inst._Musha_OnDespawnPet = inst.components.petleash.ondespawnfn
+                    inst.components.petleash:SetMaxPets(inst.components.petleash:GetMaxPets() + 6)
+                else
+                    inst:AddComponent("petleash")
+                    inst.components.petleash:SetMaxPets(6)
+                end
+                inst.components.petleash:SetOnSpawnFn(OnSpawnPet)
+                inst.components.petleash:SetOnDespawnFn(OnDespawnPet)
+                if not inst._onpetlost then
+                    inst._onpetlost = function(pet)
+                        inst.components.sanity:RemoveSanityPenalty(pet)
+                    end
+                end
+            end
+        end
+    end)
 end
 AddPlayerPostInit(player)
 

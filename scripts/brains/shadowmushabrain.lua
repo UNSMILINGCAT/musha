@@ -114,7 +114,7 @@ local function IsNearLeader(inst, dist)
     return leader ~= nil and inst:IsNear(leader, dist)
 end
 
-local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer", "musha_not_work" }
+local TOWORK_CANT_TAGS = { "fire", "smolder", "event_trigger", "INLIMBO", "NOCLICK", "carnivalgame_part", "statueglommer", "grave", "musha_not_work" }
 local function FindEntityToWorkAction(inst, action, addtltags)
     -- DEPRECATED, use FindAnyEntityToWorkActionsOn.
     local leader = GetLeader(inst)
@@ -209,7 +209,7 @@ local function spawnWorkerLocation(inst)
     if not leader then
         return nil
     end
-    if inst.SaveSpawnPoint and not GetSpawn(inst) then
+    if inst.SaveSpawnPoint and (inst.work_not_target or not GetSpawn(inst)) then
         local pt = leader:GetPosition()
         inst:SaveSpawnPoint(false, pt)
     end
@@ -270,8 +270,10 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     if target == nil then
         target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
     end
-    if not target and inst.SaveSpawnPoint then
-        inst:SaveSpawnPoint(nil, nil, true)
+    if not target then
+        inst.work_not_target = true
+    else
+        inst.work_not_target = false
     end
     action = target ~= nil and PickValidActionFrom(target) or nil
     return action ~= nil and BufferedAction(inst, target, action) or nil

@@ -269,6 +269,7 @@ function MushaModConfigurationScreen:Apply()
             self:MakeDirty(false)
             TheFrontEnd:PopScreen()
         end, self.modname, settings, self.client_config)
+        updateMushaKey()
     else
         self:MakeDirty(false)
         TheFrontEnd:PopScreen()

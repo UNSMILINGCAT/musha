@@ -15,9 +15,8 @@ local function musha_key(self)
     self.keyButton:SetTooltip(STRINGS.MUSHA_KEY_BUTTON)--tips
     self.keyButton:SetTooltipColour(DEFAULT_PLAYER_COLOUR)
     if self.owner then
-        self.owner:DoTaskInTime(0, function(inst)
+        self.owner:DoTaskInTime(0, function(_)
             if self.owner:HasTag("musha") then
-                mushaprint("显示按钮")
                 self.keyButton:Show()
                 musha_move(self.keyButton, "musha_keyButton")
             else
@@ -27,21 +26,93 @@ local function musha_key(self)
     end
     self.keyButton:SetOnClick(function()
         if ThePlayer and ThePlayer.HUD then
-            --ThePlayer.HUD.musha_key_setting = musha_setting(self.owner)
-            --ThePlayer.HUD:OpenScreenUnderPause(ThePlayer.HUD.musha_key_setting)
-            --return ThePlayer.HUD.musha_key_setting
-            local old_Apply = ModConfigurationScreen.Apply
-            ModConfigurationScreen.Apply = function(self)
-                local isDirty = self:IsDirty()
-                old_Apply(self)
-                if isDirty then
-                    mushaprint("-----应用设置")
-                    updateMushaKey()
-                end
-            end
             local modname = env and env.modname or "workshop-2580566069"
             TheFrontEnd:PushScreen(ModConfigurationScreen(modname, true))
         end
     end)
 end
 AddClassPostConstruct("widgets/controls", musha_key)
+
+local function musha_sleep_statusdisplays(self)
+    if self.owner:HasTag("musha") then
+        local widget = require "widgets/musha_sleep_statusdisplay"
+        self.sleep_status = self:AddChild(widget(self.owner))
+
+        local Fatigue_sleepBadge = require "widgets/fatigue_sleepbadge"
+        self.fatigue_sleep = self.sleep_status:AddChild(Fatigue_sleepBadge(self.owner))
+        self.owner.fatigue_sleepbadge = self.fatigue_sleep
+        self._custombadge = self.fatigue_sleep
+
+        local AlwaysOnStatus = false
+        local stomachpos = self.stomach:GetPosition()
+        for _, v in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
+            local Mod = GLOBAL.KnownModIndex:GetModInfo(v).name
+            if Mod == "Combined Status" then
+                AlwaysOnStatus = true
+            end
+        end
+        if AlwaysOnStatus and not self.owner:HasTag("bearded") then
+            self.sleep_status:SetPosition(stomachpos.x - 60, stomachpos.y, 0)
+        elseif AlwaysOnStatus and self.owner:HasTag("bearded") then
+            self.sleep_status:SetPosition(-165, 19, 0)
+        elseif not AlwaysOnStatus and self.owner:HasTag("bearded") then
+            self.sleep_status:SetPosition(-165, 19, 0)
+        end
+
+        if not AlwaysOnStatus and not self.owner:HasTag("bearded") then
+            self.fatigue_sleep:SetPosition(stomachpos.x - 80, stomachpos.y, 0)
+        end
+
+        local function OnSetPlayerMode()
+            if self.onfatigue_sleepdelta == nil then
+                self.onfatigue_sleepdelta = function(_, data)
+                    self:Fatigue_sleepDelta(data)
+                end
+                self.inst:ListenForEvent("fatigue_sleepdelta", self.onfatigue_sleepdelta, self.owner)
+                if self.owner.components.fatigue_sleep ~= nil then
+                    self:SetFatigue_sleepPercent(self.owner.components.fatigue_sleep:GetPercent())
+                end
+            end
+        end
+
+        function self:SetFatigue_sleepPercent(pct)
+            if self.owner.components.fatigue_sleep ~= nil then
+                self.fatigue_sleep:SetPercent(pct, self.owner.components.fatigue_sleep.max)
+            end
+        end
+
+        function self:Fatigue_sleepDelta(data)
+            self:SetFatigue_sleepPercent(data.newpercent)
+        end
+
+        OnSetPlayerMode()
+
+        local Stamina_sleepBadge = require "widgets/stamina_sleepbadge"
+        self.stamina_sleep = self.sleep_status:AddChild(Stamina_sleepBadge(self.owner))
+        self.owner.stamina_sleepbadge = self.stamina_sleep
+        self._custombadge = self.stamina_sleep
+
+        function self:SetStamina_sleepPercent(pct)
+            if self.owner.components.stamina_sleep ~= nil then
+                self.stamina_sleep:SetPercent(pct, self.owner.components.stamina_sleep.max)
+            end
+        end
+
+        function self:Stamina_sleepDelta(data)
+            self:SetStamina_sleepPercent(data.newpercent)
+        end
+
+        if self.onstamina_sleepdelta == nil then
+            self.onstamina_sleepdelta = function(_, data)
+                self:Stamina_sleepDelta(data)
+            end
+            self.inst:ListenForEvent("stamina_sleepdelta", self.onstamina_sleepdelta, self.owner)
+            if self.owner.components.stamina_sleep ~= nil then
+                self:SetStamina_sleepPercent(self.owner.components.stamina_sleep:GetPercent())
+            end
+        end
+
+        musha_move(self.sleep_status, "musha_sleep_status")
+    end
+end
+AddClassPostConstruct("widgets/statusdisplays", musha_sleep_statusdisplays)

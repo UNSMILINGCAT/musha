@@ -48,6 +48,8 @@ local function Spellpower_statusdisplays(self)
         end
 
         OnSetPlayerMode(self)
+
+        musha_move(self.spellpower, "musha_spellpower")
     end
 end
 AddClassPostConstruct("widgets/statusdisplays", Spellpower_statusdisplays)

@@ -5115,6 +5115,9 @@ local function OnSpawnPet(inst, pet)
         if not (inst.components.health:IsDead() or inst:HasTag("playerghost")) then
             inst.components.sanity:AddSanityPenalty(pet, TUNING.SHADOWWAXWELL_SANITY_PENALTY[string.upper(pet.prefab)])
             inst:ListenForEvent("onremove", inst._onpetlost, pet)
+            if not pet:HasTag("shadowmusha") and pet.components.skinner then
+                pet.components.skinner:CopySkinsFromPlayer(inst)
+            end
         elseif pet._killtask == nil then
             pet._killtask = pet:DoTaskInTime(math.random(), KillPet)
         end

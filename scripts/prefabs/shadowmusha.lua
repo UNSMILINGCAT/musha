@@ -22,7 +22,7 @@ local function onkilll(inst, data)
 
     local leader = inst.components.follower.leader
     if inst.components.follower:IsNearLeader(MUSHA_NEAR_LEADER_DISTANCE) then
-        if leader and leader:HasTag("musha") and not leader:HasTag("playerghost") then
+        if leader and leader.prefab == "musha" and not leader:HasTag("playerghost") then
 
             local victim = data.victim
             if not victim:HasTag("smashable") and victim.components.combat then
@@ -501,6 +501,9 @@ local function fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
+    inst:AddComponent("skinner")
+    inst.components.skinner:SetupNonPlayerData()
 
     inst:AddComponent("inspectable")
     inst:AddComponent("locomotor")

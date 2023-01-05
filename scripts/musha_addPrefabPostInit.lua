@@ -537,3 +537,20 @@ local function dodge(inst)
     end
 end
 AddPrefabPostInit("musha_yamche", dodge)
+
+local more_equip = _G.GetModConfigData("slot_armor", "workshop-2324689937")
+
+local function musha_armor(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    if more_equip then
+        if inst.components.equippable then
+            inst.components.equippable.equipslot = more_equip or EQUIPSLOTS.BODY
+        end
+    end
+end
+AddPrefabPostInit("armor_mushaa", musha_armor)
+AddPrefabPostInit("armor_mushab", musha_armor)
+AddPrefabPostInit("broken_frosthammer", musha_armor)

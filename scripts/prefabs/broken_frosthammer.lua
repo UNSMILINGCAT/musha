@@ -312,8 +312,8 @@ local function off_shield(inst)
 end
 --------------Shield hat
 local function stopusingshield(inst, data)
-    local hat = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.BODY)
-    if hat and not (data.statename == "shell_idle" or data.statename == "shell_hit" or data.statename == "shell_enter") then
+    local hat = inst._musha_butterfly_armor
+    if hat and hat.components.useableitem and not (data.statename == "shell_idle" or data.statename == "shell_hit" or data.statename == "shell_enter") then
         inst.shield = false
         hat.components.useableitem:StopUsingItem()
     end
@@ -331,7 +331,7 @@ end
 
 local function onequip(inst, owner)
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.BODY, true)
+        owner.components.inventory:Unequip(inst.components.equippable.equipslot, true)
         owner:DoTaskInTime(0.5, function()
             owner.components.inventory:DropItem(inst)
         end)
@@ -414,6 +414,8 @@ local function onequip(inst, owner)
     if not inst.no_butterfly_shield then
         inst:ListenForEvent("newstate", stopusingshield, owner)
     end
+
+    owner._musha_butterfly_armor = inst
 end
 local function onuseshield(inst, owner)
     if inst.components.container ~= nil and inst.no_butterfly_shield then
@@ -478,6 +480,7 @@ local function onunequip(inst, owner)
         inst.components.container:Close(owner)
     end
 
+    owner._musha_butterfly_armor = nil
 end
 
 local function fn()
@@ -502,6 +505,8 @@ local function fn()
     inst:AddTag("musha_backpack")
     inst:AddTag("lowcool")
     inst:AddTag("aquatic")
+    inst:AddTag("armor")
+
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("broken_frosthammer.tex")
     inst:AddComponent("talker")

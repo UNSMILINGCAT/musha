@@ -60,7 +60,7 @@ local function musha_sleep_statusdisplays(self)
         end
 
         if not AlwaysOnStatus and not self.owner:HasTag("bearded") then
-            self.fatigue_sleep:SetPosition(stomachpos.x - 80, stomachpos.y, 0)
+            self.sleep_status:SetPosition(stomachpos.x - 80, stomachpos.y, 0)
         end
 
         local function OnSetPlayerMode()

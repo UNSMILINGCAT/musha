@@ -193,7 +193,7 @@ end
 local function onequip(inst, owner)
     --print("-----装备")
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.BODY, true)
+        owner.components.inventory:Unequip(inst.components.equippable.equipslot, true)
         owner:DoTaskInTime(0.5, function()
             owner.components.inventory:DropItem(inst)
         end)
@@ -327,6 +327,8 @@ local function fn()
     inst:AddTag("waterproofer")
     inst:AddTag("aquatic")
     inst:AddTag("musha_backpack")
+    inst:AddTag("armor")
+
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("armor_mushab.tex")
 

@@ -169,7 +169,7 @@ end
 
 local function onequip(inst, owner)
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.BODY, true)
+        owner.components.inventory:Unequip(inst.components.equippable.equipslot, true)
         owner:DoTaskInTime(0.5, function()
             owner.components.inventory:DropItem(inst)
         end)
@@ -270,6 +270,7 @@ local function fn()
     inst:AddTag("musha_backpack")
     inst:AddTag("ruins")
     inst:AddTag("metal")
+    inst:AddTag("armor")
 
     inst.foleysound = "dontstarve/movement/foley/metalarmour"
 

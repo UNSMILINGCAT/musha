@@ -1039,7 +1039,7 @@ AddClassPostConstruct("widgets/invslot", function(self)
                 end
                 local musha_container = {}
                 for k in pairs(opencontainers) do
-                    if k:HasTag("musha_backpack") or k.replica.inventoryitem and k.replica.inventoryitem:IsGrandOwner(character) then
+                    if k:HasTag("musha_backpack") or k.replica.inventoryitem and k.replica.inventoryitem:IsGrandOwner(character) and k.replica.container and k.replica.container.issidewidget then
                         musha_container[k] = true
                     end
                 end
@@ -1064,15 +1064,15 @@ AddClassPostConstruct("widgets/invslot", function(self)
                             musha_container[backpack] = true
                         end
                         dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
-                                or FindBestContainer(self, container_item, playercontainers)
                                 or FindBestContainer(self, container_item, musha_container, playercontainers)
+                                or FindBestContainer(self, container_item, playercontainers)
                     elseif container == overflow then
                         if backpack ~= nil then
                             musha_container[backpack] = true
                         end
                         dest_inst = FindBestContainer(self, container_item, opencontainers, musha_container)
-                                or (inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true }) or nil)
                                 or FindBestContainer(self, container_item, musha_container, { [backpack] = true })
+                                or (inventory:IsOpenedBy(character) and FindBestContainer(self, container_item, { [character] = true }) or nil)
                     else
                         local exclude_containers = { [container.inst] = true }
                         musha_container[container.inst] = true

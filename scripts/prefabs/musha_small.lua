@@ -2768,6 +2768,8 @@ local function onpreload(inst, data)
                 end
             end
         end
+
+        inst.attack_mode = data.attack_mode or inst.attack_mode
     end
 end
 
@@ -2810,6 +2812,7 @@ local function onsave(inst, data)
     data.level = inst.level
     data.picked = inst.picked
     data.iceyamche = inst.iceyamche
+    data.attack_mode = inst.attack_mode
     --data.doctor = inst.doctor
 end
 

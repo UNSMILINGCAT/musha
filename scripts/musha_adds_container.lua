@@ -988,28 +988,39 @@ local function FindBestContainer(self, item, containers, exclude_containers)
                         if equip ~= nil and equip.prefab == item.prefab and equip.skinname == item.skinname then
                             if equip.replica.stackable ~= nil and not equip.replica.stackable:IsFull() then
                                 return k
-                            elseif not isfull and containerwithsameitem == nil then
+                            elseif not isfull and (containerwithsameitem == nil or exclude_containers and exclude_containers[containerwithsameitem] and not exclude_containers[k]) then
                                 containerwithsameitem = k
                             end
                         end
                     end
                     for _, v1 in pairs(container:GetItems()) do
                         if v1.prefab == item.prefab and v1.skinname == item.skinname then
-                            if v1.replica.stackable ~= nil and not v1.replica.stackable:IsFull() then
-                                return k
-                            elseif not isfull and containerwithsameitem == nil then
+                            if (not isfull or v1.replica.stackable ~= nil and not v1.replica.stackable:IsFull()) and (containerwithsameitem == nil or exclude_containers and exclude_containers[containerwithsameitem] and not exclude_containers[k]) then
                                 containerwithsameitem = k
+                                break
                             end
                         end
                     end
-                elseif not isfull and containerwithnonstackableslot == nil then
+                elseif not isfull and containerwithnonstackableslot == nil and (exclude_containers == nil or not exclude_containers[k]) then
                     containerwithnonstackableslot = k
                 end
             end
         end
     end
 
-    return containerwithsameitem or containerwithnonstackableslot or containerwithemptyslot
+    if exclude_containers and exclude_containers[containerwithsameitem] then
+        return containerwithnonstackableslot or containerwithemptyslot or containerwithsameitem
+    end
+
+    local container = containerwithnonstackableslot and containerwithnonstackableslot.replica.container
+
+    local isInBody = containerwithnonstackableslot and containerwithnonstackableslot.replica.inventoryitem and containerwithnonstackableslot.replica.inventoryitem:IsGrandOwner(ThePlayer)
+
+    if isInBody and container and container.usespecificslotsforitems and (containerwithemptyslot or containerwithsameitem) then
+        containerwithnonstackableslot = nil
+    end
+
+    return containerwithnonstackableslot or containerwithsameitem or containerwithemptyslot
 end
 AddClassPostConstruct("widgets/invslot", function(self)
     local oldTradeItem = self.TradeItem
@@ -1028,7 +1039,7 @@ AddClassPostConstruct("widgets/invslot", function(self)
                 end
                 local musha_container = {}
                 for k in pairs(opencontainers) do
-                    if k:HasTag("musha_backpack") then
+                    if k:HasTag("musha_backpack") or k.replica.inventoryitem and k.replica.inventoryitem:IsGrandOwner(character) then
                         musha_container[k] = true
                     end
                 end

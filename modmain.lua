@@ -207,6 +207,26 @@ use "data/screens/chatinputscreen"
 use "data/screens/consolescreen"
 local MushaCommands = GLOBAL.require("usercommands")
 
+TUNING.MUSHA_IDLE = {
+    willow = { customidleanim = "willow", overrideBuild = "player_idles_willow" },
+    winona = { customidleanim = "idle_winona" },
+    walter = { customidleanim = "idle_walter", overrideBuild = "player_idles_walter" },
+    wanda = { customidleanim = "idle_wanda", overrideBuild = "player_idles_wanda" },
+    warly = { customidleanim = "idle_warly", overrideBuild = "player_idles_warly" },
+    webber = { customidleanim = "idle_webber", overrideBuild = "player_idles_webber" },
+    wolfgang = { customidleanim = "idle_wolfgang" },
+    wonkey = { customidleanim = "idle_wonkey" },
+    woodie = { customidleanim = "woodie" },
+    wortox = { customidleanim = "idle_wortox" },
+    wurt = { customidleanim = "idle_wurt" },
+    wendy = { customidleanim = "idle_wendy", overrideBuild = "player_idles_wendy" },
+    wickerbottom = { customidleanim = "idle_wickerbottom", overrideBuild = "player_idles_wickerbottom" },
+    wx78 = { customidlestate = "wx78_funnyidle", overrideBuild = "player_idles_wx" },
+    wormwood = { customidleanim = "idle_wormwood", overrideBuild = "player_idles_wormwood" },
+    waxwell = { customidleanim = "waxwell", overrideBuild = "player_idles_waxwell", customidlestate = "waxwell_funnyidle" },
+    wes = { overrideBuild = "player_idles_wes", customidlestate = "wes_funnyidle" },
+}
+
 GLOBAL.TUNING.MUSHA = {}
 function _G.updateMushaKey()
     GLOBAL.TUNING.MUSHA.KEY = GetModConfigData("key", true) or 108  --L
@@ -225,6 +245,11 @@ function _G.updateMushaKey()
     GLOBAL.TUNING.MUSHA.KEY13 = GetModConfigData("key13", true) or 282  --F1
     GLOBAL.TUNING.MUSHA.KEY14 = GetModConfigData("key14", true) or 283  --F2
     GLOBAL.TUNING.MUSHA.KEY16 = GetModConfigData("key16", true) or 285  --F3
+    TUNING.MUSHA_CURRENT_IDLE_ANIM = GetModConfigData("idleanim", true)
+    local idle_anim = TUNING.MUSHA_IDLE[TUNING.MUSHA_CURRENT_IDLE_ANIM]
+    if ThePlayer and idle_anim then
+        SendModRPCToServer(MOD_RPC.musha_idle_anim.idle_anim, idle_anim["customidleanim"], idle_anim["overrideBuild"], idle_anim["customidlestate"])
+    end
 end
 updateMushaKey()
 function visual_back_musha(inst)

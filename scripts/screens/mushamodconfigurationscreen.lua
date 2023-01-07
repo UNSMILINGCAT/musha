@@ -29,7 +29,7 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
                     if _value == nil then
                         _value = v.default
                     end
-                    table.insert(self.options, { name = v.name, label = v.label, options = v.options, default = v.default, value = _value, hover = v.hover })
+                    table.insert(self.options, { name = v.name, label = v.label, options = v.options, default = v.default, value = _value, hover = v.hover, spinner = v.spinner })
                 end
             end
         end
@@ -110,8 +110,11 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
         local function onClick()
             self:MapControl(widget, idx)
         end
+        local widget_spinner = TEMPLATES.LabelSpinner("", {}, label_width, spinner_width, item_height)
         widget.bg = widget:AddChild(TEMPLATES.ListItemBackground(item_width, item_height))
         widget.opt = widget:AddChild(TEMPLATES.LabelButton(onClick, "", "", label_width, spinner_width, item_height, 0))
+        widget.spinner = widget:AddChild(widget_spinner)
+
         widget.opt.button:SetTextures("images/global_redux.xml", "blank.tex", "spinner_focus.tex")
         widget.opt.button:SetTextColour(UICOLOURS.GOLD)
 
@@ -136,17 +139,37 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
             self:MakeDirty()
         end
 
+        widget.spinner.spinner:EnablePendingModificationBackground()
+        widget.spinner.spinner.OnChanged = function(_, data)
+            self.options[widget.real_index].value = data
+            widget.spinner.data.selected_value = data
+            widget.spinner.spinner:SetHasModification(widget.spinner.data.selected_value ~= widget.spinner.data.initial_value)
+            widget:ApplyDescription()
+            self:MakeDirty()
+        end
+
         widget.focus_forward = widget.opt
 
         return widget
     end
     local function ApplyDataToWidget(context, widget, data, idx)
         widget.opt.data = data
+        widget.spinner.data = data
         if data then
             widget.real_index = idx
 
-            widget.opt:Show()
-            --widget.opt.spinner:SetOptions(data.spin_options)
+            local is_spinner = data.option.spinner
+
+            if is_spinner then
+                widget.spinner:Show()
+                widget.opt:Hide()
+            else
+                widget.opt:Show()
+                widget.spinner:Hide()
+            end
+            widget.spinner.spinner:SetOptions(data.spin_options)
+            widget.spinner.spinner:SetSelected(data.selected_value)
+            widget.spinner.spinner:SetHasModification(widget.opt.data.selected_value ~= widget.opt.data.initial_value)
 
             if data.is_header then
                 widget.bg:Hide()
@@ -158,13 +181,14 @@ local MushaModConfigurationScreen = Class(Screen, function(self, modname, client
                 widget.opt.label:SetSize(25) -- same as LabelSpinner's default.
             end
 
-            --widget.opt.spinner:SetSelected(data.selected_value)
+            widget.spinner.spinner:SetSelected(data.selected_value)
 
             local label = (data.option.label or data.option.name or STRINGS.UI.MODSSCREEN.UNKNOWN_MOD_CONFIG_SETTING)
             if not data.is_header then
                 label = label .. ":"
             end
             widget.opt.label:SetString(label)
+            widget.spinner.label:SetString(label)
 
             widget.opt.button:SetText(STRINGS.UI.CONTROLSSCREEN.INPUTS[1][data.initial_value])
 
@@ -248,6 +272,7 @@ function MushaModConfigurationScreen:ResetToDefaultValues()
     local function reset()
         for i, v in pairs(self.optionwidgets) do
             self.options[i].value = self.options[i].default
+            v.selected_value = self.options[i].default
             v.initial_value = self.options[i].default
         end
         self.options_scroll_list:RefreshView()
@@ -375,7 +400,7 @@ end
 function MushaModConfigurationScreen:MapControl(widget, idx)
     local data = widget.opt.data
     local default = data.option.default
-    local loc_text = STRINGS.UI.CONTROLSSCREEN.INPUTS[1][default]
+    local loc_text = STRINGS.UI.CONTROLSSCREEN.INPUTS[1][default] or ""
     local default_text = string.format(STRINGS.UI.CONTROLSSCREEN.DEFAULT_CONTROL_TEXT, loc_text)
     local body_text = STRINGS.UI.CONTROLSSCREEN.CONTROL_SELECT .. "\n按ESC键取消绑定\n" .. default_text
     local popup = PopupDialogScreen(data.option.label, body_text, {})

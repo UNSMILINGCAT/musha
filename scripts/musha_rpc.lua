@@ -2019,3 +2019,44 @@ local function musha_key(player, key)
     end
 end
 AddModRPCHandler("musha_consoleCommands", "musha_key", musha_key)
+
+local BOOK_MUST_TAGS = { "book", "shadowmagic" }
+local BOOK_CANT_TAGS = { "INLIMBO", "fueldepleted" }
+local function _customidleanimfn(inst)
+
+    local x, y, z = inst.Transform:GetWorldPosition()
+    for _, v in ipairs(TheSim:FindEntities(x, y, z, 3, BOOK_MUST_TAGS, BOOK_CANT_TAGS)) do
+        if v.isfloating then
+            --secret idle anim near floating codex umbra
+            --takes priority over inst.customidlestate
+            return "idle3_waxwell"
+        end
+    end
+end
+
+local function customidleanimfn(inst)
+    local item = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    return item ~= nil and "idle_" .. inst._customidleanim or nil
+end
+
+local musha_idle_anim_fn = {
+    waxwell = _customidleanimfn,
+    willow = customidleanimfn,
+    woodie = customidleanimfn,
+}
+
+local function idle_anim(player, customidleanim, overrideBuild, customidlestate)
+    mushaprint("=====idle_anim idle_anim =", customidleanim, " overrideBuild =", overrideBuild)
+    if overrideBuild then
+        player.AnimState:AddOverrideBuild(overrideBuild)
+    end
+
+    if musha_idle_anim_fn[customidleanim] then
+        player._customidleanim = customidleanim
+        customidleanim = musha_idle_anim_fn[customidleanim]
+    end
+
+    player.customidleanim = customidleanim
+    player.customidlestate = customidlestate
+end
+AddModRPCHandler("musha_idle_anim", "idle_anim", idle_anim)

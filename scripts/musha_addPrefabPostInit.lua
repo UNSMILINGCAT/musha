@@ -55,6 +55,16 @@ local function OnDespawnPet(inst, pet)
 end
 
 local function player(inst)
+
+    inst:DoTaskInTime(0, function()
+        if not TheNet:IsDedicated() and inst:HasTag("musha") then
+            local idle_anim = TUNING.MUSHA_IDLE[TUNING.MUSHA_CURRENT_IDLE_ANIM]
+            if idle_anim then
+                SendModRPCToServer(MOD_RPC.musha_idle_anim.idle_anim, idle_anim["customidleanim"], idle_anim["overrideBuild"], idle_anim["customidlestate"])
+            end
+        end
+    end)
+
     if not TheWorld.ismastersim then
         return inst
     end

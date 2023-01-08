@@ -67,6 +67,7 @@ function TourGuide:Setup()
         if inst.prefab == "musha" or inst:HasTag("musha") then
             data.musha_tag = true;
         end
+        data.musha_spellpower_max = inst.musha_spellpower_max or inst.components.spellpower and inst.components.spellpower.max
         return next(data) ~= nil and data or nil
     end
     local OldLoadForReroll = inst.LoadForReroll
@@ -75,8 +76,12 @@ function TourGuide:Setup()
         inst.components.tourguide:OnLoad(data)
         if inst.prefab == "musha" then
             inst.level = type(data.musha_level) == "number" and data.musha_level or 0
+            if inst.components.spellpower and data.musha_spellpower_max then
+                inst.components.spellpower:SetMax(data.musha_spellpower_max)
+            end
         else
             inst.musha_level = type(data.musha_level) == "number" and data.musha_level or 0
+            inst.musha_spellpower_max = data.musha_spellpower_max
         end
         if inst.level and inst.musha_levelexp and type(inst.musha_levelexp) == "function" then
             inst.musha_levelexp(inst)

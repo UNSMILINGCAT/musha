@@ -172,7 +172,7 @@ local function FindBestContainer(self, item, containers, exclude_containers)
 
     for k, v in pairs(containers) do
         local container = k.components.container or k.components.inventory
-        if container ~= nil and container:CanTakeItemInSlot(item) and (k.persists or k == self.inst) and not (exclude_containers and exclude_containers[k]) then
+        if container ~= nil and container:CanTakeItemInSlot(item) and not k:HasTag("bundle") and not (exclude_containers and exclude_containers[k]) then
             local isfull = container:IsFull()
             if container:AcceptsStacks() then
                 if not isfull and (containerwithemptyslot == nil or containerwithemptyslot ~= self.inst and k == backpack or k == self.inst) then

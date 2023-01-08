@@ -2922,7 +2922,8 @@ AddComponentPostInit("playeractionpicker", function(self)
                 end
             end
             local useitem = self.inst.replica.inventory:GetActiveItem()
-            if useitem then
+            local container = target.replica.container
+            if useitem and container and container:GetNumSlots() > 0 then
                 table.remove(result, 1)
                 if #result == 0 then
                     table.insert(result, BufferedAction(self.inst, target, ACTIONS.STORE, useitem, nil, nil, nil, nil, nil))

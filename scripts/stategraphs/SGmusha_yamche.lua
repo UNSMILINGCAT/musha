@@ -79,7 +79,11 @@ local states = {
         name = "action",
         onenter = function(inst, playanim)
             inst.Physics:Stop()
-            inst.AnimState:PlayAnimation("eat", true)
+            if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
+                inst.AnimState:PlayAnimation("take", true)
+            else
+                inst.AnimState:PlayAnimation("eat", true)
+            end
             inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
         end,
         onexit = function(inst)

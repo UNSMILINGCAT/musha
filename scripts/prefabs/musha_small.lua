@@ -19,6 +19,7 @@ local assets = {
     Asset("ANIM", "anim/hat_yamche.zip"),
     Asset("ANIM", "anim/hat_yamche_on.zip"),
     Asset("ANIM", "anim/musha_small_polly.zip"),
+    Asset("ANIM", "anim/musha_polly.zip"),
     Asset("SOUND", "sound/tallbird.fsb"),
 
 
@@ -1192,7 +1193,7 @@ local function cure1_proc(inst)
     fx.entity:SetParent(inst.entity)
     fx.Transform:SetScale(0.7, 0.7, 0.7)
     fx.Transform:SetPosition(0, 0.2, 0)
-    if inst.AnimState:GetBuild() == "musha_small_polly" then
+    if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
         fx.Transform:SetPosition(0, 1, 0)
     end
     local fx_hitanim = function()
@@ -1394,14 +1395,14 @@ local function yamche_campfire(inst)
         if #inst.components.burnable.fxdata == 1 then
             if not inst.iceyamche then
                 inst.components.burnable.fxdata[1].prefab = "campfirefire"
-                if inst.AnimState:GetBuild() == "musha_small_polly" then
+                if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
                     inst.components.burnable:SetFXOffset(15, -80, 0)
                 else
                     inst.components.burnable:SetFXOffset(15, -230, 0)
                 end
             else
                 inst.components.burnable.fxdata[1].prefab = "coldfirefire"
-                if inst.AnimState:GetBuild() == "musha_small_polly" then
+                if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
                     inst.components.burnable:SetFXOffset(15, -35, 0)
                 else
                     inst.components.burnable:SetFXOffset(15, -160, 0)

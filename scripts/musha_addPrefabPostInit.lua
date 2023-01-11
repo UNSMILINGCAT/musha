@@ -439,6 +439,9 @@ local function add_turf_postInit(tile, data)
                     local angle = math.random() * 2 * PI
                     loot.Physics:SetVel(2 * math.cos(angle), 10, 2 * math.sin(angle))
                 end
+                if loot and deployer and deployer.components.inventory then
+                    deployer.components.inventory:GiveItem(loot)
+                end
             end
 
             if deployer ~= nil then

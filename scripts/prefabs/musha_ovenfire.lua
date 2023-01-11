@@ -9,7 +9,7 @@ local function GetHeatFn(inst)
     return heats[inst.components.firefx.level] or 20
 end
 
-local function fn(Sim)
+local function fn()
 
     local inst = CreateEntity()
 
@@ -25,7 +25,7 @@ local function fn(Sim)
     inst.AnimState:SetRayTestOnBB(true)
     inst.AnimState:SetFinalOffset(0)
 
-    inst:AddTag("fx")
+    inst:AddTag("FX")
 
     inst:AddTag("HASHEATER")
 

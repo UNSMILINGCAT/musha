@@ -54,6 +54,24 @@ local function m_tag(player, tag)
 end
 AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)
 
+local function m_give(player)
+    if player == nil then
+        return
+    end
+
+    if player.musha_egg_get then
+        return
+    end
+
+    local musha_egg = SpawnPrefab("musha_egg")
+    if musha_egg and player.components.inventory then
+        player.components.inventory:GiveItem(musha_egg)
+        player.musha_egg_get = true
+    end
+end
+
+AddModRPCHandler("musha_consoleCommands", "m_give", m_give)
+
 --active skill?  --skill_info
 function MUSHA_SKILL_INFO(inst)
     inst.keep_check = false
@@ -2013,8 +2031,7 @@ AddModRPCHandler("musha", "yamche", order_yamche)
 local map_key = { l = INFO, k = MUSHA_SKILL_INFO, x = on_buff_act, t = on_sleeping, p = visual_cos, o = visual_hold, z = order_yamche }
 local function musha_key(player, key)
     key = string.lower(key)
-    if type(map_key[key]) == "function" then
-        mushaprint("=====musha_key key = ", key)
+    if player and (player.prefab == "musha" or player:HasTag("musha") and key == "z") and type(map_key[key]) == "function" then
         map_key[key](player)
     end
 end

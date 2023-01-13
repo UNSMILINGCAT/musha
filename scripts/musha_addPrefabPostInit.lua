@@ -54,6 +54,16 @@ local function OnDespawnPet(inst, pet)
     end
 end
 
+local function get_beefalo(inst)
+    for beef, v in pairs(inst.components.leader.followers) do
+        if v and beef and beef.prefab == "arong" then
+            return beef
+        end
+    end
+
+    return nil
+end
+
 local function player(inst)
 
     inst:DoTaskInTime(0, function()
@@ -91,6 +101,11 @@ local function player(inst)
             end
         end
     end)
+
+    if inst.GetBeefalo == nil then
+        inst.GetBeefalo = get_beefalo
+    end
+
 end
 AddPlayerPostInit(player)
 

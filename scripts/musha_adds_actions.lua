@@ -134,7 +134,7 @@ ACTIONS.HITCHUP.fn = function(act)
         return false
     end
 
-    if act.doer.prefab == "musha" then
+    if act.doer:HasTag("musha") then
         local bell
         if act.doer.components.inventory then
             bell = act.doer.components.inventory:FindItem(function(item)

@@ -477,7 +477,7 @@ local function SetTendency(inst, changedomestication)
     local oldtendency = inst.tendency
     if not inst.components.domesticatable:IsDomesticated() then
         local tendencysum = 0
-        local maxtendency = nil
+        local maxtendency
         local maxtendencyval = 0
         for k, v in pairs(inst.components.domesticatable.tendencies) do
             tendencysum = tendencysum + v
@@ -1124,6 +1124,7 @@ local function OnLoad(inst, data)
     if data.clothing then
         inst.components.skinner_beefalo:reloadclothing(data.clothing)
     end
+    inst:ApplyBuildOverrides(inst.AnimState)
 end
 
 local function GetDebugString(inst)
@@ -1215,9 +1216,9 @@ local function arong()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst:DoTaskInTime(0, function()
+        function inst:OnEntityReplicated()
             inst.replica.container:WidgetSetup("chest_arong")
-        end)
+        end
         return inst
     end
 
@@ -1236,8 +1237,6 @@ local function arong()
 
     inst:AddComponent("sanityaura")
     inst.components.sanityaura.aura = TUNING.SANITYAURA_TINY
-
-    local hair_growth_days = 3
 
     inst:AddComponent("brushable")
     inst.components.brushable.regrowthdays = 1
@@ -1423,7 +1422,6 @@ local function arong()
 
     inst:SetStateGraph("SGBeefalo")
     inst:DoTaskInTime(0, OnInit)
-    local leader = inst.components.follower.leader
     if not inst.components.follower.leader then
         inst.components.hunger:SetRate(0)
     end
@@ -1437,18 +1435,6 @@ local function arong()
     inst.OnLoad = OnLoad
     inst.OnPreLoad = onpreload
 
-    local old_Remove = inst.Remove
-    inst.Remove = function(inst)
-        --print("-----arong移除 inst = " .. tostring(inst))
-        old_Remove(inst)
-    end
-
-    local old_SetLeader = inst.components.follower.SetLeader
-    function inst.components.follower:SetLeader(musha)
-        --print("-----arong设置跟随者  inst = " .. tostring(inst) .. "  musha = " .. tostring(musha))
-        old_SetLeader(self, musha)
-    end
-    --print("-----创建arong实例 inst = " .. tostring(inst))
     return inst
 end
 

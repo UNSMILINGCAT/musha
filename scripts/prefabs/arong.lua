@@ -836,7 +836,6 @@ local function OnHitchTo(inst, data)
 end
 
 local function OnUnhitch(inst, data)
-    print("-----musha_OnUnhitch")
     inst:RemoveEventCallback("death", dobeefalounhitch)
     inst:RemoveEventCallback("gotosleep", dobeefalounhitch)
     inst:RemoveEventCallback("onignite", dobeefalounhitch)
@@ -1110,9 +1109,7 @@ end
 
 local function OnSave(inst, data)
     --print("-----arong保存数据 inst = " .. tostring(inst))
-    data.clothing = (inst.components.skinner_beefalo
-            and inst.components.skinner_beefalo.clothing)
-            or nil
+    data.clothing = inst.components.skinner_beefalo and inst.components.skinner_beefalo.clothing or nil
     data.tendency = inst.tendency
     data.level = inst.level
 end
@@ -1121,7 +1118,7 @@ local function OnLoad(inst, data)
     if data and data.tendency then
         inst.tendency = data.tendency
     end
-    if data.clothing then
+    if data and data.clothing then
         inst.components.skinner_beefalo:reloadclothing(data.clothing)
     end
     inst:ApplyBuildOverrides(inst.AnimState)

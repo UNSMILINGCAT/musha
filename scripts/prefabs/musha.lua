@@ -2462,7 +2462,7 @@ local function Call_lightining_check(inst, data)
                         if debuff_0 then
                             local follower = debuff_0.entity:AddFollower()
                             if not v:HasTag("cavedweller") then
-                                follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, -50, 0.5)
+                                follower:FollowSymbol(v.GUID, v.components.combat and v.components.combat.hiteffectsymbol, 0, -50, 0.5)
                             else
                                 follower:FollowSymbol(v.GUID, "body", 0, -50, 0.5)
                             end
@@ -2477,7 +2477,7 @@ local function Call_lightining_check(inst, data)
                     shocking.Transform:SetPosition(v:GetPosition():Get())
                     if shocking and not v.bloom then
                         local follower = shocking.entity:AddFollower()
-                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0)
+                        follower:FollowSymbol(v.GUID, v.components.combat and v.components.combat.hiteffectsymbol, 0, 0, 0)
                     end
                     v.bloom = true
                     --v:DoTaskInTime(1, function() if v.bloom then v.AnimState:SetBloomEffectHandle( "shaders/anim.ksh" ) end end)

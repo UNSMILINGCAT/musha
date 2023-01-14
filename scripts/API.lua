@@ -376,7 +376,7 @@ AddComponentPostInit("cookable", cookable)
 
 local function get_beefalo(inst)
     for beef, v in pairs(inst.components.leader.followers) do
-        if v and beef and beef.prefab == "arong" then
+        if v and beef and (beef.prefab == "arong" or beef.prefab == "arom") then
             return beef
         end
     end

@@ -74,6 +74,9 @@ local tendencies = {
     },
 }
 
+local function getbasebuild(inst)
+    return "arom_build"
+end
 ---------------------------
 local function levelexp(inst, data)
 
@@ -144,6 +147,10 @@ local function ApplyBuildOverrides(inst, animstate)
     elseif animstate == inst.AnimState then
         -- this presumes that all the face builds have the same symbols
         animstate:ClearOverrideBuild("arom_personality_docile")
+    end
+    if inst.components.skinner_beefalo then
+        local clothing_names = inst.components.skinner_beefalo:GetClothing()
+        SetBeefaloSkinsOnAnim(animstate, clothing_names, inst.GUID)
     end
 end
 
@@ -361,8 +368,7 @@ local function DoDomestication(inst)
     --inst.components.herdmember:Enable(false)
     --inst.components.mood:Enable(true)
     --inst.components.mood:ValidateMood()
-
-    inst:SetTendency()
+    inst:SetTendency("domestication")
 end
 
 local function OnFeral(inst, data)
@@ -1032,6 +1038,29 @@ local function CustomOnHaunt(inst)
     return true
 end
 
+local TWEEN_TARGET = { 0, 0, 0, 1 }
+local TWEEN_TIME = 13 * FRAMES
+fns.OnDespawnRequest = function(inst)
+    --print("-----arong玩家消失监听事件 inst = " .. tostring(inst))
+    local rider = inst.components.rideable:GetRider()
+    if rider then
+        rider.components.rider:ActualDismount()
+    end
+    inst._marked_for_despawn = true
+    if inst.components.container ~= nil then
+        inst.components.container:Close()
+        inst.components.container.canbeopened = false
+
+        if GetGameModeProperty("drop_everything_on_despawn") then
+            inst.components.container:DropEverything()
+        else
+            inst.components.container:DropEverythingWithTag("irreplaceable")
+        end
+    end
+    inst:PushEvent("player_despawn")
+    inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
+end
+
 local function onpreload(inst, data)
     if data then
         if data.level then
@@ -1046,15 +1075,17 @@ local function onpreload(inst, data)
 end
 
 local function OnSave(inst, data)
-
+    data.clothing = inst.components.skinner_beefalo and inst.components.skinner_beefalo.clothing or nil
     data.tendency = inst.tendency
     data.level = inst.level
 end
 
 local function OnLoad(inst, data)
-
     if data and data.tendency then
         inst.tendency = data.tendency
+    end
+    if data and data.clothing then
+        inst.components.skinner_beefalo:reloadclothing(data.clothing)
     end
 end
 
@@ -1079,6 +1110,37 @@ end
 function fns.GetIsInMood(inst)
     local mood = fns.GetMoodComponent(inst)
     return mood and mood:IsInMood() or false
+end
+
+local function onclothingchanged(inst, data)
+    if data and data.type then
+        inst.skins[data.type]:set(data.name)
+    end
+end
+
+local function dobeefalounhitch(inst)
+    if inst.components.hitchable and not inst.components.hitchable.canbehitched then
+        inst.components.hitchable:Unhitch()
+    end
+end
+
+local function OnHitchTo(inst, data)
+    inst.hitchingspot = data.target
+    inst:ListenForEvent("death", dobeefalounhitch)
+    inst:ListenForEvent("gotosleep", dobeefalounhitch)
+    inst:ListenForEvent("onignite", dobeefalounhitch)
+    inst:ListenForEvent("onremove", dobeefalounhitch)
+end
+
+local function OnUnhitch(inst, data)
+    inst:RemoveEventCallback("death", dobeefalounhitch)
+    inst:RemoveEventCallback("gotosleep", dobeefalounhitch)
+    inst:RemoveEventCallback("onignite", dobeefalounhitch)
+    inst:RemoveEventCallback("onremove", dobeefalounhitch)
+end
+
+local function GetBaseSkin(inst)
+    return inst.tendency and tendencies[inst.tendency].build or getbasebuild(inst)
 end
 
 local function arom()
@@ -1133,12 +1195,21 @@ local function arom()
     inst.components.talker.fontsize = 30
     inst.components.talker.colour = Vector3(0.6, 0.9, 0.8, 1)
 
+    inst.skins = {}
+    inst.skins.base_skin = net_string(inst.GUID, "beefalo._base_skin")
+    inst.skins.beef_body = net_string(inst.GUID, "beefalo._beef_body")
+    inst.skins.beef_head = net_string(inst.GUID, "beefalo._beef_head")
+    inst.skins.beef_horn = net_string(inst.GUID, "beefalo._beef_horn")
+    inst.skins.beef_feet = net_string(inst.GUID, "beefalo._beef_feet")
+    inst.skins.beef_tail = net_string(inst.GUID, "beefalo._beef_tail")
+    inst.GetBaseSkin = GetBaseSkin
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst:DoTaskInTime(0, function()
+        function inst:OnEntityReplicated()
             inst.replica.container:WidgetSetup("chest_arong")
-        end)
+        end
         return inst
     end
 
@@ -1317,7 +1388,16 @@ local function arom()
             SpawnPrefab("small_puff").Transform:SetPosition(data.attacker:GetPosition():Get())
         end
     end
+
+    inst:AddComponent("skinner_beefalo")
+    inst:ListenForEvent("onclothingchanged", onclothingchanged)
+
+    inst:AddComponent("hitchable")
+    inst:ListenForEvent("hitchto", OnHitchTo)
+    inst:ListenForEvent("unhitch", OnUnhitch)
+
     inst:ListenForEvent("attacked", inst.gasfn, inst)
+    inst:ListenForEvent("despawn", fns.OnDespawnRequest)
 
     MakeHauntablePanic(inst)
     AddHauntableCustomReaction(inst, CustomOnHaunt, true, false, true)

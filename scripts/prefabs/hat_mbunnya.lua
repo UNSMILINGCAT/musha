@@ -8,7 +8,7 @@ local assets = {
 ---------------------------
 --------------growable
 
-local function levelexp(inst, data)
+local function levelexp(inst)
 
     local cur = math.pow(inst.lv + 1, 2) * 5
     if inst.lv < 30 then
@@ -38,7 +38,6 @@ end
 local function onsave(inst, data)
     data.lv = inst.lv
     data.level = inst.level
-
 end
 
 local function OnTakeDamage(inst, damage_amount)
@@ -47,20 +46,8 @@ local function OnTakeDamage(inst, damage_amount)
     end
 end
 
-local function consume(inst, owner)
-    if not inst.broken and inst.boost then
-        OnTakeDamage(inst, .1)
-    end
-    if inst.broken and inst.boost then
-        inst.components.fueled:DoDelta(0)
-    end
-
-    if not inst.boost then
-        inst.components.fueled:DoDelta(0)
-    end
-end
 ---------------------------------------
-local function UpgradeArmor(inst, data)
+local function UpgradeArmor(inst)
     if inst.components.fueled:IsEmpty() then
         inst.broken = true
         inst.boost = false
@@ -68,15 +55,13 @@ local function UpgradeArmor(inst, data)
     elseif not inst.components.fueled:IsEmpty() then
         inst.broken = false
     end
-    if not inst.boost then
-        inst.components.equippable.walkspeedmult = 1
-    end
     if inst.broken then
         inst.boost = false
         --inst.Light:Enable(false)
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
         inst.components.fueled:StopConsuming()
+        inst.components.equippable.walkspeedmult = 1
         if inst.task ~= nil then
             inst.task:Cancel()
             inst.task = nil
@@ -84,23 +69,24 @@ local function UpgradeArmor(inst, data)
 
     elseif not inst.broken then
         inst.components.armor:SetAbsorption(0.4 + getPreciseDecimal(0.4 * (inst.lv - 1) / 29, 2))
+        inst.components.equippable.walkspeedmult = 1.2 + inst.lv * .01
         if inst.lv < 10 then
             inst.components.insulator.insulation = TUNING.INSULATION_SMALL
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Small)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")")
+            inst.components.talker:Say("【" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")】" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Small)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(" .. inst.components.equippable:GetWalkSpeedMult() .. ")")
         elseif inst.lv >= 10 and inst.lv < 20 then
             inst.components.insulator.insulation = TUNING.INSULATION_MED
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")")
+            inst.components.talker:Say("【" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")】" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(" .. inst.components.equippable:GetWalkSpeedMult() .. ")")
         elseif inst.lv >= 20 and inst.lv < 30 then
             inst.components.insulator.insulation = TUNING.INSULATION_MED_LARGE
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")")
+            inst.components.talker:Say("【" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")】" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(MED)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(" .. inst.components.equippable:GetWalkSpeedMult() .. ")")
         else
             inst.components.insulator.insulation = TUNING.INSULATION_LARGE
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Great)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")")
+            inst.components.talker:Say("【" .. STRINGS.MUSHA_HAT_BUNNY .. " (" .. inst.lv .. ")】" .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(Great)\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(" .. inst.components.equippable:GetWalkSpeedMult() .. ")")
         end
     end
 end
 
-local function OnDurability(inst, data)
+local function OnDurability(inst)
     inst.broken = true
     UpgradeArmor(inst)
     inst.components.fueled:StopConsuming()
@@ -115,7 +101,7 @@ local function ChangeInsulation(inst)
 end
 -------- --------
 -------- --------
-local function forgelab(inst, data)
+local function forgelab(inst)
     inst._5 = false
     inst._4 = false
     inst._3 = false
@@ -124,7 +110,7 @@ local function forgelab(inst, data)
     if inst.active_forge then
         local x, y, z = inst.Transform:GetWorldPosition()
         local ents = TheSim:FindEntities(x, y, z, 5, { "forge_musha" })
-        for k, v in pairs(ents) do
+        for _, v in pairs(ents) do
             if v ~= nil then
                 v.active_forge = true
                 if v._5 then
@@ -220,17 +206,13 @@ end
 
 -------- --------
 
-local function OnLoad(inst, data)
-    UpgradeArmor(inst)
-end
-
-local function drop_Cat(inst, ranout)
+local function drop_Cat(inst)
     inst.components.fueled:StopConsuming()
     inst.SoundEmitter:PlaySound("dontstarve/common/minerhatOut")
     --inst.Light:Enable(false)
 end
 
-local function Gogglesoff(inst, data, owner)
+local function Gogglesoff(inst)
     mushaprint("----停用")
     local owner = inst.components.inventoryitem.owner
     if owner ~= nil then
@@ -257,7 +239,6 @@ local function Gogglesoff(inst, data, owner)
         end
 
         owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_off")
-        inst.components.equippable.walkspeedmult = 1
         inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
         if inst.task ~= nil then
             inst.task:Cancel()
@@ -283,8 +264,7 @@ local function Gogglesoff(inst, data, owner)
     end
 end
 
-local function Goggleson(inst, data, owner)
-    mushaprint("-----使用")
+local function Goggleson(inst)
     local owner = inst.components.inventoryitem.owner
     if owner ~= nil then
         ChangeInsulation(inst)
@@ -327,31 +307,7 @@ local function Goggleson(inst, data, owner)
             owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_on")
             --inst.Light:Enable(true)
 
-            if inst.level >= 0 and inst.level < 90 then
-                inst.components.equippable.walkspeedmult = 1.25
-
-                inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(I)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(25)")
-            elseif inst.level >= 90 and inst.level < 350 then
-                inst.components.equippable.walkspeedmult = 1.3
-
-                inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(II)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(30)")
-            elseif inst.level >= 350 and inst.level < 850 then
-                inst.components.equippable.walkspeedmult = 1.35
-
-                inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNY .. "(III)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(35)")
-            elseif inst.level >= 850 and inst.level < 1600 then
-                inst.components.equippable.walkspeedmult = 1.4
-
-                inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(IV)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(40)")
-            elseif inst.level >= 1600 and inst.level < 4000 then
-                inst.components.equippable.walkspeedmult = 1.45
-
-                inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(V)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(45)")
-            elseif inst.level >= 4000 then
-                inst.components.equippable.walkspeedmult = 1.5
-
-                inst.components.talker:Say(STRINGS.MUSHA_ITEM_SPEED .. "(VI)\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(50)")
-            end
+            inst.components.talker:Say("【" .. STRINGS.MUSHA_HAT_BUNNY .. "(" .. inst.lv .. ")】\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(" .. inst.components.equippable:GetWalkSpeedMult() .. ")")
 
             owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunnya2", "swap_hat")
             owner.AnimState:Show("HAT")
@@ -457,12 +413,8 @@ local function onequip(inst, owner)
         end
     end
     UpgradeArmor(inst)
-    inst.expfn = function(attacked, data)
+    inst.expfn = function(_, data)
         local expchance = 0.5
-        local damagedur1 = 0.2
-        local damagedur2 = 0.5
-        local damagedur3 = 0.7
-        local damagedur4 = 1
 
         if data and data.attacker and math.random() < expchance and inst.level < 4010 then
             inst.level = inst.level + 1
@@ -476,7 +428,7 @@ end
 
 ---------------hat fn sim
 
-local function fn(sim)
+local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
     inst.entity:AddAnimState()

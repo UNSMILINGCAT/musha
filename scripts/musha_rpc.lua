@@ -2028,6 +2028,25 @@ end
 
 AddModRPCHandler("musha", "yamche", order_yamche)
 
+---凤凰工作模式
+local function yamche_worker(inst)
+    local yamche = inst.musha_pet.yamche
+    if yamche and yamche:IsValid() then
+        if yamche.worker then
+            yamche.worker = false
+            yamche.yamche = true
+            inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_OFF)
+            yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_OFF)
+        else
+            yamche.worker = true
+            yamche.yamche = true
+            inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
+            yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
+        end
+    end
+end
+AddModRPCHandler("musha", "yamche_worker", yamche_worker)
+
 local map_key = { l = INFO, k = MUSHA_SKILL_INFO, x = on_buff_act, t = on_sleeping, p = visual_cos, o = visual_hold, z = order_yamche }
 local function musha_key(player, key)
     key = string.lower(key)

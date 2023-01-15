@@ -239,6 +239,7 @@ function _G.updateMushaKey()
     GLOBAL.TUNING.MUSHA.KEY15 = GetModConfigData("key15", true) or 111  --O
     GLOBAL.TUNING.MUSHA.KEY8 = GetModConfigData("key8", true) or 118  --V
     GLOBAL.TUNING.MUSHA.KEY9 = GetModConfigData("key9", true) or 98  --B
+    TUNING.MUSHA.YAMCHE_WORKER = GetModConfigData("yamche_worker", true) or 110 --N
     --GLOBAL.TUNING.MUSHA.KEY10 = GetModConfigData("key10") or 110  --N
     GLOBAL.TUNING.MUSHA.KEY11 = GetModConfigData("key11", true) or 103  --G
     GLOBAL.TUNING.MUSHA.KEY12 = GetModConfigData("key12", true) or 116  --T

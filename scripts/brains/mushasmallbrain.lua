@@ -15,35 +15,16 @@ local MAX_FOLLOW_DIST = 6
 --local TARGET_FOLLOW_DIST = (MAX_FOLLOW_DIST+MIN_FOLLOW_DIST)/2
 local TARGET_FOLLOW_DIST = 3
 --local GO_HOME_DIST = 1
-local GO_HOME_DIST = 0
 
-----
-local MIN_FOLLOW_LEADER = 1
-local MAX_FOLLOW_LEADER = 4
 --local TARGET_FOLLOW_LEADER = (MAX_FOLLOW_LEADER+MIN_FOLLOW_LEADER)/2
-local TARGET_FOLLOW_LEADER = 2
-local LEASH_RETURN_DIST = 3.5
-local LEASH_MAX_DIST = 5
 ----
-local SEE_ENEMY_DIST = 4
-----
-
-local MAX_CHASE_TIME = 30
-
-local TRADE_DIST = 20
-
-local MAX_WANDER_DIST = 6
 
 local SEE_ITEM_DIST = 10
 local SEE_FOOD_DIST = 10
-local TIME_BETWEEN_EATING = 10
 local FIND_FOOD_HUNGER_PERCENT = 0.2
 local FIND_FOOD_HUNGER_PERCENT2 = 0.2
 --local MAX_WANDER_DIST = 20
 --local MAX_CHASE_DIST = 30
-
-local START_RUN_DIST = 4
-local STOP_RUN_DIST = 6
 
 local KEEP_WORKING_DIST = 15
 local SEE_WORK_DIST = 20
@@ -55,7 +36,7 @@ local mushasmallbrain = Class(Brain, function(self, inst)
 end)
 
 local function HasStateTags(inst, tags)
-    for k, v in pairs(tags) do
+    for _, v in pairs(tags) do
         if inst.sg:HasStateTag(v) then
             return true
         end
@@ -103,13 +84,6 @@ end
 local function ShouldStandStill(inst)
     return inst.components.hunger and inst.components.hunger:IsStarving() and inst:HasTag("never")
 end
-local function CanStandStill(inst)
-    return inst.components.hunger and inst.components.hunger:IsStarving() and inst.fightn2 and inst:HasTag("never")
-end
-
-local function CanStandStill(inst)
-    return inst.components.hunger and inst.components.hunger:IsStarving() and inst:HasTag("animals") and inst:HasTag("never")
-end
 
 local ValidFoodsToPick_f = { "green_fruit", "berries", "cave_banana", "carrot", "red_cap", "blue_cap", "green_cap",
                              -------
@@ -119,18 +93,6 @@ local ValidFoodsToPick_f = { "green_fruit", "berries", "cave_banana", "carrot", 
     --"powcake",
                              ---------sw
                              "sweet_potato", "seaweed",
-}
-
-local ValidFoodsToPick = { "green_fruit", "berries", "cave_banana", "carrot", "red_cap", "blue_cap", "green_cap",
-                           -------
-                           "corn", "pumpkin", "eggplant", "durian", "pomegranate", "dragonfruit", "cactus_meat", "watermelon", "smallmeat", "smallmeat_dried", "monstermeat", "monstermeat_dried", "humanmeat", "humanmeat_dried", "meat", "meat_dried", "cutgrass", "twigs", "cutreeds",
-
-                           "coffe_beans_raw", "coffe_beans", "cutwheat", "tee", "tee_g", "tee_m", "tee_s", "tee_r", "tee_r2",
-                           ---cook
-                           "dragonpie", "waffles", "ratatouille", "fruitmedley", "monsterlasagna", "frogglebunwich", "pumpkincookie", "pumpkincookie", "honeyham", "meatballs", "wetgoop", "stuffedeggplant", "taffy", "honeynuggets", "turkeydinner", "fishsticks", "jammypreserves", "fishtacos", "butterflymuffin", "perogies", "kabobs", "bonestew", "baconeggs", "mandrakesoup",
-    --"powcake",
-                           ---------sw
-                           "sweet_potato", "seaweed",
 }
 
 local ValidItems = {
@@ -171,7 +133,7 @@ local function itemIgnoreList(item, list)
     if item == nil then
         return false
     end
-    for k, v in pairs(list) do
+    for _, v in pairs(list) do
         if v == item then
             return false
         end
@@ -239,7 +201,7 @@ end
 
 local function EatFoodAction(inst)
 
-    local target = nil
+    local target
 
     --[[if inst.sg:HasStateTag("busy") or
     (inst.components.inventory and inst.components.inventory:IsFull()) or
@@ -262,7 +224,7 @@ local function EatFoodAction(inst)
     local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
 
     if not target then
-        for k, item in pairs(ents) do
+        for _, item in pairs(ents) do
             if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked()
                     and (ItemIsInList(item.components.pickable.product, ValidFoodsToPick_f) or item.prefab == "worm") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
@@ -276,7 +238,7 @@ local function EatFoodAction(inst)
     end
 
     if not target then
-        for k, item in pairs(ents) do
+        for _, item in pairs(ents) do
             if item.components.crop and item.components.crop:IsReadyForHarvest() then
                 target = item
                 break
@@ -295,7 +257,7 @@ end
 
 local function Working_food(inst)
 
-    local target = nil
+    local target
     if target and inst.working_food then
         return BufferedAction(inst, target, ACTIONS.PICKUP)
     end
@@ -304,7 +266,7 @@ local function Working_food(inst)
     local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
 
     if not target then
-        for k, item in pairs(ents) do
+        for _, item in pairs(ents) do
             if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
                 mushaprint("=====product =" .. tostring(product))
@@ -321,7 +283,7 @@ local function Working_food(inst)
     end
 
     if not target then
-        for k, item in pairs(ents) do
+        for _, item in pairs(ents) do
             if item.components.crop and item.components.crop:IsReadyForHarvest() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
                 target = item
                 break
@@ -353,13 +315,6 @@ local function KeepTraderFn(inst, target)
     return inst.components.trader:IsTryingToTradeWithMe(target)
 end
 
-local function BabyRunAway(inst, target)
-    return inst.level1 and not inst.fightn and not inst.components.trader:IsTryingToTradeWithMe(target)
-end
-
-local function BattleCommand(inst, target)
-    return inst.fightn and not inst.components.trader:IsTryingToTradeWithMe(target)
-end
 local function Peace(inst, target)
     return inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.components.trader:IsTryingToTradeWithMe(target)
 end
@@ -368,11 +323,6 @@ local function Peace_check(inst)
         return false
     else
         return true
-    end
-end
-local function CrazyMusha(inst, target)
-    if inst.components.follower and inst.components.follower.leader then
-        return inst.components.follower.leader.crazy and not inst.components.trader:IsTryingToTradeWithMe(target)
     end
 end
 local function GetOwner(inst)
@@ -697,22 +647,6 @@ local function FilterAnyWorkableTargets(targets, ignorethese, leader, worker)
     return nil
 end
 
-local function GetSpawn(inst)
-    return inst.GetSpawnPoint ~= nil and inst:GetSpawnPoint() or nil
-end
-
-local function spawnWorkerLocation(inst)
-    local leader = inst.components.follower.leader
-    if not leader then
-        return nil
-    end
-    if inst.SaveSpawnPoint and not GetSpawn(inst) then
-        local pt = leader:GetPosition()
-        inst:SaveSpawnPoint(false, pt)
-    end
-    return nil
-end
-
 local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     -- This is similar to FindEntityToWorkAction, but to be very mod safe FindEntityToWorkAction has been deprecated.
     if inst.sg:HasStateTag("busy") then
@@ -742,34 +676,9 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     end
     -- 'target' is invalid at this point, find a new one.
 
-    local spawn = GetSpawn(inst)
-    if spawn == nil then
-        return nil
-    end
-
-    if inst.SaveSpawnPoint then
-        local px, _, pz = leader.Transform:GetWorldPosition()
-        local dx, dz = px - spawn.x, pz - spawn.z
-        if dx * dx + dz * dz > 50 * 50 then
-            inst:SaveSpawnPoint(nil, nil, true)
-        end
-    end
-
     local px, py, pz = inst.Transform:GetWorldPosition()
     local target = FilterAnyWorkableTargets(TheSim:FindEntities(px, py, pz, TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
-    if target ~= nil then
-        local maxdist = TUNING.MUSHA_WORKER_WORK_RADIUS + TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL
-        local dx, dz = px - spawn.x, pz - spawn.z
-        if dx * dx + dz * dz > maxdist * maxdist then
-            target = nil
-        end
-    end
-    if target == nil then
-        target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.MUSHA_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
-    end
-    if not target and inst.SaveSpawnPoint then
-        inst:SaveSpawnPoint(nil, nil, true)
-    end
+
     action = target ~= nil and PickValidActionFrom(target) or nil
     return action ~= nil and BufferedAction(inst, target, action) or nil
 end
@@ -933,30 +842,24 @@ function mushasmallbrain:OnStart()
             return self.inst.fightn and not self.inst.components.health.takingfiredamage
         end, Wander(self.inst, GetHomePos, 0)),
 
-        --WhileNode(function()
-        --    return StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
-        --            KeepWorkingAction(self.inst, { "chopping", "prechop" })
-        --end, "keep chopping",
-        --        DoAction(self.inst, function()
-        --            return FindObjectToWorkAction(self.inst, ACTIONS.CHOP)
-        --        end)),
-        --
-        --WhileNode(function()
-        --    return StartWorkingCondition(self.inst, { "mining", "premine" }) and
-        --            KeepWorkingAction(self.inst, { "mining", "premine" })
-        --end, "keep mining",
-        --        DoAction(self.inst, function()
-        --            return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
-        --        end)),
+        WhileNode(function()
+            return not self.inst.worker and StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
+                    KeepWorkingAction(self.inst, { "chopping", "prechop" })
+        end, "keep chopping",
+                DoAction(self.inst, function()
+                    return FindObjectToWorkAction(self.inst, ACTIONS.CHOP)
+                end)),
 
         WhileNode(function()
-            return self.inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace and StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
-        end, "worker location", DoAction(self.inst, function()
-            spawnWorkerLocation(self.inst)
-        end)),
+            return not self.inst.worker and StartWorkingCondition(self.inst, { "mining", "premine" }) and
+                    KeepWorkingAction(self.inst, { "mining", "premine" })
+        end, "keep mining",
+                DoAction(self.inst, function()
+                    return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
+                end)),
 
         WhileNode(function()
-            return not self.inst.sg:HasStateTag("phasing")
+            return not self.inst.sg:HasStateTag("phasing") and self.inst.worker
         end, "Keep Working",
                 DoAction(self.inst, function()
                     return FindAnyEntityToWorkActionsOn(self.inst, pickupparams.ignorethese)
@@ -986,14 +889,14 @@ function mushasmallbrain:OnStart()
             ConditionNode(function()
                 return Pick1(self.inst) and Item_2(self.inst)
             end, "collect item"),
-            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function(item)
+            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function()
                 return Find_Item_2(self.inst)
             end), }, },
         SequenceNode {
             ConditionNode(function()
                 return Pick1(self.inst) and Item_1(self.inst)
             end, "collect item"),
-            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function(item)
+            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function()
                 return Find_Item_1(self.inst)
             end), }, },
 

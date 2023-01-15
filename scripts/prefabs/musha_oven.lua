@@ -118,11 +118,6 @@ local function onBuild(inst)
     inst.AnimState:PlayAnimation("place")
     inst.AnimState:PushAnimation("idle", false)
     inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-    inst:DoTaskInTime(.1, function()
-        if inst.components.burnable ~= nil then
-            changeFire(inst)
-        end
-    end)
 end
 
 local function onSave(inst, data)

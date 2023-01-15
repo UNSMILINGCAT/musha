@@ -535,7 +535,7 @@ local function fn(Sim)
     inst.components.machine.cooldowntime = 0
 
     inst:AddComponent("burnable")
-    inst.components.burnable:AddBurnFX("musha_ovenfire", Vector3(-0.2, -0.1, 0))
+    inst.components.burnable:AddBurnFX("musha_campfirefire", Vector3(0, -100, 0),"tent_shadow")
 
     inst:AddComponent("fueled")
     --inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX*5

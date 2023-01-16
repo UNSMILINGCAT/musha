@@ -680,7 +680,14 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     local target = FilterAnyWorkableTargets(TheSim:FindEntities(px, py, pz, TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
 
     action = target ~= nil and PickValidActionFrom(target) or nil
-    return action ~= nil and BufferedAction(inst, target, action) or nil
+
+    local tool
+    if action then
+        local hands = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        tool = hands and hands.components.tool and hands.components.tool:CanDoAction(action) and hands or nil
+    end
+    local leader = inst.components.follower.leader
+    return action ~= nil and BufferedAction(leader or inst, target, action, tool) or nil
 end
 
 local COMBAT_TIMEOUT = 6

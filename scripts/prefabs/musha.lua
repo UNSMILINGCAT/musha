@@ -4304,7 +4304,7 @@ local function phasechange(inst, data)
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
             inst.components.combat:SetAreaDamage(2, .5)
         else
-            inst.components.combat:SetAreaDamage(0, 0)
+            inst.components.combat:SetAreaDamage(0, .5)
         end
         --inst.components.health:StartRegen(0, 0)
         --inst:RemoveEventCallback("onhitother", berserk_hit)
@@ -4467,7 +4467,7 @@ local function phasechange(inst, data)
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
             inst.components.combat:SetAreaDamage(2, .5)
         else
-            inst.components.combat:SetAreaDamage(0, 0)
+            inst.components.combat:SetAreaDamage(0, .5)
         end
         --inst.components.health:StartRegen(0, 0)
         --inst:RemoveEventCallback("onhitother", berserk_hit)
@@ -4630,7 +4630,7 @@ local function phasechange(inst, data)
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
             inst.components.combat:SetAreaDamage(2, .5)
         else
-            inst.components.combat:SetAreaDamage(0, 0)
+            inst.components.combat:SetAreaDamage(0, .5)
         end
         --inst.components.sanity.dapperness = (0)
         --inst:RemoveEventCallback("onhitother", berserk_hit)

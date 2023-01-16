@@ -2415,16 +2415,11 @@ local function Take_order(inst)
                     elseif inst.light_on then
                         inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV_FULL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x5)")
                     end
-                    inst.pick1 = false
-                    inst.droping = false
-                    inst.working_food = false
-                    inst.drop = true
                 end
             end
         else
             if inst.item_max_full then
                 inst.item_max_full = false
-                --inst.item_ready_drop = false
             end
         end
     end

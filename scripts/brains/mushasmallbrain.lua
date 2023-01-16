@@ -71,11 +71,8 @@ end
 local function IsHungry2(inst)
     return inst.components.hunger and inst.components.hunger:GetPercent() < FIND_FOOD_HUNGER_PERCENT2
 end
-local function Working_yamche(inst)
-    return inst.working_food and not inst.item_max_full
-end
-local function Pick1(inst)
-    return inst.pick1
+local function isCollectionItem(inst)
+    return inst.collection_item
 end
 local function IsStarving(inst)
     return inst.components.hunger and inst.components.hunger:IsStarving()
@@ -129,6 +126,31 @@ local eatIgnore = {
     "ice"
 }
 
+local function canTakeItem(inst, item)
+    local container = inst.components.container
+
+    if not item then
+        return false
+    end
+
+    if type(item) == "table" and not container:CanTakeItemInSlot(item) then
+        return false
+    end
+
+    if not container:IsFull() then
+        return true
+    end
+
+    for _, v in pairs(container.itemslots or container.slots) do
+        if v and (type(item) == "string" and v.prefab == item or type(item) == "table" and v.prefab == item.prefab and v.skinname == item.skinname) then
+            if v.components.stackable ~= nil and not v.components.stackable:IsFull() then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 local function itemIgnoreList(item, list)
     if item == nil then
         return false
@@ -146,38 +168,6 @@ local function ItemIsInList(item, list)
         if v == item or k == item then
             return true
         end
-    end
-end
-
-local function Item_1(inst)
-    local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
-        local invItem = item.components.inventoryitem
-        return (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable and itemIgnoreList(item.prefab, itemIgnoreItems)) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
-    end)
-    if target and not inst.item_max_full then
-    end
-    return target
-end
-local function Item_2(inst)
-    local target = FindEntity(inst, SEE_ITEM_DIST, function(item)
-        return inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
-    end)
-    if target and not inst.item_max_full then
-    end
-    return target
-end
-
-local function Find_Item_1(inst)
-    local target = Item_1(inst)
-    if target and not inst.item_max_full then
-        mushaprint("-----item =" .. tostring(target))
-        return BufferedAction(inst, target, ACTIONS.PICKUP)
-    end
-end
-local function Find_Item_2(inst)
-    local target = Item_2(inst)
-    if target and not inst.item_max_full then
-        return BufferedAction(inst, target, ACTIONS.PICKUP)
     end
 end
 
@@ -258,52 +248,54 @@ end
 local function Working_food(inst)
 
     local target
-    if target and inst.working_food then
-        return BufferedAction(inst, target, ACTIONS.PICKUP)
-    end
-
+    local action
     local pt = inst:GetPosition()
     local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
 
-    if not target then
-        for _, item in pairs(ents) do
-            if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
-                mushaprint("=====product =" .. tostring(product))
-                if itemIgnoreList(product, productIgnoreItems) then
-                    target = item
-                    break
-                end
+    for _, item in pairs(ents) do
+
+        if not item:IsInLimbo() and canTakeItem(inst, item) then
+            if inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                target = item
+                action = ACTIONS.PICKUP
+                break
             end
+
+            local invItem = item.components.inventoryitem
+            if (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable and itemIgnoreList(item.prefab, itemIgnoreItems)) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                target = item
+                action = ACTIONS.PICKUP
+                break
+            end
+        end
+
+        if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+            local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
+            if itemIgnoreList(product, productIgnoreItems) and canTakeItem(inst, product) then
+                target = item
+                action = ACTIONS.PICK
+                break
+            end
+
+        end
+
+        if item.components.crop and item.components.crop:IsReadyForHarvest() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and canTakeItem(inst, item.components.crop.product_prefab) then
+            target = item
+            action = ACTIONS.HARVEST
+            break
+        elseif item.components.dryer and item.components.dryer:IsDone() and (not inst:HasTag("fire")) and canTakeItem(inst, item.components.dryer.product) then
+            target = item
+            action = ACTIONS.HARVEST
+            break
+        elseif item.components.stewer and item.components.stewer:IsDone() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and canTakeItem(inst, item.components.stewer.product) then
+            target = item
+            action = ACTIONS.HARVEST
+            break
         end
     end
 
-    if target then
-        return BufferedAction(inst, target, ACTIONS.PICK)
-    end
-
-    if not target then
-        for _, item in pairs(ents) do
-            if item.components.crop and item.components.crop:IsReadyForHarvest() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                target = item
-                break
-            elseif item.components.dryer and item.components.dryer:IsDone() and (not inst:HasTag("fire")) then
-                target = item
-                break
-            elseif item.components.stewer and item.components.stewer:IsDone() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                target = item
-                break
-
-            end
-        end
-    end
-
-    if target then
-        return BufferedAction(inst, target, ACTIONS.HARVEST)
-    end
-
-    if inst.components.combat.target then
-        return
+    if target and action then
+        return BufferedAction(inst, target, action)
     end
 end
 
@@ -891,27 +883,11 @@ function mushasmallbrain:OnStart()
         end, "Should Eat",
                 DoAction(self.inst, EatFoodAction)),
 
-
         SequenceNode {
             ConditionNode(function()
-                return Pick1(self.inst) and Item_2(self.inst)
+                return isCollectionItem(self.inst)
             end, "collect item"),
             ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function()
-                return Find_Item_2(self.inst)
-            end), }, },
-        SequenceNode {
-            ConditionNode(function()
-                return Pick1(self.inst) and Item_1(self.inst)
-            end, "collect item"),
-            ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function()
-                return Find_Item_1(self.inst)
-            end), }, },
-
-        SequenceNode {
-            ConditionNode(function()
-                return Working_yamche(self.inst)
-            end, "collect item"),
-            ParallelNodeAny { WaitNode(1 + math.random() * 2), DoAction(self.inst, function()
                 return Working_food(self.inst)
             end), }, },
 

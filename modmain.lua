@@ -2347,11 +2347,12 @@ local function yamche3(inst)
         local v = inst.musha_pet.yamche
         if v and v:IsValid() then
             if not v.removinv then
-                if v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.level1 then
+                if v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.lv == 1 then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LEVEL1)
                     v.yamche = true
 
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.components.container and v.item_max_full then
+                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.components.container and v.components.container:IsFull() then
+                    v.collection_item = not v.collection_item
                     v.working_food = false
                     v.pick1 = false
                     v.drop = true
@@ -2361,19 +2362,22 @@ local function yamche3(inst)
                     v.yamche = true
 
                     SpawnPrefab("dr_warm_loop_2").Transform:SetPosition(v:GetPosition():Get())
-                    if not v.light_on then
+                    if v.collection_item and not v.light_on then
+                        v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x6)")
+                    elseif not v.collection_item and not v.light_on then
                         v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
                     elseif v.light_on then
                         v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x8)")
                     end
 
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and not inst:HasTag("playerghost") and not v.item_max_full then
+                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and not inst:HasTag("playerghost") and not v.collection_item then
 
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER)
                     local emote = "cheer"
                     if emote ~= nil then
                         MushaCommands.RunTextUserCommand(emote, inst, true)
                     end
+                    v.collection_item = true
                     v.working_food = true
                     v.pick1 = true
                     v.drop = false
@@ -2385,8 +2389,9 @@ local function yamche3(inst)
                         v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "+" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
                     end
 
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.pick1 and not inst:HasTag("playerghost") and not v.item_max_full then
+                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.collection_item and not inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
+                    v.collection_item = false
                     v.working_food = false
                     v.pick1 = false
                     v.drop = true
@@ -2400,8 +2405,9 @@ local function yamche3(inst)
 
                 elseif not v.level1 and not inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and inst.components.leader:CountFollowers("yamcheb") == 0 then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_EGG)
-                elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.pick1 and inst:HasTag("playerghost") then
+                elseif v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not v.collection_item and inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_GATHER)
+                    v.collection_item = true
                     v.working_food = true
                     v.pick1 = true
                     v.drop = false
@@ -2412,8 +2418,9 @@ local function yamche3(inst)
                     elseif v.light_on then
                         v.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "+" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_STUFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x14)")
                     end
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.pick1 and inst:HasTag("playerghost") then
+                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and v.collection_item and inst:HasTag("playerghost") then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_STOP)
+                    v.collection_item = false
                     v.working_food = false
                     v.pick1 = false
                     v.drop = true

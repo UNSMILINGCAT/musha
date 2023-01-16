@@ -104,12 +104,15 @@ local function musha_console(self)
         if not is_valid_time_to_use_remote and string.find(fnstr, "m_") == 1 then
             local fn_arg = string.match(fnstr, "m_%a+%(\"([%a_%d]-)\"%)")
             local fn_str = string.match(fnstr, "(m_%a+)%(")
-            if fnstr ~= nil then
+            if fnstr ~= nil and MOD_RPC.musha_consoleCommands[fn_str] then
                 SendModRPCToServer(MOD_RPC.musha_consoleCommands[fn_str], fn_arg)
             end
         else
             if string.match(fnstr, "%a") then
                 SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha_key, string.lower(fnstr))
+            end
+            if fnstr == "musha" and ThePlayer and not ThePlayer:HasTag("musha") then
+                SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha)
             end
         end
     end

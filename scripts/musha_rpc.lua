@@ -43,6 +43,10 @@ local function m_tag(player, tag)
 
     tag = string.lower(tag)
 
+    if tag == "musha" then
+        return
+    end
+
     if player ~= nil then
         if player:HasTag(tag) then
             player:RemoveTag(tag)
@@ -54,23 +58,17 @@ local function m_tag(player, tag)
 end
 AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)
 
-local function m_give(player)
-    if player == nil then
+local function musha(player)
+    if player == nil or player:HasTag("musha") then
         return
     end
-
-    if player.musha_egg_get then
-        return
-    end
-
+    player:AddTag("musha")
     local musha_egg = SpawnPrefab("musha_egg")
     if musha_egg and player.components.inventory then
         player.components.inventory:GiveItem(musha_egg)
-        player.musha_egg_get = true
     end
 end
-
-AddModRPCHandler("musha_consoleCommands", "m_give", m_give)
+AddModRPCHandler("musha_consoleCommands", "musha", musha)
 
 --active skill?  --skill_info
 function MUSHA_SKILL_INFO(inst)

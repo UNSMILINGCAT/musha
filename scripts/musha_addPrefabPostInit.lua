@@ -582,3 +582,15 @@ end
 AddPrefabPostInit("armor_mushaa", musha_armor)
 AddPrefabPostInit("armor_mushab", musha_armor)
 AddPrefabPostInit("broken_frosthammer", musha_armor)
+
+local function invRocksIce(inst)
+    if inst.components.perishable and inst.components.perishable.perishfn then
+        local old_perishfn = inst.components.perishable.perishfn
+        inst.components.perishable:SetOnPerishFn(function()
+            if inst:IsValid() then
+                old_perishfn(inst)
+            end
+        end)
+    end
+end
+AddPrefabPostInit("ice", invRocksIce)

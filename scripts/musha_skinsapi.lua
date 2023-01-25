@@ -1,3 +1,5 @@
+------==========感谢风铃草大佬的皮肤api=========------
+
 local recipe_help = true
 --人物皮肤API
 local characterskins = {}

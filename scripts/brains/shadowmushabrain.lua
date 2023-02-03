@@ -204,18 +204,6 @@ local function GetSpawn(inst)
     return inst.GetSpawnPoint ~= nil and inst:GetSpawnPoint() or nil
 end
 
-local function spawnWorkerLocation(inst)
-    local leader = inst.components.follower.leader
-    if not leader then
-        return nil
-    end
-    if inst.SaveSpawnPoint and (inst.work_not_target or not GetSpawn(inst)) then
-        local pt = leader:GetPosition()
-        inst:SaveSpawnPoint(false, pt)
-    end
-    return nil
-end
-
 local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     -- This is similar to FindEntityToWorkAction, but to be very mod safe FindEntityToWorkAction has been deprecated.
     if inst.sg:HasStateTag("busy") then
@@ -246,11 +234,11 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     -- 'target' is invalid at this point, find a new one.
 
     local spawn = GetSpawn(inst)
-    if spawn == nil then
+    if spawn == nil and not leader.musha_worker then
         return nil
     end
 
-    if inst.SaveSpawnPoint then
+    if inst.SaveSpawnPoint and spawn then
         local px, _, pz = leader.Transform:GetWorldPosition()
         local dx, dz = px - spawn.x, pz - spawn.z
         if dx * dx + dz * dz > 50 * 50 then
@@ -259,24 +247,27 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     end
 
     local px, py, pz = inst.Transform:GetWorldPosition()
-    local target = FilterAnyWorkableTargets(TheSim:FindEntities(px, py, pz, TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS_LOCAL, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
-    if target ~= nil then
-        local maxdist = TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS + TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS_LOCAL
+    local target = FilterAnyWorkableTargets(TheSim:FindEntities(px, py, pz, TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
+    if target ~= nil and spawn and not leader.musha_worker then
+        local maxdist = TUNING.MUSHA_WORKER_WORK_RADIUS + TUNING.MUSHA_WORKER_WORK_RADIUS_LOCAL
         local dx, dz = px - spawn.x, pz - spawn.z
         if dx * dx + dz * dz > maxdist * maxdist then
             target = nil
         end
     end
-    if target == nil then
-        target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.SHADOWWAXWELL_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
+    if target == nil and spawn then
+        target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.MUSHA_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
     end
-    if not target then
-        inst.work_not_target = true
-    else
-        inst.work_not_target = false
-    end
+
     action = target ~= nil and PickValidActionFrom(target) or nil
-    return action ~= nil and BufferedAction(inst, target, action) or nil
+
+    local tool
+    if action then
+        local hands = leader.components.inventory and leader.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        tool = hands and hands.components.tool and hands.components.tool:CanDoAction(action) and hands or nil
+    end
+
+    return action ~= nil and BufferedAction(leader or inst, target, action, tool) or nil
 end
 
 local function DanceParty(inst)
@@ -447,7 +438,7 @@ function ShadowMushaBrain:OnStart()
                 return false
             end
             local leader = GetLeader(self.inst)
-            return leader ~= nil and not IsLeaderInCombat(leader)
+            return leader ~= nil and not IsLeaderInCombat(leader) and leader.musha_worker
         end
         local pickupparams = {
             cond = ShouldPickup,
@@ -469,12 +460,6 @@ function ShadowMushaBrain:OnStart()
             avoid_explosions,
             avoid_danger,
             -- Do the work needed to be done.
-            WhileNode(function()
-                return StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
-            end, "worker location", DoAction(self.inst, function()
-                spawnWorkerLocation(self.inst)
-            end)),
-
             WhileNode(function()
                 return not self.inst.sg:HasStateTag("phasing")
             end, "Keep Working",

@@ -2042,6 +2042,7 @@ local function yamche_worker(inst)
             yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
         end
     end
+    inst.musha_worker = yamche and yamche.worker or not inst.musha_worker
 end
 AddModRPCHandler("musha", "yamche_worker", yamche_worker)
 

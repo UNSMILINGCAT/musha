@@ -98,10 +98,9 @@ end
 local function musha_console(self)
     local old_Run = self.Run
     self.Run = function()
-        local is_valid_time_to_use_remote = TheNet:GetIsClient() and (TheNet:GetIsServerAdmin() or IsConsole())
         local fnstr = self.console_edit:GetString()
         old_Run(self)
-        if not is_valid_time_to_use_remote and string.find(fnstr, "m_") == 1 then
+        if string.find(fnstr, "m_") == 1 then
             local fn_arg = string.match(fnstr, "m_%a+%(\"([%a_%d]-)\"%)")
             local fn_str = string.match(fnstr, "(m_%a+)%(")
             if fnstr ~= nil and MOD_RPC.musha_consoleCommands[fn_str] then

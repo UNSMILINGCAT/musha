@@ -34,6 +34,26 @@ function _G.MushaGetLocalFn(fn, fname, nofn)
     until not name
 end
 
+function _G.MushaGetListenFn(inst, event, source)
+    if type(inst) == "table" then
+        if inst.event_listening and inst.event_listening[event] then
+            local listenings = inst.event_listening[event]
+            for _, v in pairs(listenings) do
+                if v and type(v) == "table" then
+                    for _, v1 in pairs(v) do
+                        if type(v1) == "function" then
+                            local info = debug.getinfo(v1)
+                            if info.source and info.source:match(source) then
+                                return v1
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local productIgnoreItems = {
     --花         恶魔花            植物勋章            风铃花
     "petals", "petals_evil", "plant_certificate", "sora_flh_helper"

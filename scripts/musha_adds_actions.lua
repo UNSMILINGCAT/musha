@@ -94,11 +94,9 @@ Musha_ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
     if doer == nil then
         return nil
     end
-    mushaprint("=====ACTIONS_MAP_REMAP musha_portal = " .. tostring(doer.musha_portal))
     if doer.musha_portal then
         return nil
     end
-    local distoverride
     if not TheWorld.Map:IsVisualGroundAtPoint(targetpos.x, targetpos.y, targetpos.z) then
         local ents = TheSim:FindEntities(targetpos.x, targetpos.y, targetpos.z, PLAYER_REVEAL_RADIUS * 0.4, BLINK_MAP_MUST)
         local revealer
@@ -114,7 +112,6 @@ Musha_ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
             return nil
         end
         targetpos.x, targetpos.y, targetpos.z = revealer.Transform:GetWorldPosition()
-        distoverride = act.pos:GetPosition():Dist(targetpos)
         if revealer._target ~= nil then
             -- Server only code.
             local boat = revealer._target:GetCurrentPlatform()

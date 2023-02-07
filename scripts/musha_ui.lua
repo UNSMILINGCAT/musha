@@ -116,3 +116,14 @@ local function musha_sleep_statusdisplays(self)
     end
 end
 AddClassPostConstruct("widgets/statusdisplays", musha_sleep_statusdisplays)
+
+local function gogglesover(self)
+    local old_ToggleGoggles = self.ToggleGoggles
+    self.ToggleGoggles = function(self, show, ...)
+        old_ToggleGoggles(self, show, ...)
+        if self.owner and self.owner.replica.inventory:EquipHasTag("musha_goggles") then
+            self.inst.entity:Hide(false)
+        end
+    end
+end
+AddClassPostConstruct("widgets/gogglesover", gogglesover)

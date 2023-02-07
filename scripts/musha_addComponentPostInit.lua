@@ -260,3 +260,50 @@ local function inventory(self)
     end
 end
 AddComponentPostInit("inventory", inventory)
+
+local function ambientlighting(self)
+
+    local NIGHTVISION_COLOURS = {
+        PHASE_COLOURS = {
+            default = {
+                day = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 4 },
+                dusk = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 6 },
+                night = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 8 },
+            },
+            spring = {
+                day = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 4 },
+                dusk = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 6 },
+                night = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 8 },
+            },
+        },
+
+        FULL_MOON_COLOUR = { colour = Point(84 / 255, 122 / 255, 156 / 255), time = 8 },
+        CAVE_COLOUR = { colour = Point(200 / 255, 200 / 255, 200 / 255), time = 2 },
+    }
+
+    local _overridecolour
+    local ComputeTargetColour
+    local function OnNightVision(player, enabled)
+        local is_a = player and player:HasTag("musha_goggles")
+        mushaprint("=====OnNightVision player =", player, is_a, enabled, _overridecolour)
+        if is_a and enabled and _overridecolour and ComputeTargetColour then
+            _overridecolour.currentcolourset = NIGHTVISION_COLOURS
+            ComputeTargetColour(_overridecolour, 0.25)
+        end
+    end
+    local function OnPlayerActivated(inst, player)
+        if not _overridecolour then
+            local listenFn = MushaGetListenFn(self.inst, "nightvision", "scripts/components/ambientlighting.lua")
+            _overridecolour = MushaGetLocalFn(type(listenFn) == "function" and listenFn, "_overridecolour", true)
+            ComputeTargetColour = MushaGetLocalFn(type(listenFn) == "function" and listenFn, "ComputeTargetColour")
+            mushaprint("===== _overridecolour =", _overridecolour)
+        end
+        inst:ListenForEvent("nightvision", OnNightVision, player)
+    end
+    local function OnPlayerDeactivated(inst, player)
+        inst:RemoveEventCallback("nightvision", OnNightVision, player)
+    end
+    self.inst:ListenForEvent("playeractivated", OnPlayerActivated)
+    self.inst:ListenForEvent("playerdeactivated", OnPlayerDeactivated)
+end
+AddComponentPostInit("ambientlighting", ambientlighting)

@@ -16,10 +16,22 @@ local function on_player_despawned(inst)
     end
 end
 
+local function onDeath(inst)
+    if not GetGhostEnabled() then
+        for k, v in pairs(inst.musha_pet) do
+            if v then
+                v.persists = true
+                inst.musha_pet[k] = nil
+            end
+        end
+    end
+end
+
 function TourGuide:Setup()
     local inst = self.inst
     inst.musha_pet = {}
     inst:ListenForEvent("player_despawn", on_player_despawned)
+    inst:ListenForEvent("death", onDeath)
     inst:AddComponent("sharekilled")
     -- override inst.OnSave
     local old_OnSave = inst.OnSave

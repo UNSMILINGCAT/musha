@@ -391,6 +391,10 @@ local function mushaVisionChange(inst)
     end
 end
 
+local function onLoad(inst)
+    UpgradeArmor(inst)
+end
+
 ---------------hat fn sim
 
 local function fn()
@@ -468,6 +472,7 @@ local function fn()
     inst.check_level = levelexp
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
+    inst.OnLoad = onLoad
 
     inst:AddComponent("fueled")
     inst.components.fueled.rate = -.1

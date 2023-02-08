@@ -31,7 +31,7 @@ function Spellpower:OnSave()
     return {
 
         max = self.max,
-        current = self.current or nil
+        current = self.current or 0
     }
 end
 

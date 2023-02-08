@@ -2867,7 +2867,7 @@ AddComponentPostInit("playeractionpicker", function(self)
                 --mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
                 table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
             end
-            if useitem then
+            if useitem and (not target:HasTag("INLIMBO") or target.replica.equippable and target.replica.equippable:IsEquipped()) then
                 for _, v in ipairs(FOODGROUP.OMNI.types) do
                     if useitem:HasTag("edible_" .. v) and (not useitem:HasTag("cookable") or target:HasTag("fueldepleted")) then
                         table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))

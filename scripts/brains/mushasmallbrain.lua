@@ -676,7 +676,13 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     local tool
     if action then
         local hands = inst.components.inventory and inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        tool = hands and hands.components.tool and hands.components.tool:CanDoAction(action) and hands or nil
+        local hands_leader = leader.components.inventory and leader.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        hands = hands and hands.components.tool and hands.components.tool:CanDoAction(action) and hands or nil
+        hands_leader = hands_leader and hands_leader.components.tool and hands_leader.components.tool:CanDoAction(action) and hands_leader or nil
+        tool = hands or hands_leader
+        if hands and hands_leader then
+            tool = hands_leader.components.tool:GetEffectiveness(action) > hands.components.tool:GetEffectiveness(action) and hands_leader or hands
+        end
     end
     local leader = inst.components.follower.leader
     return action ~= nil and BufferedAction(leader or inst, target, action, tool) or nil

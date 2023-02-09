@@ -5700,32 +5700,16 @@ end
 
 --------------------------------------------------------------------------
 local function ClientSpellpowerPercentChange(inst)
-    if not TheWorld.ismastersim and inst.spellpowerbadge ~= nil then
-        if inst._clientcurrentspellpowerperc ~= inst._currentspellpowerperc:value() then
-            local oldperc = inst._clientcurrentspellpowerperc
-            if oldperc == nil then
-                oldperc = 0
-            end
-            inst._clientcurrentspellpowerperc = inst._currentspellpowerperc:value()
-            inst.spellpowerbadge:SetPercent(inst._clientcurrentspellpowerperc, inst._clientspellpowermax)
-
-            local up = (inst:HasTag("sleeping") or inst.sleep_on or inst.tiny_sleep or inst.active_valkyrie)
-            local anim_up = up and "arrow_loop_increase" or "neutral"
-
-            local down = inst.unstable_mana
-            local anim_down = down and "arrow_loop_decrease" or "neutral"
-
-            if inst.arrowdir ~= anim_down then
-                inst.arrowdir = anim_down
-                inst.spellpowerarrow:GetAnimState():PlayAnimation(anim_down, true)
-
-            elseif inst.arrowdir ~= anim_up then
-                inst.arrowdir = anim_up
-                inst.spellpowerarrow:GetAnimState():PlayAnimation(anim_up, true)
-            end
-
-        end
-    end
+    --if not TheWorld.ismastersim and inst.spellpowerbadge ~= nil then
+    --    if inst._clientcurrentspellpowerperc ~= inst._currentspellpowerperc:value() then
+    --        local oldperc = inst._clientcurrentspellpowerperc
+    --        if oldperc == nil then
+    --            oldperc = 0
+    --        end
+    --        inst._clientcurrentspellpowerperc = inst._currentspellpowerperc:value()
+    --        inst.spellpowerbadge:SetPercent(inst._clientcurrentspellpowerperc, inst._clientspellpowermax)
+    --    end
+    --end
 end
 
 local function ClientSetSpellpowerMax(inst)

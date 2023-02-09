@@ -60,6 +60,7 @@ local function goggles(inst, isOpen)
                 owner:PushEvent("gogglevision", { enabled = playervision.gogglevision })
             end
         end
+        playervision:ForceNightVision(isOpen)
     end
 end
 

@@ -42,6 +42,7 @@ function TourGuide:Setup()
         if inst.musha_level then
             data.musha_level = inst.musha_level
         end
+        data.musha_spellpower_max = inst.musha_spellpower_max
         if inst:HasTag("musha") then
             data.musha_tag = true;
         end
@@ -52,6 +53,7 @@ function TourGuide:Setup()
         if oldOnPreLoad then
             oldOnPreLoad(inst, data)
         end
+        inst.musha_spellpower_max = data.musha_spellpower_max
         if data.musha_tag then
             inst:AddTag("musha")
         end

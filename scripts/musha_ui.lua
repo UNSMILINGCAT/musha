@@ -34,34 +34,11 @@ end
 AddClassPostConstruct("widgets/controls", musha_key)
 
 local function musha_sleep_statusdisplays(self)
-    if self.owner:HasTag("musha") then
+    if self.owner.prefab == "musha" then
         local widget = require "widgets/musha_sleep_statusdisplay"
-        self.sleep_status = self:AddChild(widget(self.owner))
-
         local Fatigue_sleepBadge = require "widgets/fatigue_sleepbadge"
-        self.fatigue_sleep = self.sleep_status:AddChild(Fatigue_sleepBadge(self.owner))
-        self.owner.fatigue_sleepbadge = self.fatigue_sleep
-        self._custombadge = self.fatigue_sleep
-
-        local AlwaysOnStatus = false
-        local stomachpos = self.stomach:GetPosition()
-        for _, v in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
-            local Mod = GLOBAL.KnownModIndex:GetModInfo(v).name
-            if Mod == "Combined Status" then
-                AlwaysOnStatus = true
-            end
-        end
-        if AlwaysOnStatus and not self.owner:HasTag("bearded") then
-            self.sleep_status:SetPosition(stomachpos.x - 60, stomachpos.y, 0)
-        elseif AlwaysOnStatus and self.owner:HasTag("bearded") then
-            self.sleep_status:SetPosition(-165, 19, 0)
-        elseif not AlwaysOnStatus and self.owner:HasTag("bearded") then
-            self.sleep_status:SetPosition(-165, 19, 0)
-        end
-
-        if not AlwaysOnStatus and not self.owner:HasTag("bearded") then
-            self.sleep_status:SetPosition(stomachpos.x - 80, stomachpos.y, 0)
-        end
+        local Stamina_sleepBadge = require "widgets/stamina_sleepbadge"
+        local SpellpowerBadge = GLOBAL.require "widgets/spellpowerbadge"
 
         local function OnSetPlayerMode()
             if self.onfatigue_sleepdelta == nil then
@@ -73,7 +50,46 @@ local function musha_sleep_statusdisplays(self)
                     self:SetFatigue_sleepPercent(self.owner.components.fatigue_sleep:GetPercent())
                 end
             end
+
+            if self.onstamina_sleepdelta == nil then
+                self.onstamina_sleepdelta = function(_, data)
+                    self:Stamina_sleepDelta(data)
+                end
+                self.inst:ListenForEvent("stamina_sleepdelta", self.onstamina_sleepdelta, self.owner)
+                if self.owner.components.stamina_sleep ~= nil then
+                    self:SetStamina_sleepPercent(self.owner.components.stamina_sleep:GetPercent())
+                end
+            end
+
+            if self.onspellpowerdelta == nil then
+                self.onspellpowerdelta = function(owner, data)
+                    self:SpellpowerDelta(data)
+                end
+                self.inst:ListenForEvent("spellpowerdelta", self.onspellpowerdelta, self.owner)
+                if self.owner.replica.spellpower then
+                    self:SetSpellpowerPercent(self.owner.replica.spellpower:GetPercent())
+                end
+            end
         end
+
+        local function OnFinishSeamlessPlayerSwap(owner)
+            self.inst:RemoveEventCallback("finishseamlessplayerswap", OnFinishSeamlessPlayerSwap, owner)
+            OnSetPlayerMode(self.inst, self)
+        end
+
+        local owner = self.owner
+
+        if owner.isseamlessswaptarget then
+            self.inst:ListenForEvent("finishseamlessplayerswap", OnFinishSeamlessPlayerSwap, owner)
+        end
+
+        self.sleep_status = self:AddChild(widget(self.owner))
+        local stomachpos = self.stomach:GetPosition()
+        self.sleep_status:SetPosition(stomachpos.x - 80, stomachpos.y, 0)
+
+        self.fatigue_sleep = self.sleep_status:AddChild(Fatigue_sleepBadge(self.owner))
+        self.owner.fatigue_sleepbadge = self.fatigue_sleep
+        self._custombadge = self.fatigue_sleep
 
         function self:SetFatigue_sleepPercent(pct)
             if self.owner.components.fatigue_sleep ~= nil then
@@ -85,9 +101,6 @@ local function musha_sleep_statusdisplays(self)
             self:SetFatigue_sleepPercent(data.newpercent)
         end
 
-        OnSetPlayerMode()
-
-        local Stamina_sleepBadge = require "widgets/stamina_sleepbadge"
         self.stamina_sleep = self.sleep_status:AddChild(Stamina_sleepBadge(self.owner))
         self.owner.stamina_sleepbadge = self.stamina_sleep
         self._custombadge = self.stamina_sleep
@@ -102,17 +115,45 @@ local function musha_sleep_statusdisplays(self)
             self:SetStamina_sleepPercent(data.newpercent)
         end
 
-        if self.onstamina_sleepdelta == nil then
-            self.onstamina_sleepdelta = function(_, data)
-                self:Stamina_sleepDelta(data)
-            end
-            self.inst:ListenForEvent("stamina_sleepdelta", self.onstamina_sleepdelta, self.owner)
-            if self.owner.components.stamina_sleep ~= nil then
-                self:SetStamina_sleepPercent(self.owner.components.stamina_sleep:GetPercent())
+        self.spellpower = self:AddChild(SpellpowerBadge(self.owner))
+        self.owner.spellpowerbadge = self.spellpower
+        self._custombadge = self.spellpower
+
+        local sleep_statuspos = self.sleep_status:GetPosition()
+        self.spellpower:SetPosition(sleep_statuspos.x, sleep_statuspos.y - 80, 0)
+        self.onspellpowerdelta = nil
+
+        function self:SetSpellpowerPercent(pct)
+            if self.owner.replica.spellpower ~= nil then
+                self.spellpower:SetPercent(pct, self.owner.replica.spellpower:Max())
             end
         end
 
+        function self:SpellpowerDelta(data)
+            self:SetSpellpowerPercent(data.newpercent)
+        end
+
+        self.owner:DoTaskInTime(0, function()
+            OnSetPlayerMode()
+        end)
+
+        musha_move(self.spellpower, "musha_spellpower")
         musha_move(self.sleep_status, "musha_sleep_status")
+
+        local old_SetGhostMode = self.SetGhostMode
+        function self:SetGhostMode(ghostmode)
+            if not self.isghostmode == not ghostmode then
+                return
+            elseif ghostmode then
+                self.spellpower:Hide()
+                self.sleep_status:Hide()
+            else
+                self.spellpower:Show()
+                self.sleep_status:Show()
+            end
+            old_SetGhostMode(self, ghostmode)
+            OnSetPlayerMode()
+        end
     end
 end
 AddClassPostConstruct("widgets/statusdisplays", musha_sleep_statusdisplays)

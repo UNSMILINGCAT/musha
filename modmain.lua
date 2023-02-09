@@ -69,7 +69,7 @@ modimport("scripts/musha_adds_container.lua")
 
 modimport("scripts/musha_addPrefabPostInit.lua")
 modimport("scripts/musha_addComponentPostInit.lua")
-
+modimport("scripts/musha_net.lua")
 modimport("scripts/musha_rpc.lua")
 
 modimport "scripts/musha_skins.lua"
@@ -188,7 +188,7 @@ end
 AddPrefabPostInit("musha", musha_wildness)
 
 modimport("scripts/mypower_musha_1.lua")
-modimport("scripts/widgets/spellpower_statusdisplays.lua")
+--modimport("scripts/widgets/spellpower_statusdisplays.lua")
 --modimport("scripts/widgets/fatigue_sleep_statusdisplays.lua")
 --modimport("scripts/widgets/stamina_sleep_statusdisplays.lua")
 modimport("scripts/difficulty_monster_dst.lua")

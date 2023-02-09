@@ -1,9 +1,9 @@
 local function onmax(self, max)
-    self.inst._spellpowermax:set(max)
+    self.inst.replica.spellpower:SetMax(max)
 end
 
 local function oncurrent(self, current)
-    self.inst._currentspellpowerperc:set(current / self.max)
+    self.inst.replica.spellpower:SetCurrent(current)
 end
 
 local function OnTaskTick(inst, self, period)
@@ -56,7 +56,6 @@ function Spellpower:GetDebugString()
 end
 
 function Spellpower:SetMax(amount)
-    self.inst._spellpowermax:set(amount)
     self.max = amount
     self.current = amount
 end
@@ -132,10 +131,7 @@ local function unstable_mana(inst)
 end
 
 function Spellpower:DoRegen(dt)
-    local old = self.current
-
     local regen = 0.01
-
     if unstable_mana(self.inst) then
         if self.current > 0 then
             if Mana_shield_check then
@@ -211,8 +207,6 @@ function Spellpower:DoRegen(dt)
         end
     end
     self:DoDelta((dt * regen), true)
-
-
 end
 
 function Spellpower:Spelllevels()

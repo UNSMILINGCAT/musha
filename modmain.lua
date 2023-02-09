@@ -252,7 +252,6 @@ function _G.updateMushaKey()
         SendModRPCToServer(MOD_RPC.musha_idle_anim.idle_anim, idle_anim["customidleanim"], idle_anim["overrideBuild"], idle_anim["customidlestate"])
     end
 end
-updateMushaKey()
 function visual_back_musha(inst)
     if avisual_Musha == "Bmm" then
         inst.Bmm = true

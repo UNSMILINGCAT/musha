@@ -565,10 +565,10 @@ local function dodge(inst, range_offset)
     local currentAnimationTime = target.AnimState:GetCurrentAnimationTime()
 
     local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, inst.dodge_range) or inst.components.health:GetPercent() <= 0.3 and inst:IsNear(target, max_range))
-    mushaprint("=============================================================================================")
-    mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", inst.dodge_range, " hit_range = ", hit_range)
-    mushaprint("=====laststartattacktime = ", laststartattacktime, " curr_time = ", curr_time, " currentstate_name = ", currentstate_name)
-    mushaprint("=====is_attack_time =", target.is_attack_time, " is_attack_ro = ", is_attack_ro, " currentAnimationTime = ", currentAnimationTime, " currentAnimationLength = ", currentAnimationLength)
+    --mushaprint("=============================================================================================")
+    --mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", inst.dodge_range, " hit_range = ", hit_range)
+    --mushaprint("=====laststartattacktime = ", laststartattacktime, " curr_time = ", curr_time, " currentstate_name = ", currentstate_name)
+    --mushaprint("=====is_attack_time =", target.is_attack_time, " is_attack_ro = ", is_attack_ro, " currentAnimationTime = ", currentAnimationTime, " currentAnimationLength = ", currentAnimationLength)
     if result then
         inst.waittime = GetTime() + .25
     end
@@ -844,10 +844,6 @@ function mushasmallbrain:OnStart()
         end),
 
         WhileNode(function()
-            return self.inst.fightn and not self.inst.components.health.takingfiredamage
-        end, Wander(self.inst, GetHomePos, 0)),
-
-        WhileNode(function()
             return not self.inst.worker and StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
                     KeepWorkingAction(self.inst, { "chopping", "prechop" })
         end, "keep chopping",
@@ -903,6 +899,11 @@ function mushasmallbrain:OnStart()
         --FaceEntity(self.inst, GetLeader, GetLeader),
         FaceEntity(self.inst, focus_leader, focus_leader),
         FaceEntity(self.inst, crazyness, crazyness),
+
+        Wander(self.inst, function()
+            return not self.inst.components.follower.leader and self.inst:GetSpawnPoint()
+        end, 10),
+
         WhileNode(function()
             return not self.inst.components.combat.target
         end, "wander", Wander(self.inst, function()

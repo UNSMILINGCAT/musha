@@ -582,6 +582,7 @@ local function Dropped_Yamche(inst)
         inst.components.burnable:FixFX()
     end
 
+    inst:SaveSpawnPoint()
 end
 
 local function OnPutInInventory_Yamche(inst)
@@ -614,7 +615,7 @@ local function OnPutInInventory_Yamche(inst)
         inst.components.burnable.fxdata[1].follow = "hair"
         inst.components.burnable:FixFX()
     end
-
+    inst:SaveSpawnPoint(nil, nil, true)
 end
 
 local function onyamche_house(inst, owner)
@@ -1603,7 +1604,15 @@ local function PhoenixSanityAura(inst, observer)
 end
 
 local function ShouldSleep(inst)
+    local homepos = inst:GetSpawnPoint()
+    if homepos and distsq(homepos, inst:GetPosition()) > 10 * 10 then
+        return
+    end
     return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and StandardSleepChecks(inst)
+end
+
+local function ShouldWake(inst)
+    return not inst.sg:HasStateTag("sleeping")
 end
 
 local function abletoaccepttest(inst, item)
@@ -3078,6 +3087,7 @@ local function create_common(inst)
     inst.components.sleeper:SetResistance(20)
     inst.components.sleeper.testperiod = GetRandomWithVariance(8, 4)
     inst.components.sleeper:SetSleepTest(ShouldSleep)
+    inst.components.sleeper:SetWakeTest(ShouldWake)
     inst:ListenForEvent("onwakeup", onwakeup)
 
     --  inst:AddComponent("freezable")
@@ -3203,6 +3213,11 @@ local function create_common(inst)
         old_SetLeader(self, new_leader)
         if new_leader and new_leader.musha_pet and new_leader.musha_pet.yamche == nil then
             new_leader.musha_pet.yamche = self.inst
+        end
+        if new_leader then
+            inst:SaveSpawnPoint(nil, nil, true)
+        else
+            inst:SaveSpawnPoint()
         end
         Yamche_Hat(self.inst)
         physics(self.inst)

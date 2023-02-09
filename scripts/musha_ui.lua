@@ -19,6 +19,7 @@ local function musha_key(self)
             if self.owner:HasTag("musha") then
                 self.keyButton:Show()
                 musha_move(self.keyButton, "musha_keyButton")
+                updateMushaKey()
             else
                 self.keyButton:Hide()
             end

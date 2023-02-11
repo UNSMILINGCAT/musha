@@ -1439,16 +1439,23 @@ local function setyamchecontainer(inst)
     --}
 end
 
+local function OnEquipsDirty(inst, eslot, netitem)
+    inst.equiped[eslot] = netitem:value()
+end
+
 local function setSlotEquip(inst, eslot, item)
     if inst._equips[eslot] ~= nil then
         inst._equips[eslot]:set(item and item.name or "")
+        if not TheNet:IsDedicated() then
+            OnEquipsDirty(inst, eslot, inst._equips[eslot])
+        end
     end
 end
 
 local function registerNetListeners(inst)
     for k, v in pairs(inst._equips) do
         inst:ListenForEvent("equips[" .. k .. "]dirty", function()
-            inst.equiped[k] = v:value()
+            OnEquipsDirty(inst, k, v)
         end)
     end
 end

@@ -71,10 +71,8 @@ AddAction("MUSHA_PORTAL", STRINGS.MUSHA_PORTAL, function(act)
     inst.SoundEmitter:PlaySound("wanda1/wanda/portal_entrance_pre")
     inst.musha_portal = true
     if inst.musha_task_portal == nil then
-        inst.musha_task_portal = inst:DoTaskInTime(9, function()
-            if inst.replica and inst.replica.inst then
-                inst.replica.inst.musha_portal = false
-            end
+        inst.musha_task_portal = inst:DoTaskInTime(TUNING.MUSHA_PORTAL_CD, function()
+            inst.musha_portal = false
             inst.musha_task_portal = nil
         end)
     end

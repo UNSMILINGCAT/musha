@@ -136,6 +136,19 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
             return lmb, rmb
         end
     end)
+
+    local function rabbit(inst)
+        if not TheWorld.ismastersim then
+            return inst
+        end
+        if inst.settrapdata then
+            local old_settrapdata = inst.settrapdata
+            function inst.settrapdata()
+                return old_settrapdata(inst) or { "rabbit" }
+            end
+        end
+    end
+    AddPrefabPostInit("rabbit", rabbit)
 end
 
 ---=============================================至此神话修复结束========================================================

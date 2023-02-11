@@ -1638,6 +1638,7 @@ local function ShouldAcceptItem(inst, item, giver)
         if item.prefab == "cristal" and leader then
             return false
         end
+        inst.components.trader.deleteitemonaccept = true
         return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
     end
 
@@ -1645,6 +1646,7 @@ local function ShouldAcceptItem(inst, item, giver)
         if leader and leader ~= giver then
             return false
         end
+        inst.components.trader.deleteitemonaccept = false
         return true
     end
 end

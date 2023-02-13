@@ -585,3 +585,72 @@ local function invRocksIce(inst)
     end
 end
 AddPrefabPostInit("ice", invRocksIce)
+
+local function inventory_classified(inst)
+
+    local EquipSlot = require("equipslotutil")
+
+    local IsBusy = MushaGetLocalFn(inst.EquipActionItem, "IsBusy")
+    local SlotEquip = MushaGetLocalFn(inst.EquipActionItem, "SlotEquip")
+    local PushUnequip = MushaGetLocalFn(inst.EquipActionItem, "PushUnequip")
+    local PushEquip = MushaGetLocalFn(inst.EquipActionItem, "PushEquip")
+    local PushNewActiveItem = MushaGetLocalFn(inst.TakeActiveItemFromEquipSlot, "PushNewActiveItem")
+
+    local function SwapEquipWithOtherActiveItem(_, active_item, other)
+        if not IsBusy(inst) then
+            local eslot = active_item.replica.equippable:EquipSlot()
+            local item = inst:GetEquippedItem(eslot)
+            if item ~= nil then
+                local takeequip = SlotEquip(item, eslot)
+                local giveequip = SlotEquip(inst._activeitem, eslot)
+                PushUnequip(inst, takeequip)
+                if other.classified then
+                    PushNewActiveItem(other.classified, item.replica.inventoryitem ~= nil and item.replica.inventoryitem:CanGoInContainer() and takeequip or nil)
+                end
+                PushEquip(inst, giveequip)
+                SendModRPCToServer(MOD_RPC.musha_inventoy.SwapEquipWithOtherActiveItem, active_item)
+            end
+        end
+    end
+
+    local function EquipOtherActionItem(_, item)
+
+        if not IsBusy(inst) and item then
+            local eslot = item.replica.equippable and item.replica.equippable:EquipSlot()
+            local takeequip = SlotEquip(inst:GetEquippedItem(eslot), eslot)
+            local giveitem = SlotEquip(item, eslot)
+            if takeequip ~= nil then
+                PushUnequip(inst, takeequip)
+            end
+            --if inst._activeitem ~= nil then
+            --    PushNewActiveItem(inst)
+            --end
+            PushEquip(inst, giveitem)
+            SendModRPCToServer(MOD_RPC.musha_inventoy.EquipOtherActionItem, item)
+        end
+    end
+
+    local function TakeActiveItemFromOtherEquipSlot(_, eslot, other)
+        local other_classified = other.replica.inventory and other.replica.inventory.classified
+        if not IsBusy(inst) and inst._activeitem == nil and other_classified then
+            local item = other_classified:GetEquippedItem(eslot)
+            if item ~= nil then
+                if item.replica.inventoryitem ~= nil and item.replica.inventoryitem:CanGoInContainer() then
+                    local takeequip = SlotEquip(item, eslot)
+                    PushUnequip(other_classified, takeequip)
+                    PushNewActiveItem(inst, takeequip)
+                else
+                    --QueueRefresh(inst, TIMEOUT)
+                end
+                SendModRPCToServer(MOD_RPC.musha_inventoy.TakeActiveItemFromOtherEquipSlot, EquipSlot.ToID(eslot))
+            end
+        end
+    end
+
+    if not TheWorld.ismastersim then
+        inst.TakeActiveItemFromOtherEquipSlot = TakeActiveItemFromOtherEquipSlot
+        inst.EquipOtherActionItem = EquipOtherActionItem
+        inst.SwapEquipWithOtherActiveItem = SwapEquipWithOtherActiveItem
+    end
+end
+AddPrefabPostInit("inventory_classified", inventory_classified)

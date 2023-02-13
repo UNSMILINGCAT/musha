@@ -2095,3 +2095,30 @@ local function idle_anim(player, customidleanim, overrideBuild, customidlestate)
     player.customidlestate = customidlestate
 end
 AddModRPCHandler("musha_idle_anim", "idle_anim", idle_anim)
+
+local function TakeActiveItemFromOtherEquipSlot(player, eslot)
+    local inventory = player.components.inventory
+    local yamche = player.musha_pet and player.musha_pet.yamche
+    if inventory ~= nil and yamche then
+        inventory:TakeActiveItemFromOtherEquipSlotID(eslot, yamche)
+    end
+end
+AddModRPCHandler("musha_inventoy", "TakeActiveItemFromOtherEquipSlot", TakeActiveItemFromOtherEquipSlot)
+
+local function EquipOtherActionItem(player, item)
+    local yamche = player.musha_pet and player.musha_pet.yamche
+    local inventory = yamche and yamche.components.inventory
+    if inventory ~= nil then
+        inventory:EquipOtherActionItem(item)
+    end
+end
+AddModRPCHandler("musha_inventoy", "EquipOtherActionItem", EquipOtherActionItem)
+
+local function SwapEquipWithOtherActiveItem(player, item)
+    local yamche = player.musha_pet and player.musha_pet.yamche
+    local inventory = yamche and yamche.components.inventory
+    if inventory ~= nil then
+        inventory:SwapEquipWithOtherActiveItem(item, player)
+    end
+end
+AddModRPCHandler("musha_inventoy", "SwapEquipWithOtherActiveItem", SwapEquipWithOtherActiveItem)

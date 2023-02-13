@@ -1518,10 +1518,30 @@ function fns.itemLose(inst, data)
     end
 end
 
+local function SetOwner(self, owner)
+    if self == nil then
+        return
+    end
+    self.inst:ForceOutOfLimbo(false)
+    if self.inst.Network ~= nil then
+        self.inst.Network:SetClassifiedTarget(owner)
+    end
+    if self.classified ~= nil then
+        self.classified.Network:SetClassifiedTarget(owner or self.inst)
+    end
+end
+
 function fns.equip(inst, data)
     mushaprint("=====equip inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
-    setSlotEquip(inst, data.eslot, data.item)
     local item = data.item
+
+    if item then
+        local leader = inst.components.follower.leader
+        SetOwner(item.replica.inventoryitem, leader)
+        setSlotEquip(inst, data.eslot, data.item)
+        --SetOwner(item.components.inventoryitem)
+    end
+
     if item and not item:HasTag("nosteal") then
         item:AddTag("nosteal")
     end
@@ -3219,14 +3239,27 @@ local function create_common(inst)
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(new_leader)
         mushaprint("-----yamche_SetLeader  inst = " .. tostring(self.inst) .. "  new_leader = " .. tostring(new_leader))
+        local prev_leader = self.leader
+        local changed_leader = prev_leader ~= new_leader
         old_SetLeader(self, new_leader)
         if new_leader and new_leader.musha_pet and new_leader.musha_pet.yamche == nil then
             new_leader.musha_pet.yamche = self.inst
         end
-        if new_leader then
-            inst:SaveSpawnPoint(nil, nil, true)
-        else
-            inst:SaveSpawnPoint()
+
+        if changed_leader then
+            if new_leader then
+                inst:SaveSpawnPoint(nil, nil, true)
+                inst.replica.inventory:Musha_AddOpener(new_leader)
+                if new_leader.HUD then
+                    new_leader.HUD:Musha_OpenIvn(inst)
+                end
+            else
+                inst.replica.inventory:Musha_RemoveOpener(prev_leader)
+                if prev_leader and prev_leader.HUD then
+                    prev_leader.HUD:Musha_CloseInv(inst)
+                end
+                inst:SaveSpawnPoint()
+            end
         end
         Yamche_Hat(self.inst)
         physics(self.inst)
@@ -3289,6 +3322,7 @@ local function create_musha_yamche()
         return inst
     end
     inst:AddComponent("inventory")
+    removesetter(inst.components.inventory, "maxslots")
     inst.components.inventory.maxslots = 0
     inst.components.inventory.GetOverflowContainer = getOverflowContainer
 

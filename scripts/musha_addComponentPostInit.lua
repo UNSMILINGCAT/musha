@@ -219,6 +219,7 @@ local function FindBestContainer(self, item, containers, exclude_containers)
     return containerwithsameitem or containerwithemptyslot or containerwithnonstackableslot
 end
 local function inventory(self)
+    local EquipSlot = require("equipslotutil")
 
     local OldGiveItem = self.GiveItem
     function self:GiveItem(item, slot, src_pos, drop_on_fail)
@@ -270,6 +271,61 @@ local function inventory(self)
             end
         end
         return false
+    end
+
+    function self:SelectActiveItemFromOtherEquipSlot(slot, inv)
+        local inventory = inv.inst.components.inventory
+        if inventory.equipslots[slot] then
+            local newitem = inventory:Unequip(slot)
+            self:GiveActiveItem(newitem)
+        end
+
+        return self.activeitem
+    end
+
+    function self:EquipOtherActionItem(item)
+        if item == nil then
+            item = self:GetActiveItem()
+        elseif item ~= nil and item.components.inventoryitem == nil then
+            return
+        end
+        if item ~= nil and item.components.equippable ~= nil then
+            if not item.components.equippable:IsEquipped() then
+                if item.components.stackable ~= nil and item.components.stackable.stacksize > 1 and not item.components.equippable.equipstack then
+                    local stack = item.components.stackable:Get(item.components.stackable.stacksize - 1)
+                    self:GiveItem(stack)
+                end
+                self:Equip(item)
+            end
+            if self:GetActiveItem() == item then
+                self:SetActiveItem()
+            end
+        end
+    end
+
+    function self:SwapEquipWithOtherActiveItem(active_item, other)
+        local inventory = other.components.inventory
+        if active_item ~= nil and active_item.components.equippable ~= nil and self:GetEquippedItem(active_item.components.equippable.equipslot) ~= nil and inventory then
+            inventory:SelectActiveItemFromOtherEquipSlot(active_item.components.equippable.equipslot, self)
+            self:Equip(active_item)
+        end
+    end
+
+    function self:TakeActiveItemFromOtherEquipSlotID(eslotid, other)
+        self:TakeActiveItemFromOtherEquipSlot(EquipSlot.FromID(eslotid), other)
+    end
+
+    function self:TakeActiveItemFromOtherEquipSlot(eslot, other)
+        local inventory = other and other.components.inventory
+        local item = inventory and inventory:GetEquippedItem(eslot)
+        if item ~= nil and self:GetActiveItem() == nil then
+
+            if self.maxslots > 0 then
+                self:SelectActiveItemFromOtherEquipSlot(eslot, inventory)
+            else
+                inventory:DropItem(inventory:Unequip(eslot), true, true)
+            end
+        end
     end
 end
 AddComponentPostInit("inventory", inventory)

@@ -95,7 +95,8 @@ PrefabFiles = {
     "musha_bundle",
     "firepit_firebird_puff_blue_fx",
     "musha_spin_blue_fx",
-    "musha_campfirefire"
+    "musha_campfirefire",
+    "musha_inv_opener"
     --"yamchae",
 }
 

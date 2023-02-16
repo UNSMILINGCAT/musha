@@ -9,6 +9,28 @@ local function inventory_replica(self)
     local inst = self.inst
     self.musha_openers = {}
 
+    local function OpenContainer()
+        self.opentask = nil
+
+        --V2C: don't animate to and from the backpack position
+        --     when re-opening inventory as Werebeaver->Woodie
+
+        self:Musha_Open(ThePlayer)
+
+    end
+
+    function self:Musha_AttachOpener(opener)
+        self.opener = opener
+
+        self.musha_ondetachopener = function()
+            self:Musha_DetachOpener()
+        end
+        self.inst:ListenForEvent("onremove", self.musha_ondetachopener, opener)
+
+        self.opentask = self.inst:DoTaskInTime(0, OpenContainer, self)
+
+    end
+
     if TheWorld.ismastersim then
         if inst:HasTag("yamcheb") and self.classified == nil then
             self.classified = SpawnPrefab("inventory_classified")
@@ -18,13 +40,13 @@ local function inventory_replica(self)
 
             --Server intercepts messages and forwards to clients via classified net vars
             inst:ListenForEvent("newactiveitem", function(inst, data)
-                self.classified:SetActiveItem(data.item)
+                --self.classified:SetActiveItem(data.item)
             end)
             inst:ListenForEvent("itemget", function(inst, data)
-                self.classified:SetSlotItem(data.slot, data.item, data.src_pos)
+                --self.classified:SetSlotItem(data.slot, data.item, data.src_pos)
             end)
             inst:ListenForEvent("itemlose", function(inst, data)
-                self.classified:SetSlotItem(data.slot)
+                --self.classified:SetSlotItem(data.slot)
             end)
             inst:ListenForEvent("equip", function(inst, data)
                 self.classified:SetSlotEquip(data.eslot, data.item)
@@ -33,11 +55,36 @@ local function inventory_replica(self)
                 self.classified:SetSlotEquip(data.eslot)
             end)
         end
-    elseif self.classified == nil and inst.inventory_classified ~= nil then
-        self.classified = inst.inventory_classified
-        inst.inventory_classified.OnRemoveEntity = nil
-        inst.inventory_classified = nil
-        self:AttachClassified(self.classified)
+    else
+        if self.classified == nil and inst.inventory_classified ~= nil then
+            self.classified = inst.inventory_classified
+            inst.inventory_classified.OnRemoveEntity = nil
+            inst.inventory_classified = nil
+            self:AttachClassified(self.classified)
+        end
+        if self.opener == nil and inst.musha_inv_opener ~= nil then
+            self.opener = self.inst.musha_inv_opener
+            inst.musha_inv_opener.OnRemoveEntity = nil
+            inst.musha_inv_opener = nil
+            self:Musha_AttachOpener(self.opener)
+        end
+    end
+
+    local old_OnRemoveEntity = self.OnRemoveEntity
+    function self:OnRemoveEntity()
+        if old_OnRemoveEntity then
+            old_OnRemoveEntity(self)
+        end
+        if self.opener and not TheWorld.ismastersim then
+            self.opener._parent = nil
+            self.inst:RemoveEventCallback("onremove", self.musha_ondetachopener, self.opener)
+            self:Musha_DetachOpener()
+        elseif TheWorld.ismastersim then
+            for player, opener in pairs(self.musha_openers or {}) do
+                opener:Remove()
+                self.musha_openers[player] = nil
+            end
+        end
     end
 
     local function SetOwner(self, owner)
@@ -63,28 +110,6 @@ local function inventory_replica(self)
             --Shouldn't be reachable.
             assert(false)
         end
-    end
-
-    local function OpenContainer(inst, self, snap)
-        self.opentask = nil
-
-        --V2C: don't animate to and from the backpack position
-        --     when re-opening inventory as Werebeaver->Woodie
-
-        self:Musha_Open(ThePlayer)
-
-    end
-
-    function self:Musha_AttachOpener(opener)
-        self.opener = opener
-
-        self.musha_ondetachopener = function()
-            self:Musha_DetachOpener()
-        end
-        self.inst:ListenForEvent("onremove", self.musha_ondetachopener, opener)
-
-        self.opentask = self.inst:DoTaskInTime(0, OpenContainer, self)
-
     end
 
     function self:Musha_DetachOpener()
@@ -167,8 +192,9 @@ local function playerhud(self)
     local MushaInvWidget = require "widgets/musha_invwidget"
 
     local function OpenIvnWidget(self, other)
-        local containerwidget = MushaInvWidget(self.owner)
-        local parent = self.controls.inv
+
+        local containerwidget = MushaInvWidget(self.owner, other)
+        local parent = self.controls.inv.hand_inv
 
         parent:AddChild(containerwidget)
 
@@ -192,16 +218,14 @@ local function playerhud(self)
         end
     end
 
-    local function CloseContainerWidget(self, other)
+    local function CloseContainerWidget(self)
         for k, v in pairs(self.controls.musha_invs or {}) do
-            if v.musha_inv then
+            if v then
                 v:Close()
-                self.inst:DoSimTaskInTime(.3, function()
-                    if v and v.should_close_widget then
-                        self.controls.musha_invs[k] = nil
-                        v:Kill()
-                    end
-                end)
+                if v.should_close_widget then
+                    self.controls.musha_invs[k] = nil
+                    v:Kill()
+                end
             end
         end
     end

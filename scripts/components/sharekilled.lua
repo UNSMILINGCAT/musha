@@ -8,7 +8,7 @@
 
 require("musha_debug")
 local function ondeathexp(inst, data)
-    mushaprint("-----ondeathexp isnt = " .. tostring(inst) .. " target = " .. tostring(data))
+    --mushaprint("-----ondeathexp isnt = " .. tostring(inst) .. " target = " .. tostring(data))
     local afflicter = data and data.afflicter
     if inst.sharecombat then
         for _, v in pairs(inst.sharecombat) do
@@ -21,7 +21,7 @@ end
 
 ---攻击添加监听，以便得到助攻
 local function onhitexp(inst, data)
-    mushaprint("-----onhitexp inst = " .. tostring(inst) .. " target = " .. tostring(data.target))
+    --mushaprint("-----onhitexp inst = " .. tostring(inst) .. " target = " .. tostring(data.target))
     local target = data.target
     if not target or target:HasTag("player") then
         return
@@ -47,7 +47,7 @@ local function onhitexp(inst, data)
 end
 
 local function killed(inst, data)
-    mushaprint("-----killed inst = " .. tostring(inst) .. " target = " .. tostring(data.victim))
+    --mushaprint("-----killed inst = " .. tostring(inst) .. " target = " .. tostring(data.victim))
 end
 
 local ShareKilled = Class(function(self, inst)

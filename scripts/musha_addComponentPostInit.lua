@@ -365,7 +365,7 @@ local function ambientlighting(self)
             local listenFn = MushaGetListenFn(self.inst, "nightvision", "scripts/components/ambientlighting.lua")
             _overridecolour = MushaGetLocalFn(type(listenFn) == "function" and listenFn, "_overridecolour", true)
             ComputeTargetColour = MushaGetLocalFn(type(listenFn) == "function" and listenFn, "ComputeTargetColour")
-            mushaprint("===== _overridecolour =", _overridecolour)
+            --mushaprint("===== _overridecolour =", _overridecolour)
         end
         inst:ListenForEvent("nightvision", OnNightVision, player)
     end

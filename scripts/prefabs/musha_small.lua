@@ -178,7 +178,7 @@ end
 local normalchance = 0.9
 
 local function onkilll(inst, data)
-    mushaprint("-----onkilll = " .. tostring(inst) .. " victim = " .. tostring(data.victim))
+    --mushaprint("-----onkilll = " .. tostring(inst) .. " victim = " .. tostring(data.victim))
     local victim = data.victim
     if IsValidVictim(victim) then
         if math.random() < normalchance then
@@ -547,7 +547,7 @@ end
 ---------hat
 
 local function Dropped_Yamche(inst)
-    mushaprint("-----Dropped_Yamche = " .. tostring(inst))
+    --mushaprint("-----Dropped_Yamche = " .. tostring(inst))
     inst.house = false
 
     if inst.components.inventoryitem ~= nil and inst.components.follower.leader then
@@ -586,7 +586,7 @@ local function Dropped_Yamche(inst)
 end
 
 local function OnPutInInventory_Yamche(inst)
-    mushaprint("-----OnPutInInventory_Yamche = " .. tostring(inst))
+    --mushaprint("-----OnPutInInventory_Yamche = " .. tostring(inst))
     local grantowner = inst.components.inventoryitem:GetGrandOwner()
     if grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
         grantowner:DoTaskInTime(0.5, function()
@@ -783,7 +783,7 @@ end
 
 ---闪电攻击
 local function OnPower(inst, data)
-    mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
+    --mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
     local other = data.target
     if other and other:IsValid() and not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         local spin_fx_prefab = inst.iceyamche and "musha_spin_blue_fx" or "musha_spin_fx"
@@ -1492,7 +1492,7 @@ end
 
 ---监听获得的新物品
 function fns.itemGet(inst, data)
-    mushaprint("=====itemGet inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
+    --mushaprint("=====itemGet inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
     if data.item == nil then
         return
     end
@@ -1508,7 +1508,7 @@ function fns.itemGet(inst, data)
 end
 
 function fns.itemLose(inst, data)
-    mushaprint("=====itemLose inst = " .. tostring(inst) .. " item = " .. tostring(data.prev_item))
+    --mushaprint("=====itemLose inst = " .. tostring(inst) .. " item = " .. tostring(data.prev_item))
     if data.prev_item == nil then
         return
     end

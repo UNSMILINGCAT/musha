@@ -654,3 +654,112 @@ local function inventory_classified(inst)
     end
 end
 AddPrefabPostInit("inventory_classified", inventory_classified)
+
+local function container_classified(inst)
+
+    local IsBusy = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "IsBusy")
+    local PushStackSize = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "PushStackSize")
+    local SlotItem = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "SlotItem")
+    local PushItemLose = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "PushItemLose")
+
+    local function MoveItemFromAllOfSlot(inst)
+        local old_MoveItemFromAllOfSlot = inst.MoveItemFromAllOfSlot
+        function inst:MoveItemFromAllOfSlot(slot, container, ...)
+            if container.prefab == "musha_yamche" then
+                if not IsBusy(inst) then
+                    local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
+                    if container_classified ~= nil and not container_classified:IsBusy() then
+                        local item = inst:GetItemInSlot(slot)
+                        if item ~= nil then
+
+                            if container_classified.ignoreoverflow ~= nil and container_classified:GetOverflowContainer() == (inst._parent and inst._parent.replica.container) then
+                                container_classified.ignoreoverflow = true
+                            end
+
+                            local remainder
+                            local player = ThePlayer
+                            if player ~= nil and player.components.constructionbuilderuidata ~= nil and player.components.constructionbuilderuidata:GetContainer() == container then
+                                local targetslot = player.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+                                if targetslot ~= nil then
+                                    remainder = container_classified:ReceiveItem(item, nil, targetslot)
+                                end
+                            else
+                                remainder = container_classified:ReceiveItem(item)
+                            end
+
+                            if container_classified.ignoreoverflow then
+                                container_classified.ignoreoverflow = false
+                            end
+
+                            if remainder ~= nil then
+                                if remainder > 0 then
+                                    PushStackSize(inst, nil, item, nil, nil, remainder, false, true)
+                                else
+                                    local takeitem = SlotItem(item, slot)
+                                    PushItemLose(inst, takeitem)
+                                end
+                                SendRPCToServer(RPC.MoveItemFromAllOfSlot, slot, inst._parent, container.replica.container ~= nil and container or nil)
+                            end
+                        end
+                    end
+                end
+            else
+                old_MoveItemFromAllOfSlot(inst, slot, container, ...)
+            end
+        end
+    end
+
+    local function MoveItemFromHalfOfSlot(inst)
+        local old_MoveItemFromHalfOfSlot = inst.MoveItemFromHalfOfSlot
+        function inst:MoveItemFromHalfOfSlot(slot, container, ...)
+            if container.prefab == "musha_yamche" then
+                if not IsBusy(inst) then
+                    local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
+                    if container_classified ~= nil and not container_classified:IsBusy() then
+                        local item = inst:GetItemInSlot(slot)
+                        if item ~= nil then
+
+                            if container_classified.ignoreoverflow ~= nil and container_classified:GetOverflowContainer() == (inst._parent and inst._parent.replica.container) then
+                                container_classified.ignoreoverflow = true
+                            end
+
+                            local remainder
+                            local player = ThePlayer
+                            if player ~= nil and player.components.constructionbuilderuidata ~= nil and player.components.constructionbuilderuidata:GetContainer() == container then
+                                local targetslot = player.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+                                if targetslot ~= nil then
+                                    remainder = container_classified:ReceiveItem(item, math.floor(item.replica.stackable:StackSize() / 2), targetslot)
+                                end
+                            else
+                                remainder = container_classified:ReceiveItem(item, math.floor(item.replica.stackable:StackSize() / 2))
+                            end
+
+                            if container_classified.ignoreoverflow then
+                                container_classified.ignoreoverflow = false
+                            end
+
+                            if remainder ~= nil then
+                                if remainder > 0 then
+                                    PushStackSize(inst, nil, item, nil, nil, remainder, true, true)
+                                else
+                                    local takeitem = SlotItem(item, slot)
+                                    PushItemLose(inst, takeitem)
+                                end
+                                SendRPCToServer(RPC.MoveItemFromHalfOfSlot, slot, inst._parent, container.replica.container ~= nil and container or nil)
+                            end
+                        end
+                    end
+                end
+            else
+                old_MoveItemFromHalfOfSlot(inst, slot, container, ...)
+            end
+        end
+    end
+
+    if not TheWorld.ismastersim then
+        MoveItemFromAllOfSlot(inst)
+        MoveItemFromHalfOfSlot(inst)
+        return inst
+    end
+end
+AddPrefabPostInit("container_classified", container_classified)

@@ -5,29 +5,26 @@
 ---
 
 require "class"
-local InvSlot = require "widgets/invslot"
 local Widget = require "widgets/widget"
-local Text = require "widgets/text"
 local UIAnim = require "widgets/uianim"
-local ImageButton = require "widgets/imagebutton"
 local ItemTile = require "widgets/itemtile"
 local EquipSlot = require "widgets/musha_equipslot"
 
 local HUD_ATLAS = "images/hud.xml"
-local HUD2_ATLAS = "images/hud2.xml"
 
 local W = 68
 local SEP = 12
 local INTERSEP = 28
 
-local MushaIvnWidget = Class(Widget, function(self, owner)
+local MushaIvnWidget = Class(Widget, function(self, owner, other)
     Widget._ctor(self, "Inv")
-    local scale = .6
+    local scale = .4
     self:SetScale(scale, scale, scale)
     self.open = false
     self.inv = {}
     self.owner = owner
-    self:SetPosition(0, 160, 0)
+    self.other = other
+    self:SetPosition(0, 0, 0)
     self.slotsperrow = 3
 
     self.equip = {}
@@ -44,10 +41,9 @@ local MushaIvnWidget = Class(Widget, function(self, owner)
 end)
 
 local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, do_self_inspect)
-    local y = 0
     local eslot_order = {}
 
-    local num_slots = self.owner.replica.inventory:GetNumSlots()
+    local num_slots = 1
     local num_equip = #self.equipslotinfo
     local num_buttons = do_self_inspect and 1 or 0
     local num_slotintersep = math.ceil(num_slots / 5)
@@ -56,7 +52,7 @@ local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, 
 
     local x = (W - total_w) * .5 + num_slots * W + (num_slots - num_slotintersep) * SEP + num_slotintersep * INTERSEP
     for _, v in ipairs(self.equipslotinfo) do
-        local slot = EquipSlot(v.slot, v.atlas, v.image, self.owner, inventory)
+        local slot = EquipSlot(v.slot, v.atlas, v.image, self.owner, self.other)
         self.equip[v.slot] = self:AddChild(slot)
         slot:SetPosition(x, 150, 0)
         table.insert(eslot_order, slot)
@@ -69,27 +65,39 @@ local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, 
         x = x + W + SEP
     end
 
-    self:SetPosition(0, do_integrated_backpack and 160 or 80, 0)
+    --self:UpdatePosition()
 end
 
 function MushaIvnWidget:Open(other)
+    self:Close()
+
     local controller_attached = TheInput:ControllerAttached()
     self.controller_build = controller_attached
     self.integrated_backpack = controller_attached or Profile:GetIntegratedBackpack()
+
     local inventory = self.owner.replica.inventory
     local overflow = inventory:GetOverflowContainer()
     overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
+
     local do_integrated_backpack = overflow ~= nil and self.integrated_backpack
-    RebuildLayout(self, other.replica.inventory, overflow, do_integrated_backpack)
+    local do_self_inspect = not (self.controller_build or GetGameModeProperty("no_avatar_popup"))
+
+    RebuildLayout(self, other.replica.inventory, overflow, do_integrated_backpack, do_self_inspect)
 
     self.onitemequipfn = function(_, data)
         self:OnItemEquip(data.item, data.eslot)
     end
     self.inst:ListenForEvent("equip", self.onitemequipfn, other)
+
     self.onitemunequipfn = function(_, data)
         self:OnItemUnequip(data.item, data.eslot)
     end
     self.inst:ListenForEvent("unequip", self.onitemunequipfn, other)
+
+    self.onrefreshinventory = function()
+        --self:Refresh()
+    end
+    self.inst:ListenForEvent("refreshinventory", self.onrefreshinventory, self.owner)
 
     self.musha_inv = other
     self.isopen = true
@@ -104,10 +112,17 @@ function MushaIvnWidget:Close()
                 self.inst:RemoveEventCallback("equip", self.onitemequipfn, self.musha_inv)
                 self.onitemequipfn = nil
             end
+
             if self.onitemunequipfn ~= nil then
                 self.inst:RemoveEventCallback("unequip", self.onitemunequipfn, self.musha_inv)
                 self.onitemunequipfn = nil
             end
+
+            if self.onrefreshinventory then
+                self.inst:RemoveEventCallback("refreshinventory", self.onrefreshinventory, self.owner)
+                self.onrefreshinventory = nil
+            end
+
         end
 
         for k, v in pairs(self.equip) do
@@ -147,6 +162,23 @@ end
 function MushaIvnWidget:OnItemUnequip(item, slot)
     if slot ~= nil and self.equip[slot] ~= nil then
         self.equip[slot]:SetTile(nil)
+    end
+end
+
+function MushaIvnWidget:Refresh()
+    local inventory = self.other and self.other.replica.inventory
+    local equips = inventory and inventory:GetEquips()
+    for k, v in pairs(self.equip) do
+        local item = equips and equips[k]
+        if item == nil then
+            if v.tile ~= nil then
+                v:SetTile(nil)
+            end
+        elseif v.tile == nil or v.tile.item ~= item then
+            v:SetTile(ItemTile(item))
+        else
+            v.tile:Refresh()
+        end
     end
 end
 

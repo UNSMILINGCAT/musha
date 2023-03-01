@@ -156,6 +156,10 @@ local item_fuel = {
     snakeskin = TUNING.SMALL_FUEL, --蛇皮
     slurtle_shellpieces = TUNING.SMALL_FUEL, --壳碎片
     silk = TUNING.SMALL_FUEL, --蜘蛛丝
+    marble = TUNING.LARGE_FUEL, --大理石
+    boneshard = TUNING.SMALL_FUEL, --骨头碎片
+    cookiecuttershell = TUNING.MED_LARGE_FUEL, --饼干切割机壳
+
 }
 
 for _, v in pairs(musha_repair) do

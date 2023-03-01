@@ -726,6 +726,11 @@ local function yh_can_target(guy, inst)
     if must_target[guy.prefab] then
         return canTarget
     end
+
+    if guy.components.health ~= nil and guy.components.health.minhealth and guy.components.health.currenthealth <= guy.components.health.minhealth then
+        return false
+    end
+
     local target = guy and guy.components.combat and guy.components.combat.target
     local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
     if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
@@ -756,6 +761,19 @@ end
 
 local function shouldAggro(inst)
     if inst.components.combat then
+
+        local old_CalcDamage = inst.components.combat.CalcDamage
+        function inst.components.combat:CalcDamage(target, weapon, multiplier, ...)
+            local result = old_CalcDamage and old_CalcDamage(self, target, weapon, multiplier, ...) or 0
+            if inst.super_baby and weapon and inst.components.health and inst.components.health.maxhealth < 2000 then
+                local basedamage = weapon.components.weapon:GetDamage(self.inst, target) or 0
+                if basedamage > 10 then
+                    result = result * self.defaultdamage / basedamage
+                end
+            end
+            return result
+        end
+
         local old_ShouldAggro = inst.components.combat.ShouldAggro
         function inst.components.combat:ShouldAggro(target, ignore_forbidden, ...)
             local result = old_ShouldAggro(self, target, ignore_forbidden, ...)

@@ -147,9 +147,8 @@ local function levelexp(inst)
     inst.components.health.maxhealth = math.ceil(inst.lv * 100 + exp)
     inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.components.health.maxhealth))
     if inst.lv < 8 and not inst.super_baby then
-        local cur = math.pow(2, inst.lv - 1) * 10
-        local pre = inst.lv - 2 < 0 and 0 or cur * .5
-        --print("-----cur = " .. tostring(cur) .. " pre = " .. tostring(pre))
+        local cur = math.pow(2, inst.lv) * 10 + (inst.lv - 1) * 20
+        local pre = inst.lv - 2 < 0 and 0 or (cur * 0.5 + 10 * inst.lv - 30)
         if inst.level > pre and inst.level < cur then
             inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
         elseif inst.level >= cur then
@@ -2063,7 +2062,7 @@ local function on_follow(inst)
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " Super Baby\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 300) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 9")
         inst.yamcheinfo = false
     elseif inst.yamcheinfo and inst.lv and inst.lv < 8 then
-        inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " " .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. math.pow(2, inst.lv - 1) * 10 .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": " .. inst.components.container.numslots)
+        inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " " .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. math.pow(2, inst.lv) * 10 + (inst.lv - 1) * 20 .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": " .. inst.components.container.numslots)
         inst.yamcheinfo = false
     elseif inst.yamcheinfo and inst.lv and inst.lv == 8 then
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 8\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 800) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 20")
@@ -2699,7 +2698,6 @@ local function GrowupYamche(inst)
     --print("-----成长 inst = " .. tostring(inst) .. " lv = " .. tostring(inst.lv))
     if inst.lv < 8 and not inst.super_baby then
         inst.lv = inst.lv + 1
-        inst.level = 0
     end
     growup(inst, inst.lv)
 end

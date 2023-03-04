@@ -53,6 +53,15 @@ local function goggles(inst, isOpen)
     local playervision = owner and owner.components.playervision
 
     if playervision then
+
+        if playervision.nightvision == not owner.replica.inventory:EquipHasTag("nightvision") then
+            playervision.nightvision = not playervision.nightvision
+            if not playervision.forcenightvision then
+                playervision:UpdateCCTable()
+                owner:PushEvent("nightvision", playervision.nightvision)
+            end
+        end
+
         local is_gogglevision = isOpen or owner.replica.inventory:EquipHasTag("goggles")
         if playervision.gogglevision == not is_gogglevision then
             playervision.gogglevision = not playervision.gogglevision
@@ -61,6 +70,7 @@ local function goggles(inst, isOpen)
             end
         end
         playervision:ForceNightVision(isOpen)
+        playervision:SetCustomCCTable(isOpen and CUSTOM_COLOURCUBES or nil)
     end
 end
 
@@ -259,6 +269,7 @@ local function Gogglesoff(inst)
         inst:RemoveTag("goggles")
         inst:RemoveTag("musha_goggles")
         inst:RemoveTag("nightvision")
+        owner:RemoveTag("musha_goggles")
 
         inst.musha_vision:set(false)
         goggles(inst, false)
@@ -298,6 +309,7 @@ local function Goggleson(inst)
             inst:AddTag("goggles")
             inst:AddTag("nightvision")
             inst:AddTag("musha_goggles")
+            owner:AddTag("musha_goggles")
 
             inst.musha_vision:set(true)
             goggles(inst, true)

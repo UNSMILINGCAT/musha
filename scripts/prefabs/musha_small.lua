@@ -2730,7 +2730,7 @@ end
 local function create_base(inst, physicscylinder)
     inst:AddTag("yamche")
     inst:AddTag("yamcheb")
-    inst:AddTag("scarytoprey")
+    --inst:AddTag("scarytoprey")
     inst:AddTag("NOBLOCK")
     inst:AddTag("companion")
     inst:AddTag("campfire")

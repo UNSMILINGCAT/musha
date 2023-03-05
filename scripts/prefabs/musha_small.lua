@@ -569,7 +569,7 @@ local function Dropped_Yamche(inst)
         --inst.components.growable:StartGrowing()
     end
 
-    inst.userfunctions.FollowPlayer(inst)
+    inst.userfunctions.FollowPlayer(inst, inst.musha_owner)
 
     if inst.components.burnable and inst.components.burnable:IsBurning() then
         inst.components.burnable:Extinguish()
@@ -593,6 +593,9 @@ local function OnPutInInventory_Yamche(inst)
         end
         )
     end
+
+    inst.musha_owner = grantowner
+
     inst.components.hunger:SetRate(0)
     inst.house = true
 
@@ -2867,7 +2870,19 @@ local function onsave(inst, data)
 end
 
 ---设置凤凰跟随
-local function FollowPlayer(inst)
+local function FollowPlayer(inst, player)
+
+    if player and player:HasTag("player") and player:HasTag("musha") and player.components.leader:CountFollowers("yamcheb") == 0 then
+        inst.components.follower:SetLeader(player)
+        player.musha_pet.yamche = inst
+        inst.persists = false
+        inst.sleepn = false
+        inst.fightn = false
+        inst.slave = true
+        player.follow = true
+        return
+    end
+
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 10, { "musha" })
     for _, v in pairs(ents) do

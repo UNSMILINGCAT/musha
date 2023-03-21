@@ -239,3 +239,15 @@ local function playerhud(self)
     end
 end
 AddClassPostConstruct("screens/playerhud", playerhud)
+
+local function equippable_replica(self)
+    local old_IsEquipped = self.IsEquipped
+    function self:IsEquipped()
+        local result = old_IsEquipped and old_IsEquipped(self)
+        if not result then
+            result = self.inst:HasTag("yamche_equipped")
+        end
+        return result
+    end
+end
+AddClassPostConstruct("components/equippable_replica", equippable_replica)

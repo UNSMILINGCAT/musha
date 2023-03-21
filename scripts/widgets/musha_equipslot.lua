@@ -57,9 +57,9 @@ function EquipSlot:OnControl(control, down)
                 self.tile ~= nil and
                 self.tile.item ~= nil then
             if TheInput:IsControlPressed(CONTROL_FORCE_TRADE) then
-                --inventory:DropItemFromInvTile(self.tile.item, TheInput:IsControlPressed(CONTROL_FORCE_STACK))
+                inventory:DropItemFromInvTile(self.tile.item, TheInput:IsControlPressed(CONTROL_FORCE_STACK))
             else
-                --inventory:UseItemFromInvTile(self.tile.item)
+                inventory:UseItemFromInvTile(self.tile.item)
             end
             --return true
         end

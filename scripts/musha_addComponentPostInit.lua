@@ -221,6 +221,15 @@ end
 local function inventory(self)
     local EquipSlot = require("equipslotutil")
 
+    local old_CanAccessItem = self.CanAccessItem
+    function self:CanAccessItem(item, ...)
+        local result = old_CanAccessItem and old_CanAccessItem(self, item, ...)
+        if not result and item and item.components.inventoryitem then
+            result = item:HasTag("yamche_equipped")
+        end
+        return result
+    end
+
     local OldGiveItem = self.GiveItem
     function self:GiveItem(item, slot, src_pos, drop_on_fail)
         if item.components.inventoryitem == nil or not item:IsValid() then

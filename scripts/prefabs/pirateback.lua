@@ -171,6 +171,8 @@ end
 local function changeToPirateBack(inst)
     inst.is_chest = false
 
+    inst:SetPrefabName("pirateback")
+
     if inst:HasTag("structure") then
         inst:RemoveTag("structure")
     end
@@ -223,6 +225,16 @@ local function changeToPirateBack(inst)
 end
 
 local function changeToChest(inst, pt)
+
+    if inst.components.container then
+        inst.components.container:Close()
+        inst.components.container:WidgetSetup("musha_chest")
+    end
+
+    if inst.change_container then
+        inst.change_container:set(true)
+    end
+
     if inst.components.inventoryitem then
         inst.components.inventoryitem:OnDropped()
         inst:RemoveComponent("inventoryitem")
@@ -253,16 +265,6 @@ local function changeToChest(inst, pt)
     inst.AnimState:PushAnimation("closed", true)
     inst.SoundEmitter:PlaySound("dontstarve/common/chest_craft")
 
-    if inst.components.container then
-        if inst.components.container:IsOpen() then
-            inst.components.container:Close()
-        end
-        inst.components.container:WidgetSetup("musha_chest")
-    end
-    if inst.change_container then
-        inst.change_container:set(true)
-    end
-
     if inst.components.insulator then
         inst:RemoveComponent("insulator")
     end
@@ -276,6 +278,9 @@ local function changeToChest(inst, pt)
             return true
         end)
     end
+
+    inst:SetPrefabName("pirateback_chest")
+
     --兼容智能木牌
     if TUNING.SMART_SIGN_DRAW_ENABLE then
         SMART_SIGN_DRAW(inst)
@@ -297,8 +302,10 @@ local function changecontainer(inst)
         if chest then
             inst.replica.container.issidewidget = false
             inst.replica.container:WidgetSetup("musha_chest")
+            inst:SetPrefabName("pirateback_chest")
         else
             inst.replica.container:WidgetSetup("pirateback")
+            inst:SetPrefabName("pirateback")
         end
     end
 end
@@ -463,5 +470,6 @@ local function chestfn()
 end
 
 return Prefab("common/inventory/pirateback", fn, assets),
+Prefab("pirateback_chest", fn, assets),
 MakePlacer("common/pirateback_placer", "chest", "musha_chest", "closed"),
 Prefab("common/musha_chest", chestfn, assets_item)

@@ -36,8 +36,11 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     self.isopen = false
 
     self:AddEquipSlot(EQUIPSLOTS.HANDS, HUD_ATLAS, "equip_slot.tex")
-    --self:AddEquipSlot(EQUIPSLOTS.BODY, HUD_ATLAS, "equip_slot_body.tex")
+    self:AddEquipSlot(EQUIPSLOTS.BODY, HUD_ATLAS, "equip_slot_body.tex")
     self:AddEquipSlot(EQUIPSLOTS.HEAD, HUD_ATLAS, "equip_slot_head.tex")
+    if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
+        self:AddEquipSlot(EQUIPSLOTS.MEDAL, "images/medal_equipslots.xml", "medal_equipslots.tex")
+    end
 end)
 
 local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, do_self_inspect)

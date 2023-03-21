@@ -1555,6 +1555,12 @@ function fns.equip(inst, data)
     mushaprint("=====equip inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
     local item = data.item
 
+    if item == nil then
+        return
+    end
+
+    item:AddTag("yamche_equipped")
+
     if item then
         local leader = inst.components.follower.leader
         SetOwner(item.replica.inventoryitem, leader)
@@ -1571,7 +1577,12 @@ function fns.equip(inst, data)
 end
 
 function fns.unequip(inst, data)
+    local item = data.item
     setSlotEquip(inst, data.eslot)
+    if item == nil then
+        return
+    end
+    item:RemoveTag("yamche_equipped")
 end
 
 ---凤凰冰火形态切换

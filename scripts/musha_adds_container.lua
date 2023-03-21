@@ -301,6 +301,7 @@ params.musha_chest = {
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
+    issidewidget = false,
     type = "chest",
 }
 for y = 3, 0, -1 do

@@ -56,12 +56,6 @@ local function inventory_replica(self)
             end)
         end
     else
-        if self.classified == nil and inst.inventory_classified ~= nil then
-            self.classified = inst.inventory_classified
-            inst.inventory_classified.OnRemoveEntity = nil
-            inst.inventory_classified = nil
-            self:AttachClassified(self.classified)
-        end
         if self.opener == nil and inst.musha_inv_opener ~= nil then
             self.opener = self.inst.musha_inv_opener
             inst.musha_inv_opener.OnRemoveEntity = nil
@@ -218,9 +212,9 @@ local function playerhud(self)
         end
     end
 
-    local function CloseContainerWidget(self)
+    local function CloseContainerWidget(self, other)
         for k, v in pairs(self.controls.musha_invs or {}) do
-            if v then
+            if other == nil or other == k then
                 v:Close()
                 if v.should_close_widget then
                     self.controls.musha_invs[k] = nil
@@ -231,11 +225,7 @@ local function playerhud(self)
     end
 
     function self:Musha_CloseInv(other)
-        if other == nil then
-            return
-        else
-            CloseContainerWidget(self, other)
-        end
+        CloseContainerWidget(self, other)
     end
 end
 AddClassPostConstruct("screens/playerhud", playerhud)

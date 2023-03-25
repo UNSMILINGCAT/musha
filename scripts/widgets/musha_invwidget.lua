@@ -24,7 +24,7 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     self.inv = {}
     self.owner = owner
     self.other = other
-    self:SetPosition(0, 0, 0)
+    self:SetPosition(0, 20, 0)
     self.slotsperrow = 3
 
     self.equip = {}
@@ -57,7 +57,7 @@ local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, 
     for _, v in ipairs(self.equipslotinfo) do
         local slot = EquipSlot(v.slot, v.atlas, v.image, self.owner, self.other)
         self.equip[v.slot] = self:AddChild(slot)
-        slot:SetPosition(x, 150, 0)
+        slot:SetPosition(x, 0, 0)
         table.insert(eslot_order, slot)
 
         local item = inventory:GetEquippedItem(v.slot)
@@ -73,6 +73,14 @@ end
 
 function MushaIvnWidget:Open(other)
     self:Close()
+
+    self.bganim:GetAnimState():SetBank("ui_chest_3x1")
+
+    self.bganim:GetAnimState():SetBuild("ui_chest_3x1")
+
+    self.bganim:GetAnimState():PlayAnimation("open")
+
+    self.bganim:GetAnimState():SetMultColour(1, 1, 1, 0)
 
     local controller_attached = TheInput:ControllerAttached()
     self.controller_build = controller_attached
@@ -98,13 +106,17 @@ function MushaIvnWidget:Open(other)
     self.inst:ListenForEvent("unequip", self.onitemunequipfn, other)
 
     self.onrefreshinventory = function()
-        --self:Refresh()
+        self:Refresh()
     end
     self.inst:ListenForEvent("refreshinventory", self.onrefreshinventory, self.owner)
 
     self.musha_inv = other
     self.isopen = true
     self:Show()
+
+    if Musha_Dragable then
+        Musha_Dragable(self, "yamche_inv")
+    end
 end
 
 function MushaIvnWidget:Close()

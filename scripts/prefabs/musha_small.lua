@@ -2678,7 +2678,7 @@ local function growup_set(inst)
     if inst.components.container and inst.components.container:IsOpen() then
         inst.components.container:Close()
     end
-    inst.components.container:WidgetSetup("chest_yamche" .. inst.lv)
+    inst.components.container:WidgetSetup("chest_yamche" .. (inst.super_baby and "_super" or inst.lv))
     inst.components.container.canbeopened = true
     if inst.super_baby then
         inst.yamchecheststate:set(9)
@@ -3266,6 +3266,13 @@ local function create_common(inst)
     local old_Remove = inst.Remove
     inst.Remove = function(self, is_remove)
         if is_remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() or inst.components.inventoryitem then
+            local leader = self.components.follower and self.components.follower.leader
+            if leader then
+                inst.replica.inventory:Musha_RemoveOpener(leader)
+                if leader.HUD then
+                    leader.HUD:Musha_CloseInv(inst)
+                end
+            end
             old_Remove(self)
         else
             if inst.components.inventoryitem then
@@ -3298,7 +3305,7 @@ local function create_common(inst)
             else
                 inst.replica.inventory:Musha_RemoveOpener(prev_leader)
                 if prev_leader and prev_leader.HUD then
-                    prev_leader.HUD:Musha_CloseInv(inst)
+                    prev_leader.HUD:Musha_CloseInv()
                 end
                 inst:SaveSpawnPoint()
             end

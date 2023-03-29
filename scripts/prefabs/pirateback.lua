@@ -171,8 +171,6 @@ end
 local function changeToPirateBack(inst)
     inst.is_chest = false
 
-    inst:SetPrefabName("pirateback")
-
     if inst:HasTag("structure") then
         inst:RemoveTag("structure")
     end
@@ -279,8 +277,6 @@ local function changeToChest(inst, pt)
         end)
     end
 
-    inst:SetPrefabName("pirateback_chest")
-
     --兼容智能木牌
     if TUNING.SMART_SIGN_DRAW_ENABLE then
         SMART_SIGN_DRAW(inst)
@@ -302,10 +298,8 @@ local function changecontainer(inst)
         if chest then
             inst.replica.container.issidewidget = false
             inst.replica.container:WidgetSetup("musha_chest")
-            inst:SetPrefabName("pirateback_chest")
         else
             inst.replica.container:WidgetSetup("pirateback")
-            inst:SetPrefabName("pirateback")
         end
     end
 end
@@ -357,6 +351,8 @@ local function fn()
 
     inst.change_container = net_bool(inst.GUID, "container", "changecontainer")
 
+    inst:SetPrefabName("pirateback")
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
@@ -389,8 +385,7 @@ local function fn()
     inst:AddComponent("workable")
     inst.components.workable:SetWorkAction(nil)
     inst.components.workable:SetWorkLeft(1)
-    inst.components.workable:SetOnFinishCallback(function()
-    end)
+    inst.components.workable:SetOnFinishCallback(changeToPirateBack)
 
     inst:AddComponent("insulator")
     inst.components.insulator.insulation = TUNING.INSULATION_MED
@@ -401,13 +396,6 @@ local function fn()
 
     inst.OnSave = OnSave
     inst.OnPreLoad = OnPreLoad
-
-    local old_remove = inst.Remove
-    function inst:Remove()
-        if self.components.inventoryitem then
-            old_remove(self)
-        end
-    end
 
     return inst
 end

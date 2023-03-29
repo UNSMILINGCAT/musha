@@ -314,6 +314,7 @@ params.musha_chest = {
         animbuild = "ui_chest_3x3",
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
+        dragtype = "musha_chest",
     },
     issidewidget = false,
     type = "chest",

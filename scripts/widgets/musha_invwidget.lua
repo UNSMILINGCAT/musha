@@ -108,7 +108,7 @@ function MushaIvnWidget:Open(other)
     self.onrefreshinventory = function()
         self:Refresh()
     end
-    self.inst:ListenForEvent("refreshinventory", self.onrefreshinventory, self.owner)
+    self.inst:ListenForEvent("refreshinventory", self.onrefreshinventory, other)
 
     self.musha_inv = other
     self.isopen = true
@@ -134,7 +134,7 @@ function MushaIvnWidget:Close()
             end
 
             if self.onrefreshinventory then
-                self.inst:RemoveEventCallback("refreshinventory", self.onrefreshinventory, self.owner)
+                self.inst:RemoveEventCallback("refreshinventory", self.onrefreshinventory, self.other)
                 self.onrefreshinventory = nil
             end
 

@@ -319,8 +319,6 @@ AddPrefabPostInit("pirateback", share_items)
 function backpack_incontainer(inst)
     if IsServer then
         if in_container == 1 then
-            ACTIONS.RUMMAGE.priority = 1
-            ACTIONS.MOUNT.priority = 2
             if inst.components.inventoryitem then
                 inst.components.inventoryitem.cangoincontainer = true
             end

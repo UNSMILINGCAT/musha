@@ -52,9 +52,6 @@ local function onpreload(inst, data)
         if data.level then
             inst.level = data.level
         end
-        if data.boost then
-            inst.boost = data.boost
-        end
         if data.broken then
             inst.broken = data.broken
         end
@@ -62,7 +59,9 @@ local function onpreload(inst, data)
 end
 
 local function OnLoad(inst, data)
-    fns.Upgradedamage(inst)
+    if data.boost and inst.components.useableitem then
+        inst.components.useableitem:StartUsingItem()
+    end
     inst.components.fueled.rate = -inst.lv * .1
 end
 
@@ -547,11 +546,6 @@ local function fn()
 
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.atlasname = "images/inventoryimages/mushasword4.xml"
-
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = on_boost
-    inst.components.machine.turnofffn = fns.off_boost
-    inst.components.machine.cooldowntime = 1
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(on_boost)

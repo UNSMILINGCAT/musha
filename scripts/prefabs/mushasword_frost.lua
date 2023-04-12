@@ -554,11 +554,6 @@ local function fn()
     inst:AddComponent("waterproofer")
     inst.components.waterproofer.effectiveness = 0
 
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = fns.on_boost
-    inst.components.machine.turnofffn = fns.off_boost
-    inst.components.machine.cooldowntime = 1
-
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(fns.on_boost)
     inst.components.useableitem.mushaOnStopUseFn = fns.off_boost

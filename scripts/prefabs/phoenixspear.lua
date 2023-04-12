@@ -549,11 +549,6 @@ local function fn()
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.atlasname = "images/inventoryimages/phoenixspear.xml"
 
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = fns.on_boost
-    inst.components.machine.turnofffn = fns.off_boost
-    inst.components.machine.cooldowntime = 1
-
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(fns.on_boost)
     inst.components.useableitem.mushaOnStopUseFn = fns.off_boost

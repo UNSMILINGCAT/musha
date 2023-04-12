@@ -1444,7 +1444,7 @@ end
 
 local function setyamchecontainer(inst)
     local numsolt = inst.yamchecheststate:value()
-    if numsolt and numsolt > 1 and numsolt <= 8 then
+    if numsolt and numsolt >= 1 and numsolt <= 8 then
         inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
     else
         inst.replica.container:WidgetSetup("chest_yamche" .. "_super")
@@ -1714,9 +1714,6 @@ local function OnGetItemFromPlayer(inst, giver, item)
     if item.components.edible then
         if inst.components.combat.target and inst.components.combat.target == giver then
             inst.components.combat:SetTarget(nil)
-        elseif giver.components.leader then
-            --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/scratch_ground")
-            --giver.components.leader:AddFollower(inst)
         end
         if inst.components.eater:Eat(item) then
             inst.sg:GoToState("eating")
@@ -1726,11 +1723,10 @@ local function OnGetItemFromPlayer(inst, giver, item)
     --I wear hats
     if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
         local current = inst.components.inventory:GetEquippedItem(item.components.equippable.equipslot)
-        if current ~= nil then
-            inst.components.inventory:DropItem(current, nil, nil, nil, true)
+        if current ~= nil and giver.components.inventory then
+            giver.components.inventory:GiveItem(current)
         end
         inst.components.inventory:Equip(item)
-        --inst.AnimState:Show("hat")
     end
 end
 
@@ -2063,7 +2059,7 @@ local function anti_monkey(inst)
         inst.components.container.canbeopened = false
         inst:DoTaskInTime(9, function()
             inst.anti_monkey = false
-            if (inst.lv and inst.lv ~= 1 or inst.super_baby) then
+            if inst.components.container:GetNumSlots() > 0 then
                 inst.components.container.canbeopened = true
             end
         end)
@@ -2112,10 +2108,10 @@ local function on_follow(inst)
             if not inst.components.follower.leader and not inst.picked then
                 inst.components.container.canbeopened = false
                 inst.anti_monkey = false
-            elseif inst.components.follower.leader and not inst.sleep_on and not inst.anti_monkey and not inst.picked and (inst.lv and inst.lv ~= 1 or inst.super_baby) then
+            elseif inst.components.follower.leader and not inst.sleep_on and not inst.anti_monkey and not inst.picked and inst.components.container:GetNumSlots() > 0 then
                 inst.components.container.canbeopened = true
             end
-        elseif inst.house and (inst.lv and inst.lv ~= 1 or inst.super_baby) then
+        elseif inst.house and inst.components.container:GetNumSlots() > 0 then
             inst.components.container.canbeopened = true
         end
     end
@@ -3330,6 +3326,9 @@ local function getOverflowContainer(self)
             or nil
 end
 
+local function OnEntityReplicated(inst)
+    inst.replica.container:WidgetSetup("chest_yamche1")
+end
 -----------super baby yamche
 local function create_musha_yamche()
 
@@ -3366,6 +3365,7 @@ local function create_musha_yamche()
     end
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
+        inst.OnEntityReplicated = OnEntityReplicated
         inst:ListenForEvent("yamche_container_change", setyamchecontainer)
         registerNetListeners(inst)
         return inst

@@ -714,11 +714,6 @@ local function fn()
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
-    inst:AddComponent("machine")
-    inst.components.machine.turnonfn = on_boost
-    inst.components.machine.turnofffn = off_boost
-    inst.components.machine.cooldowntime = 1
-
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(on_boost)
     inst.components.useableitem.mushaOnStopUseFn = off_boost

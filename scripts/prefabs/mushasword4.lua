@@ -306,7 +306,7 @@ local function onattack_FRAME(inst, attacker, target)
                         follower:FollowSymbol(attacker.GUID, "swap_object", 1, -150, 0.5)
                     end
                     target:DoPeriodicTask(3, function()
-                        mushaprint("=====slow_poison = target = " .. tostring(target))
+                        --mushaprint("=====slow_poison = target = " .. tostring(target))
                         if target:HasTag("slow_poison") and target.components.health and not target.components.health:IsDead() then
                             if attacker and attacker:IsValid() then
                                 attacker.components.health:DoDelta(damage)

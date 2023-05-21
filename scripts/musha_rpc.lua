@@ -10,7 +10,7 @@ local function isSpawn(_, inst, stop_spawning)
     if inst.moontree_stop_spawning then
         inst.moontree_stop_spawning:set(inst.stop_spawning)
     end
-    mushaprint("=====isSpawn inst = " .. tostring(inst) .. "  stop_spawning = " .. tostring(inst.stop_spawning))
+    --mushaprint("=====isSpawn inst = " .. tostring(inst) .. "  stop_spawning = " .. tostring(inst.stop_spawning))
 end
 AddModRPCHandler("musha_moontree", "is_spawn", isSpawn)
 
@@ -1960,7 +1960,7 @@ function INFO(inst)
         end)
         ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
         for k, v in pairs(inst.musha_pet) do
-            mushaprint(tostring(k) .. "  =  " .. tostring(v))
+            --mushaprint(tostring(k) .. "  =  " .. tostring(v))
         end
     end
 end
@@ -2081,7 +2081,7 @@ local musha_idle_anim_fn = {
 }
 
 local function idle_anim(player, customidleanim, overrideBuild, customidlestate)
-    mushaprint("=====idle_anim idle_anim =", customidleanim, " overrideBuild =", overrideBuild)
+    --mushaprint("=====idle_anim idle_anim =", customidleanim, " overrideBuild =", overrideBuild)
     if overrideBuild then
         player.AnimState:AddOverrideBuild(overrideBuild)
     end

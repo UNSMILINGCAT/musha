@@ -590,67 +590,61 @@ local function invRocksIce(inst)
 end
 AddPrefabPostInit("ice", invRocksIce)
 
-local function inventory_classified(inst)
-
-    local EquipSlot = require("equipslotutil")
-
-    local IsBusy = MushaGetLocalFn(inst.EquipActionItem, "IsBusy")
-    local SlotEquip = MushaGetLocalFn(inst.EquipActionItem, "SlotEquip")
-    local PushUnequip = MushaGetLocalFn(inst.EquipActionItem, "PushUnequip")
-    local PushEquip = MushaGetLocalFn(inst.EquipActionItem, "PushEquip")
-    local PushNewActiveItem = MushaGetLocalFn(inst.TakeActiveItemFromEquipSlot, "PushNewActiveItem")
-
-    local function SwapEquipWithOtherActiveItem(_, active_item, other)
-        if not IsBusy(inst) then
-            local eslot = active_item.replica.equippable:EquipSlot()
-            local item = inst:GetEquippedItem(eslot)
-            if item ~= nil then
+local EquipSlot = require("equipslotutil")
+local SlotEquip
+local PushUnequip
+local PushEquip
+local function SwapEquipWithOtherActiveItem(inst, active_item, other)
+    if not inst:IsBusy() then
+        local eslot = active_item.replica.equippable:EquipSlot()
+        local item = inst:GetEquippedItem(eslot)
+        if item ~= nil then
+            local takeequip = SlotEquip(item, eslot)
+            local giveequip = SlotEquip(inst._activeitem, eslot)
+            PushUnequip(inst, takeequip)
+            if other.classified then
+                inst.PushNewActiveItem(other.classified, item.replica.inventoryitem ~= nil and item.replica.inventoryitem:CanGoInContainer() and takeequip or nil)
+            end
+            PushEquip(inst, giveequip)
+            SendModRPCToServer(MOD_RPC.musha_inventoy.SwapEquipWithOtherActiveItem, active_item)
+        end
+    end
+end
+local function EquipOtherActionItem(inst, item)
+    if not inst:IsBusy() and item then
+        local eslot = item.replica.equippable and item.replica.equippable:EquipSlot()
+        local takeequip = SlotEquip(inst:GetEquippedItem(eslot), eslot)
+        local giveitem = SlotEquip(item, eslot)
+        if takeequip ~= nil then
+            PushUnequip(inst, takeequip)
+        end
+        --if inst._activeitem ~= nil then
+        --    PushNewActiveItem(inst)
+        --end
+        PushEquip(inst, giveitem)
+        SendModRPCToServer(MOD_RPC.musha_inventoy.EquipOtherActionItem, item)
+    end
+end
+local function TakeActiveItemFromOtherEquipSlot(inst, eslot, other)
+    local other_classified = other.replica.inventory and other.replica.inventory.classified
+    if not inst:IsBusy() and inst._activeitem == nil and other_classified then
+        local item = other_classified:GetEquippedItem(eslot)
+        if item ~= nil then
+            if item.replica.inventoryitem ~= nil and item.replica.inventoryitem:CanGoInContainer() then
                 local takeequip = SlotEquip(item, eslot)
-                local giveequip = SlotEquip(inst._activeitem, eslot)
-                PushUnequip(inst, takeequip)
-                if other.classified then
-                    PushNewActiveItem(other.classified, item.replica.inventoryitem ~= nil and item.replica.inventoryitem:CanGoInContainer() and takeequip or nil)
-                end
-                PushEquip(inst, giveequip)
-                SendModRPCToServer(MOD_RPC.musha_inventoy.SwapEquipWithOtherActiveItem, active_item)
+                PushUnequip(other_classified, takeequip)
+                inst:PushNewActiveItem(takeequip)
+            else
+                --QueueRefresh(inst, TIMEOUT)
             end
+            SendModRPCToServer(MOD_RPC.musha_inventoy.TakeActiveItemFromOtherEquipSlot, EquipSlot.ToID(eslot))
         end
     end
-
-    local function EquipOtherActionItem(_, item)
-
-        if not IsBusy(inst) and item then
-            local eslot = item.replica.equippable and item.replica.equippable:EquipSlot()
-            local takeequip = SlotEquip(inst:GetEquippedItem(eslot), eslot)
-            local giveitem = SlotEquip(item, eslot)
-            if takeequip ~= nil then
-                PushUnequip(inst, takeequip)
-            end
-            --if inst._activeitem ~= nil then
-            --    PushNewActiveItem(inst)
-            --end
-            PushEquip(inst, giveitem)
-            SendModRPCToServer(MOD_RPC.musha_inventoy.EquipOtherActionItem, item)
-        end
-    end
-
-    local function TakeActiveItemFromOtherEquipSlot(_, eslot, other)
-        local other_classified = other.replica.inventory and other.replica.inventory.classified
-        if not IsBusy(inst) and inst._activeitem == nil and other_classified then
-            local item = other_classified:GetEquippedItem(eslot)
-            if item ~= nil then
-                if item.replica.inventoryitem ~= nil and item.replica.inventoryitem:CanGoInContainer() then
-                    local takeequip = SlotEquip(item, eslot)
-                    PushUnequip(other_classified, takeequip)
-                    PushNewActiveItem(inst, takeequip)
-                else
-                    --QueueRefresh(inst, TIMEOUT)
-                end
-                SendModRPCToServer(MOD_RPC.musha_inventoy.TakeActiveItemFromOtherEquipSlot, EquipSlot.ToID(eslot))
-            end
-        end
-    end
-
+end
+local function inventory_classified(inst)
+    SlotEquip = SlotEquip or MushaGetLocalFn(inst.EquipActionItem, "SlotEquip")
+    PushUnequip = PushUnequip or MushaGetLocalFn(inst.EquipActionItem, "PushUnequip")
+    PushEquip = PushEquip or MushaGetLocalFn(inst.EquipActionItem, "PushEquip")
     if not TheWorld.ismastersim then
         inst.TakeActiveItemFromOtherEquipSlot = TakeActiveItemFromOtherEquipSlot
         inst.EquipOtherActionItem = EquipOtherActionItem
@@ -659,110 +653,164 @@ local function inventory_classified(inst)
 end
 AddPrefabPostInit("inventory_classified", inventory_classified)
 
+local TIMEOUT = 0.5
+local function RefreshCrafting(inst)
+    local player = ThePlayer
+    if player ~= nil then
+        player:PushEvent("refreshcrafting")
+    end
+end
+local function QueueRefresh(inst, delay)
+    if inst._refreshtask == nil then
+        inst._refreshtask = inst:DoStaticTaskInTime(delay, Refresh)
+        inst._busy = true
+        RefreshCrafting(inst)
+    end
+end
+local function PushItemLose(inst, data)
+    if data ~= nil then
+        if inst._parent ~= nil then
+            inst._parent:PushEvent("itemlose", data)
+        end
+        if inst._itemspreview == nil then
+            inst._itemspreview = inst:GetItems()
+        end
+        inst._itemspreview[data.slot] = nil
+        QueueRefresh(inst, TIMEOUT)
+    end
+end
+local function PushStackSize(inst, inventory, item, stacksize, animatestacksize, activestacksize, animateactivestacksize, selfonly, sounddata)
+    if item ~= nil and item.replica.stackable ~= nil then
+        if sounddata ~= nil then
+            local player = ThePlayer
+            local inventory = player ~= nil and player.replica.inventory ~= nil and player.replica.inventory.classified or nil
+            local overflow = inventory ~= nil and inventory:GetOverflowContainer() or nil
+            if overflow ~= nil and overflow.classified == inst then
+                ThePlayer:PushEvent("gotnewitem", sounddata)
+            end
+        end
+        local oldstacksize = item.replica.stackable:StackSize()
+        item.replica.stackable:SetPreviewStackSize(stacksize)
+        item:PushEvent("stacksizepreview",
+                {
+                    stacksize = stacksize,
+                    animatestacksize = animatestacksize,
+                    activestacksize = activestacksize,
+                    animateactivestacksize = animateactivestacksize,
+                    activecontainer = selfonly and inst._parent or nil,
+                })
+        if (stacksize ~= nil and stacksize ~= oldstacksize) or
+                (activestacksize ~= nil and activestacksize ~= oldstacksize) then
+            if inst._itemspreview == nil then
+                for i, v in ipairs(inst._items) do
+                    if v:value() == item then
+                        inst._itemspreview = inst:GetItems()
+                        break
+                    end
+                end
+            end
+            QueueRefresh(inst, TIMEOUT)
+            if inventory ~= nil then
+                inventory:QueueRefresh(TIMEOUT)
+            end
+        end
+    end
+end
+local function SlotItem(item, slot)
+    return item ~= nil and slot ~= nil and { item = item, slot = slot } or nil
+end
+local function MoveItemFromAllOfSlot(inst, slot, container, ...)
+    if container.prefab == "musha_yamche" then
+        if not inst:IsBusy() then
+            local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
+            if container_classified ~= nil and not container_classified:IsBusy() then
+                local item = inst:GetItemInSlot(slot)
+                if item ~= nil then
+
+                    if container_classified.ignoreoverflow ~= nil and container_classified:GetOverflowContainer() == (inst._parent and inst._parent.replica.container) then
+                        container_classified.ignoreoverflow = true
+                    end
+
+                    local remainder
+                    local player = ThePlayer
+                    if player ~= nil and player.components.constructionbuilderuidata ~= nil and player.components.constructionbuilderuidata:GetContainer() == container then
+                        local targetslot = player.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+                        if targetslot ~= nil then
+                            remainder = container_classified:ReceiveItem(item, nil, targetslot)
+                        end
+                    else
+                        remainder = container_classified:ReceiveItem(item)
+                    end
+
+                    if container_classified.ignoreoverflow then
+                        container_classified.ignoreoverflow = false
+                    end
+
+                    if remainder ~= nil then
+                        if remainder > 0 then
+                            PushStackSize(inst, nil, item, nil, nil, remainder, false, true)
+                        else
+                            local takeitem = SlotItem(item, slot)
+                            PushItemLose(inst, takeitem)
+                        end
+                        SendRPCToServer(RPC.MoveItemFromAllOfSlot, slot, inst._parent, container.replica.container ~= nil and container or nil)
+                    end
+                end
+            end
+        end
+    else
+        inst:Musha_MoveItemFromAllOfSlot(slot, container, ...)
+    end
+end
+local function MoveItemFromHalfOfSlot(inst, slot, container, ...)
+    if container.prefab == "musha_yamche" then
+        if not inst:IsBusy() then
+            local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
+            if container_classified ~= nil and not container_classified:IsBusy() then
+                local item = inst:GetItemInSlot(slot)
+                if item ~= nil then
+
+                    if container_classified.ignoreoverflow ~= nil and container_classified:GetOverflowContainer() == (inst._parent and inst._parent.replica.container) then
+                        container_classified.ignoreoverflow = true
+                    end
+
+                    local remainder
+                    local player = ThePlayer
+                    if player ~= nil and player.components.constructionbuilderuidata ~= nil and player.components.constructionbuilderuidata:GetContainer() == container then
+                        local targetslot = player.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
+                        if targetslot ~= nil then
+                            remainder = container_classified:ReceiveItem(item, math.floor(item.replica.stackable:StackSize() / 2), targetslot)
+                        end
+                    else
+                        remainder = container_classified:ReceiveItem(item, math.floor(item.replica.stackable:StackSize() / 2))
+                    end
+
+                    if container_classified.ignoreoverflow then
+                        container_classified.ignoreoverflow = false
+                    end
+
+                    if remainder ~= nil then
+                        if remainder > 0 then
+                            PushStackSize(inst, nil, item, nil, nil, remainder, true, true)
+                        else
+                            local takeitem = SlotItem(item, slot)
+                            PushItemLose(inst, takeitem)
+                        end
+                        SendRPCToServer(RPC.MoveItemFromHalfOfSlot, slot, inst._parent, container.replica.container ~= nil and container or nil)
+                    end
+                end
+            end
+        end
+    else
+        inst:Musha_MoveItemFromHalfOfSlot(slot, container, ...)
+    end
+end
 local function container_classified(inst)
-
-    local IsBusy = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "IsBusy")
-    local PushStackSize = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "PushStackSize")
-    local SlotItem = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "SlotItem")
-    local PushItemLose = MushaGetLocalFn(inst.MoveItemFromAllOfSlot, "PushItemLose")
-
-    local function MoveItemFromAllOfSlot(inst)
-        local old_MoveItemFromAllOfSlot = inst.MoveItemFromAllOfSlot
-        function inst:MoveItemFromAllOfSlot(slot, container, ...)
-            if container.prefab == "musha_yamche" then
-                if not IsBusy(inst) then
-                    local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
-                    if container_classified ~= nil and not container_classified:IsBusy() then
-                        local item = inst:GetItemInSlot(slot)
-                        if item ~= nil then
-
-                            if container_classified.ignoreoverflow ~= nil and container_classified:GetOverflowContainer() == (inst._parent and inst._parent.replica.container) then
-                                container_classified.ignoreoverflow = true
-                            end
-
-                            local remainder
-                            local player = ThePlayer
-                            if player ~= nil and player.components.constructionbuilderuidata ~= nil and player.components.constructionbuilderuidata:GetContainer() == container then
-                                local targetslot = player.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
-                                if targetslot ~= nil then
-                                    remainder = container_classified:ReceiveItem(item, nil, targetslot)
-                                end
-                            else
-                                remainder = container_classified:ReceiveItem(item)
-                            end
-
-                            if container_classified.ignoreoverflow then
-                                container_classified.ignoreoverflow = false
-                            end
-
-                            if remainder ~= nil then
-                                if remainder > 0 then
-                                    PushStackSize(inst, nil, item, nil, nil, remainder, false, true)
-                                else
-                                    local takeitem = SlotItem(item, slot)
-                                    PushItemLose(inst, takeitem)
-                                end
-                                SendRPCToServer(RPC.MoveItemFromAllOfSlot, slot, inst._parent, container.replica.container ~= nil and container or nil)
-                            end
-                        end
-                    end
-                end
-            else
-                old_MoveItemFromAllOfSlot(inst, slot, container, ...)
-            end
-        end
-    end
-
-    local function MoveItemFromHalfOfSlot(inst)
-        local old_MoveItemFromHalfOfSlot = inst.MoveItemFromHalfOfSlot
-        function inst:MoveItemFromHalfOfSlot(slot, container, ...)
-            if container.prefab == "musha_yamche" then
-                if not IsBusy(inst) then
-                    local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
-                    if container_classified ~= nil and not container_classified:IsBusy() then
-                        local item = inst:GetItemInSlot(slot)
-                        if item ~= nil then
-
-                            if container_classified.ignoreoverflow ~= nil and container_classified:GetOverflowContainer() == (inst._parent and inst._parent.replica.container) then
-                                container_classified.ignoreoverflow = true
-                            end
-
-                            local remainder
-                            local player = ThePlayer
-                            if player ~= nil and player.components.constructionbuilderuidata ~= nil and player.components.constructionbuilderuidata:GetContainer() == container then
-                                local targetslot = player.components.constructionbuilderuidata:GetSlotForIngredient(item.prefab)
-                                if targetslot ~= nil then
-                                    remainder = container_classified:ReceiveItem(item, math.floor(item.replica.stackable:StackSize() / 2), targetslot)
-                                end
-                            else
-                                remainder = container_classified:ReceiveItem(item, math.floor(item.replica.stackable:StackSize() / 2))
-                            end
-
-                            if container_classified.ignoreoverflow then
-                                container_classified.ignoreoverflow = false
-                            end
-
-                            if remainder ~= nil then
-                                if remainder > 0 then
-                                    PushStackSize(inst, nil, item, nil, nil, remainder, true, true)
-                                else
-                                    local takeitem = SlotItem(item, slot)
-                                    PushItemLose(inst, takeitem)
-                                end
-                                SendRPCToServer(RPC.MoveItemFromHalfOfSlot, slot, inst._parent, container.replica.container ~= nil and container or nil)
-                            end
-                        end
-                    end
-                end
-            else
-                old_MoveItemFromHalfOfSlot(inst, slot, container, ...)
-            end
-        end
-    end
-
     if not TheWorld.ismastersim then
-        MoveItemFromAllOfSlot(inst)
-        MoveItemFromHalfOfSlot(inst)
+        inst.Musha_MoveItemFromAllOfSlot = inst.MoveItemFromAllOfSlot
+        inst.MoveItemFromAllOfSlot = MoveItemFromAllOfSlot
+        inst.Musha_MoveItemFromHalfOfSlot = inst.MoveItemFromHalfOfSlot
+        inst.MoveItemFromHalfOfSlot = MoveItemFromHalfOfSlot
         return inst
     end
 end

@@ -1552,7 +1552,7 @@ local function SetOwner(self, owner)
 end
 
 function fns.equip(inst, data)
-    mushaprint("=====equip inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
+    --mushaprint("=====equip inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
     local item = data.item
 
     if item == nil then
@@ -2445,7 +2445,7 @@ local function toCheck(inst)
     for i = 1, inv:GetNumSlots() do
         local item = inv:GetItemInSlot(i)
         if item ~= nil then
-            mushaprint(" inventory items =" .. tostring(item) .. " 格子 : " .. tostring(i))
+            --mushaprint(" inventory items =" .. tostring(item) .. " 格子 : " .. tostring(i))
         end
     end
 end
@@ -2866,7 +2866,7 @@ local function on_player_despawned(inst)
 end
 
 local function onsave(inst, data)
-    mushaprint("-----凤凰 OnSave inst = " .. tostring(inst))
+    --mushaprint("-----凤凰 OnSave inst = " .. tostring(inst))
     data.super_baby = inst.super_baby
     data.lv = inst.lv
     data.level = inst.level
@@ -3251,7 +3251,7 @@ local function create_common(inst)
     inst.OnLoad = OnLoad
     local old_GetSaveRecord = inst.GetSaveRecord
     inst.GetSaveRecord = function(self)
-        mushaprint("=====凤凰 GetSaveRecord inst = " .. tostring(inst))
+        --mushaprint("=====凤凰 GetSaveRecord inst = " .. tostring(inst))
         local record, references = old_GetSaveRecord(self)
         inst.record = record
         inst:DoTaskInTime(0, function()
@@ -3283,7 +3283,7 @@ local function create_common(inst)
     end
     local old_SetLeader = inst.components.follower.SetLeader
     function inst.components.follower:SetLeader(new_leader)
-        mushaprint("-----yamche_SetLeader  inst = " .. tostring(self.inst) .. "  new_leader = " .. tostring(new_leader))
+        --mushaprint("-----yamche_SetLeader  inst = " .. tostring(self.inst) .. "  new_leader = " .. tostring(new_leader))
         local prev_leader = self.leader
         local changed_leader = prev_leader ~= new_leader
         old_SetLeader(self, new_leader)

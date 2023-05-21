@@ -18,19 +18,19 @@ end
 function Musha_Dodge:GetAngle(notNear)
     local target = self.inst.components.combat and self.inst.components.combat.target
     local leader = self.inst.components.follower and self.inst.components.follower.leader
-    mushaprint("=====Musha_Dodge:PickNewDirection inst = ", self.inst, " target = ", target)
+    --mushaprint("=====Musha_Dodge:PickNewDirection inst = ", self.inst, " target = ", target)
     local angleLeader = leader and self.inst:GetAngleToPoint(leader:GetPosition())
     local angle = target and self.inst:GetAngleToPoint(target:GetPosition())
     if angle then
         if notNear then
-            mushaprint("=====超出范围 angle = ", angle, " angleLeader = ", angleLeader)
+            --mushaprint("=====超出范围 angle = ", angle, " angleLeader = ", angleLeader)
             local calc = angleLeader - angle
             if math.abs(calc) < 45 then
                 angle = angleLeader + calc
             else
                 angle = angleLeader
             end
-            mushaprint("=====超出范围 angle = ", angle)
+            --mushaprint("=====超出范围 angle = ", angle)
         else
             angle = angle + 180
             if angle > 360 then
@@ -38,11 +38,11 @@ function Musha_Dodge:GetAngle(notNear)
             end
             local random = math.random(180) - 90
             angle = angle + random
-            mushaprint("=====Musha_Dodge:PickNewDirection 45 angle = ", angle)
+            --mushaprint("=====Musha_Dodge:PickNewDirection 45 angle = ", angle)
         end
     else
         angle = math.random() * 360
-        mushaprint("=====Musha_Dodge:PickNewDirection 360 angle = ", angle)
+        --mushaprint("=====Musha_Dodge:PickNewDirection 360 angle = ", angle)
     end
     return angle
 end

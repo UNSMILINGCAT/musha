@@ -4,32 +4,121 @@
 --- DateTime: 2022/11/14 13:28
 ---
 
+local function OpenContainer(inst, self)
+    self.opentask = nil
+
+    --V2C: don't animate to and from the backpack position
+    --     when re-opening inventory as Werebeaver->Woodie
+
+    self:Musha_Open(ThePlayer)
+
+end
+
+local function SetOwner(self, owner)
+    if self == nil then
+        return
+    end
+    self.inst:ForceOutOfLimbo(false)
+    if self.inst.Network ~= nil then
+        self.inst.Network:SetClassifiedTarget(owner)
+    end
+    if self.classified ~= nil then
+        self.classified.Network:SetClassifiedTarget(owner or self.inst)
+    end
+end
+
+local function SetOpener(self, opener)
+    self.classified.Network:SetClassifiedTarget(opener or self.inst)
+    if self.inst.components.inventory ~= nil then
+        for k, v in pairs(self.inst.components.inventory.equipslots) do
+            SetOwner(v.replica.inventoryitem, opener or self.inst)
+        end
+    else
+        --Shouldn't be reachable.
+        assert(false)
+    end
+end
+
+local inventory_replica = require "components/inventory_replica"
+function inventory_replica:Musha_AttachOpener(opener)
+    self.opener = opener
+
+    self.musha_ondetachopener = function()
+        self:Musha_DetachOpener()
+    end
+    self.inst:ListenForEvent("onremove", self.musha_ondetachopener, opener)
+
+    self.opentask = self.inst:DoTaskInTime(0, OpenContainer, self)
+
+end
+function inventory_replica:Musha_DetachOpener()
+    self.inst:RemoveEventCallback("onremove", self.musha_ondetachopener, self.opener)
+    self.opener = nil
+    self.musha_ondetachopener = nil
+    self:Musha_Close()
+end
+function inventory_replica:Musha_AddOpener(opener)
+    SetOpener(self, opener)
+    if opener then
+        self.musha_openers[opener] = self.inst:SpawnChild("musha_inv_opener")
+        self.musha_openers[opener].Network:SetClassifiedTarget(opener)
+    end
+end
+function inventory_replica:Musha_RemoveOpener(opener)
+    SetOpener(self, nil)
+    if opener and self.musha_openers[opener] then
+        self.musha_openers[opener]:Remove()
+        self.musha_openers[opener] = nil
+    end
+end
+function inventory_replica:Musha_Open(doer)
+    if self.inst.components.inventory ~= nil then
+        if self.opentask ~= nil then
+            self.opentask:Cancel()
+            self.opentask = nil
+        end
+    elseif self.classified ~= nil and self.opentask == nil and doer ~= nil and doer == ThePlayer then
+        if doer.HUD and not self._musha_isopen then
+            doer.HUD:Musha_OpenIvn(self.inst)
+            self._musha_isopen = true
+        end
+    end
+end
+function inventory_replica:Musha_Close()
+    if self.opentask ~= nil then
+        self.opentask:Cancel()
+        self.opentask = nil
+    end
+    if ThePlayer ~= nil and ThePlayer.HUD ~= nil then
+        ThePlayer.HUD:Musha_CloseInv(self.inst)
+        self._musha_isopen = false
+    end
+end
+function inventory_replica:TakeActiveItemFromOtherEquipSlot(eslot, other)
+    if self.inst.components.inventory ~= nil then
+        self.inst.components.inventory:TakeActiveItemFromOtherEquipSlot(eslot, other)
+    elseif self.classified ~= nil then
+        self.classified:TakeActiveItemFromOtherEquipSlot(eslot, other)
+    end
+end
+function inventory_replica:EquipOtherActionItem(item, other)
+    if self.inst.components.inventory ~= nil then
+        self.inst.components.inventory:EquipOtherActionItem(item, other)
+    elseif self.classified ~= nil then
+        self.classified:EquipOtherActionItem(item, other)
+    end
+end
+function inventory_replica:SwapEquipWithOtherActiveItem(activeitem, other)
+    if self.inst.components.inventory ~= nil then
+        self.inst.components.inventory:SwapEquipWithOtherActiveItem(activeitem, other)
+    elseif self.classified ~= nil then
+        self.classified:SwapEquipWithOtherActiveItem(activeitem, other)
+    end
+end
 local function inventory_replica(self)
 
     local inst = self.inst
     self.musha_openers = {}
-
-    local function OpenContainer()
-        self.opentask = nil
-
-        --V2C: don't animate to and from the backpack position
-        --     when re-opening inventory as Werebeaver->Woodie
-
-        self:Musha_Open(ThePlayer)
-
-    end
-
-    function self:Musha_AttachOpener(opener)
-        self.opener = opener
-
-        self.musha_ondetachopener = function()
-            self:Musha_DetachOpener()
-        end
-        self.inst:ListenForEvent("onremove", self.musha_ondetachopener, opener)
-
-        self.opentask = self.inst:DoTaskInTime(0, OpenContainer, self)
-
-    end
 
     if TheWorld.ismastersim then
         if inst:HasTag("yamcheb") and self.classified == nil then
@@ -78,104 +167,6 @@ local function inventory_replica(self)
                 opener:Remove()
                 self.musha_openers[player] = nil
             end
-        end
-    end
-
-    local function SetOwner(self, owner)
-        if self == nil then
-            return
-        end
-        self.inst:ForceOutOfLimbo(false)
-        if self.inst.Network ~= nil then
-            self.inst.Network:SetClassifiedTarget(owner)
-        end
-        if self.classified ~= nil then
-            self.classified.Network:SetClassifiedTarget(owner or self.inst)
-        end
-    end
-
-    local function SetOpener(self, opener)
-        self.classified.Network:SetClassifiedTarget(opener or self.inst)
-        if self.inst.components.inventory ~= nil then
-            for k, v in pairs(self.inst.components.inventory.equipslots) do
-                SetOwner(v.replica.inventoryitem, opener or self.inst)
-            end
-        else
-            --Shouldn't be reachable.
-            assert(false)
-        end
-    end
-
-    function self:Musha_DetachOpener()
-        self.inst:RemoveEventCallback("onremove", self.musha_ondetachopener, self.opener)
-        self.opener = nil
-        self.musha_ondetachopener = nil
-        self:Musha_Close()
-    end
-
-    function self:Musha_AddOpener(opener)
-        SetOpener(self, opener)
-        if opener then
-            self.musha_openers[opener] = self.inst:SpawnChild("musha_inv_opener")
-            self.musha_openers[opener].Network:SetClassifiedTarget(opener)
-        end
-    end
-
-    function self:Musha_RemoveOpener(opener)
-        SetOpener(self, nil)
-        if opener and self.musha_openers[opener] then
-            self.musha_openers[opener]:Remove()
-            self.musha_openers[opener] = nil
-        end
-    end
-
-    function self:Musha_Open(doer)
-
-        if self.inst.components.inventory ~= nil then
-            if self.opentask ~= nil then
-                self.opentask:Cancel()
-                self.opentask = nil
-            end
-        elseif self.classified ~= nil and self.opentask == nil and doer ~= nil and doer == ThePlayer then
-            if doer.HUD and not self._musha_isopen then
-                doer.HUD:Musha_OpenIvn(self.inst)
-                self._musha_isopen = true
-            end
-        end
-    end
-
-    function self:Musha_Close()
-        if self.opentask ~= nil then
-            self.opentask:Cancel()
-            self.opentask = nil
-        end
-        if ThePlayer ~= nil and ThePlayer.HUD ~= nil then
-            ThePlayer.HUD:Musha_CloseInv(self.inst)
-            self._musha_isopen = false
-        end
-    end
-
-    function self:TakeActiveItemFromOtherEquipSlot(eslot, other)
-        if self.inst.components.inventory ~= nil then
-            self.inst.components.inventory:TakeActiveItemFromOtherEquipSlot(eslot, other)
-        elseif self.classified ~= nil then
-            self.classified:TakeActiveItemFromOtherEquipSlot(eslot, other)
-        end
-    end
-
-    function self:EquipOtherActionItem(item, other)
-        if self.inst.components.inventory ~= nil then
-            self.inst.components.inventory:EquipOtherActionItem(item, other)
-        elseif self.classified ~= nil then
-            self.classified:EquipOtherActionItem(item, other)
-        end
-    end
-
-    function self:SwapEquipWithOtherActiveItem(activeitem, other)
-        if self.inst.components.inventory ~= nil then
-            self.inst.components.inventory:SwapEquipWithOtherActiveItem(activeitem, other)
-        elseif self.classified ~= nil then
-            self.classified:SwapEquipWithOtherActiveItem(activeitem, other)
         end
     end
 end

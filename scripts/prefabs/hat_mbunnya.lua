@@ -334,7 +334,7 @@ local function UpDateFn(inst)
 end
 
 local function onunequip(inst, owner)
-    mushaprint("----卸下装备 owner" .. tostring(owner))
+    --mushaprint("----卸下装备 owner" .. tostring(owner))
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
     if inst.task ~= nil then
         inst.task:Cancel()

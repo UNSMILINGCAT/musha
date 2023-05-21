@@ -218,124 +218,121 @@ local function FindBestContainer(self, item, containers, exclude_containers)
 
     return containerwithsameitem or containerwithemptyslot or containerwithnonstackableslot
 end
+local EquipSlot = require("equipslotutil")
+local inventory = require "components/inventory"
+function inventory:TradeItem(item, slot, src_pos)
+    if item ~= nil then
+        local opencontainers = self.opencontainers
+        if next(opencontainers) == nil then
+            return
+        end
+
+        local overflow = self:GetOverflowContainer()
+        local backpack
+        if overflow ~= nil and overflow:IsOpenedBy(self.inst) then
+            backpack = overflow.inst
+        end
+
+        opencontainers[self.inst] = true
+        local container_owner = item.components.inventoryitem and item.components.inventoryitem.owner
+        local exclude_containers = container_owner and container_owner ~= self.inst and { [container_owner] = true }
+        local dest_inst
+        dest_inst = FindBestContainer(self, item, opencontainers, exclude_containers)
+        opencontainers[self.inst] = nil
+        if dest_inst and dest_inst ~= self.inst and dest_inst ~= backpack then
+            return dest_inst.components.container:GiveItem(item, slot, src_pos)
+        end
+    end
+    return false
+end
+function inventory:SelectActiveItemFromOtherEquipSlot(slot, inv)
+    local inventory = inv.inst.components.inventory
+    if inventory.equipslots[slot] then
+        local newitem = inventory:Unequip(slot)
+        self:GiveActiveItem(newitem)
+    end
+
+    return self.activeitem
+end
+function inventory:EquipOtherActionItem(item)
+    if item == nil then
+        item = self:GetActiveItem()
+    elseif item ~= nil and item.components.inventoryitem == nil then
+        return
+    end
+    if item ~= nil and item.components.equippable ~= nil then
+        if not item.components.equippable:IsEquipped() then
+            if item.components.stackable ~= nil and item.components.stackable.stacksize > 1 and not item.components.equippable.equipstack then
+                local stack = item.components.stackable:Get(item.components.stackable.stacksize - 1)
+                self:GiveItem(stack)
+            end
+            self:Equip(item)
+        end
+        if self:GetActiveItem() == item then
+            self:SetActiveItem()
+        end
+    end
+end
+function inventory:SwapEquipWithOtherActiveItem(active_item, other)
+    local inventory = other.components.inventory
+    if active_item ~= nil and active_item.components.equippable ~= nil and self:GetEquippedItem(active_item.components.equippable.equipslot) ~= nil and inventory then
+        inventory:SelectActiveItemFromOtherEquipSlot(active_item.components.equippable.equipslot, self)
+        self:Equip(active_item)
+    end
+end
+function inventory:TakeActiveItemFromOtherEquipSlotID(eslotid, other)
+    self:TakeActiveItemFromOtherEquipSlot(EquipSlot.FromID(eslotid), other)
+end
+function inventory:TakeActiveItemFromOtherEquipSlot(eslot, other)
+    local inventory = other and other.components.inventory
+    local item = inventory and inventory:GetEquippedItem(eslot)
+    if item ~= nil and self:GetActiveItem() == nil then
+
+        if self.maxslots > 0 then
+            self:SelectActiveItemFromOtherEquipSlot(eslot, inventory)
+        else
+            inventory:DropItem(inventory:Unequip(eslot), true, true)
+        end
+    end
+end
+local function CanAccessItem(self, item, ...)
+    local result = self:Musha_CanAccessItem(item, ...)
+    if not result and item and item.components.inventoryitem then
+        result = item:HasTag("yamche_equipped")
+    end
+    return result
+end
+local function GiveItem(self, item, slot, src_pos, drop_on_fail)
+    if item.components.inventoryitem == nil or not item:IsValid() then
+        print("Warning: Can't give item because it's not an inventory item.")
+        return
+    end
+
+    local eslot = self:IsItemEquipped(item)
+
+    if eslot then
+        self:Unequip(eslot)
+    end
+
+    local objectDestroyed = item.components.inventoryitem:OnPickup(self.inst, src_pos)
+    if objectDestroyed then
+        return
+    end
+    local result
+    if slot == nil and drop_on_fail == nil and self.inst:HasTag("player") then
+        result = self:TradeItem(item, slot, src_pos)
+    end
+    if not result then
+        return self:Musha_GiveItem(item, slot, src_pos)
+    end
+    return result
+end
 local function inventory(self)
-    local EquipSlot = require("equipslotutil")
+    self.Musha_CanAccessItem = self.CanAccessItem
+    self.CanAccessItem = CanAccessItem
 
-    local old_CanAccessItem = self.CanAccessItem
-    function self:CanAccessItem(item, ...)
-        local result = old_CanAccessItem and old_CanAccessItem(self, item, ...)
-        if not result and item and item.components.inventoryitem then
-            result = item:HasTag("yamche_equipped")
-        end
-        return result
-    end
-
-    local OldGiveItem = self.GiveItem
-    function self:GiveItem(item, slot, src_pos, drop_on_fail)
-        if item.components.inventoryitem == nil or not item:IsValid() then
-            print("Warning: Can't give item because it's not an inventory item.")
-            return
-        end
-
-        local eslot = self:IsItemEquipped(item)
-
-        if eslot then
-            self:Unequip(eslot)
-        end
-
-        local objectDestroyed = item.components.inventoryitem:OnPickup(self.inst, src_pos)
-        if objectDestroyed then
-            return
-        end
-        local result
-        if slot == nil and drop_on_fail == nil and self.inst:HasTag("player") then
-            result = self:TradeItem(item, slot, src_pos)
-        end
-        if not result then
-            return OldGiveItem(self, item, slot, src_pos)
-        end
-        return result
-    end
-    function self:TradeItem(item, slot, src_pos)
-        if item ~= nil then
-            local opencontainers = self.opencontainers
-            if next(opencontainers) == nil then
-                return
-            end
-
-            local overflow = self:GetOverflowContainer()
-            local backpack
-            if overflow ~= nil and overflow:IsOpenedBy(self.inst) then
-                backpack = overflow.inst
-            end
-
-            opencontainers[self.inst] = true
-            local container_owner = item.components.inventoryitem and item.components.inventoryitem.owner
-            local exclude_containers = container_owner and container_owner ~= self.inst and { [container_owner] = true }
-            local dest_inst
-            dest_inst = FindBestContainer(self, item, opencontainers, exclude_containers)
-            opencontainers[self.inst] = nil
-            if dest_inst and dest_inst ~= self.inst and dest_inst ~= backpack then
-                return dest_inst.components.container:GiveItem(item, slot, src_pos)
-            end
-        end
-        return false
-    end
-
-    function self:SelectActiveItemFromOtherEquipSlot(slot, inv)
-        local inventory = inv.inst.components.inventory
-        if inventory.equipslots[slot] then
-            local newitem = inventory:Unequip(slot)
-            self:GiveActiveItem(newitem)
-        end
-
-        return self.activeitem
-    end
-
-    function self:EquipOtherActionItem(item)
-        if item == nil then
-            item = self:GetActiveItem()
-        elseif item ~= nil and item.components.inventoryitem == nil then
-            return
-        end
-        if item ~= nil and item.components.equippable ~= nil then
-            if not item.components.equippable:IsEquipped() then
-                if item.components.stackable ~= nil and item.components.stackable.stacksize > 1 and not item.components.equippable.equipstack then
-                    local stack = item.components.stackable:Get(item.components.stackable.stacksize - 1)
-                    self:GiveItem(stack)
-                end
-                self:Equip(item)
-            end
-            if self:GetActiveItem() == item then
-                self:SetActiveItem()
-            end
-        end
-    end
-
-    function self:SwapEquipWithOtherActiveItem(active_item, other)
-        local inventory = other.components.inventory
-        if active_item ~= nil and active_item.components.equippable ~= nil and self:GetEquippedItem(active_item.components.equippable.equipslot) ~= nil and inventory then
-            inventory:SelectActiveItemFromOtherEquipSlot(active_item.components.equippable.equipslot, self)
-            self:Equip(active_item)
-        end
-    end
-
-    function self:TakeActiveItemFromOtherEquipSlotID(eslotid, other)
-        self:TakeActiveItemFromOtherEquipSlot(EquipSlot.FromID(eslotid), other)
-    end
-
-    function self:TakeActiveItemFromOtherEquipSlot(eslot, other)
-        local inventory = other and other.components.inventory
-        local item = inventory and inventory:GetEquippedItem(eslot)
-        if item ~= nil and self:GetActiveItem() == nil then
-
-            if self.maxslots > 0 then
-                self:SelectActiveItemFromOtherEquipSlot(eslot, inventory)
-            else
-                inventory:DropItem(inventory:Unequip(eslot), true, true)
-            end
-        end
-    end
+    self.Musha_GiveItem = self.GiveItem
+    self.GiveItem = GiveItem
 end
 AddComponentPostInit("inventory", inventory)
 
@@ -363,7 +360,7 @@ local function ambientlighting(self)
     local ComputeTargetColour
     local function OnNightVision(player, enabled)
         local is_a = player and player:HasTag("musha_goggles")
-        mushaprint("=====OnNightVision player =", player, is_a, enabled, _overridecolour)
+        --mushaprint("=====OnNightVision player =", player, is_a, enabled, _overridecolour)
         if is_a and enabled and _overridecolour and ComputeTargetColour then
             _overridecolour.currentcolourset = NIGHTVISION_COLOURS
             ComputeTargetColour(_overridecolour, 0.25)

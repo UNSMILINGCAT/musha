@@ -50,7 +50,7 @@ function musha_move(btn, name)
 end
 
 local function OnPlayerDespawnAndDelete(_, player)
-    mushaprint("=====ms_playerdespawnanddelete player = " .. tostring(player))
+    --mushaprint("=====ms_playerdespawnanddelete player = " .. tostring(player))
     player.pet_not_despawn = true
 end
 local function playerspawner(self)

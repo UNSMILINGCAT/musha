@@ -591,7 +591,7 @@ local uiloot = {}--UI列表，方便重置
 --拖拽坐标，局部变量存储，减少io操作
 local dragpos = {}
 
-local persistentString = TUNING.MEDAL_CONTAINERDRAG_SETTING and "medal_drag_pos" or "musha_drag_pos"
+local persistentString = "musha_drag_pos"
 --更新同步拖拽坐标(如果容器没打开过，那么存储的坐标信息就没被赋值到dragpos里，这时候直接去存储就会导致之前存储的数据缺失，所以要主动取一下数据存到dragpos里)
 local function loadDragPos()
     TheSim:GetPersistentString(persistentString, function(load_success, data)
@@ -610,6 +610,9 @@ end
 
 --存储拖拽后坐标
 local function saveDragPos(dragtype, pos)
+    if dragtype and pos then
+        dragpos[dragtype] = pos
+    end
     if next(dragpos) then
         local str = DataDumper(dragpos, nil, true)
         TheSim:SetPersistentString(persistentString, str, false)
@@ -713,17 +716,13 @@ function ResetMedalUIPos()
     end
 end
 
-local function Musha_Dragable(self, dragtype)
+local function Musha_Dragable(self, dragtype, drag_offset)
     --拖拽坐标标签，有则用标签，无则用容器名
     local dragname = dragtype
     if dragname then
         --设置可拖拽
         if not self.candrag then
-            if TUNING.MEDAL_CONTAINERDRAG_SETTING and MakeMedalDragableUI then
-                MakeMedalDragableUI(self, self.bganim, dragname, { drag_offset = 0.4 })
-            else
-                MakeMushaDragableUI(self, self.bganim, dragname, { drag_offset = 0.4 })
-            end
+            MakeMushaDragableUI(self, self.bganim, dragname, { drag_offset = drag_offset or 0.6 })
         end
         --设置容器坐标(可装备的容器第一次打开做个延迟，不然加载游戏进来位置读不到)
         local newpos = GetMedalDragPos(dragname)
@@ -733,6 +732,7 @@ local function Musha_Dragable(self, dragtype)
     end
 end
 
+GLOBAL.Musha_saveDragPos = saveDragPos
 GLOBAL.Musha_Dragable = Musha_Dragable
 
 --给容器添加拖拽功能
@@ -811,6 +811,9 @@ if true then
     AddGlobalClassPostConstruct("widgets/inventorybar", "Inv", function(self)
         local old_Rebuild = self.Rebuild
         self.Rebuild = function(self)
+            if self.rebuild_pending then
+                self.owner:PushEvent("musha_yamche_inv_rebuild")
+            end
             local inventory = self.owner.replica.inventory
             local overflow = inventory:GetOverflowContainer()
             overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
@@ -818,7 +821,6 @@ if true then
             old_Rebuild(self)
             if equipitem and equipitem.prefab == "pirateback" and Profile:GetIntegratedBackpack() and overflow then
                 RebuildLayout(self, inventory, overflow, true)
-                return
             end
 
         end
@@ -1107,7 +1109,8 @@ local function FindBestContainer(self, item, containers, exclude_containers)
         end
     end
 
-    if exclude_containers and exclude_containers[containerwithsameitem] then
+    local isBodyContainer = containerwithemptyslot and containerwithemptyslot.replica.inventoryitem and containerwithemptyslot.replica.inventoryitem:IsGrandOwner(ThePlayer)
+    if exclude_containers and exclude_containers[containerwithsameitem] and not isBodyContainer then
         return containerwithnonstackableslot or containerwithemptyslot or containerwithsameitem
     end
 

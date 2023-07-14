@@ -149,6 +149,17 @@ if TUNING.MYTH_WORDS_MOD_OPEN then
         end
     end
     AddPrefabPostInit("rabbit", rabbit)
+
+    require "stategraphs/SGmusha_sewing_mannequin"
+
+    local function pondCavePrefabPostInit(inst)
+        if not TheWorld.ismastersim then
+            return inst
+        end
+
+        inst:SetStateGraph("SGmusha_sewing_mannequin")
+    end
+    AddPrefabPostInit("sewing_mannequin", pondCavePrefabPostInit)
 end
 
 ---=============================================至此神话修复结束========================================================

@@ -44,12 +44,12 @@ local function green_apple(inst)
     end)
 end
 
-local function Hatch1(inst)
+local function Hatch1(inst, cooker, chef)
     --print("tallbirdegg - Hatch")
 
     local rp1 = SpawnPrefab("musha_yamche")
     rp1.lv = 3
-    print("生成3级凤凰")
+    rp1.musha_chef = chef
     rp1.userfunctions.GrowupYamche(rp1)
     rp1.Transform:SetPosition(inst.Transform:GetWorldPosition())
     rp1.sg:GoToState("hatch")
@@ -235,7 +235,7 @@ local function commonfn(anim, withsound, cookable)
     if cookable then
         inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg3.xml"
         inst:AddComponent("cookable")
-        inst.components.cookable.product = "musha_egg_cooked3"
+        inst.components.cookable:SetOnCookedFn(Hatch1)
     end
 
     inst:AddComponent("characterspecific_musha")
@@ -308,53 +308,5 @@ local function crackedfn()
     return inst
 end
 
-local function cookedfn()
-    local inst = commonfn("idle_happy", true, true)
-
-    if not TheWorld.ismastersim then
-        return inst
-    end
-
-    inst.cooking_born = true
-
-    inst:AddComponent("hatchable")
-    inst.components.hatchable:SetOnState(OnHatchState)
-    inst.components.hatchable:SetCrackTime(0)
-    inst.components.hatchable:SetHatchTime(0)
-    inst.components.hatchable:SetHatchFailTime(TUNING.SMALLBIRD_HATCH_TIME * 9999999999999999999)
-    inst.components.hatchable:SetHeaterPrefs(false, nil, true)
-    inst.components.hatchable:StartUpdating()
-
-    inst:AddComponent("characterspecific_musha")
-    inst.components.characterspecific_musha:SetOwner("musha")
-    inst.components.characterspecific_musha:SetStorable(false)
-
-    inst.components.inventoryitem:SetOnDroppedFn(OnDropped)
-    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_hatched)
-
-    inst.components.inspectable.getstatus = GetStatus
-
-    inst.OnLoadPostPass = OnLoadPostPass
-
-    inst.components.hatchable.state = "comfy"
-    inst.components.inventoryitem:ChangeImageName("musha_egg_cracked3")
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_cracked3.xml"
-
-    inst.components.hatchable:StartUpdating()
-
-    inst:AddComponent("playerprox")
-    inst.components.playerprox:SetDist(6, 6)
-    inst.components.playerprox:SetOnPlayerNear(OnNear)
-    --inst.components.playerprox:SetOnPlayerFar(OnFar)
-
-    inst:DoTaskInTime(1, function()
-        inst.components.hatchable.state = "hatch"
-        CheckHatch(inst)
-    end)
-
-    return inst
-end
-
 return Prefab("common/inventory/musha_egg3", normalfn, assets, prefabs),
-Prefab("common/inventory/musha_egg_cracked3", crackedfn, assets),
-Prefab("musha_egg_cooked3", cookedfn, assets)
+Prefab("common/inventory/musha_egg_cracked3", crackedfn, assets)

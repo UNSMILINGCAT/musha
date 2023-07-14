@@ -179,7 +179,7 @@ local function playerhud(self)
     local function OpenIvnWidget(self, other)
 
         local containerwidget = MushaInvWidget(self.owner, other)
-        local parent = self.controls.inv.hand_inv
+        local parent = self.controls.inv.root
 
         parent:AddChild(containerwidget)
 
@@ -187,7 +187,7 @@ local function playerhud(self)
         --self.controls.bottom_root:AddChild(containerwidget)
         --self.controls.inv.hand_inv:AddChild(containerwidget)
 
-        containerwidget:MoveToBack()
+        containerwidget:MoveToFront()
         containerwidget:Open(other, self.owner)
 
         self.controls.musha_invs = self.controls.musha_invs or {}
@@ -199,7 +199,9 @@ local function playerhud(self)
         if other == nil then
             return
         else
-            OpenIvnWidget(self, other)
+            self.inst:DoTaskInTime(0, function()
+                OpenIvnWidget(self, other)
+            end)
         end
     end
 

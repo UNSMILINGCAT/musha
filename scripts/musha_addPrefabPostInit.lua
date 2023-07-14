@@ -720,7 +720,7 @@ local function SlotItem(item, slot)
     return item ~= nil and slot ~= nil and { item = item, slot = slot } or nil
 end
 local function MoveItemFromAllOfSlot(inst, slot, container, ...)
-    if container.prefab == "musha_yamche" then
+    if container and container.prefab == "musha_yamche" then
         if not inst:IsBusy() then
             local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
             if container_classified ~= nil and not container_classified:IsBusy() then
@@ -763,7 +763,7 @@ local function MoveItemFromAllOfSlot(inst, slot, container, ...)
     end
 end
 local function MoveItemFromHalfOfSlot(inst, slot, container, ...)
-    if container.prefab == "musha_yamche" then
+    if container and container.prefab == "musha_yamche" then
         if not inst:IsBusy() then
             local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
             if container_classified ~= nil and not container_classified:IsBusy() then

@@ -430,7 +430,7 @@ local states = {
         events = {
             EventHandler("animover", function(inst)
                 inst.sg:GoToState("idle")
-                inst.userfunctions.FollowPlayer(inst)
+                inst.userfunctions.FollowPlayer(inst, inst.musha_chef)
             end),
         },
     },

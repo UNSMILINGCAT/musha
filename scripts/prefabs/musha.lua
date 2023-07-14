@@ -1023,7 +1023,11 @@ local function onsleepheal(inst)
         local last = 1
         inst.sleep_on = false
         inst.tiny_sleep = false
-        inst.sg:GoToState("wakeup")
+
+        if inst.sg.currentstate.name ~= "death" then
+            inst.sg:GoToState("wakeup")
+        end
+
         inst.musha_press = false
         inst.components.talker:Say(STRINGS.MUSHA_TALK_HUNGRY)
 

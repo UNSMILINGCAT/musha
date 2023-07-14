@@ -18,13 +18,13 @@ local INTERSEP = 28
 
 local MushaIvnWidget = Class(Widget, function(self, owner, other)
     Widget._ctor(self, "Inv")
-    local scale = .4
+    local scale = 1
     self:SetScale(scale, scale, scale)
     self.open = false
     self.inv = {}
     self.owner = owner
     self.other = other
-    self:SetPosition(0, 20, 0)
+    self:SetPosition(696, 80, 0)
     self.slotsperrow = 3
 
     self.equip = {}
@@ -41,14 +41,18 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
         self:AddEquipSlot(EQUIPSLOTS.MEDAL, "images/medal_equipslots.xml", "medal_equipslots.tex")
     end
+
+    if Musha_Dragable then
+        Musha_Dragable(self, "yamche_inv", scale)
+    end
 end)
 
-local function RebuildLayout(self, inventory, overflow, do_integrated_backpack, do_self_inspect)
+local function RebuildLayout(self, inventory)
     local eslot_order = {}
 
     local num_slots = 1
     local num_equip = #self.equipslotinfo
-    local num_buttons = do_self_inspect and 1 or 0
+    local num_buttons = 1
     local num_slotintersep = math.ceil(num_slots / 5)
     local num_equipintersep = num_buttons > 0 and 1 or 0
     local total_w = (num_slots + num_equip + num_buttons) * W + (num_slots + num_equip + num_buttons - num_slotintersep - num_equipintersep - 1) * SEP + (num_slotintersep + num_equipintersep) * INTERSEP
@@ -81,19 +85,9 @@ function MushaIvnWidget:Open(other)
     self.bganim:GetAnimState():PlayAnimation("open")
 
     self.bganim:GetAnimState():SetMultColour(1, 1, 1, 0)
+    self.bganim:SetScale(1, .5, 1)
 
-    local controller_attached = TheInput:ControllerAttached()
-    self.controller_build = controller_attached
-    self.integrated_backpack = controller_attached or Profile:GetIntegratedBackpack()
-
-    local inventory = self.owner.replica.inventory
-    local overflow = inventory:GetOverflowContainer()
-    overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
-
-    local do_integrated_backpack = overflow ~= nil and self.integrated_backpack
-    local do_self_inspect = not (self.controller_build or GetGameModeProperty("no_avatar_popup"))
-
-    RebuildLayout(self, other.replica.inventory, overflow, do_integrated_backpack, do_self_inspect)
+    RebuildLayout(self, other.replica.inventory)
 
     self.onitemequipfn = function(_, data)
         self:OnItemEquip(data.item, data.eslot)
@@ -110,13 +104,43 @@ function MushaIvnWidget:Open(other)
     end
     self.inst:ListenForEvent("refreshinventory", self.onrefreshinventory, other)
 
+    self.onRebuild = function()
+        local offsetX = 120
+        local invBar = self.owner.HUD.controls.inv
+
+        local controller_attached = TheInput:ControllerAttached()
+        self.controller_build = controller_attached
+        self.integrated_backpack = controller_attached or Profile:GetIntegratedBackpack()
+
+        local inventory = self.owner.replica.inventory
+
+        local overflow = inventory:GetOverflowContainer()
+        overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
+
+        local do_integrated_backpack = overflow ~= nil and self.integrated_backpack
+        local x, y = self:GetPosition():Get()
+
+        local hand_slot = invBar.equipslotinfo and invBar.equipslotinfo[1]
+        local hand_equip = invBar.equip[hand_slot.slot]
+        local pt = hand_equip and hand_equip:GetPosition()
+        local hx = pt and pt.x + offsetX
+        --mushaprint("=====do_integrated_backpack", hand_slot.slot, x, y, hx)
+        if x + 20 >= (hx or 576) and x - 100 <= (hx or 576) and y < 90 then
+            self:SetPosition(hx or x, do_integrated_backpack and -40 or 80, 0)
+            Musha_saveDragPos("yamche_inv", self:GetPosition())
+        elseif x + 1200 > (hx or 576) and x < (hx or 576) and y < 130 then
+            self:SetPosition(x, do_integrated_backpack and 120 or 80, 0)
+            Musha_saveDragPos("yamche_inv", self:GetPosition())
+        end
+        self.owner:DoTaskInTime(0, function()
+            self:MoveToFront()
+        end)
+    end
+    self.inst:ListenForEvent("musha_yamche_inv_rebuild", self.onRebuild, self.owner)
+
     self.musha_inv = other
     self.isopen = true
     self:Show()
-
-    if Musha_Dragable then
-        Musha_Dragable(self, "yamche_inv")
-    end
 end
 
 function MushaIvnWidget:Close()
@@ -138,6 +162,11 @@ function MushaIvnWidget:Close()
                 self.onrefreshinventory = nil
             end
 
+        end
+
+        if self.onRebuild then
+            self.inst:RemoveEventCallback("musha_yamche_inv_rebuild", self.onRebuild, self.owner)
+            self.onRebuild = nil
         end
 
         for k, v in pairs(self.equip) do

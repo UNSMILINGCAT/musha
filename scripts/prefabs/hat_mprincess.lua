@@ -77,7 +77,6 @@ local function UpgradeArmor(inst, data)
         inst.broken = false
     end
     if inst.broken then
-        inst.components.fueled:StopConsuming()
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN_C .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
 
@@ -95,7 +94,6 @@ end
 local function OnDurability(inst, data)
     inst.broken = true
     UpgradeArmor(inst)
-    inst.components.fueled:StopConsuming()
     if inst.consume then
         inst.consume:Cancel()
         inst.consume = nil
@@ -123,9 +121,6 @@ local function TakeItem(inst, fuelvalue)
     inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
     inst.broken = false
-    if inst.components.equippable:IsEquipped() and not inst.components.fueled.consuming then
-        inst.components.fueled:StartConsuming()
-    end
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -249,7 +244,6 @@ local function onequipcrown(inst, owner)
         end)
     end
     UpgradeArmor(inst)
-    inst.components.fueled:StartConsuming()
     owner.AnimState:OverrideSymbol("swap_hat", "hat_mprincess", "swap_hat")
     owner.AnimState:Show("HAT")
     owner.AnimState:Show("HAT_HAIR")
@@ -295,7 +289,6 @@ end
 local function onunequipcrown(inst, owner)
     inst.healing1 = false
 
-    inst.components.fueled:StopConsuming()
     owner.AnimState:ClearOverrideSymbol("swap_hat")
     owner.AnimState:Hide("HAT")
     owner.AnimState:Hide("HAT_HAIR")

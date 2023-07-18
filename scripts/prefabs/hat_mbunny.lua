@@ -71,7 +71,6 @@ local function UpgradeArmor(inst, data)
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
-        inst.components.fueled:StopConsuming()
         if inst.task then
             inst.task:Cancel()
             inst.task = nil
@@ -122,7 +121,6 @@ end
 local function OnDurability(inst, data)
     inst.broken = true
     UpgradeArmor(inst)
-    inst.components.fueled:StopConsuming()
 end
 
 local function ChangeInsulation(inst)
@@ -155,9 +153,6 @@ local function TakeItem(inst, fuelvalue)
     inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
     inst.broken = false
-    if inst.components.equippable:IsEquipped() and not inst.components.fueled.consuming then
-        inst.components.fueled:StartConsuming()
-    end
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -283,7 +278,6 @@ local function onequip(inst, owner, fname_override)
         end
     end
 
-    inst.components.fueled:StartConsuming()
 
     if not inst.boost then
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunny", "swap_hat")
@@ -328,7 +322,6 @@ local function onunequip(inst, owner)
     UpgradeArmor(inst)
     inst.boost = false
 
-    inst.components.fueled:StopConsuming()
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
     if inst.task then
         inst.task:Cancel()

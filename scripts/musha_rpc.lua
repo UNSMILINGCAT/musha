@@ -2029,6 +2029,8 @@ AddModRPCHandler("musha", "yamche", order_yamche)
 ---凤凰工作模式
 local function yamche_worker(inst)
     local yamche = inst.musha_pet.yamche
+    local last_time = GetStaticTime()
+    inst.musha_worker_last_time = inst.musha_worker_last_time or 0
     if yamche and yamche:IsValid() then
         if yamche.worker then
             yamche.worker = false
@@ -2042,7 +2044,10 @@ local function yamche_worker(inst)
             yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
         end
     end
-    inst.musha_worker = yamche and yamche.worker or not inst.musha_worker
+    if last_time - inst.musha_worker_last_time < 1 then
+        inst.musha_worker = not inst.musha_worker
+    end
+    inst.musha_worker_last_time = last_time
 end
 AddModRPCHandler("musha", "yamche_worker", yamche_worker)
 

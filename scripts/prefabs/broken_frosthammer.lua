@@ -51,7 +51,6 @@ local function UpgradeArmor(inst, data)
     end
 
     if inst.broken then
-        inst.components.fueled:StopConsuming()
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
 
@@ -64,11 +63,6 @@ end
 local function OnDurability(inst, data)
     inst.broken = true
     UpgradeArmor(inst)
-    inst.components.fueled:StopConsuming()
-    if inst.consume then
-        inst.consume:Cancel()
-        inst.consume = nil
-    end
 end
 local function forgelab(inst, data)
     if inst.active_forge then
@@ -92,9 +86,6 @@ local function TakeItem(inst, fuelvalue)
     inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
     inst.broken = false
-    if inst.components.equippable:IsEquipped() and not inst.components.fueled.consuming then
-        inst.components.fueled:StartConsuming()
-    end
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -269,31 +260,14 @@ local function OnTakeDamage(inst, damage_amount)
     end
 end
 
----------------------------------------shield on
-local function consume(inst, owner)
-    if not inst.broken and inst.shield then
-        OnTakeDamage(inst, 1)
-    end
-    if inst.broken and inst.shield then
-        inst.components.fueled:DoDelta(0)
-    end
-end
-
 local function on_shield(inst, owner)
     if inst.shield and not inst.broken then
         inst.components.talker:Say(STRINGS.MUSHA_ITEM_SHIELD .. "\n" .. STRINGS.MUSHA_ARMOR .. "(100)\n" .. STRINGS.MUSHA_ITEM_COOL)
         inst.components.armor:SetAbsorption(1)
-        inst.consume = inst:DoPeriodicTask(1, function()
-            consume(inst, owner)
-        end)
 
     elseif inst.shield and inst.broken then
         inst.components.talker:Say(STRINGS.MUSHA_ITEM_SHIELD_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. "(0)")
         inst.components.armor:SetAbsorption(0)
-        if inst.consume then
-            inst.consume:Cancel()
-            inst.consume = nil
-        end
     end
 end
 
@@ -301,10 +275,6 @@ local function off_shield(inst)
     if inst.shield then
         inst.shield = false
         UpgradeArmor(inst)
-        if inst.consume then
-            inst.consume:Cancel()
-            inst.consume = nil
-        end
     end
     if inst.components.heater then
         inst:RemoveComponent("heater")
@@ -340,7 +310,6 @@ local function onequip(inst, owner)
     inst.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
 
     UpgradeArmor(inst)
-    inst.components.fueled:StartConsuming()
 
     inst:ListenForEvent("blocked", OnBlocked, owner)
     if inst.components.container ~= nil then
@@ -439,10 +408,6 @@ local function offuseshield(inst, owner)
     --[[if inst.components.container ~= nil then
         inst.components.container:Open(owner)
         end]]
-    if inst.consume then
-        inst.consume:Cancel()
-        inst.consume = nil
-    end
     off_shield(inst)
 
 end
@@ -463,7 +428,6 @@ local function onunequip(inst, owner)
     if inst.components.container ~= nil then
 
     end
-    inst.components.fueled:StopConsuming()
 
     inst:RemoveEventCallback("blocked", OnBlocked, owner)
 

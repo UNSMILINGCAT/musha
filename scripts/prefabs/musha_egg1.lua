@@ -233,6 +233,7 @@ local function commonfn(anim, withsound, cookable)
         inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg1.xml"
         inst:AddComponent("cookable")
         inst.components.cookable:SetOnCookedFn(Hatch)
+        inst.components.cookable.product = "carnival_sparkle_fx"
     end
 
     inst:AddComponent("characterspecific_musha")

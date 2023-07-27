@@ -1,6 +1,7 @@
 local ImageButton = require "widgets/imagebutton"
+local containers = require "containers"
 local _scrnw, _scrnh = TheSim:GetScreenSize()--屏幕宽高
-local params = {}
+local params = containers.params
 ---pill_bottle_gourd
 params.armor_mushaa = {
     widget = {
@@ -542,19 +543,6 @@ local containers = require "containers"
 
 for k, v in pairs(params) do
     containers.MAXITEMSLOTS = math.max(containers.MAXITEMSLOTS, v.widget.slotpos ~= nil and #v.widget.slotpos or 0)
-end
-
-local oldwidgetsetup = containers.widgetsetup
-function containers.widgetsetup(container, prefab, data, ...)
-    local name = data or params[prefab or container.inst.prefab]
-    if name ~= nil then
-        for k, v in pairs(name) do
-            container[k] = v
-        end
-        container:SetNumSlots(container.widget.slotpos ~= nil and #container.widget.slotpos or 0)
-    else
-        return oldwidgetsetup(container, prefab, data, ...)
-    end
 end
 
 --睡觉等特殊情况不关闭亡灵宝藏

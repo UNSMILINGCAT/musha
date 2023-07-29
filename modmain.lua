@@ -80,6 +80,10 @@ modimport("scripts/musha_other_yamche.lua")
 modimport "scripts/optimize"
 modimport "scripts/yamache"
 modimport "scripts/musha_legion"
+--modimport "scripts/musha_wendy"
+--modimport "scripts/musha_wolfgang"
+modimport "scripts/musha_wormwood"
+--modimport "scripts/musha_wortox"
 
 TUNING.MUSHA_PORTAL = GetModConfigData("musha_portal")
 TUNING.MUSHA_PORTAL_CD = math.max(GetModConfigData("musha_portal_cd"), 9)

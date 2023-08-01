@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[bug fix]" or "Musha[bug fix]"
-version = "14.4.5"
+version = "14.8.5"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -744,6 +744,26 @@ configuration_options = isCh and
             {
                 name = "musha_lightning_skill_bug",
                 label = "闪电卡龙蝇",
+                hover = "开启这个，你将成为龙蝇克星。",
+                options = {
+                    { description = "关闭", data = false },
+                    { description = "打开", data = true },
+                },
+                default = false,
+            },
+            {
+                name = "musha_yamche_enhance",
+                label = "凤凰加强",
+                hover = "开启这个，你将成为龙蝇克星。",
+                options = {
+                    { description = "关闭", data = false },
+                    { description = "打开", data = true },
+                },
+                default = false,
+            },
+            {
+                name = "musha_book_gardening_enhance",
+                label = "园艺学加强",
                 hover = "开启这个，你将成为龙蝇克星。",
                 options = {
                     { description = "关闭", data = false },

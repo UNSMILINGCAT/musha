@@ -3,3 +3,20 @@
 --- Created by Erii.
 --- DateTime: 2021/12/14 10:44
 ---
+
+function musha_debug()
+    local player = ConsoleCommandPlayer()
+    if player == nil then
+        return
+    end
+
+    local inv = player.components.inventory
+    for k, v in pairs(inv and inv.itemslots or {}) do
+        if v:HasTag("musha_items") then
+            v.level = 6000
+            if v.check_level then
+                v:check_level()
+            end
+        end
+    end
+end

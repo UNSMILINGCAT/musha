@@ -94,40 +94,31 @@ end
 params.chest_yamche1 = {
     widget = {
         slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
+        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_alterguardianhat_1x1",
+        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_alterguardianhat_1x1",
+        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 1, num_visible_rows = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 1, widget_width = 80, widget_height = 80 },
+        musha_pos = not TUNING.MUSHA_YAMCHE_ENHANCE and Vector3(0, 20, 0),
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
     type = "yamche",
 }
-for _ = 1, 9 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 9 or 1 do
     table.insert(params.chest_yamche1.widget.slotpos, Vector3(0, 0, 0))
 end
 ---2
 params.chest_yamche2 = {
     widget = {
         slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
+        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
+        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
+        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, num_visible_rows = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 1, widget_width = 80, widget_height = 80 },
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
     type = "yamche",
 }
--- function params.chest_yamche0.itemtestfn(container, item, slot)
--- return item:HasTag("mk_pills")
--- end
--- for y = 0, 3 do
--- table.insert(params.chest_yamche0.widget.slotpos, Vector3(-162, -75 * y + 114, 0))
--- table.insert(params.chest_yamche0.widget.slotpos, Vector3(-162 + 75, -75 * y + 114, 0))
--- end
---for x = 0, 1 do
---    table.insert(params.chest_yamche2.widget.slotpos, Vector3(80 * x - 40, 0, 0))
---end
-for _ = 1, 18 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 18 or 2 do
     table.insert(params.chest_yamche2.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -135,20 +126,15 @@ end
 params.chest_yamche3 = {
     widget = {
         slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
+        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
+        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
+        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, num_visible_rows = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, widget_width = 80, widget_height = 80 },
         pos = GLOBAL.Vector3(0, 150, 0),
         side_align_tip = 160,
     },
     type = "yamche",
 }
---for y = 1, 0, -1 do
---    for x = 0, 1 do
---        table.insert(params.chest_yamche3.widget.slotpos, Vector3(80 * x - 40, 80 * y - 40, 0))
---    end
---end
-for _ = 1, 27 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 27 or 4 do
     table.insert(params.chest_yamche3.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -156,20 +142,16 @@ end
 params.chest_yamche4 = {
     widget = {
         slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
+        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_icepack_2x3",
+        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_icepack_2x3",
+        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, num_visible_rows = 3, widget_width = TUNING.MUSHA_YAMCHE_ENHANCE and 80 or 75, widget_height = TUNING.MUSHA_YAMCHE_ENHANCE and 80 or 75 },
+        musha_pos = not TUNING.MUSHA_YAMCHE_ENHANCE and Vector3(-125, 0, 0),
         pos = GLOBAL.Vector3(0, 180, 0),
         side_align_tip = 160,
     },
     type = "yamche",
 }
---for y = 2, 0, -1 do
---    for x = 0, 1 do
---        table.insert(params.chest_yamche4.widget.slotpos, Vector3(80 * x - 40, 80 * y - 80 * 2 + 80, 0))
---    end
---end
-for _ = 1, 36 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 36 or 6 do
     table.insert(params.chest_yamche4.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -190,7 +172,7 @@ params.chest_yamche5 = {
 --        table.insert(params.chest_yamche5.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
 --    end
 --end
-for _ = 1, 45 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 9 do
     table.insert(params.chest_yamche5.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -215,7 +197,7 @@ params.chest_yamche6 = {
 --        table.insert(params.chest_yamche6.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
 --    end
 --end
-for _ = 1, 72 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 72 or 15 do
     table.insert(params.chest_yamche6.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -240,7 +222,7 @@ params.chest_yamche7 = {
 --        table.insert(params.chest_yamche7.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
 --    end
 --end
-for _ = 1, 84 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 84 or 18 do
     table.insert(params.chest_yamche7.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -269,7 +251,7 @@ params.chest_yamche8 = {
 --end
 --end
 
-for _ = 1, 96 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 96 or 21 do
     table.insert(params.chest_yamche8.widget.slotpos, Vector3(0, 0, 0))
 end
 
@@ -295,7 +277,7 @@ params.chest_yamche_super = {
 --    end
 --end
 
-for _ = 1, 45 do
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 9 do
     table.insert(params.chest_yamche_super.widget.slotpos, Vector3(0, 0, 0))
 end
 

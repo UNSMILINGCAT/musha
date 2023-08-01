@@ -1186,7 +1186,7 @@ local function OnHitvampire(inst, data)
         --[[inst.darkyamche]]
         if other and inst.vampire and inst.vampire_on and data.damageresolved and type(data.damageresolved) == "number" then
             SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
-            inst.components.health:DoDelta(data.damageresolved * math.max(0.8 - inst.components.health:GetPercent(), 0))
+            inst.components.health:DoDelta(data.damageresolved * math.max((0.8 - inst.components.health:GetPercent()) * TUNING.MUSHA_YAMCHE_BLOOD, 0))
         end
     end
 end

@@ -360,7 +360,9 @@ local function book_gardening(inst)
         inst.components.book:SetOnRead(onread)
     end
 end
-AddPrefabPostInit("book_gardening", book_gardening)
+if TUNING.MUSHA_BOOK_GARDENING_ENHANCE then
+    AddPrefabPostInit("book_gardening", book_gardening)
+end
 
 local function cookable(self)
     function self:GetProduct()

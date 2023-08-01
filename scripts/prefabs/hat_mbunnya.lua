@@ -389,6 +389,7 @@ local function fn()
 
     inst.lv = 1
     inst.level = 0
+    inst.check_level = levelexp
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
     inst.OnLoad = onLoad

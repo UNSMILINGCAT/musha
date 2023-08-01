@@ -24,8 +24,9 @@ local function boostFX(inst)
 end
 local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
-    if inst.level >= cur and inst.lv < 30 then
+    while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
+        cur = math.pow(inst.lv + 1, 2) * 5
     end
     if inst.lv < 30 then
         inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_FIRE .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))

@@ -46,8 +46,9 @@ end
 local function levelexp(inst)
 
     local cur = math.pow(inst.lv + 1, 2) * 5
-    if inst.level >= cur and inst.lv < 30 then
+    while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
+        cur = math.pow(inst.lv + 1, 2) * 5
         fns.Upgradedamage(inst)
         setLight(inst)
         inst.components.fueled.rate = -inst.lv * .1

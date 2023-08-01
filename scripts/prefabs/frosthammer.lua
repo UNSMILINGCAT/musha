@@ -430,9 +430,6 @@ local function onattack_FROST(inst, attacker, target)
     if target.components.burnable and target.components.burnable:IsBurning() then
         target.components.burnable:Extinguish()
     end
-    if target.components.combat and not target:HasTag("companion") then
-        target.components.combat:SuggestTarget(attacker)
-    end
 
     inst.power = false
 

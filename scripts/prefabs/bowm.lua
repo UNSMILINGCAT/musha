@@ -523,10 +523,6 @@ local function onattack_Flame(inst, attacker, target)
     if target.components.burnable and target.components.burnable:IsBurning() and not target:HasTag("buzzard") then
         target.components.burnable:Extinguish()
     end
-    if target.components.combat ~= nil then
-        target.components.combat:SuggestTarget(attacker)
-    end
-
 end
 
 local function onequip(inst, owner)

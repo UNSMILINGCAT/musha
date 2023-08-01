@@ -2,6 +2,15 @@ local require = GLOBAL.require
 local STRINGS = GLOBAL.STRINGS
 local ACTIONS = GLOBAL.ACTIONS
 
+local function OnRemoveCleanupTargetFX(inst)
+    if inst.sg.statemem.targetfx.KillFX ~= nil then
+        inst.sg.statemem.targetfx:RemoveEventCallback("onremove", OnRemoveCleanupTargetFX, inst)
+        inst.sg.statemem.targetfx:KillFX()
+    else
+        inst.sg.statemem.targetfx:Remove()
+    end
+end
+
 local targets = { "pigman", "bunnyman", "perd", "spider", "spider_warrior", "spiderqueen", "spider_spitter", "spider_dropper", "frog", "monkey", "bat", "hound", "firehound", "icehound", "warg", "tentacle", "walrus", "merm", "knight", "rook", "minotaur", "bishop", "krampus", "mossling", "tallbird", "deerclopse", "bearger", "dragonfly", "moose", "leif", "spat", "birchnutdrake", "deerclops", "toadstool", "beequeen", "klaus", "stalker", "antlion", "beefalo",
                   "character",
 }

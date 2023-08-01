@@ -33,7 +33,14 @@ local sounds = {
 }
 
 local brain = require "brains/arongbabybrain"
+local fns = {} -- copied from Beefalo.lua
 
+local TWEEN_TARGET = { 0, 0, 0, 1 }
+local TWEEN_TIME = 13 * FRAMES
+fns.OnDespawnRequest = function(inst)
+    inst:PushEvent("player_despawn")
+    inst.components.colourtweener:StartTween(TWEEN_TARGET, TWEEN_TIME, inst.Remove)
+end
 ----------------
 local function Activateicon(inst)
     local minimap = TheWorld.minimap.MiniMap
@@ -412,6 +419,7 @@ local function fn()
     inst:SetStateGraph("SGArong")
 
     inst:ListenForEvent("attacked", OnAttacked)
+    inst:ListenForEvent("despawn", fns.OnDespawnRequest)
 
     return inst
 end

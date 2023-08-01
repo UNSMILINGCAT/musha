@@ -2204,43 +2204,40 @@ local function updatestats(inst)
 end
 
 ---凤凰嘲讽
+local canttags = { "shadowcreature", "noauradamage", "companion", "player" }
 local function taunting(inst)
     local leader = inst.components.follower.leader
     if leader and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and inst.components.health:GetPercent() >= .25 then
         if leader.components.health:GetPercent() >= .5 and leader.components.health:GetPercent() < .95 then
 
             local x, y, z = inst.Transform:GetWorldPosition()
-            local enemy = TheSim:FindEntities(x, y, z, 8)
+            local enemy = TheSim:FindEntities(x, y, z, 8, nil, canttags)
             for _, v in pairs(enemy) do
-                if v and v.components.combat and v.components.health and not v.components.health:IsDead() and v.entity:IsVisible() and leader.components.combat.target == v then
-                    if not (v:HasTag("shadowcreature") or v:HasTag("butterfly") or v:HasTag("bird") or v:HasTag("prey") or v:HasTag("structure")) then
-                        v.components.combat.target = inst
-                        inst.components.combat.target = v
-                        --inst.taunting = true
-                        SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
-                        SpawnPrefab("dr_hot_loop").Transform:SetPosition(v:GetPosition():Get())
-                        inst.sg:GoToState("command")
-                        if not inst.components.health:IsDead() then
-                            inst.components.health:DoDelta(1)
-                        end
+                if v and v.components.combat and v.components.health and not v.components.health:IsDead() and v:IsValid() and leader.components.combat.target == v then
+                    v.components.combat.target = inst
+                    inst.components.combat.target = v
+                    --inst.taunting = true
+                    SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
+                    SpawnPrefab("dr_hot_loop").Transform:SetPosition(v:GetPosition():Get())
+                    inst.sg:GoToState("command")
+                    if not inst.components.health:IsDead() then
+                        inst.components.health:DoDelta(1)
                     end
                 end
             end
 
         elseif leader.components.health:GetPercent() <= .5 then
             local x, y, z = inst.Transform:GetWorldPosition()
-            local enemy = TheSim:FindEntities(x, y, z, 8)
+            local enemy = TheSim:FindEntities(x, y, z, 8, nil, canttags)
             for _, v in pairs(enemy) do
                 if v and v.components.combat and v.components.combat.target == leader then
-                    if not (v:HasTag("shadowcreature") or v:HasTag("butterfly") or v:HasTag("bird") or v:HasTag("prey") or v:HasTag("companion") or v:HasTag("player") or v:HasTag("character") or v:HasTag("structure")) then
-                        v.components.combat.target = inst
-                        --inst.taunting = true
-                        SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
-                        SpawnPrefab("dr_hot_loop").Transform:SetPosition(v:GetPosition():Get())
-                        inst.sg:GoToState("taunt")
-                        if not inst.components.health:IsDead() then
-                            inst.components.health:DoDelta(5)
-                        end
+                    v.components.combat.target = inst
+                    --inst.taunting = true
+                    SpawnPrefab("dr_warmer_loop").Transform:SetPosition(inst:GetPosition():Get())
+                    SpawnPrefab("dr_hot_loop").Transform:SetPosition(v:GetPosition():Get())
+                    inst.sg:GoToState("taunt")
+                    if not inst.components.health:IsDead() then
+                        inst.components.health:DoDelta(5)
                     end
                 end
             end
@@ -2746,6 +2743,7 @@ local function create_base(inst, physicscylinder)
     inst:AddTag("campfire")
     inst:AddTag("cooker")
     inst:AddTag("stronggrip")
+    inst:AddTag("musha_irreplaceable")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("musha_small.tex")

@@ -392,3 +392,17 @@ local function ambientlighting(self)
     self.inst:ListenForEvent("playerdeactivated", OnPlayerDeactivated)
 end
 AddComponentPostInit("ambientlighting", ambientlighting)
+
+local musha_SinkEntity = SinkEntity
+GLOBAL.SinkEntity = function(entity)
+    if not entity:IsValid() then
+        return
+    end
+
+    if entity:HasTag("musha_irreplaceable") then
+        return
+    end
+    if musha_SinkEntity then
+        musha_SinkEntity(entity)
+    end
+end

@@ -31,9 +31,6 @@ local function cooked(inst)
                     replacement = item.components.cookable:GetProduct()
                 elseif item.prefab == "log" then
                     replacement = "charcoal"
-
-                elseif item.components.burnable and not item.prefab == "log" then
-                    replacement = "ash"
                 end
                 if replacement then
                     local stacksize = 1
@@ -535,7 +532,7 @@ local function fn(Sim)
     inst.components.machine.cooldowntime = 0
 
     inst:AddComponent("burnable")
-    inst.components.burnable:AddBurnFX("musha_campfirefire", Vector3(0, -100, 0),"tent_shadow")
+    inst.components.burnable:AddBurnFX("musha_campfirefire", Vector3(0, -100, 0), "tent_shadow")
 
     inst:AddComponent("fueled")
     --inst.components.fueled.maxfuel = TUNING.FIREPIT_FUEL_MAX*5

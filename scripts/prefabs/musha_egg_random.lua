@@ -55,6 +55,7 @@ local function Hatch(inst, cooker, chef)
         SpawnPrefab("apple_berry").Transform:SetPosition(inst.Transform:GetWorldPosition())
     end
     inst:Remove()
+    return "carnival_sparkle_fx"
 end
 
 local function CheckHatch(inst)
@@ -238,8 +239,7 @@ local function commonfn(anim, withsound, cookable)
     if cookable then
         inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg_random.xml"
         inst:AddComponent("cookable")
-        inst.components.cookable:SetOnCookedFn(Hatch)
-        inst.components.cookable.product = "carnival_sparkle_fx"
+        inst.components.cookable.product = Hatch
     end
 
     inst:AddComponent("characterspecific_musha")

@@ -364,17 +364,15 @@ if TUNING.MUSHA_BOOK_GARDENING_ENHANCE then
     AddPrefabPostInit("book_gardening", book_gardening)
 end
 
-local function cookable(self)
-    function self:GetProduct()
-        local prefab
-        if self.product then
-            prefab = self.product
-            if type(self.product) == "function" then
-                prefab = self.product(self.inst)
-            end
-        end
-        return prefab
+local function GetProduct(self, cooker, chef)
+    local prefab
+    if self.product then
+        prefab = type(self.product) == "function" and self.product(self.inst, cooker, chef) or self.product
     end
+    return prefab
+end
+local function cookable(self)
+    self.GetProduct = GetProduct
 end
 AddComponentPostInit("cookable", cookable)
 

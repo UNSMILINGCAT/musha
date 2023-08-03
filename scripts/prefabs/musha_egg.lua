@@ -49,6 +49,7 @@ local function Hatch(inst, cooker, chef)
         green_apple(inst)
     end
     inst:Remove()
+    return "carnival_sparkle_fx"
 end
 
 local function CheckHatch(inst)
@@ -221,8 +222,7 @@ local function commonfn(anim, withsound, cookable)
     if cookable then
         inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_egg.xml"
         inst:AddComponent("cookable")
-        inst.components.cookable:SetOnCookedFn(Hatch)
-        inst.components.cookable.product = "carnival_sparkle_fx"
+        inst.components.cookable.product = Hatch
     end
 
     inst:AddComponent("characterspecific_musha")

@@ -304,6 +304,7 @@ local function mushaVisionChange(inst)
         local playervision = ThePlayer.components.playervision
         if playervision then
             playervision:ForceNightVision(isOpen)
+            playervision:SetCustomCCTable(isOpen and CUSTOM_COLOURCUBES or nil)
         end
         local eslot = inst.replica.equippable and inst.replica.equippable:EquipSlot()
         ThePlayer:PushEvent("equip", { item = inst, eslot = eslot })

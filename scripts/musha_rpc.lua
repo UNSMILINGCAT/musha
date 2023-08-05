@@ -182,10 +182,10 @@ function MUSHA_SKILL_INFO(inst)
 end
 AddModRPCHandler("musha", "INFO2", MUSHA_SKILL_INFO)
 
-function visual_cos(inst)
+local function visual_cos(inst)
     ----------------------------------------------
-    inst.writing = false
-    if not inst.writing and not inst.visual_cos then
+    if inst.musha_cos_name then
+        inst.musha_cos_name = nil
         inst.musha_full = false
         inst.musha_normal = false
         inst.musha_battle = false
@@ -220,592 +220,39 @@ function visual_cos(inst)
         inst.wigfred = false
         inst.change_visual = false
     end
-
-    inst.visual_cos = false
-
 end
 
 AddModRPCHandler("musha", "visual_cos", visual_cos)
 
-function visual_hold(inst)
+local musha_cos_names = {
+    musha_hunger_k = "musha_none",
+    musha_none = "musha_normal_k",
+    musha_normal_k = "musha_normal_old",
+    musha_normal_old = "musha_normal_sw2",
+    musha_normal_sw2 = "musha",
+    musha = "musha_normal",
+    musha_normal = "musha_battle",
+    musha_battle = "musha_hunger",
+    musha_hunger = "musha_old",
+    musha_old = "musha_normal_old_none",
+    musha_normal_old_none = "musha_battle_old",
+    musha_battle_old = "musha_hunger_old",
+    musha_hunger_old = "musha_full_sw2",
+    musha_full_sw2 = "musha_normal_sw2_none",
+    musha_normal_sw2_none = "musha_battle_sw2",
+    musha_battle_sw2 = "musha_hunger_sw2",
+    musha_hunger_sw2 = "musha_full_k",
+    musha_full_k = "musha_normal_k_none",
+    musha_normal_k_none = "musha_battle_k",
+    musha_battle_k = "musha_hunger_k"
+}
+local function visual_hold(inst)
     ----------------------------------------------
     if not inst:HasTag("playerghost") then
-        if not inst.visual_cos then
-            inst.musha_full = false
-            inst.musha_normal = false
-            inst.musha_battle = false
-            inst.musha_hunger = false
-            if not inst.willow and not inst.wigfred then
-                inst.change_visual = true
-                inst.willow = true
-                inst.components.talker:Say("[Visual] : Willow \nCancel(O)key")
-                inst.AnimState:SetBuild("Willow")
-                inst.wigfred = false
-            elseif inst.willow and not inst.wigfred then
-                inst.change_visual = true
-                inst.willow = true
-                inst.components.talker:Say("[Visual] : Wigfred \nCancel(O)key")
-                inst.AnimState:SetBuild("wathgrithr")
-                inst.wigfred = true
-            elseif inst.willow and inst.wigfred then
-                inst.change_visual = false
-                if not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key\nVisual:[Auto] SET 1")
-                    inst.set_on = true
-                    inst.visual_hold = true
-                    inst.visual_hold2 = false
-                    inst.visual_hold3 = false
-                    inst.visual_hold4 = false
-                    inst.full_hold = false
-                    inst.normal_hold = false
-                    inst.valkyrie_hold = false
-                    inst.berserk_hold = false
-                    inst.hold_old1 = false
-                    inst.hold_old2 = false
-                    inst.hold_old3 = false
-                    inst.hold_old4 = false
-                    inst.hold_old5 = false
-                    inst.hold_old6 = false
-                    inst.hold_old7 = false
-                    inst.hold_old8 = false
-                    inst.full_k_hold = false
-                    inst.normal_k_hold = false
-                    inst.valkyrie_k_hold = false
-                    inst.berserk_k_hold = false
-                    --inst.AnimState:SetBuild("musha")
-
-                elseif inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 2")
-                    inst.set_on = true
-                    inst.visual_hold = false
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = false
-                    inst.visual_hold4 = false
-                    inst.full_hold = false
-                    inst.normal_hold = false
-                    inst.valkyrie_hold = false
-                    inst.berserk_hold = false
-                    inst.hold_old1 = false
-                    inst.hold_old2 = false
-                    inst.hold_old3 = false
-                    inst.hold_old4 = false
-                    inst.hold_old5 = false
-                    inst.hold_old6 = false
-                    inst.hold_old7 = false
-                    inst.hold_old8 = false
-                    inst.full_k_hold = false
-                    inst.normal_k_hold = false
-                    inst.valkyrie_k_hold = false
-                    inst.berserk_k_hold = false
-
-                elseif not inst.visual_hold and inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 3")
-                    inst.set_on = true
-                    inst.visual_hold = false
-                    inst.visual_hold2 = false
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = false
-                    inst.full_hold = false
-                    inst.normal_hold = false
-                    inst.valkyrie_hold = false
-                    inst.berserk_hold = false
-                    inst.hold_old1 = false
-                    inst.hold_old2 = false
-                    inst.hold_old3 = false
-                    inst.hold_old4 = false
-                    inst.hold_old5 = false
-                    inst.hold_old6 = false
-                    inst.hold_old7 = false
-                    inst.hold_old8 = false
-                    inst.full_k_hold = false
-                    inst.normal_k_hold = false
-                    inst.valkyrie_k_hold = false
-                    inst.berserk_k_hold = false
-
-                elseif not inst.visual_hold and not inst.visual_hold2 and inst.visual_hold3 and not inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 4")
-                    inst.set_on = true
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = false
-                    inst.normal_hold = false
-                    inst.valkyrie_hold = false
-                    inst.berserk_hold = false
-                    inst.hold_old1 = false
-                    inst.hold_old2 = false
-                    inst.hold_old3 = false
-                    inst.hold_old4 = false
-                    inst.hold_old5 = false
-                    inst.hold_old6 = false
-                    inst.hold_old7 = false
-                    inst.hold_old8 = false
-                    inst.full_k_hold = false
-                    inst.normal_k_hold = false
-                    inst.valkyrie_k_hold = false
-                    inst.berserk_k_hold = false
-                    --[[
-elseif not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
-inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Auto] SET 5")
-inst.visual_hold = true
-inst.visual_hold2 = true
-inst.visual_hold3 = true
-inst.visual_hold4 = true
-inst.full_hold = false
-inst.normal_hold = false
-inst.valkyrie_hold = false
-inst.berserk_hold = false
-inst.hold_old1 = false
-inst.hold_old2 = false
-inst.hold_old3 = false
-inst.hold_old4 = false
-inst.hold_old5 = false
-inst.hold_old6 = false
-inst.hold_old7 = false
-inst.hold_old8 = false
-inst.full_k_hold = false
-inst.normal_k_hold = false
-inst.valkyrie_k_hold = false
-inst.berserk_k_hold = false
-]]
-                    ----------------------------------------------
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not inst.full_hold and not inst.normal_hold and not inst.berserk_hold and not inst.valkyrie_hold and not inst.hold_old1 and not inst.hold_old2 and not inst.hold_old3 and not inst.hold_old4 and not inst.hold_old5 and not inst.hold_old6 and not inst.hold_old7 and not inst.hold_old8 and not inst.full_k_hold and not inst.normal_k_hold and not inst.valkyrie_k_hold and not inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Full]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = false
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and not inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Normal]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = false
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_normal")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and not inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Valkyrie]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = false
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-
-                    inst.AnimState:SetBuild("musha_battle")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and not inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Berserk]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = false
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_hunger")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and not inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 1]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = false
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_old")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and not inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 2]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = false
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_normal_old")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and not inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 3]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = false
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_battle_old")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and not inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 4]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = false
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_hunger_old")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and not inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 5]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = false
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_full_sw2")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and not inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 6]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = false
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_normal_sw2")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and not inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 7]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = false
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-                    inst.AnimState:SetBuild("musha_battle_sw2")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and not inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 8]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = false
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-
-                    inst.AnimState:SetBuild("musha_hunger_sw2")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and not inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 9]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = false
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-
-                    inst.AnimState:SetBuild("musha_full_k")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and not inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 10]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = false
-                    inst.berserk_k_hold = true
-
-                    inst.AnimState:SetBuild("musha_normal_k")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and not inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 11]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = false
-
-                    inst.AnimState:SetBuild("musha_battle_k")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and not inst.berserk_k_hold then
-                    inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 12]")
-                    inst.set_on = false
-                    inst.visual_hold = true
-                    inst.visual_hold2 = true
-                    inst.visual_hold3 = true
-                    inst.visual_hold4 = true
-                    inst.full_hold = true
-                    inst.normal_hold = true
-                    inst.valkyrie_hold = true
-                    inst.berserk_hold = true
-                    inst.hold_old1 = true
-                    inst.hold_old2 = true
-                    inst.hold_old3 = true
-                    inst.hold_old4 = true
-                    inst.hold_old5 = true
-                    inst.hold_old6 = true
-                    inst.hold_old7 = true
-                    inst.hold_old8 = true
-                    inst.full_k_hold = true
-                    inst.normal_k_hold = true
-                    inst.valkyrie_k_hold = true
-                    inst.berserk_k_hold = true
-
-                    inst.AnimState:SetBuild("musha_hunger_k")
-
-                elseif inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-                    inst.components.talker:Say("[Visual Hold - Off] \nVisual:[Auto]")
-                    inst.set_on = false
-                    inst.visual_hold = false
-                    inst.visual_hold = false
-                    inst.visual_hold2 = false
-                    inst.visual_hold3 = false
-                    inst.visual_hold4 = false
-                    inst.full_hold = false
-                    inst.normal_hold = false
-                    inst.valkyrie_hold = false
-                    inst.berserk_hold = false
-                    inst.hold_old1 = false
-                    inst.hold_old2 = false
-                    inst.hold_old3 = false
-                    inst.hold_old4 = false
-                    inst.hold_old5 = false
-                    inst.hold_old6 = false
-                    inst.hold_old7 = false
-                    inst.hold_old8 = false
-                    inst.full_k_hold = false
-                    inst.normal_k_hold = false
-                    inst.valkyrie_k_hold = false
-                    inst.berserk_k_hold = false
-                    inst.willow = false
-                    inst.wigfred = false
-                    inst.change_visual = false
-                end
-            end
-            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
+        inst.musha_cos_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name ~= "musha_none" and "musha_hunger_k" or "musha_none"
+        inst.musha_cos_name = musha_cos_names[inst.musha_cos_name]
+        if inst.musha_cos_name then
+            inst.AnimState:SetBuild(string.gsub(inst.musha_cos_name, "_none", ""))
         end
     end
 end
@@ -1402,55 +849,17 @@ function on_sleep(inst)
         if not inst:HasTag("playerghost") then
             if inst.components.hunger.current >= 160 then
                 inst.strength = "full"
-                if inst.visual_cos then
-                    inst.AnimState:SetBuild("musha")
-                elseif not inst.visual_cos and not inst.change_visual then
-                    if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                        if skin_name == "musha_none" then
-                            inst.AnimState:SetBuild("musha")
-                        elseif skin_name == "musha_full_k" then
-                            inst.AnimState:SetBuild("musha_full_k")
-                        elseif skin_name == "musha_old" then
-                            inst.AnimState:SetBuild("musha_old")
-                        elseif skin_name == "musha_full_sw2" then
-                            inst.AnimState:SetBuild("musha_full_sw2")
-                        end
-                    elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha")
-                    elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_full_k")
-                    elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_old")
-                    elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                        inst.AnimState:SetBuild("musha_full_sw2")
-                    end
+                local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                build_name = musha_skin_state.musha_full[build_name]
+                if build_name then
+                    inst.AnimState:SetBuild(build_name)
                 end
             elseif inst.components.hunger.current < 160 then
                 inst.strength = "normal"
-                if inst.visual_cos then
-                    inst.AnimState:SetBuild("musha_normal")
-                elseif not inst.visual_cos and not inst.change_visual then
-                    if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                        if skin_name == "musha_none" then
-                            inst.AnimState:SetBuild("musha_normal")
-                        elseif skin_name == "musha_full_k" then
-                            inst.AnimState:SetBuild("musha_normal_k")
-                        elseif skin_name == "musha_old" then
-                            inst.AnimState:SetBuild("musha_normal_old")
-                        elseif skin_name == "musha_full_sw2" then
-                            inst.AnimState:SetBuild("musha_normal_sw2")
-                        end
-                    elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_normal")
-                    elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_normal_k")
-                    elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_normal_old")
-                    elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                        inst.AnimState:SetBuild("musha_normal_sw2")
-                    end
+                local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                build_name = musha_skin_state.musha_normal[build_name]
+                if build_name then
+                    inst.AnimState:SetBuild(build_name)
                 end
             end
         end
@@ -1505,55 +914,17 @@ function on_tiny_sleep(inst)
             if not inst:HasTag("playerghost") then
                 if inst.components.hunger.current >= 160 then
                     inst.strength = "full"
-                    if inst.visual_cos then
-                        inst.AnimState:SetBuild("musha")
-                    elseif not inst.visual_cos and not inst.change_visual then
-                        if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                            if skin_name == "musha_none" then
-                                inst.AnimState:SetBuild("musha")
-                            elseif skin_name == "musha_full_k" then
-                                inst.AnimState:SetBuild("musha_full_k")
-                            elseif skin_name == "musha_old" then
-                                inst.AnimState:SetBuild("musha_old")
-                            elseif skin_name == "musha_full_sw2" then
-                                inst.AnimState:SetBuild("musha_full_sw2")
-                            end
-                        elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha")
-                        elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_full_k")
-                        elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_old")
-                        elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                            inst.AnimState:SetBuild("musha_full_sw2")
-                        end
+                    local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                    build_name = musha_skin_state.musha_full[build_name]
+                    if build_name then
+                        inst.AnimState:SetBuild(build_name)
                     end
                 elseif inst.components.hunger.current < 160 then
                     inst.strength = "normal"
-                    if inst.visual_cos then
-                        inst.AnimState:SetBuild("musha_normal")
-                    elseif not inst.visual_cos and not inst.change_visual then
-                        if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                            if skin_name == "musha_none" then
-                                inst.AnimState:SetBuild("musha_normal")
-                            elseif skin_name == "musha_full_k" then
-                                inst.AnimState:SetBuild("musha_normal_k")
-                            elseif skin_name == "musha_old" then
-                                inst.AnimState:SetBuild("musha_normal_old")
-                            elseif skin_name == "musha_full_sw2" then
-                                inst.AnimState:SetBuild("musha_normal_sw2")
-                            end
-                        elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_normal")
-                        elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_normal_k")
-                        elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_normal_old")
-                        elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                            inst.AnimState:SetBuild("musha_normal_sw2")
-                        end
+                    local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                    build_name = musha_skin_state.musha_normal[build_name]
+                    if build_name then
+                        inst.AnimState:SetBuild(build_name)
                     end
                 end
             end

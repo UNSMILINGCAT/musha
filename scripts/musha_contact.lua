@@ -15,3 +15,35 @@ MUSHA_YAMCHE_ATTACKMODE = {
     ---狂暴
     crazyness = "active"
 }
+
+MUSHA_STATE = {
+    battle = "battle",
+    berserk = "berserk"
+}
+
+musha_skin_state = {
+    musha_full = {
+        musha_none = "musha",
+        musha_normal_k = "musha_full_k",
+        musha_normal_old = "musha_old",
+        musha_normal_sw2 = "musha_full_sw2"
+    },
+    musha_normal = {
+        musha_none = "musha_normal",
+        musha_normal_k = "musha_normal_k",
+        musha_normal_old = "musha_normal_old",
+        musha_normal_sw2 = "musha_normal_sw2"
+    },
+    musha_battle = {
+        musha_none = "musha_battle",
+        musha_normal_k = "musha_battle_k",
+        musha_normal_old = "musha_battle_old",
+        musha_normal_sw2 = "musha_battle_sw2"
+    },
+    musha_berserk = {
+        musha_none = "musha_hunger",
+        musha_normal_k = "musha_hunger_k",
+        musha_normal_old = "musha_hunger_old",
+        musha_normal_sw2 = "musha_hunger_sw2"
+    }
+}

@@ -6,41 +6,41 @@ MakeCharacterSkin("musha", "musha_none", {
     type = "base",
     rarity = "Character",
     skin_tags = { "BASE", "MUSHA", },
-    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_normal", },
     share_bigportrait_name = "musha_none",
     build_name_override = "musha",
     release_group = 0,
 })
 
-MakeCharacterSkin("musha", "musha_full_k", {
+MakeCharacterSkin("musha", "musha_normal_k", {
     name = "公主",
     base_prefab = "musha",
     type = "base",
     rarity = "Loyal",
     skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
-    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_k", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_normal_k", },
     share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })
 
-MakeCharacterSkin("musha", "musha_old", {
+MakeCharacterSkin("musha", "musha_normal_old", {
     name = "公主",
     base_prefab = "musha",
     type = "base",
     rarity = "Loyal",
     skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
-    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_old", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_normal_old", },
     share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })
 
-MakeCharacterSkin("musha", "musha_full_sw2", {
+MakeCharacterSkin("musha", "musha_normal_sw2", {
     name = "公主",
     base_prefab = "musha",
     type = "base",
     rarity = "Loyal",
     skin_tags = { "SURVIVOR", "BASE", "MUSHA", },
-    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_full_sw2", },
+    skins = { ghost_skin = "ghost_musha_build", normal_skin = "musha_normal_sw2", },
     share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })

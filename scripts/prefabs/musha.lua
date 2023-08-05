@@ -790,121 +790,14 @@ local function sleep_test(inst, data)
         --if inst.bowm then
         --inst.components.combat:SetAttackPeriod(0)
         --else
-        if inst.components.stamina_sleep.current >= 95 then
-            inst.components.combat:SetAttackPeriod(0.005)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 1.15)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 1.2)
+        local multi = math.floor((inst.components.stamina_sleep.max - inst.components.stamina_sleep.current) / 5)
+        local attack_period = 0.005 + 0.005 * multi
+        local walk_speed = 1.15 - 0.03 * multi
+        local run_speed = 1.2 - 0.04 * multi
+        inst.components.combat:SetAttackPeriod(attack_period)
+        inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * walk_speed)
+        inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * run_speed)
 
-        elseif inst.components.stamina_sleep.current < 95 and inst.components.stamina_sleep.current >= 90 then
-            inst.components.combat:SetAttackPeriod(0.01)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 1.12)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 1.15)
-
-        elseif inst.components.stamina_sleep.current < 90 and inst.components.stamina_sleep.current >= 85 then
-            inst.components.combat:SetAttackPeriod(0.05)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 1.1)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 1.1)
-
-        elseif inst.components.stamina_sleep.current < 85 and inst.components.stamina_sleep.current >= 80 then
-            inst.components.combat:SetAttackPeriod(0.1)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 1.05)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 1.05)
-
-        elseif inst.components.stamina_sleep.current < 80 and inst.components.stamina_sleep.current >= 75 then
-            inst.components.combat:SetAttackPeriod(0.15)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 1.0)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 1.0)
-
-        elseif inst.components.stamina_sleep.current < 75 and inst.components.stamina_sleep.current >= 70 then
-            inst.components.combat:SetAttackPeriod(0.2)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 1.0)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 1.0)
-
-        elseif inst.components.stamina_sleep.current < 70 and inst.components.stamina_sleep.current >= 65 then
-            inst.components.combat:SetAttackPeriod(0.25)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.98)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.98)
-
-        elseif inst.components.stamina_sleep.current < 60 and inst.components.stamina_sleep.current >= 55 then
-            inst.components.combat:SetAttackPeriod(0.3)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.96)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.96)
-
-        elseif inst.components.stamina_sleep.current < 55 and inst.components.stamina_sleep.current >= 50 then
-            inst.components.combat:SetAttackPeriod(0.35)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.94)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.94)
-
-        elseif inst.components.stamina_sleep.current < 50 and inst.components.stamina_sleep.current >= 45 then
-            inst.components.combat:SetAttackPeriod(0.4)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.92)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.92)
-
-        elseif inst.components.stamina_sleep.current < 40 and inst.components.stamina_sleep.current >= 35 then
-            inst.components.combat:SetAttackPeriod(0.45)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.9)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.9)
-
-        elseif inst.components.stamina_sleep.current < 35 and inst.components.stamina_sleep.current >= 30 then
-            inst.components.combat:SetAttackPeriod(0.5)
-            inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.6)
-            inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.6)
-
-        elseif inst.components.stamina_sleep.current < 30 and inst.components.stamina_sleep.current >= 25 then
-            inst.components.combat:SetAttackPeriod(0.55)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.8 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.8 )
-
-        elseif inst.components.stamina_sleep.current < 25 and inst.components.stamina_sleep.current >= 20 then
-            inst.components.combat:SetAttackPeriod(0.6)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.75 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.75 )
-
-        elseif inst.components.stamina_sleep.current < 20 and inst.components.stamina_sleep.current >= 15 then
-            inst.components.combat:SetAttackPeriod(0.65)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.7 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.7 )
-
-        elseif inst.components.stamina_sleep.current < 15 and inst.components.stamina_sleep.current >= 10 then
-            inst.components.combat:SetAttackPeriod(0.7)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.65 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.65 )
-
-        elseif inst.components.stamina_sleep.current < 10 and inst.components.stamina_sleep.current >= 5 then
-            inst.components.combat:SetAttackPeriod(0.75)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.6 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.6 )
-
-        elseif inst.components.stamina_sleep.current < 5 and inst.components.stamina_sleep.current > 0 then
-            inst.components.combat:SetAttackPeriod(0.8)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.55 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.55 )
-
-        elseif inst.components.stamina_sleep.current <= 0 then
-            inst.components.combat:SetAttackPeriod(0.9)
-            --inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED *0.5 )
-            --inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.5 )
-
-        end
-        --end
-
-        --local sleep_walker = (inst.sg:HasStateTag("running") or inst.sg:HasStateTag("moving"))
-        --local idle = (inst.sg:HasStateTag("idle"))
-        --[[if inst.components.stamina_sleep.current < 30 and inst.components.rider:IsRiding() then
-
-	if inst:HasTag("groggy") and sleep_walker and not idle then
-		inst:RemoveTag("groggy")
-		inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.85 )
-		inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.85)
-
-	end
-	if not inst:HasTag("groggy") and not sleep_walker and idle then
-		inst:AddTag("groggy")
-		inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.35 )
-		inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.35)
-	end
-
-else]]
         if inst.components.stamina_sleep.current < 30 and inst.components.stamina_sleep.current >= 10 and not inst.components.rider:IsRiding() then
 
             if not inst:HasTag("groggy") then
@@ -912,26 +805,6 @@ else]]
                 inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.4)
                 inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.4)
             end
-            --[[if not danger then
-		if not inst:HasTag("groggy") then
-		inst:AddTag("groggy")
-		inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.35 )
-		inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.35)
-		end
-
-	elseif danger then
-		if inst:HasTag("groggy") and sleep_walker and not idle then
-		inst:RemoveTag("groggy")
-		inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.85 )
-		inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.85)
-		end
-		if not inst:HasTag("groggy") and not sleep_walker and idle then
-		inst:AddTag("groggy")
-		inst.components.locomotor.walkspeed = (TUNING.WILSON_WALK_SPEED * 0.35 )
-		inst.components.locomotor.runspeed = (TUNING.WILSON_RUN_SPEED * 0.35)
-		end
-	end]]
-
 
         elseif inst.components.stamina_sleep.current < 10 and not inst.components.rider:IsRiding() then
             if not inst:HasTag("groggy") then
@@ -977,13 +850,6 @@ else]]
         inst.smelling = false
         inst.smelltalking = false
     end
-    --[[if inst.treasure_sniffs and inst.treasure_sniff then
-inst.treasure = inst.treasure *0
-inst.treasure_sniffs = false
-inst.treasure_sniff = false
-on_treasure_hunt(inst)
-end]]
-
 end
 
 local function onsleepheal(inst)
@@ -3015,56 +2881,18 @@ local function moon_berserk(inst)
                 if inst.components.hunger.current >= 160 then
                     inst.strength = "full"
 
-                    if inst.visual_cos then
-                        inst.AnimState:SetBuild("musha")
-                    elseif not inst.visual_cos and not inst.change_visual then
-                        if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                            if skin_name == "musha_none" then
-                                inst.AnimState:SetBuild("musha")
-                            elseif skin_name == "musha_full_k" then
-                                inst.AnimState:SetBuild("musha_full_k")
-                            elseif skin_name == "musha_old" then
-                                inst.AnimState:SetBuild("musha_old")
-                            elseif skin_name == "musha_full_sw2" then
-                                inst.AnimState:SetBuild("musha_full_sw2")
-                            end
-                        elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha")
-                        elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_full_k")
-                        elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_old")
-                        elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                            inst.AnimState:SetBuild("musha_full_sw2")
-                        end
+                    local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                    build_name = musha_skin_state.musha_full[build_name]
+                    if build_name then
+                        inst.AnimState:SetBuild(build_name)
                     end
                 elseif inst.components.hunger.current < 160 then
                     inst.strength = "normal"
 
-                    if inst.visual_cos then
-                        inst.AnimState:SetBuild("musha_normal")
-                    elseif not inst.visual_cos and not inst.change_visual then
-                        if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                            local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                            if skin_name == "musha_none" then
-                                inst.AnimState:SetBuild("musha_normal")
-                            elseif skin_name == "musha_full_k" then
-                                inst.AnimState:SetBuild("musha_normal_k")
-                            elseif skin_name == "musha_old" then
-                                inst.AnimState:SetBuild("musha_normal_old")
-                            elseif skin_name == "musha_full_sw2" then
-                                inst.AnimState:SetBuild("musha_normal_sw2")
-                            end
-                        elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_normal")
-                        elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_normal_k")
-                        elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                            inst.AnimState:SetBuild("musha_normal_old")
-                        elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                            inst.AnimState:SetBuild("musha_normal_sw2")
-                        end
+                    local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                    build_name = musha_skin_state.musha_normal[build_name]
+                    if build_name then
+                        inst.AnimState:SetBuild(build_name)
                     end
                 end
             end
@@ -3095,30 +2923,11 @@ local function moon_berserk(inst)
             SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
             if not inst:HasTag("playerghost") then
 
-                if inst.visual_cos then
-                    inst.AnimState:SetBuild("musha_hunger")
+                local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                build_name = musha_skin_state.musha_berserk[build_name]
+                if build_name then
+                    inst.AnimState:SetBuild(build_name)
                     inst.soundsname = "wendy"
-                elseif not inst.visual_cos and not inst.change_visual then
-                    if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                        if skin_name == "musha_none" then
-                            inst.AnimState:SetBuild("musha_hunger")
-                        elseif skin_name == "musha_full_k" then
-                            inst.AnimState:SetBuild("musha_hunger_k")
-                        elseif skin_name == "musha_old" then
-                            inst.AnimState:SetBuild("musha_hunger_old")
-                        elseif skin_name == "musha_full_sw2" then
-                            inst.AnimState:SetBuild("musha_hunger_sw2")
-                        end
-                    elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_hunger")
-                    elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_hunger_k")
-                    elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_hunger_old")
-                    elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                        inst.AnimState:SetBuild("musha_hunger_sw2")
-                    end
                 end
             end
         end
@@ -3170,33 +2979,14 @@ local function berserk_changer(inst)
                 inst.musha_normal = false
                 inst.musha_battle = false
                 --inst.musha_hunger = false
-                if inst.visual_cos and not inst.musha_hunger then
-                    inst.AnimState:SetBuild("musha_hunger")
-                    inst.musha_hunger = true
+
+                local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                build_name = musha_skin_state.musha_berserk[build_name]
+                if build_name then
+                    inst.AnimState:SetBuild(build_name)
                     inst.soundsname = "wendy"
-                elseif not inst.visual_cos and not inst.change_visual and not inst.musha_hunger then
-                    if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                        local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                        if skin_name == "musha_none" then
-                            inst.AnimState:SetBuild("musha_hunger")
-                        elseif skin_name == "musha_full_k" then
-                            inst.AnimState:SetBuild("musha_hunger_k")
-                        elseif skin_name == "musha_old" then
-                            inst.AnimState:SetBuild("musha_hunger_old")
-                        elseif skin_name == "musha_full_sw2" then
-                            inst.AnimState:SetBuild("musha_hunger_sw2")
-                        end
-                    elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_hunger")
-                    elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_hunger_k")
-                    elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                        inst.AnimState:SetBuild("musha_hunger_old")
-                    elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                        inst.AnimState:SetBuild("musha_hunger_sw2")
-                    end
-                    inst.musha_hunger = true
                 end
+                inst.musha_hunger = true
             end
         end
     elseif not TheWorld.state.isnight or not TheWorld.state.isfullmoon then
@@ -3212,64 +3002,26 @@ local function berserk_changer(inst)
                         inst.musha_normal = false
                         inst.musha_battle = false
                         inst.musha_hunger = false
-                        if inst.visual_cos and not inst.musha_full then
-                            inst.AnimState:SetBuild("musha")
-                            inst.musha_full = true
-                        elseif not inst.visual_cos and not inst.change_visual and not inst.musha_full then
-                            if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                                if skin_name == "musha_none" then
-                                    inst.AnimState:SetBuild("musha")
-                                elseif skin_name == "musha_full_k" then
-                                    inst.AnimState:SetBuild("musha_full_k")
-                                elseif skin_name == "musha_old" then
-                                    inst.AnimState:SetBuild("musha_old")
-                                elseif skin_name == "musha_full_sw2" then
-                                    inst.AnimState:SetBuild("musha_full_sw2")
-                                end
-                            elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                                inst.AnimState:SetBuild("musha")
-                            elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                                inst.AnimState:SetBuild("musha_full_k")
-                            elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                                inst.AnimState:SetBuild("musha_old")
-                            elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                                inst.AnimState:SetBuild("musha_full_sw2")
-                            end
-                            inst.musha_full = true
+
+                        local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                        build_name = musha_skin_state.musha_full[build_name]
+                        if build_name then
+                            inst.AnimState:SetBuild(build_name)
                         end
+                        inst.musha_full = true
+
                     elseif inst.components.hunger.current < 160 then
                         inst.strength = "normal"
                         inst.musha_full = false
                         --inst.musha_normal = false
                         inst.musha_battle = false
                         inst.musha_hunger = false
-                        if inst.visual_cos and not inst.musha_normal then
-                            inst.AnimState:SetBuild("musha_normal")
-                            inst.musha_normal = true
-                        elseif not inst.visual_cos and not inst.change_visual and not inst.musha_normal then
-                            if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                                if skin_name == "musha_none" then
-                                    inst.AnimState:SetBuild("musha_normal")
-                                elseif skin_name == "musha_full_k" then
-                                    inst.AnimState:SetBuild("musha_normal_k")
-                                elseif skin_name == "musha_old" then
-                                    inst.AnimState:SetBuild("musha_normal_old")
-                                elseif skin_name == "musha_full_sw2" then
-                                    inst.AnimState:SetBuild("musha_normal_sw2")
-                                end
-                            elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                                inst.AnimState:SetBuild("musha_normal")
-                            elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                                inst.AnimState:SetBuild("musha_normal_k")
-                            elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                                inst.AnimState:SetBuild("musha_normal_old")
-                            elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                                inst.AnimState:SetBuild("musha_normal_sw2")
-                            end
-                            inst.musha_normal = true
+                        local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+                        build_name = musha_skin_state.musha_normal[build_name]
+                        if build_name then
+                            inst.AnimState:SetBuild(build_name)
                         end
+                        inst.musha_normal = true
                     end
                 end
             end)
@@ -4439,32 +4191,13 @@ local function phasechange(inst, data)
         inst.musha_normal = false
         inst.musha_battle = false
         inst.musha_hunger = false
-        if inst.visual_cos and not inst.musha_full then
-            inst.AnimState:SetBuild("musha")
-            inst.musha_full = true
-        elseif not inst.visual_cos and not inst.change_visual and not inst.musha_full then
-            if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                if skin_name == "musha_none" then
-                    inst.AnimState:SetBuild("musha")
-                elseif skin_name == "musha_full_k" then
-                    inst.AnimState:SetBuild("musha_full_k")
-                elseif skin_name == "musha_old" then
-                    inst.AnimState:SetBuild("musha_old")
-                elseif skin_name == "musha_full_sw2" then
-                    inst.AnimState:SetBuild("musha_full_sw2")
-                end
-            elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha")
-            elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_full_k")
-            elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_old")
-            elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                inst.AnimState:SetBuild("musha_full_sw2")
-            end
-            inst.musha_full = true
+
+        local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+        build_name = musha_skin_state.musha_full[build_name]
+        if build_name then
+            inst.AnimState:SetBuild(build_name)
         end
+        inst.musha_full = true
     end
     if inst.strength == "normal" then
         inst.soundsname = "willow"
@@ -4602,32 +4335,12 @@ local function phasechange(inst, data)
         --inst.musha_normal = false
         inst.musha_battle = false
         inst.musha_hunger = false
-        if inst.visual_cos and not inst.musha_normal then
-            inst.AnimState:SetBuild("musha_normal")
-            inst.musha_normal = true
-        elseif not inst.visual_cos and not inst.change_visual and not inst.musha_normal then
-            if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                if skin_name == "musha_none" then
-                    inst.AnimState:SetBuild("musha_normal")
-                elseif skin_name == "musha_full_k" then
-                    inst.AnimState:SetBuild("musha_normal_k")
-                elseif skin_name == "musha_old" then
-                    inst.AnimState:SetBuild("musha_normal_old")
-                elseif skin_name == "musha_full_sw2" then
-                    inst.AnimState:SetBuild("musha_normal_sw2")
-                end
-            elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_normal")
-            elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_normal_k")
-            elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_normal_old")
-            elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                inst.AnimState:SetBuild("musha_normal_sw2")
-            end
-            inst.musha_normal = true
+        local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+        build_name = musha_skin_state.musha_normal[build_name]
+        if build_name then
+            inst.AnimState:SetBuild(build_name)
         end
+        inst.musha_normal = true
     end
     if inst.strength == "valkyrie" then
         inst.soundsname = "willow"
@@ -4758,32 +4471,12 @@ local function phasechange(inst, data)
         inst.musha_normal = false
         --inst.musha_battle = false
         inst.musha_hunger = false
-        if inst.visual_cos and not inst.musha_battle then
-            inst.AnimState:SetBuild("musha_battle")
-            inst.musha_battle = true
-        elseif not inst.visual_cos and not inst.change_visual and not inst.musha_battle then
-            if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                if skin_name == "musha_none" then
-                    inst.AnimState:SetBuild("musha_battle")
-                elseif skin_name == "musha_full_k" then
-                    inst.AnimState:SetBuild("musha_battle_k")
-                elseif skin_name == "musha_old" then
-                    inst.AnimState:SetBuild("musha_battle_old")
-                elseif skin_name == "musha_full_sw2" then
-                    inst.AnimState:SetBuild("musha_battle_sw2")
-                end
-            elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_battle")
-            elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_battle_k")
-            elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_battle_old")
-            elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                inst.AnimState:SetBuild("musha_battle_sw2")
-            end
-            inst.musha_battle = true
+        local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+        build_name = musha_skin_state.musha_battle[build_name]
+        if build_name then
+            inst.AnimState:SetBuild(build_name)
         end
+        inst.musha_battle = true
     end
     if inst.strength == "berserk" then
         inst.soundsname = "wendy"
@@ -4868,33 +4561,13 @@ local function phasechange(inst, data)
         inst.musha_normal = false
         inst.musha_battle = false
         --inst.musha_hunger = false
-        if inst.visual_cos and not inst.musha_hunger then
-            inst.AnimState:SetBuild("musha_hunger")
+        local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
+        build_name = musha_skin_state.musha_berserk[build_name]
+        if build_name then
+            inst.AnimState:SetBuild(build_name)
             inst.soundsname = "wendy"
-            inst.musha_hunger = true
-        elseif not inst.visual_cos and not inst.change_visual and not inst.musha_hunger then
-            if not inst.set_on and not inst.visual_hold and not inst.visual_hold2 and not inst.visual_hold3 and not inst.visual_hold4 then
-                local skin_name = inst.components.skinner and inst.components.skinner.skin_name
-                if skin_name == "musha_none" then
-                    inst.AnimState:SetBuild("musha_hunger")
-                elseif skin_name == "musha_full_k" then
-                    inst.AnimState:SetBuild("musha_hunger_k")
-                elseif skin_name == "musha_old" then
-                    inst.AnimState:SetBuild("musha_hunger_old")
-                elseif skin_name == "musha_full_sw2" then
-                    inst.AnimState:SetBuild("musha_hunger_sw2")
-                end
-            elseif inst.set_on and inst.visual_hold and not (inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_hunger")
-            elseif inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_hunger_k")
-            elseif inst.set_on and inst.visual_hold3 and not (inst.visual_hold and inst.visual_hold2 and inst.visual_hold4) then
-                inst.AnimState:SetBuild("musha_hunger_old")
-            elseif inst.set_on and inst.visual_hold4 and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 then
-                inst.AnimState:SetBuild("musha_hunger_sw2")
-            end
-            inst.musha_hunger = true
         end
+        inst.musha_hunger = true
     end
 
     if (inst.tiny_sleep or inst.sleep_on) then
@@ -5424,14 +5097,15 @@ local function onbecameghost(inst)
 end
 
 local function onload(inst)
-
     inst:ListenForEvent("ms_respawnedfromghost", onbecamehuman)
     inst:ListenForEvent("ms_becameghost", onbecameghost)
-
     if inst:HasTag("playerghost") then
         onbecameghost(inst)
     else
         onbecamehuman(inst)
+    end
+    if inst.musha_cos_name then
+        inst.AnimState:SetBuild(string.gsub(inst.musha_cos_name, "_none", ""))
     end
 end
 
@@ -5439,6 +5113,7 @@ local function onpreload(inst, data)
     if data ~= nil then
         inst.lv = data.lv or 1
         inst.cur_level = data.cur_level or 10
+        inst.musha_cos_name = data.musha_cos_name
         if data.yamche_egg_hunted ~= nil then
             inst.yamche_egg_hunted = true
         end
@@ -5488,7 +5163,7 @@ local function onsave(inst, data)
     data.treasure = inst.treasure or nil
     data.yamche_egg_hunted = inst.yamche_egg_hunted or nil
     data.arong_egg_hunted = inst.arong_egg_hunted or nil
-
+    data.musha_cos_name = inst.musha_cos_name
 end
 
 --------------------------------------------------------------
@@ -5538,99 +5213,6 @@ local function musha_taste(inst)
     end
 end
 
---------------------------------------------------------------
-local function visual_hold(inst)
-    ----------------------------------------------
-    if inst.change_visual and inst.willow and not inst.wigfred then
-        inst.components.talker:Say("[Visual] : Willow \nCancel(O)key")
-        inst.AnimState:SetBuild("Willow")
-    elseif inst.change_visual and inst.willow and inst.wigfred then
-        inst.components.talker:Say("[Visual] : Wigfred \nCancel(O)key")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("wathgrithr")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and not inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Full]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and not inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Normal]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_normal")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and not inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Valkyrie]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_battle")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Berserk]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_hunger")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 1]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_old")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 2]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_normal_old")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 3]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_battle_old")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 4]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_hunger_old")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 5]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_full_sw2")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 6]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_normal_sw2")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 7]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_battle_sw2")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 8]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_hunger_sw2")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 9]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_full_k")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 10]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_normal_k")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 11]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_battle_k")
-        end)
-    elseif not inst.change_visual and inst.willow and inst.wigfred and inst.set_on and inst.visual_hold and inst.visual_hold2 and inst.visual_hold3 and inst.visual_hold4 and inst.full_hold and inst.normal_hold and inst.valkyrie_hold and inst.berserk_hold and inst.hold_old1 and inst.hold_old2 and inst.hold_old3 and inst.hold_old4 and inst.hold_old5 and inst.hold_old6 and inst.hold_old7 and inst.hold_old8 and inst.full_k_hold and inst.normal_k_hold and inst.valkyrie_k_hold and inst.berserk_k_hold then
-        inst.components.talker:Say("Change Appearance\nCancel(O)key \nVisual:[Change Appearance 12]")
-        inst:DoTaskInTime(3, function()
-            inst.AnimState:SetBuild("musha_hunger_k")
-        end)
-    end
-end
 --------------------------------------------------------------------------
 local function ClientFatigue_sleepPercentChange(inst)
     if not TheWorld.ismastersim and inst.fatigue_sleepbadge ~= nil then
@@ -5766,12 +5348,6 @@ local function common_postinit (inst)
     --wes
     --inst:AddTag("balloonomancer")
     inst.AnimState:AddOverrideBuild("player_idles_wes")
-    --wormwood
-    inst:AddComponent("bloomness")
-    inst.components.bloomness:SetDurations(TUNING.WORMWOOD_BLOOM_STAGE_DURATION, TUNING.WORMWOOD_BLOOM_FULL_DURATION)
-    inst.components.bloomness.onlevelchangedfn = UpdateBloomStage
-    inst.components.bloomness.calcratefn = CalcBloomRateFn
-    inst.components.bloomness.calcfullbloomdurationfn = CalcFullBloomDurationFn
 
     inst.entity:AddLight()
     inst.Light:SetRadius(2.5)
@@ -5820,8 +5396,6 @@ local function common_postinit (inst)
         inst:ListenForEvent("clientstamina_sleeppercentchange", ClientStamina_sleepPercentChange)
         inst:ListenForEvent("clientsetstamina_sleepmax", ClientSetStamina_sleepMax)
     end
-
-    --visual_hold(inst)
 end
 
 local function master_postinit(inst)
@@ -5847,13 +5421,13 @@ local function master_postinit(inst)
         inst.components.sanity:RemoveSanityPenalty(pet)
     end
 
+    --wormwood
+    inst:AddComponent("bloomness")
+    inst.components.bloomness:SetDurations(TUNING.WORMWOOD_BLOOM_STAGE_DURATION, TUNING.WORMWOOD_BLOOM_FULL_DURATION)
+    inst.components.bloomness.onlevelchangedfn = UpdateBloomStage
+    inst.components.bloomness.calcratefn = CalcBloomRateFn
+    inst.components.bloomness.calcfullbloomdurationfn = CalcFullBloomDurationFn
     -----------
-    --warly
-    --[[inst:AddComponent("foodmemory")
-    inst.components.foodmemory:SetDuration(360)
-    inst.components.foodmemory:SetMultipliers(.45, .4, .35, .3, .2 )]]
-
-    ----- -----
     inst:AddComponent("sanityaura")
     inst:AddComponent("stamina_sleep")
     inst:AddComponent("fatigue_sleep")

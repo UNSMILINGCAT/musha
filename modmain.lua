@@ -67,9 +67,9 @@ modimport("scripts/musha_adds_actions.lua")
 
 modimport("scripts/musha_adds_container.lua")
 
-modimport("scripts/musha_addClassPostConstruct.lua")
 modimport("scripts/musha_addPrefabPostInit.lua")
 modimport("scripts/musha_addComponentPostInit.lua")
+modimport("scripts/musha_yamche_inv.lua")
 modimport("scripts/musha_net.lua")
 modimport("scripts/musha_rpc.lua")
 

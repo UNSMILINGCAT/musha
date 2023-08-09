@@ -114,6 +114,12 @@ end
 
 ---------------------------------------
 local function UpgradeArmor(inst)
+    if inst.components.fueled:IsEmpty() then
+        inst.broken = true
+        inst.boost = false
+    elseif not inst.components.fueled:IsEmpty() then
+        inst.broken = false
+    end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")

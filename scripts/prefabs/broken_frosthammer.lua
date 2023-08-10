@@ -1,4 +1,3 @@
-local Musha_Armor_SetCondition = require "musha_armor"
 require "musha_get_precise_decimal"
 local assets = {
     Asset("ANIM", "anim/swap_frostpocket.zip"),
@@ -498,7 +497,7 @@ local function fn()
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.03)
     inst.components.armor.ontakedamage = OnTakeDamage
-    inst.components.armor.SetCondition = Musha_Armor_SetCondition
+    inst.components.armor:SetKeepOnFinished()
 
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.BODY

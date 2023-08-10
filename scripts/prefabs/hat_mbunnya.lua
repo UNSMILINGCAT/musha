@@ -1,4 +1,3 @@
-local Musha_Armor_SetCondition = require "musha_armor"
 local assets = {
     Asset("ANIM", "anim/hat_mbunnya.zip"),
     Asset("ANIM", "anim/hat_mbunnya2.zip"),
@@ -269,6 +268,9 @@ end
 local function UpDateFn(inst)
     local armor = inst.components.armor
     armor:SetCondition(inst.components.fueled.currentfuel)
+    if inst.broken then
+        UpgradeArmor(inst)
+    end
 end
 
 local function onunequip(inst, owner)
@@ -378,7 +380,7 @@ local function fn()
     inst.components.armor:InitCondition(2000, 0.15)
     inst.components.armor.ontakedamage = OnTakeDamage
     --inst.components.armor.onrepair = OnTakeDamage
-    inst.components.armor.SetCondition = Musha_Armor_SetCondition
+    inst.components.armor:SetKeepOnFinished()
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(Goggleson)

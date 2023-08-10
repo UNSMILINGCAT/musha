@@ -1,4 +1,3 @@
-local Musha_Armor_SetCondition = require "musha_armor"
 local assets = { Asset("ANIM", "anim/hat_mwildcat.zip"),
                  Asset("ANIM", "anim/hat_mwildcat2.zip"),
                  Asset("ATLAS", "images/inventoryimages/hat_mwildcat.xml"),
@@ -367,7 +366,7 @@ local function fn()
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.15)
     inst.components.armor.ontakedamage = OnTakeDamage
-    inst.components.armor.SetCondition = Musha_Armor_SetCondition
+    inst.components.armor:SetKeepOnFinished()
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(gogleon)

@@ -4626,7 +4626,9 @@ local function phasechange(inst, data)
         inst.components.health.externalabsorbmodifiers:SetModifier(inst, 0.3)
     end
 
-
+    if inst.musha_cos_name and not musha_skin_state.musha_berserk[inst.musha_cos_name] and inst.musha_cos_name ~= inst.AnimState:GetBuild() then
+        inst.AnimState:SetBuild(string.gsub(inst.musha_cos_name, "_none", ""))
+    end
 
     --local valkyrie = inst.valkyrie
     --inst.components.health.externalabsorbmodifiers:SetModifier(inst, .5, valkyrie)

@@ -231,8 +231,9 @@ local function TrySpawnMinions(prefab, doer, pos, job)
     if doer.components.petleash ~= nil then
         local spawnpts = FindSpawnPoints(doer, pos, NUM_MINIONS_PER_SPAWN, 1)
         if #spawnpts > 0 then
+            local pet
             for i, v in ipairs(spawnpts) do
-                local pet = doer.components.petleash:SpawnPetAt(v.x, 0, v.z, prefab)
+                pet = doer.components.petleash:SpawnPetAt(v.x, 0, v.z, prefab)
                 if pet ~= nil then
                     if pet.SaveSpawnPoint ~= nil then
                         pet:SaveSpawnPoint()
@@ -249,7 +250,9 @@ local function TrySpawnMinions(prefab, doer, pos, job)
                     end
                 end
             end
-            return true
+            if pet then
+                return true
+            end
         end
     end
     return false

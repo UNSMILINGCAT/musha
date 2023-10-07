@@ -370,7 +370,7 @@ local function ambientlighting(self)
     local _overridecolour
     local ComputeTargetColour
     local function OnNightVision(player, enabled)
-        local is_a = player and player.replica.inventory:EquipHasTag("musha_goggles")
+        local is_a = player and player.replica.inventory and player.replica.inventory:EquipHasTag("musha_goggles")
         if is_a and enabled and _overridecolour and ComputeTargetColour then
             _overridecolour.currentcolourset = NIGHTVISION_COLOURS
             ComputeTargetColour(_overridecolour, 0.25)

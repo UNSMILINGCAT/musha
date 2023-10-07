@@ -38,7 +38,7 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     self:AddEquipSlot(EQUIPSLOTS.HANDS, HUD_ATLAS, "equip_slot.tex")
     self:AddEquipSlot(EQUIPSLOTS.BODY, HUD_ATLAS, "equip_slot_body.tex")
     self:AddEquipSlot(EQUIPSLOTS.HEAD, HUD_ATLAS, "equip_slot_head.tex")
-    if TUNING.FUNCTIONAL_MEDAL_IS_OPEN then
+    if TUNING.FUNCTIONAL_MEDAL_IS_OPEN and EQUIPSLOTS.MEDAL then
         self:AddEquipSlot(EQUIPSLOTS.MEDAL, "images/medal_equipslots.xml", "medal_equipslots.tex")
     end
 

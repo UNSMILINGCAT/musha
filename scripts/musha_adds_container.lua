@@ -785,7 +785,7 @@ if true then
                 self.owner:PushEvent("musha_yamche_inv_rebuild")
             end
             local inventory = self.owner.replica.inventory
-            local overflow = inventory:GetOverflowContainer()
+            local overflow = inventory and inventory:GetOverflowContainer()
             overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
             local equipitem = self.owner.replica.inventory and self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY)
             old_Rebuild(self)

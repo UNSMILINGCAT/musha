@@ -56,12 +56,6 @@ local function Hearmusha(inst, musician, instrument, data)
             inst.components.farmplanttendable:TendTo(musician)
             SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
         end
-
-        user.components.playercontroller:Enable(false)
-        user:DoTaskInTime(2.4, function()
-            user.components.playercontroller:Enable(true)
-        end)
-
     end
 end
 

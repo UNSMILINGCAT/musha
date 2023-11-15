@@ -2,57 +2,61 @@ GLOBAL.setmetatable(env, { __index = function(_, k)
     return GLOBAL.rawget(GLOBAL, k)
 end })
 -----------
-local require = GLOBAL.require
-Recipe = GLOBAL.Recipe
-local STRINGS = GLOBAL.STRINGS
-local ACTIONS = GLOBAL.ACTIONS
-local Vector3 = GLOBAL.Vector3
-TECH = GLOBAL.TECH
-local IsServer = GLOBAL.TheNet:GetIsServer()
+local IsServer = TheNet:GetIsServer()
 
-ACTIONS.ADDFUEL.priority = 4
-ACTIONS.USEITEM.priority = 3
+--ACTIONS.ADDFUEL.priority = 4
+--ACTIONS.USEITEM.priority = 3
 
------------
-local TheInput = GLOBAL.TheInput
 -----------sleep--------
 local Badge_type = GetModConfigData("badge_type")
 local DifficultHealth = GetModConfigData("difficulthealth")
 local damageMultiplier = GetModConfigData("difficultdamage") or 1
 local damagemultiplier_range = GetModConfigData("difficultdamage_range") or 1
+---Musha精神值
 local DifficultSanity = GetModConfigData("difficultsanity")
+---死亡惩罚
 local death_penalty = GetModConfigData("deathPenalty")
+---雷声效果
 local Loud_Lightning = GetModConfigData("loudlightning")
 --local Difficult_Recipe = GetModConfigData("difficultrecipe")
 --local Gem_Recipe = GetModConfigData("craftgems")
+---Musha背包外观
 local avisual_Musha = GetModConfigData("avisual_musha")
+---公主背包外观
 local avisual_Princess = GetModConfigData("avisual_princess")
+---海盗背包外观
 local avisual_Pirate = GetModConfigData("avisual_pirate")
+---海盗装甲部件
 local avisual_Pirate_Armor = GetModConfigData("avisual_pirate_armor")
+---冰霜装甲-防御形态
 local butterfly_shield = GetModConfigData("on_butterfly_shield")
+---树人仆从
 local moontree_stop = GetModConfigData("stop_spawning")
 local frostblade3rd = GetModConfigData("frostblade3rd")
 --local extra_backpack = GetModConfigData("extrabackpack")
 --local Smart = GetModConfigData("smartmusha")
+
+---musha食物类型
 local Diet = GetModConfigData("dietmusha")
+
+---musha讨厌的食物类型
 local Dislike = GetModConfigData("favoritemusha")
+---musha是不是公主胃
 local PuppyPrincess = GetModConfigData("princess_taste")
 local Dtired = GetModConfigData("difficulttired")
 local Dsleep = GetModConfigData("difficultsleep")
 local Dmusic = GetModConfigData("difficultmusic")
 local Dsniff = GetModConfigData("difficultysniff")
 local Dmana = GetModConfigData("difficultmana")
+---追随者威尔逊
 local bodyguard_wilson = GetModConfigData("bodyguardwilson")
 TUNING.MUSHA_LIGHTNING_SKILL_BUG = GetModConfigData("musha_lightning_skill_bug")
 
 modimport("scripts/musha_debug")
 modimport("scripts/musha_tuning.lua")
 modimport("scripts/musha_utils.lua")
-modimport("libs/env.lua")
 modimport("scripts/API.lua")
 -----------specific
---use "data/actions/pickup"
---use "data/components/inits"
 
 modimport("scripts/prefabasset.lua")
 modimport("scripts/musha_contact.lua")
@@ -85,11 +89,30 @@ modimport "scripts/musha_legion"
 modimport "scripts/musha_wormwood"
 --modimport "scripts/musha_wortox"
 
+--导入神话修复文件
+if TUNING.MYTH_CHARACTER_MOD_OPEN then
+    modimport("scripts/musha_myth")
+end
+
 TUNING.MUSHA_PORTAL = GetModConfigData("musha_portal")
 TUNING.MUSHA_PORTAL_CD = math.max(GetModConfigData("musha_portal_cd"), 9)
 
+MUSHA_AVISUAL = {
+    Bmm = "musha_backpack5_mini",
+    BT = "musha_backpack4_mini",
+    BS = "musha_backpack3",
+    BM = "musha_backpack",
+    BL = "musha_backpack2",
+    WSP = "armor_butterfly_pink_s",
+    WSR = "armor_butterfly_s",
+    WSB = "armor_butterfly_blue_s",
+    WSH = "armor_butterfly_green_s",
+    WLR = "armor_butterfly",
+    WLB = "armor_butterfly_blue"
+}
+GLOBAL.MUSHA_AVISUAL = MUSHA_AVISUAL
 --bodyguard wilson
-function bodyguardwilson(inst)
+local function bodyguardwilson(inst)
     if IsServer then
         if bodyguard_wilson == 1 then
             inst.no_bodyguard = true
@@ -98,22 +121,7 @@ function bodyguardwilson(inst)
 end
 AddPrefabPostInit("musha", bodyguardwilson)
 
-function exp_type_meat(inst)
-    if IsServer then
-        inst:AddComponent("edible")
-        inst.components.edible.foodtype = FOODTYPE.MEAT
-
-
-    end
-end
-function exp_type_veggie(inst)
-    if IsServer then
-        inst:AddComponent("edible")
-        inst.components.edible.foodtype = FOODTYPE.VEGGIE
-    end
-end
-
-function musha_princess_taste(inst)
+local function musha_princess_taste(inst)
     if IsServer then
         inst.princess_taste = true
     end
@@ -122,67 +130,36 @@ if PuppyPrincess == "princess" then
     AddPrefabPostInit("musha", musha_princess_taste)
 end
 
-function musha_dis_meat(inst)
+---公主讨厌的食物类型
+local function musha_dis_foods(inst)
     if IsServer then
-        inst.dis_meat_taste = true
+        if Dislike == "dis_meat" then
+            inst.dis_meat_taste = true
+        elseif Dislike == "dis_veggie" then
+            inst.dis_veggie_taste = true
+        end
     end
 end
-function musha_dis_veggie(inst)
-    if IsServer then
-        inst.dis_veggie_taste = true
-    end
-end
-function musha_normal(inst)
-    if IsServer then
-        inst.normal_taste = true
-    end
-end
-function musha_meat(inst)
-    if IsServer then
-        inst.meat_taste = true
-    end
-end
-function musha_veggie(inst)
-    if IsServer then
-        inst.veggie_taste = true
-    end
-end
+AddPrefabPostInit("musha", musha_dis_foods)
 
-if Dislike == "dis_meat" then
-    AddPrefabPostInit("musha", musha_dis_meat)
-end
-if Dislike == "dis_veggie" then
-    AddPrefabPostInit("musha", musha_dis_veggie)
-end
-
-if Diet == "normal" then
-    AddPrefabPostInit("musha", musha_normal)
-end
-if Diet == "meat" then
-    AddPrefabPostInit("musha", musha_meat)
-    --AddPrefabPostInit("exp", exp_type_meat)
-end
-if Diet == "veggie" then
-    AddPrefabPostInit("musha", musha_veggie)
-    --AddPrefabPostInit("exp", exp_type_veggie)
-end
-
-function tentacle_arm(inst)
+---musha的食物类型
+local function musha_food_type(inst)
     if IsServer then
-        inst:AddTag("no_exp")
+        if Diet == "normal" then
+            inst.normal_taste = true
+        elseif Diet == "meat" then
+            inst.meat_taste = true
+        elseif Diet == "veggie" then
+            inst.veggie_taste = true
+        end
     end
+end
+AddPrefabPostInit("musha", musha_food_type)
+
+local function tentacle_arm(inst)
+    inst:AddTag("no_exp")
 end
 AddPrefabPostInit("tentacle_pillar_arm", tentacle_arm)
-
-function yamche_blue(inst)
-    if IsServer then
-        inst:AddTag("icecream")
-    end
-end
-AddPrefabPostInit("icecream", yamche_blue)
---end
---AddPrefabPostInit("musha", rockss)
---elemental
 
 local function musha_wildness(inst)
     if inst:HasTag("musha") then
@@ -201,16 +178,7 @@ modimport("scripts/difficulty_monster_dst.lua")
 modimport("scripts/musha_ui.lua")
 require("musha_consolecommands")
 require("musha_fx")
---active key
--- Import the lib use.
-modimport("libs/use.lua")
 
--- Import the mod environment as our environment.
-use "libs/mod_env"(env)
--- Imports to keep the keyhandler from working while typing in chat.
-use "data/widgets/controls"
-use "data/screens/chatinputscreen"
-use "data/screens/consolescreen"
 local MushaCommands = GLOBAL.require("usercommands")
 
 TUNING.MUSHA_IDLE = {
@@ -233,7 +201,7 @@ TUNING.MUSHA_IDLE = {
     wes = { overrideBuild = "player_idles_wes", customidlestate = "wes_funnyidle" },
 }
 
-GLOBAL.TUNING.MUSHA = {}
+TUNING.MUSHA = {}
 function _G.updateMushaKey()
     GLOBAL.TUNING.MUSHA.KEY = GetModConfigData("key", true) or 108  --L
     GLOBAL.TUNING.MUSHA.KEY2 = GetModConfigData("key2", true) or 114  --R
@@ -258,88 +226,22 @@ function _G.updateMushaKey()
         SendModRPCToServer(MOD_RPC.musha_idle_anim.idle_anim, idle_anim["customidleanim"], idle_anim["overrideBuild"], idle_anim["customidlestate"])
     end
 end
-function visual_back_musha(inst)
-    if avisual_Musha == "Bmm" then
-        inst.Bmm = true
-    elseif avisual_Musha == "BT" then
-        inst.BT = true
-    elseif avisual_Musha == "BS" then
-        inst.BS = true
-    elseif avisual_Musha == "BM" then
-        inst.BL = true
-    elseif avisual_Musha == "BL" then
-        inst.BL = true
-    elseif avisual_Musha == "WSP" then
-        inst.WSP = true
-    elseif avisual_Musha == "WSR" then
-        inst.WSR = true
-    elseif avisual_Musha == "WSB" then
-        inst.WSB = true
-    elseif avisual_Musha == "WSH" then
-        inst.WSH = true
-    elseif avisual_Musha == "WLR" then
-        inst.WLR = true
-    elseif avisual_Musha == "WLB" then
-        inst.WLB = true
-    end
+local function visual_back_musha(inst)
+    inst.musha_avisual = avisual_Musha
 end
 AddPrefabPostInit("armor_mushaa", visual_back_musha)
 
-function visual_back_princess(inst)
-    if avisual_Princess == "Bmm" then
-        inst.Bmm = true
-    elseif avisual_Princess == "BT" then
-        inst.BT = true
-    elseif avisual_Princess == "BS" then
-        inst.BS = true
-    elseif avisual_Princess == "BM" then
-        inst.BL = true
-    elseif avisual_Princess == "BL" then
-        inst.BL = true
-    elseif avisual_Princess == "WSP" then
-        inst.WSP = true
-    elseif avisual_Princess == "WSR" then
-        inst.WSR = true
-    elseif avisual_Princess == "WSB" then
-        inst.WSB = true
-    elseif avisual_Princess == "WSH" then
-        inst.WSH = true
-    elseif avisual_Princess == "WLR" then
-        inst.WLR = true
-    elseif avisual_Princess == "WLB" then
-        inst.WLB = true
-    end
+local function visual_back_princess(inst)
+    inst.musha_avisual = avisual_Princess
 end
 AddPrefabPostInit("armor_mushab", visual_back_princess)
 
-function visual_back_pirate(inst)
-    if avisual_Pirate == "Bmm" then
-        inst.Bmm = true
-    elseif avisual_Pirate == "BT" then
-        inst.BT = true
-    elseif avisual_Pirate == "BS" then
-        inst.BS = true
-    elseif avisual_Pirate == "BM" then
-        inst.BL = true
-    elseif avisual_Pirate == "BL" then
-        inst.BL = true
-    elseif avisual_Pirate == "WSP" then
-        inst.WSP = true
-    elseif avisual_Pirate == "WSR" then
-        inst.WSR = true
-    elseif avisual_Pirate == "WSB" then
-        inst.WSB = true
-    elseif avisual_Pirate == "WSH" then
-        inst.WSH = true
-    elseif avisual_Pirate == "WLR" then
-        inst.WLR = true
-    elseif avisual_Pirate == "WLB" then
-        inst.WLB = true
-    end
+local function visual_back_pirate(inst)
+    inst.musha_avisual = avisual_Pirate
 end
 AddPrefabPostInit("pirateback", visual_back_pirate)
 
-function visual_armor_pirate(inst)
+local function visual_armor_pirate(inst)
     if avisual_Pirate_Armor == "pirate" then
         inst.Pirate = true
     elseif avisual_Pirate_Armor == "green" then
@@ -354,15 +256,14 @@ function visual_armor_pirate(inst)
 end
 AddPrefabPostInit("pirateback", visual_armor_pirate)
 
-function frostarmor_shield(inst)
+local function frostarmor_shield(inst)
     if butterfly_shield == 2 then
         inst.no_butterfly_shield = true
-
     end
 end
 AddPrefabPostInit("broken_frosthammer", frostarmor_shield)
 
-function moontree_spawn(inst)
+local function moontree_spawn(inst)
 
     if moontree_stop == 2 then
         inst.radius_spawning = true
@@ -370,7 +271,7 @@ function moontree_spawn(inst)
 end
 AddPrefabPostInit("moontree_musha", moontree_spawn)
 
-function frostblade_3rdbooster(inst)
+local function frostblade_3rdbooster(inst)
     if frostblade3rd == 2 then
         inst.frostblade3rd_spear = true
     end
@@ -1088,7 +989,6 @@ end
 function Lightning_a(inst)
     inst.writing = false
     if inst.sneaka then
-        --inst.components.talker:Say("Be quiet..")
         if not inst.poison_sneaka then
             if inst.components.sanity.current > 10 then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_READY_POISON)
@@ -1107,10 +1007,8 @@ function Lightning_a(inst)
             inst.poison_sneaka = false
             inst.components.sanity:DoDelta(25)
         end
-
     else
-
-        if not inst.writing and inst.berserk then
+        if inst.berserk then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GRRR)
             local fx = SpawnPrefab("stalker_shield_musha")
             fx.Transform:SetScale(0.5, 0.5, 0.5)
@@ -1142,20 +1040,11 @@ function Lightning_a(inst)
                     -- lightning skill cost
                     --inst.components.sanity:DoDelta(-3)
                     if v:HasTag("burn") and v.components.combat ~= nil then
-
                         SpawnPrefab("explode_small").Transform:SetPosition(v:GetPosition():Get())
                         if not v:HasTag("slow") then
                             v:AddTag("slow")
                         end
                         if v:HasTag("slow") then
-
-                            --[[local shocking = SpawnPrefab("musha_spin_fx")
-		shocking.Transform:SetPosition(v:GetPosition():Get())
-		if shocking then
-		local follower = shocking.entity:AddFollower()
-		follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5 )
-		end	]]
-
                             if not v.shocked then
                                 v.components.health:DoDelta(-30)
                                 --v.components.combat:GetAttacked(inst, 40)
@@ -1175,7 +1064,6 @@ function Lightning_a(inst)
                                 v.shocked = false
 
                             end
-
                             local debuff = SpawnPrefab("debuff_short")
                             debuff.Transform:SetPosition(v:GetPosition():Get())
                             if debuff and v:HasTag("slow") then
@@ -1203,13 +1091,7 @@ function Lightning_a(inst)
                         end
                     else
                         v.components.health:DoDelta(-25)
-                        --v.components.combat:GetAttacked(inst, 30)
                     end
-                    --[[if v.ghost_spark and v:HasTag("spider") then
-					v.sg:GoToState("hit_stunlock")
-				else
-					v.sg:GoToState("hit")
-				end]]
                     if v.components.locomotor and not v:HasTag("ghost") then
                         if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
                             v.components.locomotor:StopMoving()
@@ -1230,7 +1112,7 @@ function Lightning_a(inst)
                 end
             end
 
-        elseif not inst.writing and not inst.berserk then
+        elseif not inst.berserk then
 
             if inst.components.stamina_sleep.current >= 20 and inst.components.sanity.current >= 0 and not inst.components.health:IsDead() and not inst.active_valkyrie and not inst.switch and inst.valkyrie_on then
                 inst.active_valkyrie = true
@@ -1526,7 +1408,6 @@ function shield_go(inst, attacked, data)
         --inst.components.health:SetAbsorptionAmount(1)
         local fx = SpawnPrefab("forcefieldfxx")
         inst.on_sparkshield = true
-
         inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
         inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
         fx.entity:SetParent(inst.entity)
@@ -1738,14 +1619,8 @@ function on_shield_act(inst)
             end
 
             if not inst.activec0 and inst.components.spellpower.current >= 30 then
-                --[[local fx_1 = SpawnPrefab("stalker_shield_musha")
-	  fx_1.Transform:SetScale(0.4, 0.4, 0.4)
-  	  fx_1.Transform:SetPosition(inst:GetPosition():Get())]]
-                --inst.components.locomotor:Stop()
                 if not inst.casting and not inst.components.rider:IsRiding() and not inst.sg:HasStateTag("moving") and not inst.sg:HasStateTag("attack") then
                     inst.casting = true
-                    --inst.sg:GoToState("book2")
-                    --inst.AnimState:PlayAnimation("sing")
                     inst.on_sparkshield = true
                 end
 
@@ -1781,14 +1656,11 @@ function on_shield_act(inst)
                             end
                         end
                         v.components.health:DoDelta(-20)
-                        --v.components.combat:GetAttacked(inst, 10)
-
                         if v.components.combat and not v:HasTag("companion") then
                             v.components.combat:SuggestTarget(inst)
                         end
                     end
                 end
-
             elseif inst.activec0 or inst.components.spellpower.current < 30 then
                 if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
                     inst.sg:GoToState("repelled")
@@ -1823,8 +1695,6 @@ function on_shield_act(inst)
                 end
             elseif inst.components.spellpower.current < 30 then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SPELLPOWER .. "\n(30)")
-                --inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SLEEPY)
-
             elseif inst.activec0 then
 
                 inst.shield_level1 = false
@@ -1833,7 +1703,6 @@ function on_shield_act(inst)
                 inst.shield_level4 = false
 
             end
-            ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
         elseif inst:HasTag("playerghost") then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
         end
@@ -2658,7 +2527,7 @@ function loud_Lightning_effect(inst)
 end
 AddPrefabPostInit("musha", loud_Lightning_effect)
 
-function Death_Penalty(inst)
+local function Death_Penalty(inst)
     if IsServer and death_penalty == "off" then
         inst.no_panalty = true
     end
@@ -2679,7 +2548,7 @@ function SleepnTired(inst)
 end
 AddPrefabPostInit("musha", SleepnTired)
 
-function never_eat(inst)
+local function never_eat(inst)
     if IsServer then
         inst:AddTag("no_edible")
     end
@@ -2690,7 +2559,7 @@ AddPrefabPostInit("cookedmandrake", never_eat)
 AddPrefabPostInit("spoiled_food", never_eat)
 -----------------------------difficulty test
 --
-function musha_font(inst)
+local function musha_font(inst)
     inst.components.talker.fontsize = 26
     inst.components.talker.colour = Vector3(0.75, 0.9, 1, 1)
 end
@@ -2957,7 +2826,6 @@ end
 
 local function pack(player, inst)
     local target = SpawnPrefab("musha_giftwrap")
-    local x, y, z = player.Transform:GetWorldPosition()
     target.Transform:SetPosition(player.Transform:GetWorldPosition())
     player.components.playercontroller:DoAction(BufferedAction(player, target, ACTIONS.BUNDLE, nil, nil, nil, nil, nil, nil))
 end

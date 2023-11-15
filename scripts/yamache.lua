@@ -3,16 +3,6 @@
 --And I think we need the Shared vision,That will help players find lost birds.
 --i do this,fix finish.but something time be happen the problem，maybe need to check yamache's code.
 
-
-local function musha_wildness(inst)
-    if inst:HasTag("musha") then
-        if not inst.ghostenabled then
-            inst.yamche_egg_hunted = true
-        end
-    end
-end
-AddPrefabPostInit("musha", musha_wildness)
-
 local function init(inst)
     if inst.icon == nil then
         inst.icon = SpawnPrefab("globalmapicon")

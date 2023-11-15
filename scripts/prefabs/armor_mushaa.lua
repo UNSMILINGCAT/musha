@@ -179,36 +179,13 @@ local function onequip(inst, owner)
     end
     owner.AnimState:OverrideSymbol("swap_body", "armor_mushaa", "swap_body")
 
-    if inst.Bmm then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack5_mini", "swap_body_tall")
-    elseif inst.BT then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack4_mini", "swap_body_tall")
-    elseif inst.BS then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack3", "swap_body_tall")
-    elseif inst.BM then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack", "swap_body_tall")
-    elseif inst.BL then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack2", "swap_body_tall")
-    elseif inst.WSP then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_pink_s", "swap_body_tall")
-    elseif inst.WSR then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_s", "swap_body_tall")
-    elseif inst.WSB then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_blue_s", "swap_body_tall")
-    elseif inst.WSH then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_green_s", "swap_body_tall")
-    elseif inst.WLR then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly", "swap_body_tall")
-    elseif inst.WLB then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_blue", "swap_body_tall")
+    if inst.musha_avisual then
+        inst.musha_avisual = MUSHA_AVISUAL and MUSHA_AVISUAL[inst.musha_avisual] or inst.musha_avisual
+        owner.AnimState:OverrideSymbol("swap_body_tall", inst.musha_avisual, "swap_body_tall")
     end
 
     inst.expfn = function(attacked, data)
         local expchance = 0.5
-        local damagedur1 = 0.2
-        local damagedur2 = 0.5
-        local damagedur3 = 0.7
-        local damagedur4 = 1
 
         if data and data.attacker and math.random() < expchance and inst.level < 4010 then
             inst.level = inst.level + 1

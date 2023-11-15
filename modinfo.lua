@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[bug fix]" or "Musha[bug fix]"
-version = "14.8.6"
+version = "14.9.4"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -537,11 +537,11 @@ configuration_options = isCh and
                 label = "天赋/科学",
                 hover = "自带一本？二本？还是疯狂的科学家？",
                 options = {
-                    { description = "正常(+0)", data = "normal" },
-                    { description = "聪明(+1)", data = "smart" },
-                    { description = "天才(+2)", data = "verysmart" },
+                    { description = "正常(+0)", data = 0 },
+                    { description = "聪明(+1)", data = 1 },
+                    { description = "天才(+2)", data = 2 },
                 },
-                default = "normal",
+                default = 0,
             },
             {
                 name = "princess_taste",
@@ -606,20 +606,20 @@ configuration_options = isCh and
                 label = "Musha背包外观",
                 hover = "更改背包外观",
                 options = {
-                    { description = "无", data = "off" },
-                    { description = "背包-迷你", data = "Bmm" },
-                    { description = "背包-极小", data = "BT" },
-                    { description = "背包-小", data = "BS" },
-                    { description = "背包-中等", data = "BM" },
-                    { description = "背包-大", data = "BL" },
-                    { description = "羽翼-小-粉", data = "WSP" },
-                    { description = "羽翼-小-红", data = "WSR" },
-                    { description = "羽翼-小-蓝", data = "WSB" },
-                    { description = "羽翼-小-混合", data = "WSH" },
-                    { description = "羽翼-大-红", data = "WLR" },
-                    { description = "羽翼-大-蓝", data = "WLB" },
+                    { description = "无", data = false },
+                    { description = "背包-迷你", data = "musha_backpack5_mini" },
+                    { description = "背包-极小", data = "musha_backpack4_mini" },
+                    { description = "背包-小", data = "musha_backpack3" },
+                    { description = "背包-中等", data = "musha_backpack" },
+                    { description = "背包-大", data = "musha_backpack2" },
+                    { description = "羽翼-小-粉", data = "armor_butterfly_pink_s" },
+                    { description = "羽翼-小-红", data = "armor_butterfly_s" },
+                    { description = "羽翼-小-蓝", data = "armor_butterfly_blue_s" },
+                    { description = "羽翼-小-混合", data = "armor_butterfly_green_s" },
+                    { description = "羽翼-大-红", data = "armor_butterfly" },
+                    { description = "羽翼-大-蓝", data = "armor_butterfly_blue" },
                 },
-                default = "Bmm",
+                default = "musha_backpack5_mini",
             },
             {
                 name = "avisual_princess",
@@ -1266,11 +1266,11 @@ configuration_options = isCh and
                 label = "Knowledge",
                 hover = "Science Bonus",
                 options = {
-                    { description = "Normal(+0)", data = "normal" },
-                    { description = "Smart(+1)", data = "smart" },
-                    { description = "Genius(+2)", data = "verysmart" },
+                    { description = "Normal(+0)", data = 0 },
+                    { description = "Smart(+1)", data = 1 },
+                    { description = "Genius(+2)", data = 2 },
                 },
-                default = "normal",
+                default = 0,
             },
             {
                 name = "princess_taste",
@@ -1335,20 +1335,20 @@ configuration_options = isCh and
                 label = "Visual of Musha backpack",
                 hover = "Change visual of back",
                 options = {
-                    { description = "None", data = "off" },
-                    { description = "Pack-Mini", data = "Bmm" },
-                    { description = "Pack-Tiny", data = "BT" },
-                    { description = "Pack-Small", data = "BS" },
-                    { description = "Pack-Med", data = "BM" },
-                    { description = "Pack-Large", data = "BL" },
-                    { description = "Wing-S-pink", data = "WSP" },
-                    { description = "Wing-S-red", data = "WSR" },
-                    { description = "Wing-S-blue", data = "WSB" },
-                    { description = "Wing-S-hybrid", data = "WSH" },
-                    { description = "Wing-L-red", data = "WLR" },
-                    { description = "Wing-L-blue", data = "WLB" },
+                    { description = "None", data = false },
+                    { description = "Pack-Mini", data = "musha_backpack5_mini" },
+                    { description = "Pack-Tiny", data = "musha_backpack4_mini" },
+                    { description = "Pack-Small", data = "musha_backpack3" },
+                    { description = "Pack-Med", data = "musha_backpack" },
+                    { description = "Pack-Large", data = "musha_backpack2" },
+                    { description = "Wing-S-pink", data = "armor_butterfly_pink_s" },
+                    { description = "Wing-S-red", data = "armor_butterfly_s" },
+                    { description = "Wing-S-blue", data = "armor_butterfly_blue_s" },
+                    { description = "Wing-S-hybrid", data = "armor_butterfly_green_s" },
+                    { description = "Wing-L-red", data = "armor_butterfly" },
+                    { description = "Wing-L-blue", data = "armor_butterfly_blue" },
                 },
-                default = "Bmm",
+                default = "musha_backpack5_mini",
             },
             {
                 name = "avisual_princess",

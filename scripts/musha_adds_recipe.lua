@@ -7,12 +7,12 @@
 --}
 --AddRecipeFilter(musha_filter)
 local TechTree = require("techtree")
-local IsServer = GLOBAL.TheNet:GetIsServer()
 
 local Difficult_Recipe = GetModConfigData("difficultrecipe")
 local Difficult_Recipe_lv = Difficult_Recipe == "easy" and 1 or 2
 local Gem_Recipe = GetModConfigData("craftgems")
-local Smart = GetModConfigData("smartmusha")
+local science_bonus = GetModConfigData("smartmusha") or 0
+science_bonus = science_bonus == "verysmart" and 2 or science_bonus == "smart" and 1 or science_bonus == "normal" and 0 or science_bonus
 ---------------------------------------------------------------
 -----------[[--recipe--]]-----------
 
@@ -75,33 +75,14 @@ bunny_scout.atlas = "images/inventoryimages/hat_mbunny.xml"
 local iron_cat = Ingredient("hat_mwildcat", 1)
 iron_cat.atlas = "images/inventoryimages/hat_mwildcat.xml"
 
-----
+---公主初始科技点
+local function musha_science_bonus(inst)
+    if inst.components.builder then
+        inst.components.builder.science_bonus = science_bonus
+    end
+end
+AddPrefabPostInit("musha", musha_science_bonus)
 
-function musha_verysmart(inst)
-    if IsServer then
-        inst.components.builder.science_bonus = 2
-    end
-end
-function musha_smart(inst)
-    if IsServer then
-        inst.components.builder.science_bonus = 1
-    end
-end
-function musha_normal(inst)
-    if IsServer then
-        inst.components.builder.science_bonus = 0
-    end
-end
-
-if Smart == "verysmart" then
-    AddPrefabPostInit("musha", musha_verysmart)
-end
-if Smart == "smart" then
-    AddPrefabPostInit("musha", musha_smart)
-end
-if Smart == "normal" then
-    AddPrefabPostInit("musha", musha_normal)
-end
 --Leave it to Kiel, we shouldn't add too many recipes here, it looks crowded.
 local musha_book_gardening = {
     --园艺学

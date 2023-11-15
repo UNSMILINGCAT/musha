@@ -16,13 +16,6 @@ PrefabFiles = {
 
     "musha_small",
     "musha_egg",
-    "musha_egg1",
-    "musha_egg2",
-    "musha_egg3",
-    "musha_egg4",
-    "musha_egg5",
-    "musha_egg6",
-    "musha_egg7",
 
     "ghosthound",
     "ghosthound2",
@@ -47,7 +40,6 @@ PrefabFiles = {
     "moonnutdrake2",
     "moonbush",
     "moonlight_plant",
-    "musha_egg_random",
     "forge_musha",
     "mushasword4",
 
@@ -555,6 +547,10 @@ Assets = {
     Asset("ATLAS", "images/inventoryimages/arongbaby.xml"),
     Asset("IMAGE", "images/inventoryimages/moontree_musha.tex"),
     Asset("ATLAS", "images/inventoryimages/moontree_musha.xml"),
+    ----修复黑熊精无头动画
+    --Asset("ANIM", "anim/blackbearger_basic.zip"),
+    --Asset("ANIM", "anim/blackbearger_actions.zip"),
+
 }
 
 AddMinimapAtlas("images/inventoryimages/hat_mwildcat.xml")

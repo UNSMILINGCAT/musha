@@ -4,7 +4,6 @@ local TourGuide = Class(function(self, inst)
 end)
 
 local function on_player_despawned(inst)
-    --print("-----玩家消失回调函数 inst = " .. tostring(inst))
     for k, v in pairs(inst.musha_pet) do
         if v then
             if inst.pet_not_despawn then

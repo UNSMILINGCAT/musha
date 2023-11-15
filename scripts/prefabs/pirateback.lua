@@ -83,28 +83,9 @@ local function onequip(inst, owner)
         owner.AnimState:OverrideSymbol("swap_body", "swap_pirate_musha_bag", "backpack")
         owner.AnimState:OverrideSymbol("swap_body", "swap_pirate_musha_bag", "swap_body")
     end
-    if inst.Bmm then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack5_mini", "swap_body_tall")
-    elseif inst.BT then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack4_mini", "swap_body_tall")
-    elseif inst.BS then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack3", "swap_body_tall")
-    elseif inst.BM then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack", "swap_body_tall")
-    elseif inst.BL then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "musha_backpack2", "swap_body_tall")
-    elseif inst.WSP then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_pink_s", "swap_body_tall")
-    elseif inst.WSR then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_s", "swap_body_tall")
-    elseif inst.WSB then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_blue_s", "swap_body_tall")
-    elseif inst.WSH then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_green_s", "swap_body_tall")
-    elseif inst.WLR then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly", "swap_body_tall")
-    elseif inst.WLB then
-        owner.AnimState:OverrideSymbol("swap_body_tall", "armor_butterfly_blue", "swap_body_tall")
+
+    if MUSHA_AVISUAL[inst.musha_avisual] then
+        owner.AnimState:OverrideSymbol("swap_body_tall", MUSHA_AVISUAL[inst.musha_avisual], "swap_body_tall")
     end
 
     inst.goldnugget_task = inst:DoPeriodicTask(TUNING.TOTAL_DAY_TIME, function()

@@ -762,3 +762,15 @@ local function musha_yamche(inst)
     end
 end
 AddPrefabPostInit("musha_yamche", musha_yamche)
+
+--给假人加上sg
+require "stategraphs/SGmusha_sewing_mannequin"
+
+local function pondCavePrefabPostInit(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    inst:SetStateGraph("SGmusha_sewing_mannequin")
+end
+AddPrefabPostInit("sewing_mannequin", pondCavePrefabPostInit)

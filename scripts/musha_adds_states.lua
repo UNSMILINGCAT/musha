@@ -1450,38 +1450,6 @@ AddStategraphState("wilson_client", attack_frosthammer2_c)
 
 --------------------------------------
 
-
-
---addaction
-
-AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.EAT,
-        function(inst, action)
-            if inst.sg:HasStateTag("busy") then
-                return
-            end
-            local obj = action.target or action.invobject
-            if obj == nil then
-                return
-            elseif obj.components.edible ~= nil then
-                if not inst.components.eater:PrefersToEat(obj) then
-                    inst:PushEvent("wonteatfood", { food = obj })
-                    return
-                end
-            elseif obj.components.soul ~= nil then
-                if inst.components.souleater == nil then
-                    inst:PushEvent("wonteatfood", { food = obj })
-                    return
-                end
-            else
-                return
-            end
-            return (obj.components.soul ~= nil and "eat")
-                    or (obj.components.edible.foodtype == FOODTYPE.MEAT and "eat")
-                    or (inst:HasTag("musha") and (inst.dis_veggie_taste or inst.dis_meat_taste or inst.veggie_taste or inst.meat_taste) and obj.components.edible.foodtype == "VEGGIE" and obj.components.edible.hungervalue >= 25 and "eat")
-                    or "quickeat"
-        end)
-)
-
 AddStategraphPostInit("wilson", function(self)
     local old_attack
 

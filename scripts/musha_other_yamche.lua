@@ -16,16 +16,16 @@ AddPlayerPostInit(other_yamche)
 local function PlayerPostInit(inst)
     inst:DoTaskInTime(0, function()
         if inst:HasTag("musha") and inst.prefab ~= "musha" then
-            if not inst.components.keyhandler then
-                inst:AddComponent("keyhandler")
+            if not inst.components.musha_keyhandler then
+                inst:AddComponent("musha_keyhandler")
             end
-            if inst.components.keyhandler then
-                inst.components.keyhandler:AddActionListener("musha", "KEY6", "yamche")
-                inst.components.keyhandler:AddActionListener("musha", "KEY8", "yamche2")
-                inst.components.keyhandler:AddActionListener("musha", "KEY9", "yamche3")
-                inst.components.keyhandler:AddActionListener("musha", "YAMCHE_WORKER", "yamche_worker")
-                inst.components.keyhandler:AddActionListener("musha", "KEY13", "arong")
-                inst.components.keyhandler:AddActionListener("musha", "KEY14", "dall")
+            if inst.components.musha_keyhandler then
+                inst.components.musha_keyhandler:AddActionListener("musha", "KEY6", "yamche")
+                inst.components.musha_keyhandler:AddActionListener("musha", "KEY8", "yamche2")
+                inst.components.musha_keyhandler:AddActionListener("musha", "KEY9", "yamche3")
+                inst.components.musha_keyhandler:AddActionListener("musha", "YAMCHE_WORKER", "yamche_worker")
+                inst.components.musha_keyhandler:AddActionListener("musha", "KEY13", "arong")
+                inst.components.musha_keyhandler:AddActionListener("musha", "KEY14", "dall")
             end
         end
     end)

@@ -90,7 +90,6 @@ end
 local function InShadow(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 8)
-
     for _, v in pairs(ents) do
         if v.components.health and not v.components.health:IsDead() and v.components.combat and v.components.combat.target == inst and not (v:HasTag("berrythief") or v:HasTag("prey") or v:HasTag("bird") or v:HasTag("butterfly")) then
             v.components.combat.target = nil
@@ -99,20 +98,11 @@ local function InShadow(inst)
 end
 
 local function stop_working(inst)
-
-
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-
-        inst.item_ready_drop = false
-    end
-
     inst.stop_working = true
     InShadow(inst)
-    inst.components.growable:StartGrowing()
     inst.components.health:SetInvincible(true)
+    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    inst.sg:GoToState("growup")
 end
 
 ---生成水花
@@ -566,7 +556,6 @@ local function Dropped_Yamche(inst)
         ystarve(inst)
         inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
         inst.AnimState:SetBloomEffectHandle("")
-        --inst.components.growable:StartGrowing()
     end
 
     inst.userfunctions.FollowPlayer(inst, inst.musha_owner)
@@ -648,8 +637,6 @@ local function onyamche_house(inst, owner)
 
     end
     if inst.lv == 1 then
-        inst.components.growable:StopGrowing()
-
         inst.baby = true
         inst.light_on = true
         inst.Light:Enable(true)
@@ -2650,20 +2637,7 @@ local function Resurrection_yamche(inst)
 
 end
 
-local function SetTeen(inst)
-    --print("smallbird - SetTeen")
-    inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-    if inst.pick1 then
-        inst.pick1 = false
-        inst.drop = true
-        inst.working_food = false
-    end
-    inst.sg:GoToState("growup") -- calls back to SpawnTeen
-end
-
 local function growup_set(inst)
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
     local dark2 = SpawnPrefab("statue_transition_2")
     local pos = Vector3(inst.Transform:GetWorldPosition())
     dark2.Transform:SetPosition(pos:Get())
@@ -2707,11 +2681,6 @@ local function GrowupYamche(inst)
         inst.lv = inst.lv + 1
     end
     growup(inst, inst.lv)
-end
-
---time
-local function GetTeenGrowTime()
-    return 1
 end
 
 local function physics(inst)
@@ -3413,16 +3382,6 @@ local function create_musha_yamche()
     inst.components.combat:SetDefaultDamage(TUNING.SMALLBIRD_DAMAGE)
 
     inst:ListenForEvent("newcombattarget", OnNewTarget)
-    local growth_stages = {
-        { name = "small", time = GetTeenGrowTime, fn = function()
-        end },
-        { name = "tall", fn = SetTeen }
-    }
-
-    inst:AddComponent("growable")
-    inst.components.growable.stages = growth_stages
-    inst.components.growable:SetStage(1)
-    inst.components.growable:StopGrowing()
 
     inst.SaveSpawnPoint = SaveSpawnPoint
     inst.GetSpawnPoint = GetSpawnPoint

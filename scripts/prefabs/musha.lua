@@ -5335,20 +5335,12 @@ local function common_postinit (inst)
     inst.MiniMapEntity:SetIcon("musha_mapicon.tex")
     inst:AddTag("bookbuilder") -- book maker
     inst:AddTag("reader")
-    --inst:AddTag("shadowmagic") -- shadow book
-    --inst:AddTag("dappereffects") -- shadow book
     inst:AddTag("musha")
-    --inst:AddTag("swimming")
-    --warly
     inst:AddTag("shadowmagic")
     inst:AddTag("masterchef")
     inst:AddTag("professionalchef")
     inst:AddTag("expertchef")
     inst.AnimState:AddOverrideBuild("player_idles_warly")
-    --wendy
-    --inst:AddTag("ghostlyfriend")
-    --wes
-    --inst:AddTag("balloonomancer")
     inst.AnimState:AddOverrideBuild("player_idles_wes")
 
     inst.entity:AddLight()

@@ -4,8 +4,8 @@ end })
 -----------
 local IsServer = TheNet:GetIsServer()
 
---ACTIONS.ADDFUEL.priority = 4
---ACTIONS.USEITEM.priority = 3
+ACTIONS.ADDFUEL.priority = 4
+ACTIONS.USEITEM.priority = 3
 
 -----------sleep--------
 local Badge_type = GetModConfigData("badge_type")
@@ -87,6 +87,11 @@ modimport "scripts/musha_legion"
 --modimport "scripts/musha_wendy"
 --modimport "scripts/musha_wolfgang"
 modimport "scripts/musha_wormwood"
+
+local mushaBernie = GetModConfigData("musha_bernie")
+if mushaBernie then
+    modimport "scripts/musha_bernie"
+end
 --modimport "scripts/musha_wortox"
 
 --导入神话修复文件

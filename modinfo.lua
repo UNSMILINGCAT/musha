@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[bug fix]" or "Musha[bug fix]"
-version = "14.9.4"
+version = "14.9.6"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -771,6 +771,17 @@ configuration_options = isCh and
                 },
                 default = false,
             },
+            header("强化"),
+            {
+                name = "musha_bernie",
+                label = "伯尼军团",
+                hover = "开启这个，可以制作伯尼军团。",
+                options = {
+                    { description = "关闭", data = false },
+                    { description = "打开", data = true },
+                },
+                default = false,
+            },
             header("其它"),
             {
                 name = "musha_mk_flyer",
@@ -832,36 +843,6 @@ configuration_options = isCh and
                 },
                 default = "wendy",
             }
-
-            --[[{
-                name = "armorpocket",
-                label = "Armor Pocket",
-                hover = "Available Armor Container",
-                options =
-                {
-                {description = "OFF", data = "off"},
-                {description = "All", data = "all"},
-                {description = "Princess", data = "princess"},
-                {description = "Frost", data = "frost"},
-                {description = "Musha", data = "musha"},
-                },
-                default = "all",
-            },
-                {
-                name = "extrabackpack",
-                label = "Armor -> Backpack",
-                hover = "With Extra equip slot MOD\nChange equip slot",
-                options =
-                {
-                 {description = "OFF", data = "off"},
-                {description = "All Change", data = "all"},
-                {description = "Princess", data = "princess"},
-                {description = "Frost", data = "frost"},
-                {description = "Musha", data = "musha"},
-                },
-                default = "off",
-            },
-            ]]
         } or
         {
             {
@@ -980,108 +961,6 @@ configuration_options = isCh and
                 options = key_options,
                 default = 98,
             },
-            --[[{
-                name = "key10",
-                label = "Musha- sleep badge",
-                hover = "turn on/off",
-                options =
-                {
-                    {description="TAB", data = 9},
-                    {description="KP_PERIOD", data = 266},
-                    {description="KP_DIVIDE", data = 267},
-                    {description="KP_MULTIPLY", data = 268},
-                    {description="KP_MINUS", data = 269},
-                    {description="KP_PLUS", data = 270},
-                    {description="KP_ENTER", data = 271},
-                    {description="KP_EQUALS", data = 272},
-                    {description="MINUS", data = 45},
-                    {description="EQUALS", data = 61},
-                    {description="SPACE", data = 32},
-                    {description="ENTER", data = 13},
-                    {description="ESCAPE", data = 27},
-                    {description="HOME", data = 278},
-                    {description="INSERT", data = 277},
-                    {description="DELETE", data = 127},
-                    {description="END", data   = 279},
-                    {description="PAUSE", data = 19},
-                    {description="PRINT", data = 316},
-                    {description="CAPSLOCK", data = 301},
-                    {description="SCROLLOCK", data = 302},
-                    {description="RSHIFT", data = 303}, -- use SHIFT instead
-                    {description="LSHIFT", data = 304}, -- use SHIFT instead
-                    {description="RCTRL", data = 305}, -- use CTRL instead
-                    {description="LCTRL", data = 306}, -- use CTRL instead
-                    {description="RALT", data = 307}, -- use ALT instead
-                    {description="LALT", data = 308}, -- use ALT instead
-                    {description="ALT", data = 400},
-                    {description="CTRL", data = 401},
-                    {description="SHIFT", data = 402},
-                    {description="BACKSPACE", data = 8},
-                    {description="PERIOD", data = 46},
-                    {description="SLASH", data = 47},
-                    {description="LEFTBRACKET", data     = 91},
-                    {description="BACKSLASH", data     = 92},
-                    {description="RIGHTBRACKET", data = 93},
-                    {description="TILDE", data = 96},
-                    {description="A", data = 97},
-                    {description="B", data = 98},
-                    {description="C", data = 99},
-                    {description="D", data = 100},
-                    {description="E", data = 101},
-                    {description="F", data = 102},
-                    {description="G", data = 103},
-                    {description="H", data = 104},
-                    {description="I", data = 105},
-                    {description="J", data = 106},
-                    {description="K", data = 107},
-                    {description="L", data = 108},
-                    {description="M", data = 109},
-                    {description="N", data = 110},
-                    {description="O", data = 111},
-                    {description="P", data = 112},
-                    {description="Q", data = 113},
-                    {description="R", data = 114},
-                    {description="S", data = 115},
-                    {description="T", data = 116},
-                    {description="U", data = 117},
-                    {description="V", data = 118},
-                    {description="W", data = 119},
-                    {description="X", data = 120},
-                    {description="Y", data = 121},
-                    {description="Z", data = 122},
-                    {description="F1", data = 282},
-                    {description="F2", data = 283},
-                    {description="F3", data = 284},
-                    {description="F4", data = 285},
-                    {description="F5", data = 286},
-                    {description="F6", data = 287},
-                    {description="F7", data = 288},
-                    {description="F8", data = 289},
-                    {description="F9", data = 290},
-                    {description="F10", data = 291},
-                    {description="F11", data = 292},
-                    {description="F12", data = 293},
-
-                    {description="UP", data = 273},
-                    {description="DOWN", data = 274},
-                    {description="RIGHT", data = 275},
-                    {description="LEFT", data = 276},
-                    {description="PAGEUP", data = 280},
-                    {description="PAGEDOWN", data = 281},
-
-                    {description="0", data = 48},
-                    {description="1", data = 49},
-                    {description="2", data = 50},
-                    {description="3", data = 51},
-                    {description="4", data = 52},
-                    {description="5", data = 53},
-                    {description="6", data = 54},
-                    {description="7", data = 55},
-                    {description="8", data = 56},
-                    {description="9", data = 57},
-                },
-                default = 110,
-            },]]
             {
                 name = "key13",
                 label = "Arong Order: Follow or Stay",
@@ -1470,35 +1349,4 @@ configuration_options = isCh and
                 },
                 default = "off",
             },
-
-
-            --[[{
-                name = "armorpocket",
-                label = "Armor Pocket",
-                hover = "Available Armor Container",
-                options =
-                {
-                {description = "OFF", data = "off"},
-                {description = "All", data = "all"},
-                {description = "Princess", data = "princess"},
-                {description = "Frost", data = "frost"},
-                {description = "Musha", data = "musha"},
-                },
-                default = "all",
-            },
-                {
-                name = "extrabackpack",
-                label = "Armor -> Backpack",
-                hover = "With Extra equip slot MOD\nChange equip slot",
-                options =
-                {
-                 {description = "OFF", data = "off"},
-                {description = "All Change", data = "all"},
-                {description = "Princess", data = "princess"},
-                {description = "Frost", data = "frost"},
-                {description = "Musha", data = "musha"},
-                },
-                default = "off",
-            },
-            ]]
         }

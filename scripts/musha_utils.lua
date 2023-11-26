@@ -34,6 +34,23 @@ function _G.MushaGetLocalFn(fn, fname, nofn)
     until not name
 end
 
+function _G.MushaSetupvalue(fn, fname, value, nofn)
+    if not (fn and fname and value) then
+        return
+    end
+    local index = 1
+    repeat
+        local name, val = debug.getupvalue(fn, index)
+        if name and name == fname then
+            if val and (nofn or type(val) == "function") then
+                debug.setupvalue(fn, index, value)
+                return val
+            end
+        end
+        index = index + 1
+    until not name
+end
+
 function _G.MushaGetListenFn(inst, event, source)
     if type(inst) == "table" then
         if inst.event_listening and inst.event_listening[event] then

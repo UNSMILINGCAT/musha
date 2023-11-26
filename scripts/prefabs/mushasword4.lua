@@ -533,6 +533,7 @@ local function fn()
 
     inst:AddComponent("tool")
     inst.components.tool:SetAction(ACTIONS.CHOP, 2)
+    inst.components.tool:EnableToughWork(true)
 
     inst:AddComponent("weapon")
     inst.components.weapon:SetRange(0)

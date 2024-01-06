@@ -317,13 +317,15 @@ params.musha_chest = {
         dragtype = "musha_chest",
     },
     issidewidget = false,
-    type = "chest",
+    type = "musha_chest",
 }
 for y = 3, 0, -1 do
     for x = 0, 3 do
         table.insert(params.musha_chest.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
     end
 end
+
+params.pirateback_chest = params.musha_chest
 
 ---青蛙烤箱
 params.musha_oven = {
@@ -476,7 +478,7 @@ AddClassPostConstruct("screens/playerhud", function(self)
         end
         if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
             local overflowContainer = self.owner.replica.inventory and self.owner.replica.inventory:GetOverflowContainer()
-            if (not overflowContainer and not TheNet:GetIsServer()) or overflowContainer and overflowContainer ~= container.replica.container then
+            if not overflowContainer or overflowContainer and overflowContainer ~= container.replica.container then
                 container.replica.container.is_side = true
                 OpenContainerWidget(self, container, true)
                 return

@@ -1497,6 +1497,12 @@ function fns.healthRegen(inst)
     end
 end
 
+local function perishchange(inst)
+    if inst.components.perishable and inst.components.perishable:IsPerishing() then
+        inst.components.perishable:StopPerishing()
+    end
+end
+
 ---监听获得的新物品
 function fns.itemGet(inst, data)
     --mushaprint("=====itemGet inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
@@ -1510,13 +1516,17 @@ function fns.itemGet(inst, data)
         end
         if item and item.components.perishable and item.components.perishable:IsPerishing() then
             item.components.perishable:StopPerishing()
+            if not item.musha_perishchange and item.components.health then
+                item:ListenForEvent("perishchange", perishchange)
+                item.musha_perishchange = true
+            end
         end
     end
 end
 
 function fns.itemLose(inst, data)
     --mushaprint("=====itemLose inst = " .. tostring(inst) .. " item = " .. tostring(data.prev_item))
-    if data.prev_item == nil then
+    if data.prev_item == nil or inst.lv and inst.lv == 8 and TUNING.MUSHA_YAMCHE_ENHANCE then
         return
     end
     local item = data.prev_item
@@ -1684,7 +1694,7 @@ local function ShouldAcceptItem(inst, item, giver)
             return false
         end
         inst.components.trader.deleteitemonaccept = true
-        return inst.components.eater:CanEat(item) and inst.components.hunger:GetPercent() <= 0.9
+        return inst.components.eater:CanEat(item) and (item.prefab == "cristal" or inst.components.hunger:GetPercent() <= 0.9)
     end
 
     if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
@@ -3293,6 +3303,26 @@ local function getOverflowContainer(self)
             or nil
 end
 
+local function DropEverything(self, ondeath)
+
+    if not ondeath then
+        return
+    end
+
+    for k = 1, self.maxslots do
+        local v = self.itemslots[k]
+        if v then
+            self:DropItem(v, true, true)
+        end
+    end
+
+    for k, v in pairs(self.equipslots) do
+        if v then
+            self:DropItem(v, true, true)
+        end
+    end
+end
+
 local function OnEntityReplicated(inst)
     inst.replica.container:WidgetSetup("chest_yamche1")
 end
@@ -3340,6 +3370,7 @@ local function create_musha_yamche()
     inst:AddComponent("inventory")
     removesetter(inst.components.inventory, "maxslots")
     inst.components.inventory.maxslots = 0
+    inst.components.inventory.DropEverything = DropEverything
     inst.components.inventory.GetOverflowContainer = getOverflowContainer
 
     inst:ListenForEvent("equip", fns.equip)
@@ -3354,6 +3385,7 @@ local function create_musha_yamche()
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
 
+    inst:AddComponent("skilltreeupdater")
     -------------------------------------
 
     inst.lv = 1

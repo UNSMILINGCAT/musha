@@ -25,6 +25,7 @@ local FOLLOWER_SANITY_THRESHOLD = .5
 local function SetLeader(self, leader)
     if self._leader ~= leader then
         if self._leader ~= nil then
+            self.inst:RemoveTag("musha_" .. self._leader.prefab)
             self._leader.bigbernies[self.inst] = nil
             if next(self._leader.bigbernies) == nil then
                 self._leader.bigbernies = nil
@@ -36,6 +37,8 @@ local function SetLeader(self, leader)
             else
                 leader.bigbernies[self.inst] = true
             end
+            self.inst:AddTag("musha_" .. leader.prefab)
+            self.inst:onLeaderChanged(leader)
         end
         self._leader = leader
     end
@@ -50,13 +53,13 @@ local function ShouldDeactivate(self)
         SetLeader(self, nil) --V2C: not redundant, this will clear .bigbernies
     end
 
-    local closestleader = nil
+    local closestleader
     local iscrazy = false
     local rangesq = FIND_LEADER_DIST_SQ
     local x, y, z = self.inst.Transform:GetWorldPosition()
     for i, v in ipairs(AllPlayers) do
         if ((v:HasTag("bernieowner") and v.bigbernies == nil) or v:HasTag("musha")) and (v.entity:IsVisible() or (v.sg ~= nil and v.sg.currentstate.name == "quicktele")) then
-            if (v.components.sanity:IsCrazy() or v:HasTag("musha")) then
+            if (self.inst:isleadercrazy(v) or v:HasTag("musha")) then
                 local distsq = v:GetDistanceSqToPoint(x, y, z)
                 if distsq < (iscrazy and rangesq or FIND_LEADER_DIST_SQ) then
                     iscrazy = true
@@ -74,6 +77,12 @@ local function ShouldDeactivate(self)
     end
 
     SetLeader(self, closestleader)
+
+    if self._leader and
+            ((self._leader.components.skilltreeupdater:IsActivated("willow_allegiance_shadow_bernie") and self.inst.AnimState:GetBuild() ~= "bernie_shadow_build") or
+                    (self._leader.components.skilltreeupdater:IsActivated("willow_allegiance_lunar_bernie") and self.inst.AnimState:GetBuild() ~= "bernie_lunar_build")) then
+        return true
+    end
 
     if iscrazy or self.inst.sg:HasStateTag("busy") then
         return false

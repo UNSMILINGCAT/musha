@@ -324,6 +324,7 @@ function musha_treasurehunt(inst, isload)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_FAR)
             end)
             local spawn_pos1 = pos1 + offset1
+            inst.musha_treasure_pos = spawn_pos1
             local treasure1 = SpawnPrefab("musha_treasure2")
             treasure1.Transform:SetPosition(spawn_pos1:Get())
             treasure1:SetTreasureHunt()
@@ -354,6 +355,7 @@ function musha_treasurehunt(inst, isload)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_MED)
             end)
             local spawn_pos2 = pos1 + offset2
+            inst.musha_treasure_pos = spawn_pos2
             local treasure2 = SpawnPrefab("musha_treasure2")
             treasure2.Transform:SetPosition(spawn_pos2:Get())
             treasure2:SetTreasureHunt()
@@ -385,6 +387,7 @@ function musha_treasurehunt(inst, isload)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_TREASURE_NEAR)
             end)
             local spawn_pos3 = pos1 + offset3
+            inst.musha_treasure_pos = spawn_pos3
             local treasure3 = SpawnPrefab("musha_treasure2")
             treasure3.Transform:SetPosition(spawn_pos3:Get())
             treasure3:SetTreasureHunt()
@@ -471,6 +474,13 @@ function on_treasure_hunt(inst)
                     inst.components.playercontroller:Enable(true)
                     inst.components.talker.colour = Vector3(1, 1, 1, 1)
                     musha_treasurehunt(inst)
+                    if inst.musha_treasure_pos and inst.player_classified then
+                        local x, y, z = inst.musha_treasure_pos:Get()
+                        inst.player_classified.revealmapspot_worldx:set(x)
+                        inst.player_classified.revealmapspot_worldz:set(z)
+                        inst.player_classified.revealmapspotevent:push()
+                        inst.player_classified.MapExplorer:RevealArea(x, y, z, true, true)
+                    end
                 end)
             end)
         end)

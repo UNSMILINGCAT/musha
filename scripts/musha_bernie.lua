@@ -79,7 +79,7 @@ end)
 
 AddComponentAction("SCENE", "mushachangesmall", function(inst, doer, actions, right)
     if right then
-        if inst.brain and inst.brain._leader == doer and not inst.musha_change then
+        if doer and inst:HasTag("musha_" .. doer.prefab) and not inst.musha_change then
             table.insert(actions, ACTIONS.MUSHA_CHANGE)
         end
     end

@@ -1227,17 +1227,10 @@ local function fn()
         return inst
     end
 
-    inst:AddComponent("maprevealer")
-    inst.components.maprevealer.revealperiod = 3
-    inst.components.maprevealer:Start()
-    --inst.activatetask = inst:DoTaskInTime(0.1, Activateicon)
-
     inst:AddComponent("inspectable")
-    --[[inst.components.inspectable.getstatus = function(inst)
-        if not inst.components.workable then
-            return "DUG"
-        end
-    end]]
+
+    inst:AddComponent("maprevealable")
+    inst.components.maprevealable:AddRevealSource(inst)
 
     inst:AddComponent("lootdropper")
     inst.components.lootdropper:SetChanceLootTable('musha_treasure')

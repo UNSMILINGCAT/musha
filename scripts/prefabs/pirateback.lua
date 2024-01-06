@@ -9,21 +9,6 @@ local assets_item = {
     Asset("ATLAS", "images/inventoryimages/musha_chest.xml"),
     Asset("IMAGE", "images/inventoryimages/musha_chest.tex"),
 }
---------
-local function SpawnGold(inst, owner)
-
-    inst.SoundEmitter:PlaySound("dontstarve/wilson/equip_item_gold")
-
-    local goldnugget = SpawnPrefab("goldnugget")
-    local pt = Vector3(inst.Transform:GetWorldPosition()) + Vector3(0, 2, 0)
-
-    goldnugget.Transform:SetPosition(pt:Get())
-    local angle = owner.Transform:GetRotation() * (PI / 180)
-    local sp = (math.random() + 1) * -1
-    goldnugget.Physics:SetVel(sp * math.cos(angle), math.random() * 2 + 2, -sp * math.sin(angle))
-    goldnugget.components.inventoryitem:OnDropped()
-
-end
 
 local function OnBlocked(owner)
     owner.SoundEmitter:PlaySound("dontstarve/wilson/hit_armour")
@@ -60,12 +45,6 @@ local function chest_close(inst)
 end
 
 local function onequip(inst, owner)
-    if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
-        owner.components.inventory:Unequip(EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY, true)
-        owner:DoTaskInTime(0.5, function()
-            owner.components.inventory:DropItem(inst)
-        end)
-    end
     inst:ListenForEvent("blocked", OnBlocked, owner)
     if inst.components.container ~= nil then
         inst.components.container:Open(owner)
@@ -88,10 +67,6 @@ local function onequip(inst, owner)
         owner.AnimState:OverrideSymbol("swap_body_tall", MUSHA_AVISUAL[inst.musha_avisual], "swap_body_tall")
     end
 
-    inst.goldnugget_task = inst:DoPeriodicTask(TUNING.TOTAL_DAY_TIME, function()
-        SpawnGold(inst, owner)
-    end)
-
     inst.defense = function(_, _)
         if math.random() < 0.76 then
             local shadowangle = math.random(1, 360)
@@ -112,15 +87,10 @@ local function onunequip(inst, owner)
     owner.AnimState:ClearOverrideSymbol("swap_body")
     owner.AnimState:ClearOverrideSymbol("backpack")
     owner.AnimState:ClearOverrideSymbol("swap_body_tall")
-    -- owner.components.inventory:SetOverflow(nil)
-    -- inst.components.container:Close(owner)
     inst:RemoveEventCallback("attacked", inst.defense, owner)
     if inst.components.container ~= nil then
         inst.components.container:Close(owner)
     end
-    inst.goldnugget_task:Cancel()
-    inst.goldnugget_task = nil
-
 end
 
 local function onbuilt(inst)
@@ -150,76 +120,21 @@ local function OnDismantle(inst)
 end
 
 local function changeToPirateBack(inst)
-    inst.is_chest = false
 
-    if inst:HasTag("structure") then
-        inst:RemoveTag("structure")
-    end
-    if inst:HasTag("musha_dismantle") then
-        inst:RemoveTag("musha_dismantle")
-    end
+    inst:SetPrefabName("pirateback")
+    SpawnSaveRecord(inst:GetSaveRecord())
+    inst:Remove()
 
-    if inst:HasTag("chest") then
-        inst:RemoveTag("chest")
+    if inst then
+        return
     end
-
-    if not inst:HasTag("musha_backpack") then
-        inst:AddTag("musha_backpack")
-    end
-
-    inst.MiniMapEntity:SetIcon("pirateback.tex")
-    inst.AnimState:SetBank("pirate_booty_bag")
-    inst.AnimState:SetBuild("swap_pirate_musha_bag")
-    inst.AnimState:PlayAnimation("anim")
-
-    if inst.components.container then
-        if inst.components.container:IsOpen() then
-            inst.components.container:Close()
-        end
-        inst.components.container:WidgetSetup("pirateback")
-    end
-    if inst.change_container then
-        inst.change_container:set(false)
-    end
-    if not inst.components.inventoryitem then
-        inst:AddComponent("inventoryitem")
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/pirateback.xml"
-    end
-    if not inst.components.insulator then
-        inst:AddComponent("insulator")
-        inst.components.insulator.insulation = TUNING.INSULATION_MED
-    end
-    if inst.components.portablestructure then
-        inst:RemoveComponent("portablestructure")
-    end
-    if inst.components.smart_minisign then
-        if inst.components.smart_minisign.sign ~= nil then
-            inst.components.smart_minisign.sign:Remove()
-        end
-        inst:RemoveComponent("smart_minisign")
-    end
-
-    MakeHauntableLaunchAndDropFirstItem(inst)--作祟
-
 end
 
 local function changeToChest(inst, pt)
 
-    if inst.components.container then
-        inst.components.container:Close()
-        inst.components.container:WidgetSetup("musha_chest")
-    end
-
-    if inst.change_container then
-        inst.change_container:set(true)
-    end
-
-    if inst.components.inventoryitem then
-        inst.components.inventoryitem:OnDropped()
-        inst:RemoveComponent("inventoryitem")
-    end
     if pt then
         inst.Transform:SetPosition(pt.x, pt.y, pt.z)
+        return
     end
 
     if not inst:HasTag("structure") then
@@ -257,45 +172,22 @@ local function changeToChest(inst, pt)
             return true
         end)
     end
-
-    --兼容智能木牌
-    if TUNING.SMART_SIGN_DRAW_ENABLE then
-        SMART_SIGN_DRAW(inst)
-    end
 end
 
 local function ondeploy(inst, pt)
-    inst.is_chest = true
-    changeToChest(inst, pt)
+    inst:SetPrefabName("pirateback_chest")
+    local chest = SpawnSaveRecord(inst:GetSaveRecord())
+    if chest then
+        chest.Transform:SetPosition(pt.x, pt.y, pt.z)
+        chest.AnimState:PlayAnimation("place")
+        chest.AnimState:PushAnimation("closed")
+        chest.SoundEmitter:PlaySound("dontstarve/common/chest_craft")
+    end
+    inst:Remove()
 end
 
 local function onhammered(inst)
     OnDismantle(inst)
-end
-
-local function changecontainer(inst)
-    if inst.change_container then
-        local chest = inst.change_container:value()
-        if chest then
-            inst.replica.container.issidewidget = false
-            inst.replica.container:WidgetSetup("musha_chest")
-        else
-            inst.replica.container:WidgetSetup("pirateback")
-        end
-    end
-end
-
-local function OnSave(inst, data)
-    if inst.is_chest then
-        data.is_chest = inst.is_chest
-    end
-end
-
-local function OnPreLoad(inst, data)
-    if data.is_chest then
-        inst.is_chest = data.is_chest
-        changeToChest(inst)
-    end
 end
 
 local function fn()
@@ -317,27 +209,23 @@ local function fn()
     inst:AddTag("lowcool")
     inst:AddTag("musha_items")
     inst:AddTag("aquatic")
+    --放置标签，不加会显示栽种,加了才显示放置
     inst:AddTag("portableitem")
     inst:AddTag("musha_backpack")
     inst:AddTag("NPC_workable")
+    --被攻击的音效
+    inst:AddTag("marble")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("pirateback.tex")
-
-    inst:AddTag("marble")
 
     inst.foleysound = "dontstarve/movement/foley/marblearmour"
 
     MakeInventoryFloatable(inst, nil, nil)
 
-    inst.change_container = net_bool(inst.GUID, "container", "changecontainer")
-
-    inst:SetPrefabName("pirateback")
-
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
-        inst:ListenForEvent("changecontainer", changecontainer)
         return inst
     end
 
@@ -360,13 +248,9 @@ local function fn()
 
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.BACK or EQUIPSLOTS.PACK or EQUIPSLOTS.BODY
+    inst.components.equippable.restrictedtag = not TUNING.MUSHA_SHARE_ITEM and "musha" or nil
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
-
-    inst:AddComponent("workable")
-    inst.components.workable:SetWorkAction(nil)
-    inst.components.workable:SetWorkLeft(1)
-    inst.components.workable:SetOnFinishCallback(changeToPirateBack)
 
     inst:AddComponent("insulator")
     inst.components.insulator.insulation = TUNING.INSULATION_MED
@@ -375,8 +259,71 @@ local function fn()
 
     MakeSnowCovered(inst, .01)
 
-    inst.OnSave = OnSave
-    inst.OnPreLoad = OnPreLoad
+    return inst
+end
+
+local function chest()
+    local inst = CreateEntity()
+
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+    inst.entity:AddSoundEmitter()
+    inst.entity:AddNetwork()
+
+    MakeInventoryPhysics(inst)
+
+    inst.AnimState:SetBank("chest")
+    inst.AnimState:SetBuild("musha_chest")
+    inst.AnimState:PlayAnimation("closed")
+
+    --加上背包标签，可以被赋予不朽之力
+    inst:AddTag("backpack")
+    inst:AddTag("fridge")
+    inst:AddTag("lowcool")
+    inst:AddTag("aquatic")
+    inst:AddTag("NPC_workable")
+    inst:AddTag("structure")
+    inst:AddTag("chest")
+    --收回标签
+    inst:AddTag("musha_dismantle")
+
+    inst.entity:AddMiniMapEntity()
+    inst.MiniMapEntity:SetIcon("musha_chest.tex")
+
+    inst.foleysound = "dontstarve/movement/foley/marblearmour"
+
+    MakeInventoryFloatable(inst, nil, nil)
+
+    inst.entity:SetPristine()
+
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    inst:AddComponent("inspectable")
+
+    inst:AddComponent("container")
+    inst.components.container:WidgetSetup("musha_chest")
+    inst.components.container.onopenfn = chest_open
+    inst.components.container.onclosefn = chest_close
+
+    inst:AddComponent("workable")
+    inst.components.workable:SetWorkAction(nil)
+    inst.components.workable:SetWorkLeft(1)
+    inst.components.workable:SetOnFinishCallback(changeToPirateBack)
+
+    inst:AddComponent("portablestructure")
+    inst.components.portablestructure:SetOnDismantleFn(changeToPirateBack)
+
+    inst:AddComponent("hauntable")
+    inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
+
+    MakeSnowCovered(inst, .01)
+
+    --兼容智能木牌
+    if TUNING.SMART_SIGN_DRAW_ENABLE then
+        SMART_SIGN_DRAW(inst)
+    end
 
     return inst
 end
@@ -393,7 +340,7 @@ local function chestfn()
 
     inst.AnimState:SetBank("chest")
     inst.AnimState:SetBuild("musha_chest")
-    inst.AnimState:PlayAnimation("closed", true)
+    inst.AnimState:PlayAnimation("closed")
 
     inst:AddTag("structure")
     inst:AddTag("chest")
@@ -439,6 +386,6 @@ local function chestfn()
 end
 
 return Prefab("common/inventory/pirateback", fn, assets),
-Prefab("pirateback_chest", fn, assets),
-MakePlacer("common/pirateback_placer", "chest", "musha_chest", "closed"),
+Prefab("pirateback_chest", chest, assets),
+MakePlacer("pirateback_placer", "chest", "musha_chest", "closed"),
 Prefab("common/musha_chest", chestfn, assets_item)

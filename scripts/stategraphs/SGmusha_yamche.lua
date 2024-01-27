@@ -1,5 +1,27 @@
 require("stategraphs/commonstates")
 
+local function TryRepeatAction(inst, buffaction, right)
+    if buffaction ~= nil and
+            buffaction:IsValid() and
+            buffaction.target ~= nil and
+            buffaction.target.components.workable ~= nil and
+            buffaction.target.components.workable:CanBeWorked() and
+            buffaction.target:IsActionValid(buffaction.action, right)
+    then
+        local otheraction = inst:GetBufferedAction()
+        if otheraction == nil or (
+                otheraction.target == buffaction.target and
+                        otheraction.action == buffaction.action
+        ) then
+            inst.components.locomotor:Stop()
+            inst:ClearBufferedAction()
+            inst:PushBufferedAction(buffaction)
+            return true
+        end
+    end
+    return false
+end
+
 local actionhandlers = {
     ActionHandler(ACTIONS.EAT, "eat"),
     ActionHandler(ACTIONS.GOHOME, "taunt"),
@@ -12,37 +34,34 @@ local actionhandlers = {
     ActionHandler(ACTIONS.MUSHA_HARVEST, "action"),
     --ActionHandler(ACTIONS.ATTACK, "throw"),
 
-    ActionHandler(ACTIONS.CHOP,
-            function(inst)
-                if not inst.sg:HasStateTag("prechop") then
-                    if inst.sg:HasStateTag("chopping") then
-                        return "chop"
-                    else
-                        return "chop_start"
-                    end
-                end
-            end),
-    ActionHandler(ACTIONS.MINE,
-            function(inst)
-                if not inst.sg:HasStateTag("premine") then
-                    if inst.sg:HasStateTag("mining") then
-                        return "mine"
-                    else
-                        return "mine_start"
-                    end
-                end
-            end),
+    ActionHandler(ACTIONS.CHOP, function(inst)
+        if not inst.sg:HasStateTag("prechop") then
+            if inst.sg:HasStateTag("chopping") then
+                return "chop"
+            else
+                return "chop_start"
+            end
+        end
+    end),
+    ActionHandler(ACTIONS.MINE, function(inst)
+        if not inst.sg:HasStateTag("premine") then
+            if inst.sg:HasStateTag("mining") then
+                return "mine"
+            else
+                return "mine_start"
+            end
+        end
+    end),
 
-    ActionHandler(ACTIONS.DIG,
-            function(inst)
-                if not inst.sg:HasStateTag("predig") then
-                    if inst.sg:HasStateTag("digging") then
-                        return "dig"
-                    else
-                        return "dig_start"
-                    end
-                end
-            end),
+    ActionHandler(ACTIONS.DIG, function(inst)
+        if not inst.sg:HasStateTag("predig") then
+            if inst.sg:HasStateTag("digging") then
+                return "dig"
+            else
+                return "dig_start"
+            end
+        end
+    end),
 }
 
 local events = {
@@ -100,41 +119,49 @@ local states = {
 
     -------------------------------------------------------------------
     -------------------------------------------------------------------
-    State { name = "chop_start",
-            tags = { "prechop", "chopping", "working" },
-            onenter = function(inst)
-                inst.Physics:Stop()
-                inst.AnimState:PlayAnimation("idle")
-            end,
-            events = { EventHandler("animover", function(inst)
+    State {
+        name = "chop_start",
+        tags = { "prechop", "working" },
+        onenter = function(inst)
+            inst.Physics:Stop()
+            inst.AnimState:PlayAnimation("idle")
+        end,
+        events = {
+            EventHandler("animover", function(inst)
                 inst.sg:GoToState("chop")
-            end), }, },
+            end),
+        },
+    },
     -------------------------------------------------------------------
     State {
         name = "chop",
         tags = { "prechop", "chopping", "working" },
         onenter = function(inst)
+            inst.sg.statemem.action = inst:GetBufferedAction()
             inst.AnimState:PlayAnimation("atk")
         end,
 
-        timeline = { TimeEvent(9 * FRAMES, function(inst)
-            inst:PerformBufferedAction()
+        timeline = {
+            TimeEvent(9 * FRAMES, function(inst)
+                inst:PerformBufferedAction()
+            end),
 
-        end),
+            TimeEvent(10 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("prechop")
+                TryRepeatAction(inst, inst.sg.statemem.action)
+            end),
 
-                     TimeEvent(10 * FRAMES, function(inst)
-                         inst.sg:RemoveStateTag("prechop")
-                         --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/attack")
-                     end),
+            TimeEvent(12 * FRAMES, function(inst)
+                inst.sg:RemoveStateTag("chopping")
+            end),
+        },
 
-                     TimeEvent(12 * FRAMES, function(inst)
-                         inst.sg:RemoveStateTag("chopping")
-
-                     end), },
-
-        events = { EventHandler("animover", function(inst)
-            inst.sg:GoToState("idle")
-        end), }, },
+        events = {
+            EventHandler("animover", function(inst)
+                inst.sg:GoToState("idle")
+            end),
+        },
+    },
     -------------------------------------------------------------------
     State {
         name = "mine_start",
@@ -626,6 +653,7 @@ local states = {
             inst.Physics:Stop()
             inst.AnimState:PlayAnimation("eat")
             inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/scratch_ground")
+            inst.sg:SetTimeout(inst.AnimState:GetCurrentAnimationLength())
         end,
 
         timeline = {
@@ -639,6 +667,9 @@ local states = {
                 inst.sg:GoToState("idle")
             end),
         },
+        ontimeout = function(inst)
+            inst.sg:GoToState("idle")
+        end,
     },
 }
 

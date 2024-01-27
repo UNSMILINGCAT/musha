@@ -17,6 +17,10 @@ local function healowner(inst, owner)
             and (owner.components.hunger and owner.components.hunger.current < 30) then
         owner.components.sanity:DoDelta(2, false)
     end
+
+    if owner and owner.components.spellpower then
+        owner.components.spellpower:DoDelta(inst.lv * .1)
+    end
 end
 --------------growable
 
@@ -210,7 +214,7 @@ local function onequip(inst, owner)
         owner.AnimState:OverrideSymbol("swap_body_tall", MUSHA_AVISUAL[inst.musha_avisual], "swap_body_tall")
     end
 
-    inst.task = inst:DoPeriodicTask(12, function()
+    inst.task = inst:DoPeriodicTask(10, function()
         healowner(inst, owner)
     end)
 

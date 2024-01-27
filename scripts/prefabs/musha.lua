@@ -3067,7 +3067,8 @@ local function levelexp(inst, data)
     local offset = inst.lv == 30 and (inst.hardh or inst.hardcoreh) and 10 or 0
     if inst.lv > 1 then
         inst.components.health.maxhealth = math.ceil(80 + inst.lv * multiply + offset)
-        inst.components.sanity.max = math.ceil(80 + inst.lv * multiply + offset)
+        local sanity = math.max(0, (inst.level - 7000) * 0.01)
+        inst.components.sanity.max = math.ceil(80 + inst.lv * multiply + offset + sanity)
         inst.components.health:SetPercent(health_percent)
         inst.components.sanity:SetPercent(sanity_percent)
     end
@@ -5525,20 +5526,6 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
         end
 
         inst.field_check = true
-
-        --[[if not inst.forcefields then
-		inst:DoTaskInTime(20,function(inst)
-		inst.forcefields = true
-
-		if inst.forcefields and inst.field_check then
-			inst.field_check = false
-			local field_check = SpawnPrefab("field_check")
-			field_check.entity:SetParent(inst.entity)
-			field_check.Follower:FollowSymbol(inst.GUID, "headbase", -5, -300, -0.5)
-		end
-		end)
-		end]]
-
 
         if inst.LightWatcher:IsInLight() and data and data.attacker --[[and data.attacker.components.burnable]] and not inst.fberserk and not inst.berserks and data.attacker.components.health ~= nil and not data.attacker.components.health:IsDead() and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and not data.attacker:HasTag("burn") and not data.attacker:HasTag("groundspike") and data.attacker.components.locomotor and inst.components.sanity.current >= 10 then
             data.attacker:AddTag("burn")

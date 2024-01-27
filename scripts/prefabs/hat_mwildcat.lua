@@ -12,6 +12,7 @@ local function levelexp(inst, data)
     while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
         cur = math.pow(inst.lv + 1, 2) * 5
+        inst.components.fueled.rate = -inst.lv * .1
     end
     if inst.lv < 30 then
         inst.components.talker:Say(STRINGS.MUSHA_HAT_CAT .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. cur)
@@ -388,14 +389,14 @@ local function fn()
     inst.OnPreLoad = onpreload
 
     inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
+    inst.components.fueled.rate = -0.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
     inst.components.fueled:SetUpdateFn(UpDateFn)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled:SetTakeFuelFn(TakeItem)
     inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
+    inst.components.fueled:StartConsuming()
 
     --UpgradeArmor(inst)
 

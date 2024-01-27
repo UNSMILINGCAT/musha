@@ -94,11 +94,6 @@ if mushaBernie then
 end
 --modimport "scripts/musha_wortox"
 
---导入神话修复文件
-if TUNING.MYTH_CHARACTER_MOD_OPEN then
-    modimport("scripts/musha_myth")
-end
-
 TUNING.MUSHA_PORTAL = GetModConfigData("musha_portal")
 TUNING.MUSHA_PORTAL_CD = math.max(GetModConfigData("musha_portal_cd"), 9)
 
@@ -231,6 +226,7 @@ function _G.updateMushaKey()
         SendModRPCToServer(MOD_RPC.musha_idle_anim.idle_anim, idle_anim["customidleanim"], idle_anim["overrideBuild"], idle_anim["customidlestate"])
     end
 end
+
 local function visual_back_musha(inst)
     inst.musha_avisual = avisual_Musha
 end

@@ -58,14 +58,20 @@ local function m_tag(player, tag)
 end
 AddModRPCHandler("musha_consoleCommands", "m_tag", m_tag)
 
-local function musha(player)
-    if player == nil or player:HasTag("musha") then
-        return
-    end
-    player:AddTag("musha")
-    local musha_egg = SpawnPrefab("musha_egg")
-    if musha_egg and player.components.inventory then
+local function musha(player, yamche)
+    if player:HasTag("musha") then
+        local musha_egg7 = yamche and SpawnPrefab("musha_egg7")
+        if musha_egg7 then
+            player.components.inventory:GiveItem(musha_egg7)
+        end
+    else
+        player:AddTag("musha")
+        local musha_egg = SpawnPrefab(yamche and "musha_egg7" or "musha_egg")
         player.components.inventory:GiveItem(musha_egg)
+        local musha_egg_random = yamche and SpawnPrefab("musha_egg_random")
+        if musha_egg_random then
+            player.components.inventory:GiveItem(musha_egg_random)
+        end
     end
 end
 AddModRPCHandler("musha_consoleCommands", "musha", musha)

@@ -63,19 +63,27 @@ local function ondeath(inst)
     if inst.components.container then
         inst.components.container:DropEverything()
     end
+    local leader = inst.components.follower.leader
+    if leader and leader.musha_pet.yamche == inst then
+        inst.components.follower.leader.musha_pet.yamche = nil
+    end
     if inst.lv and not inst.ndie and not inst.super_baby then
         local cur = inst.lv - 2
         if cur < 1 then
             local poo = SpawnPrefab("musha_egg")
+            poo.level = inst.level
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
+            if leader and leader.components.inventory then
+                leader.components.inventory:GiveItem(poo)
+            end
         else
             local poo = SpawnPrefab("musha_egg" .. cur)
+            poo.level = inst.level
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
+            if leader and leader.components.inventory then
+                leader.components.inventory:GiveItem(poo)
+            end
         end
-    end
-    local leader = inst.components.follower.leader
-    if leader and leader.musha_pet.yamche == inst then
-        inst.components.follower.leader.musha_pet.yamche = nil
     end
     inst.isRemove = true
 end
@@ -579,8 +587,7 @@ local function OnPutInInventory_Yamche(inst)
     if grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
         grantowner:DoTaskInTime(0.5, function()
             grantowner.components.inventory:DropItem(inst)
-        end
-        )
+        end)
     end
 
     inst.musha_owner = grantowner
@@ -660,33 +667,6 @@ local function offyamche_house(inst, owner)
     inst.baby = false
     inst.light_on = false
     inst.Light:Enable(false)
-end
-
-local function Yamche_Hat(inst)
-    local leader = inst.components.follower.leader
-
-    if not leader and inst.components.inventoryitem == nil and not inst.picked then
-        local inv_name = inst.prefab
-        inst:AddComponent("inventoryitem")
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
-        inst.components.inventoryitem.canonlygoinpocket = true
-        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
-        inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
-        if not inst.components.equippable then
-            inst:AddComponent("equippable")
-            inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-            inst.components.equippable:SetOnEquip(onyamche_house)
-            inst.components.equippable:SetOnUnequip(offyamche_house)
-            if inst.lv and inst.lv == 1 or inst.super_baby then
-                inst.components.equippable.walkspeedmult = 1.25
-            end
-        end
-    elseif leader ~= nil and not inst.house and inst.components.inventoryitem ~= nil and not inst.picked then
-        inst:RemoveComponent("inventoryitem")
-        inst:RemoveComponent("equippable")
-        inst.pick_me_up = false
-    end
-
 end
 
 local function GetReturnPos(inst)
@@ -1244,16 +1224,7 @@ local function on_close(inst)
     if inst.components.follower.leader then
         inst.follow = false
     end
-    if inst.pick1 then
-
-        inst.components.locomotor.walkspeed = 10
-    else
-        if inst.super_baby then
-            inst.components.locomotor.walkspeed = 10
-        else
-            inst.components.locomotor.walkspeed = 10
-        end
-    end
+    inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, "yamche")
 end
 
 local function on_far(inst)
@@ -1261,26 +1232,22 @@ local function on_far(inst)
 
     if owner ~= nil then
         inst.MiniMapEntity:SetIcon(inst.prefab .. ".tex")
-
         inst.follow = true
-
         inst.components.combat:GiveUp()
         if inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
         end
-
         if owner.riding_arong then
-            inst.components.locomotor.walkspeed = 22
+            inst.components.locomotor:SetExternalSpeedMultiplier(inst, "yamche", 2.2)
         else
             if inst.super_baby then
-                inst.components.locomotor.walkspeed = 18
+                inst.components.locomotor:SetExternalSpeedMultiplier(inst, "yamche", 1.8)
             else
-                inst.components.locomotor.walkspeed = 12
+                inst.components.locomotor:SetExternalSpeedMultiplier(inst, "yamche", 1.5)
             end
         end
-
     elseif owner == nil then
-        inst.components.locomotor.walkspeed = 10
+        inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, "yamche")
     end
 
 end
@@ -1327,7 +1294,6 @@ local function onextinguish(inst)
     if inst.campfire and inst.components.sleeper:IsAsleep() then
         inst.components.sleeper:WakeUp()
     end
-    inst.components.locomotor.walkspeed = 10
     if inst.components.fueled then
         inst.components.fueled:InitializeFuelLevel(0)
     end
@@ -1526,7 +1492,7 @@ end
 
 function fns.itemLose(inst, data)
     --mushaprint("=====itemLose inst = " .. tostring(inst) .. " item = " .. tostring(data.prev_item))
-    if data.prev_item == nil or inst.lv and inst.lv == 8 and TUNING.MUSHA_YAMCHE_ENHANCE then
+    if TUNING.MUSHA_YAMCHE_ENHANCE then
         return
     end
     local item = data.prev_item
@@ -1588,7 +1554,6 @@ local function yamche_firecoldchange(inst)
         inst.changed = true
         inst.iceyamche = false
         yamche_campfire(inst)
-        --inst:RemoveTag("fridge")
         if inst.changed then
             inst.changed = false
             SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -2100,9 +2065,8 @@ local function on_follow(inst)
     end
     --close with sleep
     if inst.components.container ~= nil then
-
         if not inst.house then
-            if not inst.components.follower.leader and not inst.picked then
+            if not inst.components.follower.leader and not inst.picked and not inst.collection_item then
                 inst.components.container.canbeopened = false
                 inst.anti_monkey = false
             elseif inst.components.follower.leader and not inst.sleep_on and not inst.anti_monkey and not inst.picked and inst.components.container:GetNumSlots() > 0 then
@@ -2693,20 +2657,6 @@ local function GrowupYamche(inst)
     growup(inst, inst.lv)
 end
 
-local function physics(inst)
-    local leader = inst.components.follower.leader
-    if leader then
-        inst.Physics:ClearCollisionMask()
-        inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
-        inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-    else
-        inst.Physics:ClearCollisionMask()
-        inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
-        inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-        inst.Physics:CollidesWith(COLLISION.OBSTACLES)
-    end
-end
-
 local function onwakeup(inst)
     if inst.components.burnable:IsBurning() and inst.components.fueled then
         inst.components.fueled:MakeEmpty()
@@ -2735,7 +2685,7 @@ local function create_base(inst, physicscylinder)
     inst.Physics:SetDontRemoveOnSleep(true)
 
     inst.Physics:ClearCollisionMask()
-    inst.Physics:CollidesWith((TheWorld.has_ocean and COLLISION.GROUND) or COLLISION.WORLD)
+    inst.Physics:CollidesWith(COLLISION.GROUND)
     inst.Physics:CollidesWith(COLLISION.CHARACTERS)
     inst.Physics:CollidesWith(COLLISION.OBSTACLES)
 
@@ -2792,10 +2742,6 @@ local function onpreload(inst, data)
             levelexp(inst)
         end
 
-        if data.picked then
-            inst.picked = data.picked
-        end
-
         if data.iceyamche ~= nil then
             if inst.iceyamche ~= data.iceyamche then
                 inst.iceyamche = data.iceyamche
@@ -2807,6 +2753,7 @@ local function onpreload(inst, data)
         end
 
         inst.attack_mode = data.attack_mode or inst.attack_mode
+        inst.collection_item = data.collection_item
     end
 end
 
@@ -2847,15 +2794,14 @@ local function onsave(inst, data)
     data.super_baby = inst.super_baby
     data.lv = inst.lv
     data.level = inst.level
-    data.picked = inst.picked
     data.iceyamche = inst.iceyamche
     data.attack_mode = inst.attack_mode
+    data.collection_item = inst.collection_item
     --data.doctor = inst.doctor
 end
 
 ---设置凤凰跟随
 local function FollowPlayer(inst, player)
-
     if player and player:HasTag("player") and player:HasTag("musha") and player.components.leader:CountFollowers("yamcheb") == 0 then
         inst.components.follower:SetLeader(player)
         player.musha_pet.yamche = inst
@@ -2865,21 +2811,6 @@ local function FollowPlayer(inst, player)
         inst.slave = true
         player.follow = true
         return
-    end
-
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 10, { "musha" })
-    for _, v in pairs(ents) do
-        if v.components.leader:CountFollowers("yamcheb") == 0 then
-            inst.components.follower:SetLeader(v)
-            v.musha_pet.yamche = inst
-            inst.persists = false
-            inst.sleepn = false
-            inst.fightn = false
-            inst.slave = true
-            v.follow = true
-            break
-        end
     end
 end
 
@@ -2922,6 +2853,61 @@ local function GetSpawnPoint(inst)
     end
 end
 
+local function startfollowing(inst, data)
+    print("=====startfollowing", inst)
+    local leader = data and data.leader
+    if leader then
+        if leader.musha_pet and leader.musha_pet.yamche == nil then
+            leader.musha_pet.yamche = inst
+        end
+        inst:SaveSpawnPoint(nil, nil, true)
+        inst.replica.inventory:Musha_AddOpener(leader)
+        if leader.HUD then
+            leader.HUD:Musha_OpenIvn(inst)
+        end
+    end
+    if inst.components.inventoryitem and inst.components.equippable then
+        inst:RemoveComponent("inventoryitem")
+        inst:RemoveComponent("equippable")
+    end
+    inst.Physics:ClearCollisionMask()
+    inst.Physics:CollidesWith(COLLISION.GROUND)
+    inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+end
+
+local function stopfollowing(inst, data)
+    print("=====stopfollowing", inst)
+    local leader = data and data.leader
+    if leader then
+        inst.replica.inventory:Musha_RemoveOpener(leader)
+        if leader.HUD then
+            leader.HUD:Musha_CloseInv()
+        end
+        inst:SaveSpawnPoint()
+    end
+    if not inst.components.inventoryitem then
+        local inv_name = inst.prefab
+        inst:AddComponent("inventoryitem")
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
+        inst.components.inventoryitem.canonlygoinpocket = true
+        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
+        inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
+    end
+    if not inst.components.equippable then
+        inst:AddComponent("equippable")
+        inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
+        inst.components.equippable:SetOnEquip(onyamche_house)
+        inst.components.equippable:SetOnUnequip(offyamche_house)
+        if inst.lv and inst.lv == 1 or inst.super_baby then
+            inst.components.equippable.walkspeedmult = 1.25
+        end
+    end
+    inst.Physics:ClearCollisionMask()
+    inst.Physics:CollidesWith(COLLISION.GROUND)
+    inst.Physics:CollidesWith(COLLISION.CHARACTERS)
+    inst.Physics:CollidesWith(COLLISION.OBSTACLES)
+end
+
 ---通用
 local function create_common(inst)
     inst:SetBrain(brain)
@@ -2951,7 +2937,7 @@ local function create_common(inst)
     inst.components.sanityaura.aurafn = PhoenixSanityAura
 
     inst:AddComponent("playerprox")
-    inst.components.playerprox:SetDist(9, 9)
+    inst.components.playerprox:SetDist(8, 8)
     inst.components.playerprox:SetOnPlayerNear(on_close)
     inst.components.playerprox:SetOnPlayerFar(on_far)
 
@@ -3116,6 +3102,7 @@ local function create_common(inst)
     inst:ListenForEvent("activateresurrection", Resurrection_yamche)
     ------------
     MakeSmallFreezableCharacter(inst, "head")
+    inst.components.freezable:SetResistance(8)
 
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
     inst.components.locomotor.walkspeed = 10
@@ -3133,9 +3120,6 @@ local function create_common(inst)
     inst.components.sleeper:SetSleepTest(ShouldSleep)
     inst.components.sleeper:SetWakeTest(ShouldWake)
     inst:ListenForEvent("onwakeup", onwakeup)
-
-    --  inst:AddComponent("freezable")
-    inst.components.freezable:SetResistance(8)
 
     inst:AddComponent("periodicspawner")
     inst.components.periodicspawner:SetPrefab("glowdust")
@@ -3166,36 +3150,32 @@ local function create_common(inst)
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
     end
-    inst.components.fueled:SetUpdateFn(
-            function()
-                local fueled = inst.components.fueled
+    inst.components.fueled:SetUpdateFn(function()
+        local fueled = inst.components.fueled
 
-                fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
+        fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
 
-                if inst.components.burnable ~= nil then
-                    inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
+        if inst.components.burnable ~= nil then
+            inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
+        end
+    end)
+
+    inst.components.fueled:SetSectionCallback(function(section)
+        if inst.components.burnable then
+            if section == 0 then
+                inst.components.burnable:Extinguish()
+                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                inst.campfire = false
+            else
+                if not inst.components.burnable:IsBurning() then
+                    inst.components.burnable:Ignite()
                 end
+
+                inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
             end
-    )
 
-    inst.components.fueled:SetSectionCallback(
-            function(section)
-                if inst.components.burnable then
-                    if section == 0 then
-                        inst.components.burnable:Extinguish()
-                        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                        inst.campfire = false
-                    else
-                        if not inst.components.burnable:IsBurning() then
-                            inst.components.burnable:Ignite()
-                        end
-
-                        inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-                    end
-
-                end
-            end
-    )
+        end
+    end)
 
     inst:AddComponent("cooker")
 
@@ -3258,35 +3238,6 @@ local function create_common(inst)
             --end
         end
     end
-    local old_SetLeader = inst.components.follower.SetLeader
-    function inst.components.follower:SetLeader(new_leader)
-        --mushaprint("-----yamche_SetLeader  inst = " .. tostring(self.inst) .. "  new_leader = " .. tostring(new_leader))
-        local prev_leader = self.leader
-        local changed_leader = prev_leader ~= new_leader
-        old_SetLeader(self, new_leader)
-        if new_leader and new_leader.musha_pet and new_leader.musha_pet.yamche == nil then
-            new_leader.musha_pet.yamche = self.inst
-        end
-
-        if changed_leader then
-            if new_leader then
-                inst:SaveSpawnPoint(nil, nil, true)
-                inst.replica.inventory:Musha_AddOpener(new_leader)
-                if new_leader.HUD then
-                    new_leader.HUD:Musha_OpenIvn(inst)
-                end
-            else
-                inst.replica.inventory:Musha_RemoveOpener(prev_leader)
-                if prev_leader and prev_leader.HUD then
-                    prev_leader.HUD:Musha_CloseInv()
-                end
-                inst:SaveSpawnPoint()
-            end
-        end
-        Yamche_Hat(self.inst)
-        physics(self.inst)
-    end
-    --print("-----创建凤凰实例 inst = " .. tostring(inst))
     Yamche_wing(inst)
 
     inst.yamche_lightning = true
@@ -3340,20 +3291,7 @@ local function create_musha_yamche()
     inst.AnimState:SetBuild("musha_small")
     inst.AnimState:PlayAnimation("idle")
     inst.AnimState:Hide("beakfull")
-
-    -------------------------------------
-    --inst:AddTag("fridge")
     create_base(inst)
-
-
-
-
-    --inst.entity:AddLight()
-    --inst.Light:SetRadius(3)
-    --inst.Light:SetFalloff(.7)
-    --inst.Light:SetIntensity(.5)
-    --inst.Light:SetColour(225/255,200/255,75/255)
-    --inst.Light:Enable(true)
     inst.equiped = {}
     inst._equips = {}
     inst.yamchecheststate = net_smallbyte(inst.GUID, "yamchecheststate", "yamche_container_change")
@@ -3369,6 +3307,7 @@ local function create_musha_yamche()
     end
     inst:AddComponent("inventory")
     removesetter(inst.components.inventory, "maxslots")
+    inst.components.inventory.isopen = true
     inst.components.inventory.maxslots = 0
     inst.components.inventory.DropEverything = DropEverything
     inst.components.inventory.GetOverflowContainer = getOverflowContainer
@@ -3414,6 +3353,8 @@ local function create_musha_yamche()
     inst.components.combat:SetDefaultDamage(TUNING.SMALLBIRD_DAMAGE)
 
     inst:ListenForEvent("newcombattarget", OnNewTarget)
+    inst:ListenForEvent("startfollowing", startfollowing)
+    inst:ListenForEvent("stopfollowing", stopfollowing)
 
     inst.SaveSpawnPoint = SaveSpawnPoint
     inst.GetSpawnPoint = GetSpawnPoint

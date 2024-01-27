@@ -925,21 +925,12 @@ local function newcontainerwidgetbutton(self)
                 return old_OnFocusMove(self, dir, down)
             end
 
-            if ThePlayer and ThePlayer.components.playercontroller then
-                local old_OnControl = self.options_scroll_list.OnControl
-                function self.options_scroll_list:OnControl(control, down)
-                    local time = GetStaticTime()
-                    local result = old_OnControl(self, control, down)
-                    if down and (self.focus or FunctionOrValue(self.custom_focus_check)) and self.scroll_bar:IsVisible() then
-                        if control == self.control_up then
-                            ThePlayer.components.playercontroller.lastzoomtime = time
-                        elseif control == self.control_down then
-                            ThePlayer.components.playercontroller.lastzoomtime = time
-                        end
-                    end
-                    return result
-                end
-            end
+            self:SetOnGainFocus(function()
+                TheCamera:SetControllable(false)
+            end)
+            self:SetOnLoseFocus(function()
+                TheCamera:SetControllable(true)
+            end)
 
             if widget.musha_pos then
                 self.options_scroll_list:SetPosition(widget.musha_pos)

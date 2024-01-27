@@ -33,6 +33,7 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     self.bganim = self:AddChild(UIAnim())
     self.bgimage = self:AddChild(Image())
     self.bganim:GetAnimState():AnimateWhilePaused(false)
+    self.bganim:SetPosition(80, 0, 0)
     self.isopen = false
 
     self:AddEquipSlot(EQUIPSLOTS.HANDS, HUD_ATLAS, "equip_slot.tex")
@@ -41,23 +42,13 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     if TUNING.FUNCTIONAL_MEDAL_IS_OPEN and EQUIPSLOTS.MEDAL then
         self:AddEquipSlot(EQUIPSLOTS.MEDAL, "images/medal_equipslots.xml", "medal_equipslots.tex")
     end
-
-    if Musha_Dragable then
-        Musha_Dragable(self, "yamche_inv", scale)
-    end
+    Musha_Dragable(self, "yamche_inv", scale)
 end)
 
 local function RebuildLayout(self, inventory)
     local eslot_order = {}
 
-    local num_slots = 1
-    local num_equip = #self.equipslotinfo
-    local num_buttons = 1
-    local num_slotintersep = math.ceil(num_slots / 5)
-    local num_equipintersep = num_buttons > 0 and 1 or 0
-    local total_w = (num_slots + num_equip + num_buttons) * W + (num_slots + num_equip + num_buttons - num_slotintersep - num_equipintersep - 1) * SEP + (num_slotintersep + num_equipintersep) * INTERSEP
-
-    local x = (W - total_w) * .5 + num_slots * W + (num_slots - num_slotintersep) * SEP + num_slotintersep * INTERSEP
+    local x = 0
     for _, v in ipairs(self.equipslotinfo) do
         local slot = EquipSlot(v.slot, v.atlas, v.image, self.owner, self.other)
         self.equip[v.slot] = self:AddChild(slot)
@@ -85,7 +76,7 @@ function MushaIvnWidget:Open(other)
     self.bganim:GetAnimState():PlayAnimation("open")
 
     self.bganim:GetAnimState():SetMultColour(1, 1, 1, 0)
-    self.bganim:SetScale(1, .5, 1)
+    self.bganim:SetScale(0.6, 0.6, 1)
 
     RebuildLayout(self, other.replica.inventory)
 
@@ -105,7 +96,6 @@ function MushaIvnWidget:Open(other)
     self.inst:ListenForEvent("refreshinventory", self.onrefreshinventory, other)
 
     self.onRebuild = function()
-        local offsetX = 120
         local invBar = self.owner.HUD.controls.inv
 
         local controller_attached = TheInput:ControllerAttached()
@@ -123,13 +113,15 @@ function MushaIvnWidget:Open(other)
         local hand_slot = invBar.equipslotinfo and invBar.equipslotinfo[1]
         local hand_equip = invBar.equip[hand_slot.slot]
         local pt = hand_equip and hand_equip:GetPosition()
-        local hx = pt and pt.x + offsetX
-        --mushaprint("=====do_integrated_backpack", hand_slot.slot, x, y, hx)
-        if x + 20 >= (hx or 576) and x - 100 <= (hx or 576) and y < 90 then
+        local hx = pt and pt.x or 0
+        if x >= hx - 80 and x <= hx + 80 and y < 90 then
             self:SetPosition(hx or x, do_integrated_backpack and -40 or 80, 0)
             Musha_saveDragPos("yamche_inv", self:GetPosition())
-        elseif x + 1200 > (hx or 576) and x < (hx or 576) and y < 130 then
+        elseif x > hx - 1200 and x < hx - 100 and y < 130 then
             self:SetPosition(x, do_integrated_backpack and 120 or 80, 0)
+            Musha_saveDragPos("yamche_inv", self:GetPosition())
+        else
+            self:SetPosition(x, do_integrated_backpack and y - 35 or y + 35, 0)
             Musha_saveDragPos("yamche_inv", self:GetPosition())
         end
         self.owner:DoTaskInTime(0, function()

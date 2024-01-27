@@ -699,7 +699,6 @@ local function IsLeaderInCombat(leader)
     local timeout_time = GetTime() - COMBAT_TIMEOUT
     local attack_time = math.max(leader_combat.laststartattacktime or 0, leader_combat.lastdoattacktime or 0)
     if attack_time > timeout_time then
-        -- Recently attacked something.
         return true
     end
 
@@ -844,22 +843,6 @@ function mushasmallbrain:OnStart()
         end),
 
         WhileNode(function()
-            return not self.inst.worker and StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
-                    KeepWorkingAction(self.inst, { "chopping", "prechop" })
-        end, "keep chopping",
-                DoAction(self.inst, function()
-                    return FindObjectToWorkAction(self.inst, ACTIONS.CHOP)
-                end)),
-
-        WhileNode(function()
-            return not self.inst.worker and StartWorkingCondition(self.inst, { "mining", "premine" }) and
-                    KeepWorkingAction(self.inst, { "mining", "premine" })
-        end, "keep mining",
-                DoAction(self.inst, function()
-                    return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
-                end)),
-
-        WhileNode(function()
             return not self.inst.sg:HasStateTag("phasing") and self.inst.worker
         end, "Keep Working",
                 DoAction(self.inst, function()
@@ -892,6 +875,22 @@ function mushasmallbrain:OnStart()
             ParallelNodeAny { WaitNode(0.25), DoAction(self.inst, function()
                 return Working_food(self.inst)
             end), }, },
+
+        WhileNode(function()
+            return not self.inst.worker and StartWorkingCondition(self.inst, { "chopping", "prechop" }) and
+                    KeepWorkingAction(self.inst, { "chopping", "prechop" })
+        end, "keep chopping",
+                DoAction(self.inst, function()
+                    return FindObjectToWorkAction(self.inst, ACTIONS.CHOP)
+                end)),
+
+        WhileNode(function()
+            return not self.inst.worker and StartWorkingCondition(self.inst, { "mining", "premine" }) and
+                    KeepWorkingAction(self.inst, { "mining", "premine" })
+        end, "keep mining",
+                DoAction(self.inst, function()
+                    return FindObjectToWorkAction(self.inst, ACTIONS.MINE)
+                end)),
 
         --MAX_FOLLOW_LEADER
         Follow(self.inst, GetLeader, 0, 3, 6),

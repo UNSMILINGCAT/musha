@@ -83,6 +83,7 @@ local function Hatch(inst, cooker, chef)
     yamchebird.musha_chef = chef
     yamchebird.super_baby = inst.super_baby
     yamchebird.lv = inst.lv or 1
+    yamchebird.level = inst.level or 0
     yamchebird.Transform:SetPosition(inst.Transform:GetWorldPosition())
     if inst.lv then
         yamchebird.userfunctions.GrowupYamche(yamchebird)
@@ -173,6 +174,14 @@ local function OnHatchState(inst, state)
 end
 -----
 
+local function OnSave(inst, data)
+    data.level = inst.level
+end
+
+local function OnPreLoad(inst, data)
+    inst.level = data.level or 0
+end
+
 local function commonfn(def, withsound, cookable)
     local inst = CreateEntity()
 
@@ -229,6 +238,11 @@ local function commonfn(def, withsound, cookable)
     inst:AddComponent("characterspecific_musha")
     inst.components.characterspecific_musha:SetOwner("musha")
     inst.components.characterspecific_musha:SetStorable(false)
+
+    inst.level = 0
+
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
 
     return inst
 end

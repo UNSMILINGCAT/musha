@@ -14,50 +14,19 @@ function MushaKeyHandler:OnRawKey(key, down)
     end
 end
 
-function MushaKeyHandler:AddActionListener(Namespace, Key, Action, Event)
-    if Event == nil then
-        self.inst:ListenForEvent("musha_keypressed", function(inst, data)
-            if data.inst == ThePlayer then
-                if data.key == Key or data.key == TUNING.MUSHA[Key] then
-                    if IsPaused() or TheFrontEnd.textProcessorWidget ~= nil then
-                        return
-                    end
-                    if TheFrontEnd:GetActiveScreen() and TheFrontEnd:GetActiveScreen().name and type(TheFrontEnd:GetActiveScreen().name) == "string" and TheFrontEnd:GetActiveScreen().name == "HUD" then
-                        if TheWorld.ismastersim then
-                            --print("keyaction" .. Namespace .. Action)
-                            ThePlayer:PushEvent("keyaction" .. Namespace .. Action, { Namespace = Namespace, Action = Action, Fn = MOD_RPC_HANDLERS[Namespace][MOD_RPC[Namespace][Action].id] })
-                        else
-                            SendModRPCToServer(MOD_RPC[Namespace][Action])
-                        end
-                    end
+function MushaKeyHandler:AddActionListener(Namespace, Key, Action)
+    self.inst:ListenForEvent("musha_keypressed", function(inst, data)
+        if data.inst == ThePlayer then
+            if data.key == Key or data.key == TUNING.MUSHA[Key] then
+                if IsPaused() or TheFrontEnd.textProcessorWidget ~= nil then
+                    return
+                end
+                if TheFrontEnd:GetActiveScreen() and TheFrontEnd:GetActiveScreen().name and type(TheFrontEnd:GetActiveScreen().name) == "string" and TheFrontEnd:GetActiveScreen().name == "HUD" then
+                    SendModRPCToServer(MOD_RPC[Namespace][Action])
                 end
             end
-        end)
-    elseif Event ~= nil then
-        self.inst:ListenForEvent(string.lower(Event), function(inst, data)
-            if data.inst == ThePlayer then
-                if data.key == Key then
-                    if TheFrontEnd:GetActiveScreen() and TheFrontEnd:GetActiveScreen().name and type(TheFrontEnd:GetActiveScreen().name) == "string" and TheFrontEnd:GetActiveScreen().name == "HUD" then
-                        if TheWorld.ismastersim then
-                            ThePlayer:PushEvent("keyaction" .. Namespace .. Action, { Namespace = Namespace, Action = Action, Fn = MOD_RPC_HANDLERS[Namespace][MOD_RPC[Namespace][Action].id] })
-                        else
-                            SendModRPCToServer(MOD_RPC[Namespace][Action])
-                        end
-                    end
-                end
-            end
-        end)
-    end
-
-    if TheWorld.ismastersim then
-        self.inst:ListenForEvent("keyaction" .. Namespace .. Action, function(inst, data)
-            if not data.Action == Action and not data.Namespace == Namespace then
-                return
-            end
-
-            data.Fn(inst)
-        end, self.inst)
-    end
+        end
+    end)
 end
 
 return MushaKeyHandler

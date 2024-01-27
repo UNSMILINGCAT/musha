@@ -19,13 +19,10 @@ local Spellpower = Class(function(self, inst)
     self.inst:DoPeriodicTask(period, OnTaskTick, nil, self, period)
     --self.inst:DoPeriodicTask(5, function() self:Spelllevels() end)
 
-end,
-        nil,
-        {
-            max = onmax,
-            current = oncurrent
-        }
-)
+end, nil, {
+    max = onmax,
+    current = oncurrent
+})
 
 function Spellpower:OnSave()
     return {

@@ -182,7 +182,6 @@ AddPrefabPostInit("hat_mwildcat", share_items)
 AddPrefabPostInit("broken_frosthammer", share_items)
 AddPrefabPostInit("armor_mushaa", share_items)
 AddPrefabPostInit("armor_mushab", share_items)
-AddPrefabPostInit("pirateback", share_items)
 
 function backpack_incontainer(inst)
     if IsServer then
@@ -213,16 +212,3 @@ AddPrefabPostInit("armor_mushaa", musha_incontainer)
 AddPrefabPostInit("armor_mushab", musha_incontainer)
 AddPrefabPostInit("broken_frosthammer", musha_incontainer)
 AddPrefabPostInit("pirateback", musha_incontainer)
-
-
---patch
-for _, moddir in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
-    if not (GLOBAL.KnownModIndex:GetModInfo(moddir).name == "Extra Equip Slots" or
-            GLOBAL.KnownModIndex:GetModInfo(moddir).name == "Extra Equip Slots API Edition" or
-            GLOBAL.KnownModIndex:GetModInfo(moddir).name == "Slots Tweak & UI optimizer - RoT Hotfix") then
-        local function cold(inst)
-            inst:AddTag("fridge")
-        end
-        AddPrefabPostInit("pirateback", cold)
-    end
-end

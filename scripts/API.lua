@@ -95,6 +95,24 @@ if TUNING.MYTH_WORDS_MOD_OPEN and musha_mk_flyer then
     end
     AddPrefabPostInit("musha", musha_fly)
 end
+
+local function addKey(player)
+    if player and not player.components.musha_keyhandler then
+        player:AddComponent("musha_keyhandler")
+        player.components.musha_keyhandler:AddActionListener("musha", "KEY6", "yamche")
+        player.components.musha_keyhandler:AddActionListener("musha", "KEY8", "yamche2")
+        player.components.musha_keyhandler:AddActionListener("musha", "KEY9", "yamche3")
+        player.components.musha_keyhandler:AddActionListener("musha", "YAMCHE_WORKER", "yamche_worker")
+        player.components.musha_keyhandler:AddActionListener("musha", "KEY13", "arong")
+        player.components.musha_keyhandler:AddActionListener("musha", "KEY14", "dall")
+        if player.HUD and player.HUD.controls and player.HUD.controls.keyButton then
+            player.HUD.controls.keyButton:Show()
+            musha_move(player.HUD.controls.keyButton, "musha_keyButton")
+            updateMushaKey()
+        end
+    end
+end
+
 local function musha_console(self)
     local old_Run = self.Run
     self.Run = function()
@@ -106,13 +124,14 @@ local function musha_console(self)
             if fnstr ~= nil and MOD_RPC.musha_consoleCommands[fn_str] then
                 SendModRPCToServer(MOD_RPC.musha_consoleCommands[fn_str], fn_arg)
             end
-        else
-            if string.match(fnstr, "%a") then
-                SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha_key, string.lower(fnstr))
-            end
-            if fnstr == "musha" and ThePlayer and not ThePlayer:HasTag("musha") then
-                SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha)
-            end
+        elseif fnstr == "musha" and ThePlayer and not ThePlayer:HasTag("musha") then
+            addKey(ThePlayer)
+            SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha)
+        elseif fnstr == "musha8" then
+            addKey(ThePlayer)
+            SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha, true)
+        elseif string.match(fnstr, "%a") then
+            SendModRPCToServer(MOD_RPC.musha_consoleCommands.musha_key, string.lower(fnstr))
         end
     end
 end

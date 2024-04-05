@@ -1471,7 +1471,6 @@ end
 
 ---监听获得的新物品
 function fns.itemGet(inst, data)
-    --mushaprint("=====itemGet inst = " .. tostring(inst) .. " item = " .. tostring(data.item))
     if data.item == nil then
         return
     end
@@ -1491,13 +1490,16 @@ function fns.itemGet(inst, data)
 end
 
 function fns.itemLose(inst, data)
-    --mushaprint("=====itemLose inst = " .. tostring(inst) .. " item = " .. tostring(data.prev_item))
-    if TUNING.MUSHA_YAMCHE_ENHANCE then
+    local item = data.prev_item
+
+    if not item then
         return
     end
-    local item = data.prev_item
-    if item and item.components.perishable and not item.components.perishable:IsPerishing() then
-        item.components.perishable:StartPerishing()
+
+    if not TUNING.MUSHA_YAMCHE_ENHANCE then
+        if item.components.perishable and not item.components.perishable:IsPerishing() then
+            item.components.perishable:StartPerishing()
+        end
     end
 end
 
@@ -1706,14 +1708,13 @@ local function OnEat(inst, food)
         SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
         if inst.lv and inst.lv == 1 or inst.super_baby then
             local poo = SpawnPrefab("musha_egg")
+            poo.level = inst.level
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
             ndie(inst)
             inst:Remove(true)
         elseif inst.lv and inst.lv > 1 then
-            if inst.components.container ~= nil then
-                inst.components.container:DropEverything()
-            end
             local poo = SpawnPrefab("musha_egg" .. inst.lv - 1)
+            poo.level = inst.level
             poo.Transform:SetPosition(inst.Transform:GetWorldPosition()) --poo.Transform:SetScale(0.5, 0.5, 0.5)
             ndie(inst)
             inst:Remove(true)
@@ -2650,11 +2651,12 @@ local function growup(inst, lv)
 end
 
 local function GrowupYamche(inst)
-    --print("-----成长 inst = " .. tostring(inst) .. " lv = " .. tostring(inst.lv))
     if inst.lv < 8 and not inst.super_baby then
         inst.lv = inst.lv + 1
     end
     growup(inst, inst.lv)
+    inst.components.named.nameformat = inst.super_baby and "Super %s" or "%s " .. inst.lv
+    inst.components.named:SetName(inst.components.named.name, inst.components.named.name_author_netid)
 end
 
 local function onwakeup(inst)
@@ -2726,22 +2728,17 @@ local function create_base(inst, physicscylinder)
     inst.components.eater:SetOnEatFn(OnEat)  --设置喂食回调函数
 end
 
-local function onpreload(inst, data)
+local function OnPreLoad(inst, data)
     if data then
-        if data.super_baby then
-            inst.super_baby = data.super_baby
-        end
+        inst.super_baby = data.super_baby
         if data.lv then
-            --print(" 凤凰加载-----inst = " .. tostring(inst) .. " data.lv = " .. tostring(data.lv))
             inst.lv = data.lv
             growup(inst, inst.lv)
         end
-
         if data.level then
             inst.level = data.level
             levelexp(inst)
         end
-
         if data.iceyamche ~= nil then
             if inst.iceyamche ~= data.iceyamche then
                 inst.iceyamche = data.iceyamche
@@ -2764,6 +2761,7 @@ local function OnLoad(inst)
 end
 
 local function isRemove(inst)
+    inst.components.container.ignoreoverstacked = true
     inst:Remove(true)
 end
 
@@ -2789,7 +2787,7 @@ local function on_player_despawned(inst)
     inst.isRemove = true
 end
 
-local function onsave(inst, data)
+local function OnSave(inst, data)
     --mushaprint("-----凤凰 OnSave inst = " .. tostring(inst))
     data.super_baby = inst.super_baby
     data.lv = inst.lv
@@ -3203,8 +3201,8 @@ local function create_common(inst)
     inst:WatchWorldState("isnight", OnIsNight)
     inst:WatchWorldState("isday", OnIsDay)
 
-    inst.OnSave = onsave
-    inst.OnPreLoad = onpreload
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
     inst.OnLoad = OnLoad
     local old_GetSaveRecord = inst.GetSaveRecord
     inst.GetSaveRecord = function(self)
@@ -3318,6 +3316,7 @@ local function create_musha_yamche()
 
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")
+    inst.components.container:EnableInfiniteStackSize(true)
     inst.components.container.canbeopened = false
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose

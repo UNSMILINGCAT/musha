@@ -5,7 +5,7 @@ local assets = {
     Asset("ANIM", "anim/musha_backpack3.zip"),
 }
 
-local function levelexp(inst, data)
+local function levelexp(inst)
 
     local cur = math.pow(inst.lv + 1, 2) * 5
     while inst.level >= cur and inst.lv < 30 do
@@ -13,9 +13,9 @@ local function levelexp(inst, data)
         cur = math.pow(inst.lv + 1, 2) * 5
     end
     if inst.lv < 30 then
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAA .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. cur)
+        inst.components.talker:Say(string.format("%s (%d)\n[%s]\n%d/%d", STRINGS.MUSHA_ARMOR_MUSHAA, inst.lv, STRINGS.MUSHA_ITEM_GROWPOINTS, inst.level, cur))
     else
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAA .. " \n[MAX]")
+        inst.components.talker:Say(string.format("%s (%d)\n[MAX]", STRINGS.MUSHA_ARMOR_MUSHAA, inst.lv))
     end
 end
 
@@ -44,11 +44,10 @@ local function UpgradeArmor(inst, data)
     end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
-
+        inst.components.talker:Say(string.format("%s\n%s (0)\n%s (0)"), STRINGS.MUSHA_ARMOR_BROKEN, STRINGS.MUSHA_ARMOR, STRINGS.MUSHA_ITEM_DUR)
     elseif not inst.broken then
         inst.components.armor:SetAbsorption(0.5 + 0.01 * inst.lv)
-        inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAA .. " (" .. inst.lv .. ")" .. "\n" .. STRINGS.MUSHA_ARMOR .. " " .. inst.components.armor.absorb_percent * 100)
+        inst.components.talker:Say(string.format("%s (%d)\n%s (%d)", STRINGS.MUSHA_ARMOR_MUSHAA, inst.lv, STRINGS.MUSHA_ARMOR, inst.components.armor.absorb_percent * 100))
     end
 end
 

@@ -1924,6 +1924,7 @@ local function common_fn(build)
 
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_moon")
+    inst.components.container:EnableInfiniteStackSize(true)
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose
 

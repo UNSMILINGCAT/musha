@@ -322,6 +322,9 @@ AddComponentPostInit("skinner", function(self)
                 characterskins[new].init_fn(s.inst, new)
             end
             oldfn(s, skinname, ...)
+            if s.inst.musha_skin_change then
+                s.inst.musha_skin_change(s.inst, new)
+            end
         end
     end
 end)

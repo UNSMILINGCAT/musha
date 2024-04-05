@@ -534,10 +534,10 @@ local bowm = GLOBAL.State(
                   inst.sg:RemoveStateTag("abouttoattack")
                   local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
                   if weapon and weapon:HasTag("bowm") then
-                      if math.random() < 0.55 then
-                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow", nil, nil, true)
+                      if math.random() < 0.5 then
+                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow", nil, 0.3, true)
                       else
-                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow2", nil, nil, true)
+                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow2", nil, 0.3, true)
                       end
                   else
                       inst.SoundEmitter:PlaySound("dontstarve/wilson/blowdart_shoot", nil, nil, true)

@@ -56,6 +56,8 @@ modimport("scripts/musha_debug")
 modimport("scripts/musha_tuning.lua")
 modimport("scripts/musha_utils.lua")
 modimport("scripts/API.lua")
+modimport("scripts/userdatahook.lua")
+modimport("scripts/musha_qiya.lua")
 -----------specific
 
 modimport("scripts/prefabasset.lua")
@@ -987,7 +989,7 @@ function Call_lightining_on(inst, data)
         end
     end
 end
-function Lightning_a(inst)
+local function Lightning_a(inst)
     inst.writing = false
     if inst.sneaka then
         if not inst.poison_sneaka then
@@ -1402,11 +1404,11 @@ AddModRPCHandler("musha", "Lightning_a", Lightning_a)
 
 --shield
 --active shield
-function shield_go(inst, attacked, data)
-
-    if not inst.components.health:IsDead() and inst.level < 430 and not inst.activec0 and inst.shield_level1 then
-        --inst.components.talker:Say("Shield on!!")
-        --inst.components.health:SetAbsorptionAmount(1)
+local function shield_go(inst)
+    local cd = inst.level < 430 and 90 or inst.level < 1880 and 80 or inst.level < 7000 and 70 or 60
+    if not inst.components.health:IsDead() and not inst.musha_shield_on then
+        --设置防御
+        inst.components.health.externalabsorbmodifiers:SetModifier(inst, 1, "shiedld")
         local fx = SpawnPrefab("forcefieldfxx")
         inst.on_sparkshield = true
         inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
@@ -1423,290 +1425,90 @@ function shield_go(inst, attacked, data)
             fx.AnimState:PushAnimation("idle_loop")
         end
         fx:ListenForEvent("blocked", fx_hitanim, inst)
-        inst.activec0 = true
-        inst.timec1 = true
-        inst:DoTaskInTime(--[[Duration]] 12, function()
+        inst.musha_shield_on = true
+        inst:DoTaskInTime(12, function()
             fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-
             if inst:IsValid() then
-                fx.kill_fx(fx)
-
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_90)
+                fx:kill_fx()
+                --移除防御
+                inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, "shiedld")
+                inst.components.talker:Say(string.format(STRINGS.MUSHA_TALK_SHIELD_COOL, cd))
                 inst.on_sparkshield = false
-
-                inst:DoTaskInTime(--[[Cooldown]] 90, function()
-                    inst.activec0 = false
-                    inst.timec1 = false
-                    inst.casting = false
+                inst.musha_shield_cd_task = inst:DoTaskInTime(cd, function()
+                    inst.musha_shield_on = false
+                    inst.musha_shield_cd_task = nil
+                    inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_FULL)
+                    SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
                 end)
             end
         end)
     end
-    if not inst.components.health:IsDead() and inst.level >= 430 and inst.level < 1880 and not inst.activec0 and inst.shield_level2 then
-        --inst.components.talker:Say("Shield on!!")
-        --inst.components.health:SetAbsorptionAmount(1)
-        local fx = SpawnPrefab("forcefieldfxx")
-        inst.on_sparkshield = true
-
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-        fx.entity:SetParent(inst.entity)
-        if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-            fx.Transform:SetScale(2, 2, 2)
-        else
-            fx.Transform:SetScale(0.8, 0.8, 0.8)
-        end
-        fx.Transform:SetPosition(0, 0.2, 0)
-        local fx_hitanim = function()
-            fx.AnimState:PlayAnimation("hit")
-            fx.AnimState:PushAnimation("idle_loop")
-        end
-        fx:ListenForEvent("blocked", fx_hitanim, inst)
-        inst.activec0 = true
-        inst.timec2 = true
-        inst:DoTaskInTime(--[[Duration]] 12, function()
-            fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-            if inst:IsValid() then
-                fx.kill_fx(fx)
-
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_80)
-                inst.on_sparkshield = false
-                inst:DoTaskInTime(--[[Cooldown]] 80, function()
-                    inst.activec0 = false
-                    inst.timec2 = false
-                end)
-            end
-        end)
-    end
-    if not inst.components.health:IsDead() and inst.level >= 1880 and inst.level < 7000 and not inst.activec0 and inst.shield_level3 then
-        --inst.components.talker:Say("Shield on!!")
-        --inst.components.health:SetAbsorptionAmount(1)
-        local fx = SpawnPrefab("forcefieldfxx")
-        inst.on_sparkshield = true
-
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-        fx.entity:SetParent(inst.entity)
-        if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-            fx.Transform:SetScale(2, 2, 2)
-        else
-            fx.Transform:SetScale(0.8, 0.8, 0.8)
-        end
-        fx.Transform:SetPosition(0, 0.2, 0)
-        local fx_hitanim = function()
-            fx.AnimState:PlayAnimation("hit")
-            fx.AnimState:PushAnimation("idle_loop")
-        end
-        fx:ListenForEvent("blocked", fx_hitanim, inst)
-        inst.activec0 = true
-        inst.timec3 = true
-        inst:DoTaskInTime(--[[Duration]] 12, function()
-            fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-            if inst:IsValid() then
-                fx.kill_fx(fx)
-
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_70)
-                inst.on_sparkshield = false
-                inst:DoTaskInTime(--[[Cooldown]] 70, function()
-                    inst.activec0 = false
-                    inst.timec3 = false
-                end)
-            end
-        end)
-    end
-    if not inst.components.health:IsDead() and inst.level >= 7000 and not inst.activec0 and inst.shield_level4 then
-        --inst.components.talker:Say("Shield on!!")
-        --inst.components.health:SetAbsorptionAmount(1)
-        local fx = SpawnPrefab("forcefieldfxx")
-        inst.on_sparkshield = true
-
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-        inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-        fx.entity:SetParent(inst.entity)
-        if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-            fx.Transform:SetScale(2, 2, 2)
-        else
-            fx.Transform:SetScale(0.8, 0.8, 0.8)
-        end
-        fx.Transform:SetPosition(0, 0.2, 0)
-        local fx_hitanim = function()
-            fx.AnimState:PlayAnimation("hit")
-            fx.AnimState:PushAnimation("idle_loop")
-        end
-        fx:ListenForEvent("blocked", fx_hitanim, inst)
-        inst.activec0 = true
-        inst.timec4 = true
-        inst:DoTaskInTime(--[[Duration]] 12, function()
-            fx:RemoveEventCallback("blocked", fx_hitanim, inst)
-            if inst:IsValid() then
-                fx.kill_fx(fx)
-
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_COOL_60)
-                inst.on_sparkshield = false
-
-                --[[if  inst.berserk and inst.berserk_armor_1 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.15)
-	elseif  inst.berserk and inst.berserk_armor_2 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.3)
-	elseif  inst.berserk and inst.berserk_armor_3 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.45)
-	elseif  inst.valkyrie and not (inst.valkyrie_armor_1 or inst.valkyrie_armor_2 or inst.valkyrie_armor_3 or inst.valkyrie_armor_4) and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.1)
-	elseif  inst.valkyrie and inst.valkyrie_armor_1 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.1)
-	elseif  inst.valkyrie and inst.valkyrie_armor_2 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.2)
-	elseif  inst.valkyrie and inst.valkyrie_armor_3 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.25)
-	elseif  inst.valkyrie and inst.valkyrie_armor_4 and not inst.music_armor then
-	inst.components.health:SetAbsorptionAmount(0.3)
-	else
-	inst.components.health:SetAbsorptionAmount(0)
-	end	]]
-
-                --inst.components.health:SetAbsorptionAmount(0)
-                inst:DoTaskInTime(--[[Cooldown]] 60, function()
-                    inst.activec0 = false
-                    inst.timec4 = false
-                end)
-            end
-        end)
-    end
-    ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
 end
 
----
-function shieldgo(inst)
-    if not inst.activec0 and not inst.timec1 and inst.level < 430 then
-        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_FULL)
-        SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-        inst.timec1 = true
-    elseif not inst.activec0 and not inst.timec2 and inst.level >= 430 and inst.level < 1880 then
-        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_FULL)
-        SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-        inst.timec2 = true
-    elseif not inst.activec0 and not inst.timec3 and inst.level >= 1880 and inst.level < 7000 then
-        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_FULL)
-        SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-        inst.timec3 = true
-    elseif not inst.activec0 and not inst.timec4 and inst.level >= 7000 then
-        inst.components.talker:Say(STRINGS.MUSHA_TALK_SHIELD_FULL)
-        SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-        inst.timec4 = true
-    end
-    ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
-end
-function on_shield_act(inst)
-
-    inst.writing = false
-    if not inst.writing then
-        if inst.components.health ~= nil and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
-            inst:ListenForEvent("hungerdelta", shieldgo)
-            --inst:ListenForEvent("attacked", Sparkshield_1)
-            if inst.level < 430 then
-                inst.shield_level1 = true
-            elseif inst.level >= 430 and inst.level < 1880 then
-                inst.shield_level2 = true
-                inst.shield_level1 = false
-            elseif inst.level >= 1880 and inst.level < 7000 then
-                inst.shield_level3 = true
-                inst.shield_level2 = false
-                inst.shield_level1 = false
-            elseif inst.level >= 7000 then
-                inst.shield_level4 = true
-                inst.shield_level3 = false
-                inst.shield_level2 = false
-                inst.shield_level1 = false
+---公主护盾
+local function on_shield_act(inst)
+    if inst.components.health ~= nil and not inst.components.health:IsDead() and not inst:HasTag("playerghost") then
+        if not inst.musha_shield_on and inst.components.spellpower.current >= 30 then
+            if not inst.casting and not inst.components.rider:IsRiding() and not inst.sg:HasStateTag("moving") and not inst.sg:HasStateTag("attack") then
+                inst.casting = true
+                inst.on_sparkshield = true
             end
 
-            if not inst.activec0 and inst.components.spellpower.current >= 30 then
-                if not inst.casting and not inst.components.rider:IsRiding() and not inst.sg:HasStateTag("moving") and not inst.sg:HasStateTag("attack") then
-                    inst.casting = true
-                    inst.on_sparkshield = true
-                end
+            local shocking_self = SpawnPrefab("musha_spin_fx")
+            shocking_self.Transform:SetPosition(inst:GetPosition():Get())
+            if shocking_self then
+                local follower = shocking_self.entity:AddFollower()
+                follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0.5)
+            end
 
-                local shocking_self = SpawnPrefab("musha_spin_fx")
-                shocking_self.Transform:SetPosition(inst:GetPosition():Get())
-                if shocking_self then
-                    local follower = shocking_self.entity:AddFollower()
-                    follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                end
+            local x, y, z = inst.Transform:GetWorldPosition()
+            local ents = TheSim:FindEntities(x, y, z, 10)
+            for k, v in pairs(ents) do
+                if inst.components.sanity and v:IsValid() and v.entity:IsVisible() and v.components.health and not v.components.health:IsDead() and not (v:HasTag("berrythief") or v:HasTag("bird") or v:HasTag("butterfly")) and not v:HasTag("groundspike") and not v:HasTag("player") and not v:HasTag("companion") and not v:HasTag("stalkerminion") and not v:HasTag("structure") and v.components.combat ~= nil and (v.components.combat.target == inst or v:HasTag("monster") or v:HasTag("burn")) then
 
-                local x, y, z = inst.Transform:GetWorldPosition()
-                local ents = TheSim:FindEntities(x, y, z, 10)
-                for k, v in pairs(ents) do
-                    if inst.components.sanity and v:IsValid() and v.entity:IsVisible() and v.components.health and not v.components.health:IsDead() and not (v:HasTag("berrythief") or v:HasTag("bird") or v:HasTag("butterfly")) and not v:HasTag("groundspike") and not v:HasTag("player") and not v:HasTag("companion") and not v:HasTag("stalkerminion") and not v:HasTag("structure") and v.components.combat ~= nil and (v.components.combat.target == inst or v:HasTag("monster") or v:HasTag("burn")) then
+                    SpawnPrefab("sparks").Transform:SetPosition(v:GetPosition():Get())
+                    --SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
+                    local shocking = SpawnPrefab("musha_spin_fx")
+                    shocking.Transform:SetPosition(v:GetPosition():Get())
+                    if shocking then
+                        local follower = shocking.entity:AddFollower()
+                        follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
+                    end
 
-                        SpawnPrefab("sparks").Transform:SetPosition(v:GetPosition():Get())
-                        --SpawnPrefab("shock_fx").Transform:SetPosition(v:GetPosition():Get())
-                        local shocking = SpawnPrefab("musha_spin_fx")
-                        shocking.Transform:SetPosition(v:GetPosition():Get())
-                        if shocking then
-                            local follower = shocking.entity:AddFollower()
-                            follower:FollowSymbol(v.GUID, v.components.combat.hiteffectsymbol, 0, 0, 0.5)
-                        end
-
-                        if v.components.locomotor and not v:HasTag("ghost") then
-                            if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
-                                v.components.locomotor:StopMoving()
-                                if v:HasTag("spider") and not v:HasTag("spiderqueen") then
-                                    v.sg:GoToState("hit_stunlock")
-                                else
-                                    v.sg:GoToState("hit")
-                                end
+                    if v.components.locomotor and not v:HasTag("ghost") then
+                        if not v.components.health.invincible or (TUNING.MUSHA_LIGHTNING_SKILL_BUG and v.prefab == "dragonfly") then
+                            v.components.locomotor:StopMoving()
+                            if v:HasTag("spider") and not v:HasTag("spiderqueen") then
+                                v.sg:GoToState("hit_stunlock")
+                            else
+                                v.sg:GoToState("hit")
                             end
                         end
-                        v.components.health:DoDelta(-20)
-                        if v.components.combat and not v:HasTag("companion") then
-                            v.components.combat:SuggestTarget(inst)
-                        end
+                    end
+                    v.components.health:DoDelta(-20)
+                    if v.components.combat and not v:HasTag("companion") then
+                        v.components.combat:SuggestTarget(inst)
                     end
                 end
-            elseif inst.activec0 or inst.components.spellpower.current < 30 then
-                if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
-                    inst.sg:GoToState("repelled")
-                else
-                    inst.sg:GoToState("mindcontrolled_pst")
-                end
             end
-
-            if inst.level < 430 and not inst.activec0 and inst.components.spellpower.current >= 30 then
-
-                shield_go(inst)
-                if inst.components.spellpower then
-                    inst.components.spellpower:DoDelta(-30)
-                end
-            elseif inst.level >= 430 and inst.level < 1880 and not inst.activec0 and inst.components.spellpower.current >= 30 then
-
-                shield_go(inst)
-                if inst.components.spellpower then
-                    inst.components.spellpower:DoDelta(-30)
-                end
-            elseif inst.level >= 1880 and inst.level < 7000 and not inst.activec0 and inst.components.spellpower.current >= 30 then
-
-                shield_go(inst)
-                if inst.components.spellpower then
-                    inst.components.spellpower:DoDelta(-30)
-                end
-            elseif inst.level >= 7000 and not inst.activec0 and inst.components.spellpower.current >= 30 then
-
-                shield_go(inst)
-                if inst.components.spellpower then
-                    inst.components.spellpower:DoDelta(-30)
-                end
-            elseif inst.components.spellpower.current < 30 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SPELLPOWER .. "\n(30)")
-            elseif inst.activec0 then
-
-                inst.shield_level1 = false
-                inst.shield_level2 = false
-                inst.shield_level3 = false
-                inst.shield_level4 = false
-
+        elseif inst.musha_shield_on or inst.components.spellpower.current < 30 then
+            if inst.components.rider ~= nil and inst.components.rider:IsRiding() then
+                inst.sg:GoToState("repelled")
+            else
+                inst.sg:GoToState("mindcontrolled_pst")
             end
-        elseif inst:HasTag("playerghost") then
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
         end
+
+        if not inst.musha_shield_on and inst.components.spellpower.current >= 30 then
+            shield_go(inst)
+            if inst.components.spellpower then
+                inst.components.spellpower:DoDelta(-30)
+            end
+        elseif inst.components.spellpower.current < 30 then
+            inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_SPELLPOWER .. "\n(30)")
+        end
+    elseif inst:HasTag("playerghost") then
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_GHOST_OOOOH)
     end
 end
 

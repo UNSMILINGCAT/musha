@@ -2,77 +2,52 @@ local ImageButton = require "widgets/imagebutton"
 local containers = require "containers"
 local _scrnw, _scrnh = TheSim:GetScreenSize()--屏幕宽高
 local params = containers.params
----pill_bottle_gourd
-params.armor_mushaa = {
+---背包2x4布局模板
+local backpack_2x4 = {
     widget = {
         slotpos = {},
         animbank = "ui_backpack_2x4",
         animbuild = "ui_backpack_2x4",
-        pos = GLOBAL.Vector3(-5, -70, 0),
-        side_align_tip = 160,
+        pos = Vector3(-5, -80, 0),
     },
     issidewidget = true,
-    type = "backpack",
 }
 for y = 0, 3 do
-    table.insert(params.armor_mushaa.widget.slotpos, GLOBAL.Vector3(-162, -75 * y + 114, 0))
-    table.insert(params.armor_mushaa.widget.slotpos, GLOBAL.Vector3(-162 + 75, -75 * y + 114, 0))
+    table.insert(backpack_2x4.widget.slotpos, Vector3(-162, -75 * y + 114, 0))
+    table.insert(backpack_2x4.widget.slotpos, Vector3(-162 + 75, -75 * y + 114, 0))
 end
-
-params.armor_mushab = {
+---小偷包2x8的布局模板
+local krampusbag_2x8 = {
     widget = {
         slotpos = {},
         animbank = "ui_krampusbag_2x8",
         animbuild = "ui_krampusbag_2x8",
-        pos = GLOBAL.Vector3(-5, -80, 0),
-        side_align_tip = 160,
+        pos = GLOBAL.Vector3(-5, -130, 0),
     },
     issidewidget = true,
-    type = "armor_mushab",
 }
-for y = -1, 5 do
-    table.insert(params.armor_mushab.widget.slotpos, GLOBAL.Vector3(-162, -75 * y + 165, 0))
-    table.insert(params.armor_mushab.widget.slotpos, GLOBAL.Vector3(-162 + 75, -75 * y + 165, 0))
+for y = 0, 6 do
+    table.insert(krampusbag_2x8.widget.slotpos, Vector3(-162, -75 * y + 240, 0))
+    table.insert(krampusbag_2x8.widget.slotpos, Vector3(-162 + 75, -75 * y + 240, 0))
 end
 
-params.broken_frosthammer = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_backpack_2x4",
-        animbuild = "ui_backpack_2x4",
-        pos = GLOBAL.Vector3(-5, -70, 0),
-        side_align_tip = 160,
-    },
-    issidewidget = true,
-    type = "backpack",
-}
-for y = 0, 3 do
-    table.insert(params.broken_frosthammer.widget.slotpos, GLOBAL.Vector3(-162, -75 * y + 114, 0))
-    table.insert(params.broken_frosthammer.widget.slotpos, GLOBAL.Vector3(-162 + 75, -75 * y + 114, 0))
-end
-
-params.pirateback = {
+---背包2x8布局
+local backpack_2x8 = {
     widget = {
         slotpos = {},
         animbank = "ui_krampusbag_2x8",
         animbuild = "ui_krampusbag_2x8",
-        pos = GLOBAL.Vector3(-5, -80, 0),
-        --side_align_tip = 160,
-
+        pos = Vector3(-5, -80, 0),
     },
     issidewidget = true,
-    type = "pirateback",
 }
 for y = -1, 6 do
-    table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162, -65 * y + 175, 0))
-    table.insert(params.pirateback.widget.slotpos, GLOBAL.Vector3(-162 + 75, -65 * y + 175, 0))
+    table.insert(backpack_2x8.widget.slotpos, GLOBAL.Vector3(-162, -65 * y + 175, 0))
+    table.insert(backpack_2x8.widget.slotpos, GLOBAL.Vector3(-162 + 75, -65 * y + 175, 0))
 end
 
-function params.pirateback.itemtestfn(container, item, slot)
-    return container and container.inst ~= item
-end
-
-params.chester = {
+---普通箱子3x3布局模板
+local chest_3x3 = {
     widget = {
         slotpos = {},
         animbank = "ui_chest_3x3",
@@ -80,283 +55,210 @@ params.chester = {
         pos = Vector3(0, 200, 0),
         side_align_tip = 160,
     },
-    type = "chest",
 }
-
 for y = 2, 0, -1 do
     for x = 0, 2 do
-        table.insert(params.chester.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
+        table.insert(chest_3x3.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
+    end
+end
+---普通箱子黄金外观3x3模板
+local chest_upgraded_3x3 = deepcopy(chest_3x3)
+chest_upgraded_3x3.widget.animbank = "ui_chest_upgraded_3x3"
+chest_upgraded_3x3.widget.animbuild = "ui_chest_upgraded_3x3"
+---普通箱子3x4布局模板
+local chest_3x4 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chester_shadow_3x4",
+        animbuild = "ui_chester_shadow_3x4",
+        pos = Vector3(0, 220, 0),
+        side_align_tip = 160,
+    },
+}
+for y = 2.5, -0.5, -1 do
+    for x = 0, 2 do
+        table.insert(chest_3x4.widget.slotpos, Vector3(75 * x - 75 * 2 + 75, 75 * y - 75 * 2 + 75, 0))
     end
 end
 
----pill_bottle_gourd
-
-params.chest_yamche1 = {
+---普通箱子4x4布局模板
+local chest_4x4 = {
     widget = {
         slotpos = {},
-        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_alterguardianhat_1x1",
-        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_alterguardianhat_1x1",
-        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 1, num_visible_rows = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 1, widget_width = 80, widget_height = 80 },
-        musha_pos = not TUNING.MUSHA_YAMCHE_ENHANCE and Vector3(0, 20, 0),
-        pos = GLOBAL.Vector3(0, 150, 0),
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_3x3",
+        pos = Vector3(0, 180, 0),
         side_align_tip = 160,
+        dragtype = "musha_chest",
     },
-    type = "yamche",
 }
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 9 or 1 do
-    table.insert(params.chest_yamche1.widget.slotpos, Vector3(0, 0, 0))
+for y = 3, 0, -1 do
+    for x = 0, 3 do
+        table.insert(chest_4x4.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
+    end
 end
----2
-params.chest_yamche2 = {
+
+---滚动容器1x1布局模板
+local chest_scroll_1x1 = {
     widget = {
         slotpos = {},
-        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
-        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
-        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, num_visible_rows = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 1, widget_width = 80, widget_height = 80 },
-        pos = GLOBAL.Vector3(0, 150, 0),
+        animbank = "",
+        animbuild = "",
+        musha_scroll = { num_columns = 1, num_visible_rows = 1, widget_width = 80, widget_height = 80 },
+        musha_pos = Vector3(0, 20, 0),
+        pos = Vector3(0, 200, 0),
         side_align_tip = 160,
     },
-    type = "yamche",
 }
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 18 or 2 do
+table.insert(chest_scroll_1x1.widget.slotpos, Vector3(0, 0, 0))
+function chest_scroll_1x1.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+---滚动容器2x1布局模板
+local chest_scroll_2x1 = {
+    widget = {
+        slotpos = {},
+        animbank = "",
+        animbuild = "",
+        musha_scroll = { num_columns = 2, num_visible_rows = 1, widget_width = 80, widget_height = 80 },
+        pos = Vector3(0, 200, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 2 do
+    table.insert(chest_scroll_2x1.widget.slotpos, Vector3(0, 0, 0))
+end
+function chest_scroll_2x1.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+---滚动容器2x2布局模板
+local chest_scroll_2x2 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_2x2",
+        animbuild = "ui_chest_2x2",
+        musha_scroll = { num_columns = 2, num_visible_rows = 2, widget_width = 80, widget_height = 80 },
+        pos = Vector3(0, 200, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 4 do
+    table.insert(chest_scroll_2x2.widget.slotpos, Vector3(0, 0, 0))
+end
+function chest_scroll_2x2.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+---滚动容器3x2布局模板
+local chest_scroll_3x2 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x2",
+        animbuild = "ui_chest_3x2",
+        musha_scroll = { num_columns = 3, num_visible_rows = 2, widget_width = 80, widget_height = 80 },
+        pos = Vector3(0, 200, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 6 do
+    table.insert(chest_scroll_3x2.widget.slotpos, Vector3(0, 0, 0))
+end
+function chest_scroll_3x2.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+---滚动容器3x3布局模板
+local chest_scroll_3x3 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_3x3",
+        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
+        pos = Vector3(0, 200, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 9 do
+    table.insert(chest_scroll_3x3.widget.slotpos, Vector3(0, 0, 0))
+end
+function chest_scroll_3x3.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+---普通箱子滚动容器黄金外观3x3模板
+local chest_scroll_upgraded_3x3 = deepcopy(chest_scroll_3x3)
+chest_scroll_upgraded_3x3.widget.animbank = "ui_chest_upgraded_3x3"
+chest_scroll_upgraded_3x3.widget.animbuild = "ui_chest_upgraded_3x3"
+--基础甲容器
+params.armor_mushaa = backpack_2x4
+--公主甲
+params.armor_mushab = krampusbag_2x8
+--冰霜战甲
+params.broken_frosthammer = backpack_2x4
+--海盗箱子容器
+params.pirateback = backpack_2x8
+function params.pirateback.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
+---1级凤凰容器
+params.chest_yamche1 = TUNING.MUSHA_YAMCHE_ENHANCE and chest_scroll_3x3 or chest_scroll_1x1
+---2级凤凰容器
+params.chest_yamche2 = TUNING.MUSHA_YAMCHE_ENHANCE and deepcopy(chest_scroll_3x3) or chest_scroll_2x1
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 9 or 0 do
     table.insert(params.chest_yamche2.widget.slotpos, Vector3(0, 0, 0))
 end
-
----4
-params.chest_yamche3 = {
-    widget = {
-        slotpos = {},
-        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
-        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_chest_2x2",
-        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, num_visible_rows = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, widget_width = 80, widget_height = 80 },
-        pos = GLOBAL.Vector3(0, 150, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 27 or 4 do
+---3级凤凰容器
+params.chest_yamche3 = TUNING.MUSHA_YAMCHE_ENHANCE and deepcopy(chest_scroll_3x3) or chest_scroll_2x2
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 18 or 0 do
     table.insert(params.chest_yamche3.widget.slotpos, Vector3(0, 0, 0))
 end
-
----6
-params.chest_yamche4 = {
-    widget = {
-        slotpos = {},
-        animbank = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_icepack_2x3",
-        animbuild = TUNING.MUSHA_YAMCHE_ENHANCE and "ui_chest_3x3" or "ui_icepack_2x3",
-        musha_scroll = { num_columns = TUNING.MUSHA_YAMCHE_ENHANCE and 3 or 2, num_visible_rows = 3, widget_width = TUNING.MUSHA_YAMCHE_ENHANCE and 80 or 75, widget_height = TUNING.MUSHA_YAMCHE_ENHANCE and 80 or 75 },
-        musha_pos = not TUNING.MUSHA_YAMCHE_ENHANCE and Vector3(-125, 0, 0),
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 36 or 6 do
+---4级凤凰
+params.chest_yamche4 = TUNING.MUSHA_YAMCHE_ENHANCE and deepcopy(chest_scroll_3x3) or chest_scroll_3x2
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 27 or 0 do
     table.insert(params.chest_yamche4.widget.slotpos, Vector3(0, 0, 0))
 end
-
----9
-params.chest_yamche5 = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
---for y = 2, 0, -1 do
---    for x = 0, 2 do
---        table.insert(params.chest_yamche5.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
---    end
---end
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 9 do
+---5级凤凰
+params.chest_yamche5 = deepcopy(chest_scroll_3x3)
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 36 or 0 do
     table.insert(params.chest_yamche5.widget.slotpos, Vector3(0, 0, 0))
 end
-
-function params.chest_yamche5.itemtestfn(container, item, slot)
-    return container and container.inst ~= item
-end
-
----16
-params.chest_yamche6 = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chester_shadow_3x4",
-        animbuild = "ui_chester_shadow_3x4",
-        musha_scroll = { num_columns = 3, num_visible_rows = 4, widget_width = 75, widget_height = 75 },
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
---for y = 3, 0, -1 do
---    for x = 0, 3 do
---        table.insert(params.chest_yamche6.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
---    end
---end
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 72 or 15 do
+---6级凤凰
+params.chest_yamche6 = deepcopy(chest_scroll_3x3)
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 6 do
     table.insert(params.chest_yamche6.widget.slotpos, Vector3(0, 0, 0))
 end
-
-function params.chest_yamche6.itemtestfn(container, item, slot)
-    return container and container.inst ~= item
-end
-
----20
-params.chest_yamche7 = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chester_shadow_3x4",
-        animbuild = "ui_chester_shadow_3x4",
-        musha_scroll = { num_columns = 3, num_visible_rows = 4, widget_width = 75, widget_height = 75 },
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
---for y = 4, 0, -1 do
---    for x = 0, 3 do
---        table.insert(params.chest_yamche7.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
---    end
---end
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 84 or 18 do
+---7级凤凰
+params.chest_yamche7 = deepcopy(chest_scroll_3x3)
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 54 or 9 do
     table.insert(params.chest_yamche7.widget.slotpos, Vector3(0, 0, 0))
 end
-
-function params.chest_yamche7.itemtestfn(container, item, slot)
-    return container and container.inst ~= item
-end
-
-params.chest_yamche8 = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chester_shadow_3x4",
-        animbuild = "ui_chester_shadow_3x4",
-        musha_scroll = { num_columns = 3, num_visible_rows = 4, widget_width = 75, widget_height = 75 },
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
-
---for y = 4, 0, -1 do
---    for x = 0, 3 do
---local y = 1
---for x = 1, 100 do
---    table.insert(params.chest_yamche8.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
---end
---end
---end
-
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 96 or 21 do
+---8级凤凰
+params.chest_yamche8 = deepcopy(chest_scroll_3x3)
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 99 or 12 do
     table.insert(params.chest_yamche8.widget.slotpos, Vector3(0, 0, 0))
 end
-
-function params.chest_yamche8.itemtestfn(container, item, slot)
-    return container and container.inst ~= item
-end
-
-params.chest_yamche_super = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
-        --musha_pos = Vector3(0, -10, 0),
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "yamche",
-}
---for y = 2, 0, -1 do
---    for x = 0, 2 do
---        table.insert(params.chest_yamche_super.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
---    end
---end
-
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 9 do
+---超级凤凰
+params.chest_yamche_super = deepcopy(chest_scroll_3x3)
+for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 0 do
     table.insert(params.chest_yamche_super.widget.slotpos, Vector3(0, 0, 0))
 end
-
-function params.chest_yamche_super.itemtestfn(container, item, slot)
-    return container and container.inst ~= item
-end
-
-params.chest_arong = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chester_shadow_3x4",
-        animbuild = "ui_chester_shadow_3x4",
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-    },
-    type = "arong",
-}
-for y = 4, 0, -1 do
-    for x = 0, 3 do
-        table.insert(params.chest_arong.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 2, 0))
-    end
-end
-
+---arong
+params.chest_arong = deepcopy(chest_3x4)
 function params.chest_arong.itemtestfn(container, item, slot)
-    --print("物品检查 item = " .. tostring(item) .. " container.inst = " .. tostring(container.inst))
     return not item:HasTag("nobundling")
 end
 
 ---海盗箱子
-params.musha_chest = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        pos = GLOBAL.Vector3(0, 180, 0),
-        side_align_tip = 160,
-        dragtype = "musha_chest",
-    },
-    issidewidget = false,
-    type = "musha_chest",
-}
-for y = 3, 0, -1 do
-    for x = 0, 3 do
-        table.insert(params.musha_chest.widget.slotpos, Vector3(60 * x - 60 * 2 + 30, 60 * y - 60 * 2 + 30, 0))
-    end
-end
-
-params.pirateback_chest = params.musha_chest
+params.musha_chest = chest_4x4
+params.pirateback_chest = chest_4x4
 
 ---青蛙烤箱
-params.musha_oven = {
-    widget = {
-        slotpos = {},
-        animbank = "ui_chest_3x3",
-        animbuild = "ui_chest_3x3",
-        pos = GLOBAL.Vector3(0, 180, 0),
-        musha_scroll = { num_columns = 3, num_visible_rows = 3, widget_width = 80, widget_height = 80 },
-        side_align_tip = 160,
-        buttoninfos = {
-            {
-                position = Vector3(0, -160, 0),
-            }
-        }
-    },
-    type = "chest",
-}
---for y = 2, 0, -1 do
---    for x = 0, 2 do
---        table.insert(params.musha_oven.widget.slotpos, Vector3(80 * x - 80 * 2 + 80, 80 * y - 80 * 2 + 80, 0))
---    end
---end
-for x = 1, 27 do
+params.musha_oven = deepcopy(chest_scroll_3x3)
+for _ = 1, 18 do
     table.insert(params.musha_oven.widget.slotpos, Vector3(0, 0, 0))
 end
-
+params.musha_oven.widget.buttoninfos = { { position = Vector3(0, -160, 0), } }
 params.musha_oven.widget.musha_strfn = function(inst)
     return inst.on_cold:value() and "冰火" or "热火"
 end
-
 params.musha_oven.widget.buttoninfos[1].fn = function(inst, doer)
     local isCold = not inst.on_cold:value()
     for _, v in ipairs(inst.replica.container.openers) do
@@ -369,14 +271,13 @@ params.musha_oven.widget.buttoninfos[1].fn = function(inst, doer)
     end
     SendModRPCToServer(MOD_RPC.musha_oven.is_cold, inst)
 end
-
 ---桂树
 params.chest_moon = {
     widget = {
         slotpos = {},
         animbank = "ui_fish_box_5x4",
         animbuild = "ui_fish_box_5x4",
-        pos = GLOBAL.Vector3(0, 180, 0),
+        pos = Vector3(0, 220, 0),
         musha_scroll = { num_columns = 5, num_visible_rows = 4, widget_width = 70, widget_height = 70 },
         side_align_tip = 160,
         buttoninfos = {
@@ -385,14 +286,10 @@ params.chest_moon = {
             }
         }
     },
-    type = "chest",
 }
-for y = 5, 0, -1 do
-    for x = -5, 9 do
-        table.insert(params.chest_moon.widget.slotpos, Vector3(70 * x - 70 * 2 + 30, 70 * y - 70 * 2 + 30, 0))
-    end
+for _ = 1, 105 do
+    table.insert(params.chest_moon.widget.slotpos, Vector3(0, 0, 0))
 end
-
 params.chest_moon.widget.buttoninfos[1].fn = function(inst, doer)
     inst.stop_spawning = inst.stop_spawning == nil and true or not inst.stop_spawning
     for _, v in ipairs(inst.replica.container.openers) do
@@ -468,6 +365,11 @@ AddClassPostConstruct("screens/playerhud", function(self)
 
         containerwidget:MoveToBack()
         containerwidget:Open(container, self.owner)
+        --防止卡容器UI
+        local oldContainerWidget = self.controls.containers[container]
+        if oldContainerWidget and oldContainerWidget.container == container then
+            oldContainerWidget:Close()
+        end
         self.controls.containers[container] = containerwidget
     end
 
@@ -477,14 +379,20 @@ AddClassPostConstruct("screens/playerhud", function(self)
             return
         end
         if side and (TheInput:ControllerAttached() or Profile:GetIntegratedBackpack()) and container:HasTag("musha_backpack") then
-            local overflowContainer = self.owner.replica.inventory and self.owner.replica.inventory:GetOverflowContainer()
-            if not overflowContainer or overflowContainer and overflowContainer ~= container.replica.container then
-                container.replica.container.is_side = true
-                OpenContainerWidget(self, container, true)
-                return
-            end
+            self.inst:DoTaskInTime(0, function()
+                local overflowContainer = self.owner.replica.inventory and self.owner.replica.inventory:GetOverflowContainer()
+                if overflowContainer ~= container.replica.container then
+                    container.replica.container.is_side = true
+                    OpenContainerWidget(self, container, true)
+                else
+                    oldOpenContainer(self, container, side)
+                end
+                --使用了延时执行，所以需要手动刷新一下制作栏
+                self.owner:PushEvent("refreshcrafting")
+            end)
+        else
+            oldOpenContainer(self, container, side)
         end
-        oldOpenContainer(self, container, side)
     end
     --关闭容器
     self.CloseContainer = function(self, container, side)
@@ -1173,3 +1081,21 @@ AddClassPostConstruct("widgets/invslot", function(self)
     self.Musha_TradeItem = self.TradeItem
     self.TradeItem = TradeItem
 end)
+--设置箱子的默认类型为prefab
+local function container(self)
+    self.inst:DoTaskInTime(0, function()
+        if self.inst and not self.type then
+            removesetter(self, "type")
+            self.type = self.inst.prefab
+            makereadonly(self, "type")
+        end
+    end)
+end
+AddComponentPostInit("container", container)
+---设置一下replica的type，防止宣告判断type为空当成人物物品栏来处理
+local function container_replica(self)
+    if self.inst and not self.type then
+        self.type = self.inst.prefab
+    end
+end
+AddClassPostConstruct("components/container_replica", container_replica)

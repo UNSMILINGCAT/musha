@@ -541,11 +541,6 @@ local function Release_Frost(inst)
     MakeHauntableLaunch(inst)
     AddHauntableCustomReaction(inst, function(inst)
         if math.random() <= TUNING.HAUNT_CHANCE_RARE then
-            local pos = Vector3(inst.Transform:GetWorldPosition())
-            local start_angle = math.random() * 2 * PI
-            local offset = FindWalkableOffset(pos, start_angle, math.random(3, 12), 60, false, true)
-            local pt = pos + offset
-            createlight(inst, nil, pt)
             inst.components.hauntable.hauntvalue = TUNING.HAUNT_LARGE
             return true
         end

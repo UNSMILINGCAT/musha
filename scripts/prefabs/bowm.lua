@@ -847,9 +847,7 @@ local function mushabow()
     inst:AddComponent("inspectable")
 
     inst:AddComponent("weapon")
-    inst.components.weapon:SetOnAttack(Upgradedamage)
     inst.components.weapon:SetOnAttack(onattack_Flame)
-
     inst.components.weapon:SetOnProjectileLaunched(OnProjectileLaunched)
     inst.components.weapon:SetProjectile(nil)
     inst.components.weapon:SetProjectileOffset(1)

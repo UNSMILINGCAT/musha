@@ -121,9 +121,13 @@ local function UpgradeArmor(inst)
     end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
+        --设置位面防御
+        inst.components.planardefense:SetBaseDefense(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
         inst.components.equippable.walkspeedmult = 1
     elseif not inst.broken then
+        --设置位面防御
+        inst.components.planardefense:SetBaseDefense(1 + 0.3 * inst.lv)
         inst.components.armor:SetAbsorption(0.4 + getPreciseDecimal(0.4 * (inst.lv - 1) / 29, 2))
         inst.components.equippable.walkspeedmult = 1.2 + inst.lv * .01
         local insulation = inst.lv < 10 and TUNING.INSULATION_SMALL or inst.lv < 20 and TUNING.INSULATION_MED or inst.lv < 30 and TUNING.INSULATION_MED_LARGE or TUNING.INSULATION_LARGE
@@ -215,23 +219,24 @@ local function drop_Cat(inst)
 end
 
 local function Gogglesoff(inst)
-    inst.boost = false
-    local owner = inst.components.inventoryitem.owner
-    if owner ~= nil then
+    if inst.boost then
+        inst.boost = false
         inst:RemoveTag("goggles")
         inst:RemoveTag("musha_goggles")
         inst:RemoveTag("nightvision")
-        goggles(inst, false)
+        local owner = inst.components.inventoryitem.owner
+        if owner and inst.components.equippable:IsEquipped() and owner.components.talker and owner.SoundEmitter then
+            goggles(inst, false)
+            if inst.broken then
+                owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
+                inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(0)")
+            else
 
-        if inst.broken then
-            owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
-            inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(0)")
-        else
-
+            end
+            owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_off")
+            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+            animChange(inst, owner)
         end
-        owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_off")
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-        animChange(inst, owner)
     end
 end
 
@@ -260,17 +265,14 @@ end
 
 local function OnDurability(inst)
     inst.broken = true
-    UpgradeArmor(inst)
     Gogglesoff(inst)
+    UpgradeArmor(inst)
 end
 
 ---燃料持续消耗更新函数
 local function UpDateFn(inst)
     local armor = inst.components.armor
     armor:SetCondition(inst.components.fueled.currentfuel)
-    if inst.broken then
-        UpgradeArmor(inst)
-    end
 end
 
 local function onunequip(inst, owner)
@@ -381,6 +383,10 @@ local function fn()
     inst.components.armor.ontakedamage = OnTakeDamage
     --inst.components.armor.onrepair = OnTakeDamage
     inst.components.armor:SetKeepOnFinished()
+
+    --增加位面防御
+    inst:AddComponent("planardefense")
+    inst.components.planardefense:SetBaseDefense(1)
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(Goggleson)

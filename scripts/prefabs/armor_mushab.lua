@@ -63,10 +63,13 @@ local function UpgradeArmor(inst, data)
     end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
+        --设置位面防御
+        inst.components.planardefense:SetBaseDefense(0)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
 
     elseif not inst.broken then
         inst.components.armor:SetAbsorption(0.32 + 0.02 * inst.lv)
+        inst.components.planardefense:SetBaseDefense(1 + 0.3 * inst.lv)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAB .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(" .. math.ceil(inst.lv * 0.7) + 19. .. ")\n" .. STRINGS.MUSHA_ITEM_REGEN .. "\n[" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "]")
     end
 end
@@ -341,6 +344,10 @@ local function fn()
     inst.components.armor:InitCondition(2000, 0.34)
     inst.components.armor.ontakedamage = OnTakeDamage
     inst.components.armor:SetKeepOnFinished()
+
+    --增加位面防御
+    inst:AddComponent("planardefense")
+    inst.components.planardefense:SetBaseDefense(1)
 
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.BODY

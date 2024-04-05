@@ -26,24 +26,36 @@ musha_skin_state = {
         musha_none = "musha",
         musha_normal_k = "musha_full_k",
         musha_normal_old = "musha_old",
-        musha_normal_sw2 = "musha_full_sw2"
+        musha_normal_sw2 = "musha_full_sw2",
+        musha_qiya = "musha_qiya"
     },
     musha_normal = {
         musha_none = "musha_normal",
         musha_normal_k = "musha_normal_k",
         musha_normal_old = "musha_normal_old",
-        musha_normal_sw2 = "musha_normal_sw2"
+        musha_normal_sw2 = "musha_normal_sw2",
+        musha_qiya = "musha_qiya",
     },
     musha_battle = {
         musha_none = "musha_battle",
         musha_normal_k = "musha_battle_k",
         musha_normal_old = "musha_battle_old",
-        musha_normal_sw2 = "musha_battle_sw2"
+        musha_normal_sw2 = "musha_battle_sw2",
+        musha_qiya = "musha_qiya_battle",
     },
     musha_berserk = {
         musha_none = "musha_hunger",
         musha_normal_k = "musha_hunger_k",
         musha_normal_old = "musha_hunger_old",
-        musha_normal_sw2 = "musha_hunger_sw2"
+        musha_normal_sw2 = "musha_hunger_sw2",
+        musha_qiya = "musha_qiya_berserk",
     }
+}
+
+--定义等级对应的位面防御
+_G.MUSHA_PLANARDEFENSE_1 = {
+    [30] = 5
+}
+_G.MUSHA_PLANARDEFENSE_2 = {
+    [30] = 10
 }

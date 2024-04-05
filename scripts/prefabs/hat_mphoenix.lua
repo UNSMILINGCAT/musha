@@ -68,9 +68,13 @@ local function UpgradeArmor(inst, data, owner)
     end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
+        --设置位面防御
+        inst.components.planardefense:SetBaseDefense(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
     elseif not inst.broken and not inst.boost then
         inst.components.armor:SetAbsorption(0.64 + 0.01 * inst.lv)
+        --设置位面防御
+        inst.components.planardefense:SetBaseDefense(1 + 0.3 * inst.lv)
         if inst.lv < 10 then
             inst.components.equippable.walkspeedmult = 1.02
             inst.components.equippable.dapperness = 0
@@ -359,6 +363,9 @@ local function fn()
     inst:AddTag("hat")
     inst:AddTag("musha_items")
     inst:AddTag("metal")
+    --免疫击飞标签
+    inst:AddTag("heavyarmor")
+
     inst.AnimState:SetBank("beehat")
     inst.AnimState:SetBuild("hat_mphoenix")
     inst.AnimState:PlayAnimation("anim")
@@ -391,6 +398,10 @@ local function fn()
     inst.components.armor:InitCondition(2000, 0.65)
     inst.components.armor.ontakedamage = OnTakeDamage
     inst.components.armor:SetKeepOnFinished()
+
+    --增加位面防御
+    inst:AddComponent("planardefense")
+    inst.components.planardefense:SetBaseDefense(1)
 
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.HEAD

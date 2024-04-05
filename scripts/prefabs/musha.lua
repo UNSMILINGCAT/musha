@@ -39,7 +39,9 @@ local assets = {
     Asset("ANIM", "anim/musha_normal.zip"),
     Asset("ANIM", "anim/musha_hunger.zip"),
     Asset("ANIM", "anim/ghost_musha_build.zip"),
-
+    Asset("ANIM", "anim/musha_qiya.zip"),
+    Asset("ANIM", "anim/musha_qiya_battle.zip"),
+    Asset("ANIM", "anim/musha_qiya_berserk.zip"),
 }
 
 local prefabs = {
@@ -5330,6 +5332,19 @@ local function ForceFields_on(inst, data)
     end
 end
 
+local function healthRedirect(inst, amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb, ...)
+    local result
+    if inst.musha_health_redirect then
+        result = inst:musha_health_redirect(amount, overtime, cause, ignore_invincible, afflicter, ignore_absorb, ...)
+    end
+
+    if inst.forcefields and not (result or ignore_absorb or inst.musha_attacked) and amount < 0 then
+        inst.components.spellpower:DoDelta(amount)
+    end
+    inst.musha_attacked = false
+    return result
+end
+
 local function common_postinit (inst)
     inst.customidleanim = "idle_warly"
     inst.soundsname = "willow"
@@ -5431,6 +5446,9 @@ local function master_postinit(inst)
 
     --------------------------
     inst.components.health:SetMaxHealth(80)
+    inst.musha_health_redirect = inst.components.health.redirect
+    inst.components.health.redirect = healthRedirect
+
     inst.components.sanity:SetMax(80)
     inst.components.hunger:SetMax(200)
 
@@ -5443,6 +5461,51 @@ local function master_postinit(inst)
         inst.components.eater.stale_health = TUNING.WICKERBOTTOM_STALE_FOOD_HEALTH
         inst.components.eater.spoiled_hunger = TUNING.WICKERBOTTOM_SPOILED_FOOD_HUNGER
         inst.components.eater.spoiled_health = TUNING.WICKERBOTTOM_SPOILED_FOOD_HEALTH
+    end
+
+    --重写官方的inventory:ApplyDamage方法，实现护盾效果
+    if inst.components.inventory then
+        inst.musha_ApplyDamage = inst.components.inventory.ApplyDamage
+        function inst.components.inventory:ApplyDamage(damage, attacker, weapon, spdamage, ...)
+            if inst.forcefields then
+                local absorbers = {}
+                local damagetypemult = 1
+                for k, v in pairs(self.equipslots) do
+                    if v.components.armor ~= nil then
+                        absorbers[v.components.armor] = v.components.armor:GetAbsorption(attacker, weapon)
+                    end
+                    if v.components.damagetyperesist ~= nil then
+                        damagetypemult = damagetypemult * v.components.damagetyperesist:GetResist(attacker, weapon)
+                    end
+                end
+
+                damage = damage * damagetypemult
+
+                local absorbed_percent = 0
+                local total_absorption = 0
+                for armor, amt in pairs(absorbers) do
+                    absorbed_percent = math.max(amt, absorbed_percent)
+                    total_absorption = total_absorption + amt
+                end
+
+                local absorbed_damage = damage * absorbed_percent
+                local leftover_damage = damage - absorbed_damage
+
+                -- print("\tabsorbed%", absorbed_percent, "total_absorption", total_absorption, "absorbed_damage", absorbed_damage, "leftover_damage", leftover_damage)
+
+                local armor_damage = {}
+                if total_absorption > 0 then
+                    ProfileStatsAdd("armor_absorb", absorbed_damage)
+
+                    for armor, amt in pairs(absorbers) do
+                        armor_damage[armor] = absorbed_damage * amt / total_absorption + armor:GetBonusDamage(attacker, weapon)
+                    end
+                end
+                inst.musha_attacked = true
+                return leftover_damage, nil
+            end
+            return inst.musha_ApplyDamage(self, damage, attacker, weapon, spdamage, ...)
+        end
     end
 
     inst:ListenForEvent("hungerdelta", musha_taste)
@@ -5496,8 +5559,8 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
         end
     end)
 
+    --监听attacked，被攻击后生成护盾
     inst.Call_lightining_defense = function(attacked, data)
-        local hitcall = 0.5
 
         if inst.forcefields then
             inst.SoundEmitter:PlaySound("dontstarve/characters/wendy/abigail/shield/on")
@@ -5608,15 +5671,13 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
 
         if inst.components.poisonable ~= nil and inst.components.poisonable.poisonfx ~= nil then
             inst.unstable_mana = true
-        else
-            if inst.components.temperature ~= nil then
-                if inst:IsFreezing() and inst.components.temperature:GetCurrent() < 0 then
-                    inst.unstable_mana = true
-                elseif inst:IsOverheating() and inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP then
-                    inst.unstable_mana = true
-                elseif inst.components.temperature:GetCurrent() >= 0 or inst.components.temperature:GetCurrent() <= TUNING.OVERHEAT_TEMP then
-                    inst.unstable_mana = false
-                end
+        elseif inst.components.temperature ~= nil then
+            if inst:IsFreezing() and inst.components.temperature:GetCurrent() < 0 then
+                inst.unstable_mana = true
+            elseif inst:IsOverheating() and inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP then
+                inst.unstable_mana = true
+            elseif inst.components.temperature:GetCurrent() >= 0 or inst.components.temperature:GetCurrent() <= TUNING.OVERHEAT_TEMP then
+                inst.unstable_mana = false
             end
         end
 
@@ -5640,18 +5701,18 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
 
         if inst.sleepbadge_off then
             --[[inst.sleep_debuff_reset = true
-		inst.sleep_debuff_90 = false
-		inst.sleep_debuff_70 = false
-		inst.sleep_debuff_50 = false
-		inst.sleep_debuff_30 = false]]
+            inst.sleep_debuff_90 = false
+            inst.sleep_debuff_70 = false
+            inst.sleep_debuff_50 = false
+            inst.sleep_debuff_30 = false]]
         else
             if (inst.sleep_on or inst.tiny_sleep) or inst:HasTag("playerghost") then
 
                 --[[inst.sleep_debuff_reset = true
-		inst.sleep_debuff_90 = false
-		inst.sleep_debuff_70 = false
-		inst.sleep_debuff_50 = false
-		inst.sleep_debuff_30 = false]]
+                inst.sleep_debuff_90 = false
+                inst.sleep_debuff_70 = false
+                inst.sleep_debuff_50 = false
+                inst.sleep_debuff_30 = false]]
 
                 inst.tired_debuff_reset = true
                 inst.tired_debuff_90 = false
@@ -5663,71 +5724,71 @@ inst:WatchWorldState("nighttime", function(inst) phasechange(inst) end , TheWorl
 
 
                 --[[if inst.components.stamina_sleep.current >70 then
-		inst.sleep_debuff_reset = true
-		inst.sleep_debuff_90 = false
-		inst.sleep_debuff_70 = false
-		inst.sleep_debuff_50 = false
-		inst.sleep_debuff_30 = false
+                inst.sleep_debuff_reset = true
+                inst.sleep_debuff_90 = false
+                inst.sleep_debuff_70 = false
+                inst.sleep_debuff_50 = false
+                inst.sleep_debuff_30 = false
 
-	elseif inst.components.stamina_sleep.current <=70 and inst.components.stamina_sleep.current >60 then
-		inst.sleep_debuff_reset = false
-		inst.sleep_debuff_70 = false
-		inst.sleep_debuff_50 = false
-		inst.sleep_debuff_30 = false
-		if not inst.sleep_debuff_90 then
-		inst.sleep_debuff_90 = true
-			local sleep_debuff_90 = SpawnPrefab("sleep_debuff_90")
-			if sleep_debuff_90 then
-			sleep_debuff_90.entity:SetParent(inst.entity)
-			sleep_debuff_90.Follower:FollowSymbol(inst.GUID, "headbase", -5, -255, -0.5)
-			end
-		end
-
-
-	elseif inst.components.stamina_sleep.current <=60 and inst.components.stamina_sleep.current >40 then
-		inst.sleep_debuff_reset = false
-		inst.sleep_debuff_90 = false
-		inst.sleep_debuff_50 = false
-		inst.sleep_debuff_30 = false
-		if not inst.sleep_debuff_70 then
-		inst.sleep_debuff_70 = true
-			local sleep_debuff_70 = SpawnPrefab("sleep_debuff_70")
-			if sleep_debuff_70 then
-			sleep_debuff_70.entity:SetParent(inst.entity)
-			sleep_debuff_70.Follower:FollowSymbol(inst.GUID, "headbase", -5, -255, -0.5)
-			end
-		end
+                elseif inst.components.stamina_sleep.current <=70 and inst.components.stamina_sleep.current >60 then
+                inst.sleep_debuff_reset = false
+                inst.sleep_debuff_70 = false
+                inst.sleep_debuff_50 = false
+                inst.sleep_debuff_30 = false
+                if not inst.sleep_debuff_90 then
+                inst.sleep_debuff_90 = true
+                local sleep_debuff_90 = SpawnPrefab("sleep_debuff_90")
+                if sleep_debuff_90 then
+                sleep_debuff_90.entity:SetParent(inst.entity)
+                sleep_debuff_90.Follower:FollowSymbol(inst.GUID, "headbase", -5, -255, -0.5)
+                end
+                end
 
 
-	elseif inst.components.stamina_sleep.current <=40 and inst.components.stamina_sleep.current >20 then
-		inst.sleep_debuff_reset = false
-		inst.sleep_debuff_90 = false
-		inst.sleep_debuff_70 = false
-		inst.sleep_debuff_30 = false
-		if not inst.sleep_debuff_50 then
-		inst.sleep_debuff_50 = true
-			local sleep_debuff_50 = SpawnPrefab("sleep_debuff_50")
-			if sleep_debuff_50 then
-			sleep_debuff_50.entity:SetParent(inst.entity)
-			sleep_debuff_50.Follower:FollowSymbol(inst.GUID, "headbase", -5, -255, -0.5)
-			end
-		end
+                elseif inst.components.stamina_sleep.current <=60 and inst.components.stamina_sleep.current >40 then
+                inst.sleep_debuff_reset = false
+                inst.sleep_debuff_90 = false
+                inst.sleep_debuff_50 = false
+                inst.sleep_debuff_30 = false
+                if not inst.sleep_debuff_70 then
+                inst.sleep_debuff_70 = true
+                local sleep_debuff_70 = SpawnPrefab("sleep_debuff_70")
+                if sleep_debuff_70 then
+                sleep_debuff_70.entity:SetParent(inst.entity)
+                sleep_debuff_70.Follower:FollowSymbol(inst.GUID, "headbase", -5, -255, -0.5)
+                end
+                end
 
 
-	elseif inst.components.stamina_sleep.current <=20 then
-		inst.sleep_debuff_reset = false
-		inst.sleep_debuff_90 = false
-		inst.sleep_debuff_70 = false
-		inst.sleep_debuff_50 = false
-		if not inst.sleep_debuff_30 then
-		inst.sleep_debuff_30 = true
-			local sleep_debuff_30 = SpawnPrefab("sleep_debuff_30")
-			if sleep_debuff_30 then
-			sleep_debuff_30.entity:SetParent(inst.entity)
-			sleep_debuff_30.Follower:FollowSymbol(inst.GUID, "headbase", -5, -225, 0.5)
-			end
-		end
-	end]]
+                elseif inst.components.stamina_sleep.current <=40 and inst.components.stamina_sleep.current >20 then
+                inst.sleep_debuff_reset = false
+                inst.sleep_debuff_90 = false
+                inst.sleep_debuff_70 = false
+                inst.sleep_debuff_30 = false
+                if not inst.sleep_debuff_50 then
+                inst.sleep_debuff_50 = true
+                local sleep_debuff_50 = SpawnPrefab("sleep_debuff_50")
+                if sleep_debuff_50 then
+                sleep_debuff_50.entity:SetParent(inst.entity)
+                sleep_debuff_50.Follower:FollowSymbol(inst.GUID, "headbase", -5, -255, -0.5)
+                end
+                end
+
+
+                elseif inst.components.stamina_sleep.current <=20 then
+                inst.sleep_debuff_reset = false
+                inst.sleep_debuff_90 = false
+                inst.sleep_debuff_70 = false
+                inst.sleep_debuff_50 = false
+                if not inst.sleep_debuff_30 then
+                inst.sleep_debuff_30 = true
+                local sleep_debuff_30 = SpawnPrefab("sleep_debuff_30")
+                if sleep_debuff_30 then
+                sleep_debuff_30.entity:SetParent(inst.entity)
+                sleep_debuff_30.Follower:FollowSymbol(inst.GUID, "headbase", -5, -225, 0.5)
+                end
+                end
+                end]]
 
                 --tired
                 if not inst.active_valkyrie then

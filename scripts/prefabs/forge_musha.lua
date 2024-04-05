@@ -290,19 +290,42 @@ local function off_light_forge(inst, data)
 end
 -------- --------
 
+---监听获得的新物品
+local function itemGet(inst, data)
+    local item = data.item
+    if not item then
+        return
+    end
+
+    --修改堆叠上限
+    if item.components.stackable then
+        item.musha_stackable_maxsize = item.musha_stackable_maxsize or item.components.stackable.maxsize
+        item.components.stackable.maxsize = TUNING.MUSHA_STACKABLE_MAXSIZE or 999
+    end
+end
+
+local function itemLose(inst, data)
+    local item = data.prev_item
+    if not item then
+        return
+    end
+    --恢复成原来的堆叠大小
+    if item.musha_stackable_maxsize and item.components.stackable then
+        item.components.stackable.maxsize = item.musha_stackable_maxsize
+    end
+end
+
 local function OnOpen(inst)
     inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-
 end
 
 local function auto_upgrade(inst)
-
     local container = inst.components.container
     if container ~= nil and inst.burning then
         for i = 1, container:GetNumSlots() do
             local item = container:GetItemInSlot(i)
             if item ~= nil and inst.burning then
-                if item:HasTag("musha_items") and item.components.fueled.currentfuel < item.components.fueled.maxfuel then
+                if item:HasTag("musha_items") and item.components.fueled and item.components.fueled.currentfuel < item.components.fueled.maxfuel then
                     item.components.fueled:DoDelta(2500000)
                     if item.components.fueled.updatefn then
                         item.components.fueled.updatefn(item)
@@ -606,6 +629,8 @@ local function fn(Sim)
 
     inst:ListenForEvent("onextinguish", off_light_forge)
     inst:ListenForEvent("onignite", on_light_forge)
+    inst:ListenForEvent("itemget", itemGet)
+    inst:ListenForEvent("itemlose", itemLose)
 
     --inst.OnSave = onsave 
     --inst.OnLoad = onload

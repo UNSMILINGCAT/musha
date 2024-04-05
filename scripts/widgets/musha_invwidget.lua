@@ -109,7 +109,6 @@ function MushaIvnWidget:Open(other)
 
         local do_integrated_backpack = overflow ~= nil and self.integrated_backpack
         local x, y = self:GetPosition():Get()
-
         local hand_slot = invBar.equipslotinfo and invBar.equipslotinfo[1]
         local hand_equip = invBar.equip[hand_slot.slot]
         local pt = hand_equip and hand_equip:GetPosition()
@@ -128,7 +127,10 @@ function MushaIvnWidget:Open(other)
             self:MoveToFront()
         end)
     end
-    self.inst:ListenForEvent("musha_yamche_inv_rebuild", self.onRebuild, self.owner)
+
+    if TheInput:ControllerAttached() or Profile:GetIntegratedBackpack() then
+        self.inst:ListenForEvent("musha_yamche_inv_rebuild", self.onRebuild, self.owner)
+    end
 
     self.musha_inv = other
     self.isopen = true

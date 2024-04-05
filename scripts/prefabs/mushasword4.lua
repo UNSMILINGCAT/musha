@@ -48,22 +48,17 @@ end
 
 local function onpreload(inst, data)
     if data then
-        if data.lv then
-            inst.lv = data.lv
-        end
-        if data.level then
-            inst.level = data.level
-        end
-        if data.broken then
-            inst.broken = data.broken
-        end
+        inst.lv = data.lv or 1
+        inst.level = data.level or 0
+        inst.broken = data.broken
     end
 end
 
 local function OnLoad(inst, data)
-    if data.boost and inst.components.useableitem then
+    if data and data.boost then
         inst.components.useableitem:StartUsingItem()
     end
+    work(inst)
     inst.components.fueled.rate = -inst.lv * .1
 end
 

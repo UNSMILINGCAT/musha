@@ -107,12 +107,14 @@ function TourGuide:Setup()
 end
 
 function TourGuide:OnSave(data)
-    --mushaprint("=====TourGuide:OnSave data = " .. tostring(data))
     local musha_pet = {}
     for k, v in pairs(self.inst.musha_pet) do
         if v then
             musha_pet[k] = v:GetSaveRecord() or nil
             if data then
+                if v.components.container then
+                    v.components.container.ignoreoverstacked = true
+                end
                 v:Remove(true)
             end
         end

@@ -414,3 +414,15 @@ local function mushaPostInit(inst)
     end
 end
 AddPrefabPostInit("musha", mushaPostInit)
+
+--修改最大堆叠
+local stackable_replica = require "components/stackable_replica"
+local STACK_SIZES = MushaGetLocalFn(stackable_replica.MaxSize, "STACK_SIZES", true)
+if STACK_SIZES then
+    TUNING.MUSHA_STACKABLE_MAXSIZE = 999
+    table.insert(STACK_SIZES, TUNING.MUSHA_STACKABLE_MAXSIZE)
+    MushaSetupvalue(stackable_replica.MaxSize, "STACK_SIZES", STACK_SIZES, true)
+    local STACK_SIZE_CODES = table.invert(STACK_SIZES)
+    MushaSetupvalue(stackable_replica.SetMaxSize, "STACK_SIZE_CODES", STACK_SIZE_CODES, true)
+end
+

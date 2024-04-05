@@ -131,13 +131,12 @@ function Spellpower:DoRegen(dt)
     local regen = 0.01
     if unstable_mana(self.inst) then
         if self.current > 0 then
-            if Mana_shield_check then
+            if Mana_shield_check(self.inst) then
                 regen = -1
             else
                 regen = 0.0
             end
         end
-
     else
         if self.current < self.max then
             if Sleeping(self.inst) then

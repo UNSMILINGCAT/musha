@@ -120,58 +120,9 @@ local function OnDismantle(inst)
 end
 
 local function changeToPirateBack(inst)
-
     inst:SetPrefabName("pirateback")
     SpawnSaveRecord(inst:GetSaveRecord())
     inst:Remove()
-
-    if inst then
-        return
-    end
-end
-
-local function changeToChest(inst, pt)
-
-    if pt then
-        inst.Transform:SetPosition(pt.x, pt.y, pt.z)
-        return
-    end
-
-    if not inst:HasTag("structure") then
-        inst:AddTag("structure")
-    end
-    if not inst:HasTag("musha_dismantle") then
-        inst:AddTag("musha_dismantle")
-    end
-
-    if not inst:HasTag("chest") then
-        inst:AddTag("chest")
-    end
-
-    if inst:HasTag("musha_backpack") then
-        inst:RemoveTag("musha_backpack")
-    end
-
-    inst.MiniMapEntity:SetIcon("musha_chest.tex")
-    inst.AnimState:SetBank("chest")
-    inst.AnimState:SetBuild("musha_chest")
-    inst.AnimState:PlayAnimation("place")
-    inst.AnimState:PushAnimation("closed", true)
-    inst.SoundEmitter:PlaySound("dontstarve/common/chest_craft")
-
-    if inst.components.insulator then
-        inst:RemoveComponent("insulator")
-    end
-
-    if not inst.components.portablestructure then
-        inst:AddComponent("portablestructure")
-        inst.components.portablestructure:SetOnDismantleFn(changeToPirateBack)
-    end
-    if inst.components.hauntable then
-        inst.components.hauntable:SetOnHauntFn(function()
-            return true
-        end)
-    end
 end
 
 local function ondeploy(inst, pt)
@@ -243,6 +194,7 @@ local function fn()
 
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("pirateback")  --主机设置容日
+    inst.components.container:EnableInfiniteStackSize(true)
     inst.components.container.onopenfn = onopen
     inst.components.container.onclosefn = onclose
 
@@ -304,6 +256,7 @@ local function chest()
 
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("musha_chest")
+    inst.components.container:EnableInfiniteStackSize(true)
     inst.components.container.onopenfn = chest_open
     inst.components.container.onclosefn = chest_close
 
@@ -359,6 +312,7 @@ local function chestfn()
 
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("musha_chest")  --主机设置容日
+    inst.components.container:EnableInfiniteStackSize(true)
     inst.components.container.onopenfn = chest_open
     inst.components.container.onclosefn = chest_close
 
@@ -385,7 +339,7 @@ local function chestfn()
     return inst
 end
 
-return Prefab("common/inventory/pirateback", fn, assets),
+return Prefab("pirateback", fn, assets),
 Prefab("pirateback_chest", chest, assets),
 MakePlacer("pirateback_placer", "chest", "musha_chest", "closed"),
-Prefab("common/musha_chest", chestfn, assets_item)
+Prefab("musha_chest", chestfn, assets_item)

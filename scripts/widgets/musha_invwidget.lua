@@ -55,7 +55,7 @@ local function RebuildLayout(self, inventory)
         slot:SetPosition(x, 0, 0)
         table.insert(eslot_order, slot)
 
-        local item = inventory:GetEquippedItem(v.slot)
+        local item = inventory and inventory:GetEquippedItem(v.slot)
         if item ~= nil then
             slot:SetTile(ItemTile(item))
         end

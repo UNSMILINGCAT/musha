@@ -232,6 +232,15 @@ local function ambientlighting(self)
 end
 AddComponentPostInit("ambientlighting", ambientlighting)
 
+local function fueled(self)
+    local DoDelta = self.DoDelta
+    function self:DoDelta(amount, doer, ...)
+        DoDelta(self, amount, doer, ...)
+        self.inst:PushEvent("fueledpercentusedchange", { percent = self:GetPercent() })
+    end
+end
+AddComponentPostInit("fueled", fueled)
+
 local musha_SinkEntity = SinkEntity
 GLOBAL.SinkEntity = function(entity)
     if not entity:IsValid() then

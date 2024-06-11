@@ -106,7 +106,6 @@ local function TakeItem(inst, fuelvalue)
     local expchance2 = 0.2
     local expchance3 = 0.12
     inst.components.fueled:DoDelta(500)
-    inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
     inst.broken = false
     UpgradeArmor(inst)
@@ -183,13 +182,6 @@ local function OnTakeDamage(inst, damage_amount)
     if inst.components.fueled then
         inst.components.fueled:DoDelta(-damage_amount)
     end
-end
-
----燃料持续消耗更新函数
-local function UpDateFn(inst)
-    --print("-----fueled更新 " .. tostring(inst.components.fueled:IsEmpty()))
-    local armor = inst.components.armor
-    armor:SetCondition(inst.components.fueled.currentfuel)
 end
 
 local function onequip(inst, owner)
@@ -281,6 +273,10 @@ local function onunequip(inst, owner)
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
 end
 
+local function fueledpercentusedchange(inst)
+    inst.components.armor:SetPercent(inst.components.fueled:GetPercent())
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -367,11 +363,12 @@ local function fn()
     inst.components.fueled.rate = 0.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetUpdateFn(UpDateFn)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled:SetTakeFuelFn(TakeItem)
     inst.components.fueled.accepting = true
     inst.components.fueled:StopConsuming()
+
+    inst:ListenForEvent("fueledpercentusedchange", fueledpercentusedchange)
 
     return inst
 end

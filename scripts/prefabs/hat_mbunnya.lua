@@ -183,7 +183,6 @@ local function TakeItem(inst, fuelvalue)
     local expchance2 = 0.2
     local expchance3 = 0.12
     inst.components.fueled:DoDelta(500)
-    inst.components.armor:Repair(500 + fuelvalue)
     inst.components.fueled:StartConsuming()
     TakeItem_effect(inst)
     UpgradeArmor(inst)
@@ -269,12 +268,6 @@ local function OnDurability(inst)
     UpgradeArmor(inst)
 end
 
----燃料持续消耗更新函数
-local function UpDateFn(inst)
-    local armor = inst.components.armor
-    armor:SetCondition(inst.components.fueled.currentfuel)
-end
-
 local function onunequip(inst, owner)
     --mushaprint("----卸下装备 owner" .. tostring(owner))
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
@@ -325,8 +318,11 @@ local function onLoad(inst)
     UpgradeArmor(inst)
 end
 
----------------hat fn sim
+local function fueledpercentusedchange(inst)
+    inst.components.armor:SetPercent(inst.components.fueled:GetPercent())
+end
 
+---------------hat fn sim
 local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -413,11 +409,12 @@ local function fn()
     inst.components.fueled.rate = -.1
     inst.components.fueled.fueltype = "CHEMICAL"
     inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetUpdateFn(UpDateFn)
     inst.components.fueled:SetDepletedFn(OnDurability)
     inst.components.fueled:SetTakeFuelFn(TakeItem)
     inst.components.fueled.accepting = true
     inst.components.fueled:StartConsuming()
+
+    inst:ListenForEvent("fueledpercentusedchange", fueledpercentusedchange)
 
     inst:WatchWorldState("season", ChangeInsulation)
 

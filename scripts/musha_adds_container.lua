@@ -1094,8 +1094,10 @@ end
 AddComponentPostInit("container", container)
 ---设置一下replica的type，防止宣告判断type为空当成人物物品栏来处理
 local function container_replica(self)
-    if self.inst and not self.type then
-        self.type = self.inst.prefab
-    end
+    self.inst:DoTaskInTime(0, function()
+        if self.inst and not self.type then
+            self.type = self.inst.prefab
+        end
+    end)
 end
 AddClassPostConstruct("components/container_replica", container_replica)

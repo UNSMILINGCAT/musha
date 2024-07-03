@@ -89,6 +89,11 @@ modimport "scripts/musha_legion"
 --modimport "scripts/musha_wendy"
 --modimport "scripts/musha_wolfgang"
 modimport "scripts/musha_wormwood"
+modimport "scripts/musha_builder.lua"
+--开启标签上限
+if GetModConfigData("musha_tag") then
+    modimport "scripts/musha_tags.lua"
+end
 
 local mushaBernie = GetModConfigData("musha_bernie")
 if mushaBernie then
@@ -2647,3 +2652,32 @@ local function toCheck(player, inst)
     end
 end
 AddModRPCHandler("musha_yamche", "toCheck", toCheck)
+
+--================================================读书解锁全配方========================================
+local books = {
+    book_research_station = function(inst)
+        inst:AddDebuff("buff_mushabuilder", "buff_mushabuilder")
+    end
+}
+local function builder(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    if inst.components.reader then
+        local Oldonread = inst.components.onread
+        inst.components.reader:SetOnReadFn(function(_, book)
+            if books[book.prefab] then
+                local x, y, z = inst.Transform:GetWorldPosition()
+                local players = FindPlayersInRange(x, y, z, TUNING.BOOK_RESEARCH_STATION_RADIUS, true)
+                for k, player in pairs(players) do
+                    books[book.prefab](player)
+                end
+            end
+            if Oldonread then
+                Oldonread(inst, book)
+            end
+        end)
+    end
+end
+AddPrefabPostInit("musha", builder)

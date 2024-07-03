@@ -5349,10 +5349,12 @@ local function common_postinit (inst)
     inst.customidleanim = "idle_warly"
     inst.soundsname = "willow"
     inst.MiniMapEntity:SetIcon("musha_mapicon.tex")
+    --解锁老奶奶书籍的标签
     inst:AddTag("bookbuilder") -- book maker
     inst:AddTag("reader")
     inst:AddTag("musha")
     inst:AddTag("shadowmagic")
+    --解锁沃利专属配方的标签
     inst:AddTag("masterchef")
     inst:AddTag("professionalchef")
     inst:AddTag("expertchef")
@@ -5414,6 +5416,7 @@ local function master_postinit(inst)
     inst.count_w = 50
     inst.treasure = 95
     -----------
+
     if inst.components.petleash ~= nil then
         inst._OnSpawnPet = inst.components.petleash.onspawnfn
         inst._OnDespawnPet = inst.components.petleash.ondespawnfn

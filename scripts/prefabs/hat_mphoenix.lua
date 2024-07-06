@@ -8,8 +8,7 @@ local assets = {
 ---------------------------
 --------------growable
 
-local function levelexp(inst, data)
-
+local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
     while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
@@ -22,15 +21,11 @@ local function levelexp(inst, data)
     end
 end
 
-local function onpreload(inst, data)
+local function OnPreLoad(inst, data)
     if data then
-        if data.lv and data.lv > 1 then
-            inst.lv = data.lv
-        end
-        if data.level then
-            inst.level = data.level
-            levelexp(inst)
-        end
+        inst.lv = data.lv or 1
+        inst.level = data.level or 0
+        levelexp(inst)
     end
 end
 
@@ -45,27 +40,11 @@ local function health(inst, owner)
     end
 end
 
-local function OnTakeDamage(inst, damage_amount)
-    if inst.components.fueled then
-        inst.components.fueled:DoDelta(-damage_amount)
-    end
+local function consume(inst)
+    inst.components.armor:SetCondition(inst.components.armor.condition - 1)
 end
 
-local function consume(inst, owner)
-    if not inst.broken and inst.boost then
-        OnTakeDamage(inst, 1)
-    end
-    if inst.broken and inst.boost then
-        inst.components.fueled:DoDelta(0)
-    end
-end
-
-local function UpgradeArmor(inst, data, owner)
-    if inst.components.fueled:IsEmpty() then
-        inst.broken = true
-    elseif not inst.components.fueled:IsEmpty() then
-        inst.broken = false
-    end
+local function UpgradeArmor(inst)
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         --设置位面防御
@@ -122,7 +101,14 @@ local function UpgradeArmor(inst, data, owner)
     end
 end
 
-local function OnDurability(inst, data)
+local function PercentChanged(inst, data)
+    if data.percent > 0 and inst.broken then
+        inst.broken = false
+        UpgradeArmor(inst)
+    end
+end
+
+local function OnFinished(inst)
     inst.broken = true
     UpgradeArmor(inst)
     if inst.consume then
@@ -143,14 +129,12 @@ local function forgelab(inst, data)
     end
 end
 -------- --------
-local function TakeItem(inst, fuelvalue)
+local function OnRepaired(inst)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(500)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
-    inst.broken = false
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -190,9 +174,6 @@ local function TakeItem(inst, fuelvalue)
             inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-    end
-    if inst.broken then
-        inst.broken = false
     end
 end
 -------- --------
@@ -314,9 +295,6 @@ local function maskon(inst, data, owner, fname_override)
         inst.components.useableitem:StopUsingItem()
 
     elseif owner and not inst.boost then
-        inst.task = inst:DoPeriodicTask(1, function()
-            consume(inst, owner)
-        end)
         inst.health = inst:DoPeriodicTask(6, function()
             health(inst, owner)
         end)
@@ -338,10 +316,6 @@ local function maskon(inst, data, owner, fname_override)
         inst.components.useableitem:StopUsingItem()
     end
     return false -- already fiished to use, you can use it again.
-end
-
-local function fueledpercentusedchange(inst)
-    inst.components.armor:SetPercent(inst.components.fueled:GetPercent())
 end
 
 local function fn()
@@ -387,13 +361,15 @@ local function fn()
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(maskon)
+
     inst:AddComponent("waterproofer")
     inst.components.waterproofer:SetEffectiveness(0)
 
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.65)
-    inst.components.armor.ontakedamage = OnTakeDamage
+    inst.components.armor:SetOnFinished(OnFinished)
     inst.components.armor:SetKeepOnFinished()
+    inst:ListenForEvent("percentusedchange", PercentChanged)
 
     --增加位面防御
     inst:AddComponent("planardefense")
@@ -405,27 +381,19 @@ local function fn()
     inst.components.equippable:SetOnUnequip(onunequip)
     inst.boost = false
 
-    inst.OnLoad = OnLoad
-
     inst:AddComponent("insulator")
 
-    inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
-    inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled:SetTakeFuelFn(TakeItem)
-    inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
-
-    inst:ListenForEvent("fueledpercentusedchange", fueledpercentusedchange)
+    inst:AddComponent("musha_repairable")
+    inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
+    inst.components.musha_repairable.repairmaterial = "musha_item"
+    inst.components.musha_repairable.justrunonrepaired = true
 
     inst.lv = 1
     inst.level = 0
-    inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
     inst.OnSave = onsave
-    inst.OnPreLoad = onpreload
+    inst.OnPreLoad = OnPreLoad
+    inst.OnLoad = OnLoad
 
     return inst
 end

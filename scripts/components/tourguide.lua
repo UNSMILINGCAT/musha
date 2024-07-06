@@ -1,8 +1,3 @@
-local TourGuide = Class(function(self, inst)
-    self.inst = inst
-    self:Setup()
-end)
-
 local function on_player_despawned(inst)
     for k, v in pairs(inst.musha_pet) do
         if v then
@@ -26,9 +21,19 @@ local function onDeath(inst)
     end
 end
 
+local TourGuide = Class(function(self, inst)
+    self.inst = inst
+    self.pets = {}
+    inst.musha_pet = {}
+    self._onpetremove = function(pet)
+        local index = pet:HasTag("yamcheb") and "yamche" or pet:HasTag("Arongb") and "arong" or pet.GUID
+        self:RemovePet(index)
+    end
+    self:Setup()
+end)
+
 function TourGuide:Setup()
     local inst = self.inst
-    inst.musha_pet = {}
     inst:ListenForEvent("player_despawn", on_player_despawned)
     inst:ListenForEvent("death", onDeath)
     inst:AddComponent("sharekilled")
@@ -106,15 +111,53 @@ function TourGuide:Setup()
     end
 end
 
+function TourGuide:AddPet(index, pet)
+    if pet and self.inst.musha_pet[index] == nil then
+        self.inst.musha_pet[index] = pet
+        self.pets[index] = pet
+        pet.persists = false
+        self.inst:ListenForEvent("onremove", self._onpetremove, pet)
+        if self.inst.components.leader then
+            self.inst.components.leader:AddFollower(pet)
+            if not pet:IsNearPlayer(40) then
+                pet.Transform:SetPosition(self.inst:GetPosition():Get())
+            end
+        end
+    end
+end
+
+function TourGuide:RemovePet(index)
+    if self.inst.musha_pet[index] then
+        local pet = self.inst.musha_pet[index]
+        self.inst.musha_pet[index] = nil
+        self.pets[index] = nil
+        self.inst:RemoveEventCallback("onremove", self._onpetremove, pet)
+        pet.persists = true
+        if self.inst.components.leader ~= nil then
+            self.inst.components.leader:RemoveFollower(pet)
+        end
+    end
+end
+
+function TourGuide:GetPet(index)
+    return self.pets[index] or self.inst.musha_pet[index]
+end
+
+function TourGuide:IsPet(pet)
+    for _, v in pairs(self.pets) do
+        if v == pet then
+            return true
+        end
+    end
+    return false
+end
+
 function TourGuide:OnSave(data)
     local musha_pet = {}
     for k, v in pairs(self.inst.musha_pet) do
         if v then
             musha_pet[k] = v:GetSaveRecord() or nil
             if data then
-                if v.components.container then
-                    v.components.container.ignoreoverstacked = true
-                end
                 v:Remove(true)
             end
         end
@@ -126,13 +169,10 @@ function TourGuide:OnSave(data)
 end
 
 function TourGuide:OnLoad(data)
-    --mushaprint("=====TourGuide:OnLoad data = " .. tostring(data))
     if data and data.musha_pet then
         for k, v in pairs(data.musha_pet) do
             if not self.inst.musha_pet[k] and data.musha_pet[k] then
-                self.inst.musha_pet[k] = SpawnSaveRecord(v) or nil
-                self.inst.components.leader:AddFollower(self.inst.musha_pet[k])
-                self.inst.musha_pet[k].persists = false
+                self:AddPet(k, SpawnSaveRecord(v) or nil)
                 self.inst.musha_pet[k].components.colourtweener:StartTween({ 1, 1, 1, 1 }, 19 * FRAMES)
             end
         end

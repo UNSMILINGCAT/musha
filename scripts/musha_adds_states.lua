@@ -492,94 +492,101 @@ local musha_book = GLOBAL.State(
 AddStategraphState("wilson", musha_book)
 
 local bowm = GLOBAL.State(
-        { name = "blowdart",
-          tags = { "attack", "notalking", "abouttoattack", "autopredict" },
+        {
+            name = "musha_bow",
+            tags = { "attack" },
+            onenter = function(inst)
+                if inst.components.combat:InCooldown() then
+                    inst.sg:RemoveStateTag("abouttoattack")
+                    inst:ClearBufferedAction()
+                    inst.sg:GoToState("idle", true)
+                    return
+                end
+                local buffaction = inst:GetBufferedAction()
+                local target = buffaction ~= nil and buffaction.target or nil
+                if target ~= nil and target:IsValid() then
+                    inst:ForceFacePoint(target.Transform:GetWorldPosition())
+                    inst.sg.statemem.attacktarget = target -- this is to allow repeat shooting at the same target
+                end
 
-          onenter = function(inst)
-              inst.components.locomotor:Stop()
-              local buffaction = inst:GetBufferedAction()
-              local target = buffaction ~= nil and buffaction.target or nil
+                inst.sg.statemem.abouttoattack = true
 
-              inst.components.combat:SetTarget(target)
-              inst.components.combat:StartAttack()
-              local cooldown = math.max(inst.components.combat.min_attack_period + .5 * FRAMES, 20 * FRAMES)
+                inst.AnimState:PlayAnimation("slingshot")
 
-              --local weapon = inst.components.combat ~= nil and inst.components.combat:GetWeapon() or nil
-              local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-              if weapon and weapon:HasTag("bowm") then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm2", "bowm")
-                  inst.AnimState:PlayAnimation("speargun")
-              else
-                  inst.AnimState:PlayAnimation("dart")
-              end
+                inst.sg.statemem.chained = true
 
-              inst.sg:SetTimeout(cooldown)
+                inst.components.combat:StartAttack()
+                inst.components.combat:SetTarget(target)
+                inst.components.locomotor:Stop()
 
-              if target ~= nil and target:IsValid() then
-                  inst:FacePoint(target.Transform:GetWorldPosition())
-                  inst.sg.statemem.attacktarget = target
-              end
-          end,
+                inst.sg:SetTimeout(8 * FRAMES)
+            end,
 
-          timeline = {
-              TimeEvent(8 * FRAMES, function(inst)
-                  local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                  if weapon and weapon:HasTag("bowm") then
-                  else
-                      inst.SoundEmitter:PlaySound("dontstarve/wilson/blowdart_shoot", nil, nil, true)
-                  end
-              end),
-              TimeEvent(10 * FRAMES, function(inst)
-                  inst:PerformBufferedAction()
-                  inst.sg:RemoveStateTag("abouttoattack")
-                  local weapon = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                  if weapon and weapon:HasTag("bowm") then
-                      if math.random() < 0.5 then
-                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow", nil, 0.3, true)
-                      else
-                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow2", nil, 0.3, true)
-                      end
-                  else
-                      inst.SoundEmitter:PlaySound("dontstarve/wilson/blowdart_shoot", nil, nil, true)
-                  end
-              end),
-          },
+            timeline = {
+                TimeEvent(6 * FRAMES, function(inst)
+                    if inst.sg.statemem.chained then
+                        local buffaction = inst:GetBufferedAction()
+                        local target = buffaction ~= nil and buffaction.target or nil
+                        if not (target ~= nil and target:IsValid() and inst.components.combat:CanTarget(target)) then
+                            inst:ClearBufferedAction()
+                            inst.sg:GoToState("idle")
+                        end
+                    end
+                end),
 
-          ontimeout = function(inst)
-              inst.sg:RemoveStateTag("attack")
-              inst.sg:AddStateTag("idle")
-          end,
+                TimeEvent(7 * FRAMES, function(inst)
+                    if inst.sg.statemem.chained then
+                        inst.SoundEmitter:PlaySound("dontstarve/characters/walter/slingshot/stretch")
+                    end
+                end),
 
-          events = {
-              EventHandler("equip", function(inst)
-                  inst.sg:GoToState("idle")
-              end),
-              EventHandler("unequip", function(inst)
-                  inst.sg:GoToState("idle")
-              end),
-              EventHandler("animover", function(inst)
-                  if inst.AnimState:AnimDone() then
-                      inst.sg:GoToState("idle")
-                  end
-              end),
-          },
+                TimeEvent(8 * FRAMES, function(inst)
+                    if inst.sg.statemem.chained then
+                        local buffaction = inst:GetBufferedAction()
+                        local equip = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+                        if equip ~= nil and equip.components.weapon ~= nil and equip.components.weapon.projectile ~= nil then
+                            local target = buffaction ~= nil and buffaction.target or nil
+                            if target ~= nil and target:IsValid() and inst.components.combat:CanTarget(target) then
+                                inst.sg.statemem.abouttoattack = false
+                                inst:PerformBufferedAction()
+                                inst.SoundEmitter:PlaySound("bowm/musha/bowm", nil, 0.3, true)
+                            else
+                                inst:ClearBufferedAction()
+                                inst.sg:GoToState("idle")
+                            end
+                        else
+                            inst:ClearBufferedAction()
+                            inst.SoundEmitter:PlaySound("dontstarve/characters/walter/slingshot/no_ammo")
+                        end
+                    end
+                end),
+            },
 
-          onexit = function(inst)
-              inst.components.combat:SetTarget(nil)
-              if inst.sg:HasStateTag("abouttoattack") then
-                  inst.components.combat:CancelAttack()
-              end
+            ontimeout = function(inst)
+                inst.sg:RemoveStateTag("attack")
+                inst.sg:AddStateTag("idle")
+            end,
 
-              local weapon = inst.components.combat and inst.components.combat:GetWeapon()
-              if weapon and weapon:HasTag("bowm") then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm_boost", "bowm")
-              elseif weapon and not weapon:HasTag("bowm") and weapon:HasTag("musha_items") and not weapon.broken then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm", "bowm")
-              elseif weapon and not weapon:HasTag("bowm") and weapon:HasTag("musha_items") and weapon.broken then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm_broken", "bowm")
+            events = {
+                EventHandler("equip", function(inst)
+                    inst.sg:GoToState("idle")
+                end),
+                EventHandler("unequip", function(inst)
+                    inst.sg:GoToState("idle")
+                end),
+                EventHandler("animqueueover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("idle")
+                    end
+                end),
+            },
 
-              end
-          end,
+            onexit = function(inst)
+                inst.components.combat:SetTarget(nil)
+                if inst.sg.statemem.abouttoattack and inst.replica.combat ~= nil then
+                    inst.replica.combat:CancelAttack()
+                end
+            end,
         }
 )
 AddStategraphState("wilson", bowm)
@@ -1121,85 +1128,65 @@ local book2_c = GLOBAL.State(
 AddStategraphState("wilson_client", book2_c)
 
 local bowm_c = GLOBAL.State(
-        { name = "blowdart",
-          tags = { "attack", "notalking", "abouttoattack" },
+        {
+            name = "musha_bow",
+            tags = { "attack" },
 
-          onenter = function(inst)
-              if inst.replica.combat ~= nil then
-                  inst.replica.combat:StartAttack()
-                  inst.sg:SetTimeout(math.max(20 * FRAMES, inst.replica.combat:MinAttackPeriod() + .5 * FRAMES))
-              end
-              inst.components.locomotor:Stop()
+            onenter = function(inst)
+                inst.components.locomotor:Stop()
+                inst.AnimState:PlayAnimation("slingshot")
 
-              local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-              if weapon and weapon:HasTag("bowm") then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm2", "bowm")
-                  inst.AnimState:PlayAnimation("speargun")
-              else
-                  inst.AnimState:PlayAnimation("dart")
-              end
+                inst.sg.statemem.chained = true
 
-              local buffaction = inst:GetBufferedAction()
-              if buffaction ~= nil then
-                  inst:PerformPreviewBufferedAction()
+                local buffaction = inst:GetBufferedAction()
+                if buffaction ~= nil then
+                    if buffaction.target ~= nil and buffaction.target:IsValid() then
+                        inst:ForceFacePoint(buffaction.target:GetPosition())
+                        inst.sg.statemem.attacktarget = buffaction.target -- this is to allow repeat shooting at the same target
+                    end
 
-                  if buffaction.target ~= nil and buffaction.target:IsValid() then
-                      inst:FacePoint(buffaction.target:GetPosition())
-                      inst.sg.statemem.attacktarget = buffaction.target
-                  end
-              end
-          end,
+                    inst:PerformPreviewBufferedAction()
+                end
 
-          timeline = {
-              TimeEvent(8 * FRAMES, function(inst)
-                  local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                  if weapon and weapon:HasTag("bowm") then
-                  else
-                      inst.SoundEmitter:PlaySound("dontstarve/wilson/blowdart_shoot", nil, nil, true)
-                  end
-              end),
-              TimeEvent(10 * FRAMES, function(inst)
-                  inst:ClearBufferedAction()
-                  inst.sg:RemoveStateTag("abouttoattack")
-                  local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-                  if weapon and weapon:HasTag("bowm") then
-                      if math.random() < 0.55 then
-                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow", nil, nil, true)
-                      else
-                          inst.SoundEmitter:PlaySound("bowm/musha/bowm/bow2", nil, nil, true)
-                      end
-                  else
-                      inst.SoundEmitter:PlaySound("dontstarve/wilson/blowdart_shoot", nil, nil, true)
-                  end
-              end),
-          },
+                inst.sg:SetTimeout(2)
+            end,
 
-          ontimeout = function(inst)
-              inst.sg:RemoveStateTag("attack")
-              inst.sg:AddStateTag("idle")
-          end,
+            onupdate = function(inst)
+                if inst.sg.timeinstate >= (inst.sg.statemem.chained and 6) * FRAMES and inst.sg.statemem.flattened_time == nil and inst:HasTag("attack") then
+                    if inst.entity:FlattenMovementPrediction() then
+                        inst.sg.statemem.flattened_time = inst.sg.timeinstate
+                        inst.sg:AddStateTag("idle")
+                        inst.sg:AddStateTag("canrotate")
+                        inst.entity:SetIsPredictingMovement(false) -- so the animation will come across
+                    end
+                end
 
-          events = {
-              EventHandler("animover", function(inst)
-                  if inst.AnimState:AnimDone() then
-                      inst.sg:GoToState("idle")
-                  end
-              end),
-          },
+                if inst.bufferedaction == nil and inst.sg.statemem.flattened_time ~= nil and inst.sg.statemem.flattened_time < inst.sg.timeinstate then
+                    inst.sg.statemem.flattened_time = nil
+                    inst.entity:SetIsPredictingMovement(true)
+                    inst.sg:RemoveStateTag("attack")
+                    inst.sg:AddStateTag("idle")
+                end
+            end,
 
-          onexit = function(inst)
-              if inst.sg:HasStateTag("abouttoattack") and inst.replica.combat ~= nil then
-                  inst.replica.combat:CancelAttack()
-              end
-              local weapon = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-              if weapon and weapon:HasTag("bowm") then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm_boost", "bowm")
-              elseif weapon and not weapon:HasTag("bowm") and weapon:HasTag("musha_items") and not weapon.broken then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm", "bowm")
-              elseif weapon and not weapon:HasTag("bowm") and weapon:HasTag("musha_items") and weapon.broken then
-                  inst.AnimState:OverrideSymbol("swap_object", "swap_bowm_broken", "bowm")
-              end
-          end,
+            ontimeout = function(inst)
+                inst:ClearBufferedAction()
+                inst.sg:GoToState("idle")
+            end,
+
+            events = {
+                EventHandler("animqueueover", function(inst)
+                    if inst.AnimState:AnimDone() then
+                        inst.sg:GoToState("idle")
+                    end
+                end),
+            },
+
+            onexit = function(inst)
+                if inst.sg.statemem.flattened_time ~= nil then
+                    inst.entity:SetIsPredictingMovement(true)
+                end
+            end,
         }
 )
 AddStategraphState("wilson_client", bowm_c)
@@ -1457,8 +1444,12 @@ AddStategraphPostInit("wilson", function(self)
         inst.sg.mem.localchainattack = not action.forced or nil
         if not (inst.sg:HasStateTag("attack") and action.target == inst.sg.statemem.attacktarget or inst.components.health:IsDead()) then
             local weapon = inst.components.combat ~= nil and inst.components.combat:GetWeapon() or nil
-            if weapon and (weapon:HasTag("frost_hammer") or weapon:HasTag("phoenix_axe") or weapon:HasTag("frost_spear")) then
-                return "attack2"
+            if weapon then
+                if weapon:HasTag("frost_hammer") or weapon:HasTag("phoenix_axe") or weapon:HasTag("frost_spear") then
+                    return "attack2"
+                elseif weapon:HasTag("bowm") then
+                    return "musha_bow"
+                end
             end
             if old_attack then
                 return old_attack(inst, action, ...)
@@ -1481,8 +1472,12 @@ AddStategraphPostInit("wilson_client", function(self)
     local function musha_attack(inst, action, ...)
         if not (inst.replica.health:IsDead() or inst.sg:HasStateTag("attack")) then
             local equip = inst.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-            if equip and (equip:HasTag("frost_hammer") or equip:HasTag("phoenix_axe") or equip:HasTag("frost_spear")) then
-                return "attack2"
+            if equip then
+                if equip:HasTag("frost_hammer") or equip:HasTag("phoenix_axe") or equip:HasTag("frost_spear") then
+                    return "attack2"
+                elseif equip:HasTag("bowm") then
+                    return "musha_bow"
+                end
             end
             if old_attack then
                 return old_attack(inst, action, ...)

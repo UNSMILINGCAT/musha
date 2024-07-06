@@ -12,8 +12,7 @@ local assets = {
     Asset("ANIM", "anim/armor_frostar.zip"),
 }
 
-local function levelexp(inst, data)
-
+local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
     while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
@@ -26,30 +25,20 @@ local function levelexp(inst, data)
     end
 end
 
-local function onpreload(inst, data)
+local function OnPreLoad(inst, data)
     if data then
-        if data.lv and data.lv > 1 then
-            inst.lv = data.lv
-        end
-        if data.level then
-            inst.level = data.level
-            levelexp(inst)
-        end
+        inst.lv = data.lv or 1
+        inst.level = data.level or 0
+        levelexp(inst)
     end
 end
-local function onsave(inst, data)
+local function OnSave(inst, data)
     data.lv = inst.lv
     data.level = inst.level
 end
 ---------------------------------------
 
-local function UpgradeArmor(inst, data)
-    if inst.components.fueled:IsEmpty() then
-        inst.broken = true
-    elseif not inst.components.fueled:IsEmpty() then
-        inst.broken = false
-    end
-
+local function UpgradeArmor(inst)
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
@@ -60,7 +49,14 @@ local function UpgradeArmor(inst, data)
     end
 end
 
-local function OnDurability(inst, data)
+local function PercentChanged(inst, data)
+    if data.percent > 0 and inst.broken then
+        inst.broken = false
+        UpgradeArmor(inst)
+    end
+end
+
+local function OnFinished(inst)
     inst.broken = true
     UpgradeArmor(inst)
 end
@@ -77,15 +73,12 @@ local function forgelab(inst, data)
     end
 end
 -------- --------
-local function TakeItem(inst, fuelvalue)
+local function OnRepaired(inst)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(500)
-    inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
-    inst.broken = false
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -125,9 +118,6 @@ local function TakeItem(inst, fuelvalue)
             inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-    end
-    if inst.broken then
-        inst.broken = false
     end
 end
 -------- --------
@@ -250,16 +240,6 @@ local function OnLoad(inst, data)
     UpgradeArmor(inst)
 end
 
-local function OnPutInInventory(inst)
-    UpgradeArmor(inst)
-end
-
-local function OnTakeDamage(inst, damage_amount)
-    if inst.components.fueled then
-        inst.components.fueled:DoDelta(-damage_amount)
-    end
-end
-
 local function on_shield(inst, owner)
     if inst.shield and not inst.broken then
         inst.components.talker:Say(STRINGS.MUSHA_ITEM_SHIELD .. "\n" .. STRINGS.MUSHA_ARMOR .. "(100)\n" .. STRINGS.MUSHA_ITEM_COOL)
@@ -290,13 +270,6 @@ local function stopusingshield(inst, data)
     --[[if inst.components.container ~= nil then
     inst.components.container:Open(owner)
     end]]
-end
-
----燃料持续消耗更新函数
-local function UpDateFn(inst)
-    --print("-----fueled更新")
-    local armor = inst.components.armor
-    armor:SetCondition(inst.components.fueled.currentfuel)
 end
 
 local function onequip(inst, owner)
@@ -335,15 +308,9 @@ local function onequip(inst, owner)
     end
     inst.expfn = function(attacked, data)
         local expchance = 0.5
-        local damagedur1 = 0.2
-        local damagedur2 = 0.5
-        local damagedur3 = 0.7
-        local damagedur4 = 1
-
         if data and data.attacker and math.random() < expchance and inst.level < 4010 then
             inst.level = inst.level + 1
             levelexp(inst)
-
         end
     end
 
@@ -488,15 +455,15 @@ local function fn()
     end
 
     inst:AddComponent("inspectable")
+
     inst:AddComponent("inventoryitem")
-    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory)
     inst.components.inventoryitem.atlasname = "images/inventoryimages/broken_frosthammer.xml"
-    --  inst.components.inventoryitem.cangoincontainer = false
 
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.03)
-    inst.components.armor.ontakedamage = OnTakeDamage
+    inst.components.armor:SetOnFinished(OnFinished)
     inst.components.armor:SetKeepOnFinished()
+    inst:ListenForEvent("percentusedchange", PercentChanged)
 
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.BODY
@@ -518,26 +485,20 @@ local function fn()
     inst.components.container.onopenfn = onopen
     inst.components.container.onclosefn = onclose
 
-    inst.OnLoad = OnLoad
     inst:AddComponent("waterproofer")
     inst.components.waterproofer.effectiveness = 0
 
-    inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
-    inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetUpdateFn(UpDateFn)
-    inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled:SetTakeFuelFn(TakeItem)
-    inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
+    inst:AddComponent("musha_repairable")
+    inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
+    inst.components.musha_repairable.repairmaterial = "musha_item"
+    inst.components.musha_repairable.justrunonrepaired = true
 
     inst.lv = 1
     inst.level = 0
-    inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
-    inst.OnSave = onsave
-    inst.OnPreLoad = onpreload
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
+    inst.OnLoad = OnLoad
 
     MakeHauntableLaunchAndDropFirstItem(inst)
 

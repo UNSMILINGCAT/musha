@@ -78,7 +78,6 @@ local function levelexp(inst)
     while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
         cur = math.pow(inst.lv + 1, 2) * 5
-        inst.components.fueled.rate = -inst.lv * .1
     end
     if inst.lv < 30 then
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BUNNYA .. " \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. cur)
@@ -105,20 +104,8 @@ local function onsave(inst, data)
     data.level = inst.level
 end
 
-local function OnTakeDamage(inst)
-    if inst.components.fueled then
-        inst.components.fueled:SetPercent(inst.components.armor:GetPercent())
-    end
-end
-
 ---------------------------------------
 local function UpgradeArmor(inst)
-    if inst.components.fueled:IsEmpty() then
-        inst.broken = true
-        inst.boost = false
-    elseif not inst.components.fueled:IsEmpty() then
-        inst.broken = false
-    end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         --设置位面防御
@@ -178,12 +165,10 @@ local function TakeItem_effect(inst)
         fx.Transform:SetPosition(owner:GetPosition():Get())
     end
 end
-local function TakeItem(inst, fuelvalue)
+local function OnRepaired(inst)
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(500)
-    inst.components.fueled:StartConsuming()
     TakeItem_effect(inst)
     UpgradeArmor(inst)
     if not inst.forgelab_on then
@@ -243,7 +228,6 @@ local function Goggleson(inst)
     local owner = inst.components.inventoryitem.owner
     if owner ~= nil then
         UpgradeArmor(inst)
-
         if inst.broken then
             inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
             owner.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN_TALK)
@@ -253,7 +237,6 @@ local function Goggleson(inst)
             inst:AddTag("goggles")
             inst:AddTag("nightvision")
             inst:AddTag("musha_goggles")
-
             goggles(inst, true)
             owner.SoundEmitter:PlaySound("dontstarve_DLC001/common/moggles_on")
             inst.components.talker:Say("【" .. STRINGS.MUSHA_HAT_BUNNYA .. "(" .. inst.lv .. ")】\n" .. STRINGS.MUSHA_ITEM_LIGHT .. "\n" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "(" .. inst.components.insulator.insulation .. ")\n" .. STRINGS.MUSHA_ITEM_SPEED .. "(" .. inst.components.equippable:GetWalkSpeedMult() .. ")")
@@ -262,7 +245,14 @@ local function Goggleson(inst)
     end
 end
 
-local function OnDurability(inst)
+local function PercentChanged(inst, data)
+    if data.percent > 0 and inst.broken then
+        inst.broken = false
+        UpgradeArmor(inst)
+    end
+end
+
+local function OnFinished(inst)
     inst.broken = true
     Gogglesoff(inst)
     UpgradeArmor(inst)
@@ -316,10 +306,6 @@ end
 
 local function onLoad(inst)
     UpgradeArmor(inst)
-end
-
-local function fueledpercentusedchange(inst)
-    inst.components.armor:SetPercent(inst.components.fueled:GetPercent())
 end
 
 ---------------hat fn sim
@@ -376,9 +362,9 @@ local function fn()
 
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.15)
-    inst.components.armor.ontakedamage = OnTakeDamage
-    --inst.components.armor.onrepair = OnTakeDamage
+    inst.components.armor:SetOnFinished(OnFinished)
     inst.components.armor:SetKeepOnFinished()
+    inst:ListenForEvent("percentusedchange", PercentChanged)
 
     --增加位面防御
     inst:AddComponent("planardefense")
@@ -395,8 +381,15 @@ local function fn()
     inst.components.equippable:SetOnUnequip(onunequip)
     inst.components.inventoryitem:SetOnDroppedFn(drop_Cat)
 
+    inst:AddComponent("musha_repairable")
+    inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
+    inst.components.musha_repairable.repairmaterial = "musha_item"
+    inst.components.musha_repairable.justrunonrepaired = true
+
     inst:AddComponent("insulator")
     ChangeInsulation(inst, TheWorld.state.season)
+
+    inst:WatchWorldState("season", ChangeInsulation)
 
     inst.lv = 1
     inst.level = 0
@@ -404,19 +397,6 @@ local function fn()
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
     inst.OnLoad = onLoad
-
-    inst:AddComponent("fueled")
-    inst.components.fueled.rate = -.1
-    inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled:SetTakeFuelFn(TakeItem)
-    inst.components.fueled.accepting = true
-    inst.components.fueled:StartConsuming()
-
-    inst:ListenForEvent("fueledpercentusedchange", fueledpercentusedchange)
-
-    inst:WatchWorldState("season", ChangeInsulation)
 
     return inst
 end

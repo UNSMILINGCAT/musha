@@ -17,15 +17,13 @@ local function healowner(inst, owner)
             and (owner.components.hunger and owner.components.hunger.current < 30) then
         owner.components.sanity:DoDelta(2, false)
     end
-
     if owner and owner.components.spellpower then
         owner.components.spellpower:DoDelta(inst.lv * .1)
     end
 end
 --------------growable
 
-local function levelexp(inst, data)
-
+local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
     while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
@@ -38,36 +36,26 @@ local function levelexp(inst, data)
     end
 end
 
-local function onpreload(inst, data)
+local function OnPreLoad(inst, data)
     if data then
-        if data.lv and data.lv > 1 then
-            inst.lv = data.lv
-        end
-        if data.level then
-            inst.level = data.level
-            levelexp(inst)
-        end
+        inst.lv = data.lv or 1
+        inst.level = data.level or 0
+        levelexp(inst)
     end
 end
-local function onsave(inst, data)
+local function OnSave(inst, data)
     data.lv = inst.lv
     data.level = inst.level <= 4600 and inst.level or 4600
 end
 ---------------------------------------
 
-local function UpgradeArmor(inst, data)
-    if inst.components.fueled:IsEmpty() then
-        inst.broken = true
-    elseif not inst.components.fueled:IsEmpty() then
-        inst.broken = false
-    end
+local function UpgradeArmor(inst)
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         --设置位面防御
         inst.components.planardefense:SetBaseDefense(0)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
-
-    elseif not inst.broken then
+    else
         inst.components.armor:SetAbsorption(0.32 + 0.02 * inst.lv)
         inst.components.planardefense:SetBaseDefense(1 + 0.3 * inst.lv)
         inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAB .. " (" .. inst.lv .. ")]" .. "\n" .. STRINGS.MUSHA_ARMOR .. " (" .. inst.components.armor.absorb_percent * 100 .. ")\n" .. STRINGS.MUSHA_ITEM_FREEZE .. "(" .. math.ceil(inst.lv * 0.7) + 19. .. ")\n" .. STRINGS.MUSHA_ITEM_REGEN .. "\n[" .. STRINGS.MUSHA_ITEM_WARMNCOOL .. "]")
@@ -82,8 +70,14 @@ local function ChangeInsulation(inst)
     end
 end
 
-local function OnDurability(inst, data)
-    --print("--------燃料没了")
+local function PercentChanged(inst, data)
+    if data.percent > 0 and inst.broken then
+        inst.broken = false
+        UpgradeArmor(inst)
+    end
+end
+
+local function OnFinished(inst)
     inst.broken = true
     UpgradeArmor(inst)
 end
@@ -100,57 +94,34 @@ local function forgelab(inst, data)
     end
 end
 -------- --------
-local function TakeItem(inst, fuelvalue)
-    local expchance0 = 1
+local function OnRepaired(inst)
+    ---0.3
     local expchance1 = 0.3
+    ---0.2
     local expchance2 = 0.2
+    ---0.12
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(500)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
-    inst.broken = false
     UpgradeArmor(inst)
     if not inst.forgelab_on then
-        if math.random() < expchance1 and inst.level <= 4600 then
-            inst.level = inst.level + 2
-            levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAB .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(2)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance2 and inst.level <= 4600 then
-            inst.level = inst.level + 5
-            levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAB .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance3 and inst.level <= 4600 then
-            inst.level = inst.level + 8
-            levelexp(inst)
-            inst.components.talker:Say(STRINGS.MUSHA_ARMOR_MUSHAB .. " \n" .. STRINGS.MUSHA_ITEM_LUCKY .. " +(8)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance0 and inst.level <= 4600 then
-            inst.level = inst.level + 1
-            levelexp(inst)
+        if inst.level <= 4600 then
+            local exp = math.random() < expchance1 and 2 or math.random() < expchance2 and 5 or math.random() < expchance3 and 8 or 1
+            inst.level = inst.level + exp
+            if exp > 1 then
+                inst.components.talker:Say(string.format("[%s]\n%s +(%d)\n[%s]%d", STRINGS.MUSHA_ARMOR_MUSHAB, STRINGS.MUSHA_ITEM_LUCKY, exp, STRINGS.MUSHA_ITEM_GROWPOINTS, inst.level), 0)
+            end
         end
     elseif inst.forgelab_on then
         inst.active_forge = true
         forgelab(inst)
-        if math.random() < expchance1 and inst.level <= 4600 then
-            inst.level = inst.level + 10
-            levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(10)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance2 and inst.level <= 4600 then
-            inst.level = inst.level + 25
-            levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(25)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance3 and inst.level <= 4600 then
-            inst.level = inst.level + 40
-            levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(40)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
-        elseif math.random() < expchance0 and inst.level <= 4600 then
-            inst.level = inst.level + 5
-            levelexp(inst)
-            inst.components.talker:Say("[ " .. STRINGS.MUSHA_TALK_FORGE_LUCKY .. " x5]\n+(5)\n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]" .. (inst.level))
+        local exp = math.random() < expchance3 and 40 or math.random() < expchance2 and 25 or math.random() < expchance1 and 10 or 5
+        if inst.level <= 4600 then
+            inst.level = inst.level + exp
+            inst.components.talker:Say(string.format("[%s x5]\n+(%d)\n[%s]%d", STRINGS.MUSHA_TALK_FORGE_LUCKY, exp, STRINGS.MUSHA_ITEM_GROWPOINTS, inst.level))
         end
         inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
     end
-    if inst.broken then
-        inst.broken = false
-    end
+    levelexp(inst)
 end
 -------- --------
 
@@ -160,28 +131,15 @@ end
 
 ------
 local function OnBlocked(owner)
-    --owner.SoundEmitter:PlaySound("dontstarve/wilson/hit_armour")
     owner.SoundEmitter:PlaySound("dontstarve/wilson/hit_scalemail")
 end
 
 local function onopen(inst)
     inst.SoundEmitter:PlaySound("dontstarve/wilson/lighter_on")
-    -- if inst.components.container ~= nil then
-    -- inst.components.container:Open(owner)
-    -- end
 end
 
 local function onclose(inst)
     inst.SoundEmitter:PlaySound("dontstarve/wilson/lighter_on")
-    -- if inst.components.container ~= nil then
-    -- inst.components.container:Close(owner)
-    -- end
-end
-
-local function OnTakeDamage(inst, damage_amount)
-    if inst.components.fueled then
-        inst.components.fueled:DoDelta(-damage_amount)
-    end
 end
 
 local function onequip(inst, owner)
@@ -202,7 +160,6 @@ local function onequip(inst, owner)
     if inst.components.container ~= nil then
         inst.components.container:Open(owner)
     end
-    UpgradeArmor(inst)
     ChangeInsulation(inst)
     owner.AnimState:OverrideSymbol("swap_body", "armor_mushab", "swap_body")
     if MUSHA_AVISUAL[inst.musha_avisual] then
@@ -256,7 +213,6 @@ end
 
 local function onunequip(inst, owner)
     inst:RemoveEventCallback("blocked", OnBlocked, owner)
-    UpgradeArmor(inst)
     owner.AnimState:ClearOverrideSymbol("swap_body")
     owner.AnimState:ClearOverrideSymbol("backpack")
     owner.AnimState:ClearOverrideSymbol("swap_body_tall")
@@ -265,18 +221,13 @@ local function onunequip(inst, owner)
         inst.task = nil
     end
 
-    --   inst.components.container:Close(owner)
     if inst.components.container ~= nil then
         inst.components.container:Close(owner)
     end
     inst:RemoveEventCallback("attacked", inst.freezefn, owner)
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
 end
-
-local function fueledpercentusedchange(inst)
-    inst.components.armor:SetPercent(inst.components.fueled:GetPercent())
-end
-
+---公主甲
 local function fn()
     local inst = CreateEntity()
 
@@ -321,9 +272,10 @@ local function fn()
     end
 
     inst:AddComponent("inspectable")
+
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem.atlasname = "images/inventoryimages/armor_mushab.xml"
-    --inst.components.inventoryitem.cangoincontainer = false
+
     inst:AddComponent("waterproofer")
     inst.components.waterproofer:SetEffectiveness(0)
 
@@ -338,8 +290,9 @@ local function fn()
     -------------------------
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.34)
-    inst.components.armor.ontakedamage = OnTakeDamage
+    inst.components.armor:SetOnFinished(OnFinished)
     inst.components.armor:SetKeepOnFinished()
+    inst:ListenForEvent("percentusedchange", PercentChanged)
 
     --增加位面防御
     inst:AddComponent("planardefense")
@@ -350,25 +303,17 @@ local function fn()
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
-    inst.OnLoad = OnLoad
+    inst:AddComponent("musha_repairable")
+    inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
+    inst.components.musha_repairable.repairmaterial = "musha_item"
+    inst.components.musha_repairable.justrunonrepaired = true
 
     inst.lv = 1
     inst.level = 0
-    inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
-    inst.OnSave = onsave
-    inst.OnPreLoad = onpreload
-
-    inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
-    inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled:SetTakeFuelFn(TakeItem)
-    inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
-
-    inst:ListenForEvent("fueledpercentusedchange", fueledpercentusedchange)
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
+    inst.OnLoad = OnLoad
 
     return inst
 end

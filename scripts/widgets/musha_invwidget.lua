@@ -113,15 +113,16 @@ function MushaIvnWidget:Open(other)
         local hand_equip = invBar.equip[hand_slot.slot]
         local pt = hand_equip and hand_equip:GetPosition()
         local hx = pt and pt.x or 0
+        local _scrnw, _scrnh = TheSim:GetScreenSize()
         if x >= hx - 80 and x <= hx + 80 and y < 90 then
             self:SetPosition(hx or x, do_integrated_backpack and -40 or 80, 0)
             Musha_saveDragPos("yamche_inv", self:GetPosition())
         elseif x > hx - 1200 and x < hx - 100 and y < 130 then
             self:SetPosition(x, do_integrated_backpack and 120 or 80, 0)
             Musha_saveDragPos("yamche_inv", self:GetPosition())
-        else
-            self:SetPosition(x, do_integrated_backpack and y - 35 or y + 35, 0)
-            Musha_saveDragPos("yamche_inv", self:GetPosition())
+        end
+        if x > _scrnw or x < -_scrnw or y > _scrnh or y < -40 then
+            self:SetPosition(696, 80, 0)
         end
         self.owner:DoTaskInTime(0, function()
             self:MoveToFront()

@@ -146,7 +146,7 @@ local musha_recipe = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow0.xml",
             image = "dummy_arrow0.tex",
-            product = "arrowm"
+            product = "musha_arrow"
         }
     },
     {
@@ -162,7 +162,7 @@ local musha_recipe = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow1.xml",
             image = "dummy_arrow1.tex",
-            product = "arrowm"
+            product = "musha_arrow"
         }
     },
     {
@@ -178,7 +178,7 @@ local musha_recipe = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow2.xml",
             image = "dummy_arrow2.tex",
-            product = "arrowm"
+            product = "musha_arrow"
         }
     },
     {
@@ -194,12 +194,12 @@ local musha_recipe = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow4.xml",
             image = "dummy_arrow4.tex",
-            product = "arrowm"
+            product = "musha_arrow"
         }
     },
     {
         --箭
-        name = "arrowm",
+        name = "musha_arrow",
         ingredients = {
             { broken_arrow, Ingredient("twigs", 1) },
             { broken_arrow, Ingredient("twigs", 1) }

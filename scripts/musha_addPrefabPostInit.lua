@@ -147,31 +147,21 @@ local musha_repair = {
     "hat_mwildcat", --钢铁猫头盔
 }
 local item_fuel = {
-    goldnugget = TUNING.LARGE_FUEL, --黄金
-    rocks = TUNING.MED_LARGE_FUEL, --石头
-    flint = TUNING.MED_LARGE_FUEL, --燧石
-    stinger = TUNING.SMALL_FUEL, --蜂刺
-    spidergland = TUNING.SMALL_FUEL, --蜘蛛腺体
-    houndstooth = TUNING.SMALL_FUEL, --狗牙
-    snakeskin = TUNING.SMALL_FUEL, --蛇皮
-    slurtle_shellpieces = TUNING.SMALL_FUEL, --壳碎片
-    silk = TUNING.SMALL_FUEL, --蜘蛛丝
-    marble = TUNING.LARGE_FUEL, --大理石
-    boneshard = TUNING.SMALL_FUEL, --骨头碎片
-    cookiecuttershell = TUNING.MED_LARGE_FUEL, --饼干切割机壳
+    goldnugget = { finiteusesrepairvalue = 100, armorrepairvalue = 500 }, --黄金
+    rocks = { finiteusesrepairvalue = 50, armorrepairvalue = 400 }, --石头
+    flint = { finiteusesrepairvalue = 100, armorrepairvalue = 400 }, --燧石
+    nitre = { finiteusesrepairvalue = 100, armorrepairvalue = 400 }, --硝石
+    stinger = { finiteusesrepairvalue = 50, armorrepairvalue = 300 }, --蜂刺
+    spidergland = { finiteusesrepairvalue = 50, armorrepairvalue = 400 }, --蜘蛛腺体
+    houndstooth = { finiteusesrepairvalue = 50, armorrepairvalue = 300 }, --狗牙
+    snakeskin = { finiteusesrepairvalue = 100, armorrepairvalue = 400 }, --蛇皮
+    slurtle_shellpieces = { finiteusesrepairvalue = 50, armorrepairvalue = 400 }, --壳碎片
+    silk = { finiteusesrepairvalue = 50, armorrepairvalue = 300 }, --蜘蛛丝
+    marble = { finiteusesrepairvalue = 50, armorrepairvalue = 400 }, --大理石
+    boneshard = { finiteusesrepairvalue = 50, armorrepairvalue = 400 }, --骨头碎片
+    cookiecuttershell = { finiteusesrepairvalue = 50, armorrepairvalue = 400 }, --饼干切割机壳
 
 }
-
-for _, v in pairs(musha_repair) do
-    AddPrefabPostInit(v, function(inst)
-        if not TheWorld.ismastersim then
-            return inst
-        end
-        if inst.components.fueled then
-            inst.components.fueled.CanAcceptFuelItem = Musha_CanAcceptFuelItem
-        end
-    end)
-end
 
 for k, v in pairs(item_fuel) do
     AddPrefabPostInit(k, function(inst)
@@ -181,13 +171,12 @@ for k, v in pairs(item_fuel) do
         if inst.components.fuel == nil then
             inst:AddComponent("fuel")
         end
-        local fueltype = inst.components.fuel.fueltype
-        inst.components.fuel.fueltype = fueltype == FUELTYPE.BURNABLE and "CHEMICAL" or fueltype
-        inst.components.fuel.musha_secondaryfueltype = "CHEMICAL"
-        local fuelvalue = inst.components.fuel.fuelvalue
-        local item_fuelvalue = v or TUNING.SMALL_FUEL
-        inst.components.fuel.fuelvalue = fuelvalue == 1 and item_fuelvalue or fuelvalue
-        inst:AddTag("elements")
+        inst.components.fuel.fueltype = "CHEMICAL"
+
+        inst:AddComponent("musha_repairer")
+        inst.components.musha_repairer.repairmaterial = "musha_item"
+        inst.components.musha_repairer.finiteusesrepairvalue = v and v.finiteusesrepairvalue or 0
+        inst.components.musha_repairer.armorrepairvalue = v and v.armorrepairvalue or 0
     end)
 end
 
@@ -620,7 +609,8 @@ local function PushItemLose(inst, data)
     end
 end
 local function PushStackSize(inst, inventory, item, stacksize, animatestacksize, activestacksize, animateactivestacksize, selfonly, sounddata)
-    if item ~= nil and item.replica.stackable ~= nil then
+    local stackable = item and item.replica.stackable or nil
+    if stackable then
         if sounddata ~= nil then
             local player = ThePlayer
             local inventory = player ~= nil and player.replica.inventory ~= nil and player.replica.inventory.classified or nil
@@ -629,8 +619,15 @@ local function PushStackSize(inst, inventory, item, stacksize, animatestacksize,
                 ThePlayer:PushEvent("gotnewitem", sounddata)
             end
         end
-        local oldstacksize = item.replica.stackable:StackSize()
-        item.replica.stackable:SetPreviewStackSize(stacksize)
+        local oldstacksize = stackable:StackSize()
+        if stacksize or (activestacksize and selfonly) then
+            stackable:SetPreviewStackSize(stacksize or activestacksize, inst, TIMEOUT)
+        end
+        if inventory and activestacksize and not selfonly then
+            inventory:UseActiveItemProxy()
+            stackable:SetPreviewStackSize(activestacksize, "activeitem", TIMEOUT)
+        end
+
         item:PushEvent("stacksizepreview",
                 {
                     stacksize = stacksize,
@@ -660,7 +657,7 @@ local function SlotItem(item, slot)
     return item ~= nil and slot ~= nil and { item = item, slot = slot } or nil
 end
 local function MoveItemFromAllOfSlot(inst, slot, container, ...)
-    if container and container.prefab == "musha_yamche" then
+    if container and container:HasTag("musha_yamche") then
         if not inst:IsBusy() then
             local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
             if container_classified ~= nil and not container_classified:IsBusy() then
@@ -703,7 +700,7 @@ local function MoveItemFromAllOfSlot(inst, slot, container, ...)
     end
 end
 local function MoveItemFromHalfOfSlot(inst, slot, container, ...)
-    if container and container.prefab == "musha_yamche" then
+    if container and container:HasTag("musha_yamche") then
         if not inst:IsBusy() then
             local container_classified = container ~= nil and container.replica.container ~= nil and container.replica.container.classified
             if container_classified ~= nil and not container_classified:IsBusy() then

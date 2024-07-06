@@ -26,7 +26,6 @@ local Musha_Pet = Class(function(self, inst)
         local index = follower:HasTag("yamcheb") and "yamche" or follower:HasTag("Arongb") and "arong" or follower.GUID
         self:RemovePet(index)
     end
-    self:Setup()
 end)
 
 function Musha_Pet:OnRemoveFromEntity()
@@ -41,7 +40,6 @@ end
 
 function Musha_Pet:AddPet(index, pet)
     if type(pet) == "table" and index and self.pets[index] == nil then
-        mushaprint("=====AddPet index = ", index, " pet = ", pet)
         self.pets[index] = pet
         pet.persists = false
         self.inst:ListenForEvent("onremove", self._onpetremove, pet)
@@ -79,7 +77,6 @@ function Musha_Pet:OnLoad(data)
         for k, v in pairs(data.musha_pet) do
             if v then
                 local pet = SpawnSaveRecord(v)
-                mushaprint("=====Musha_TourGuide:OnLoad k = ", k, " pet = ", pet)
                 if self.inst.components.leader then
                     self.inst.components.leader:AddFollower(pet)
                     if k == "yamche" or k == "arong" then

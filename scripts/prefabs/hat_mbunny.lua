@@ -27,8 +27,7 @@ local function OnDropped(inst)
     end
 end
 
-local function levelexp(inst, data)
-
+local function levelexp(inst)
     local cur = math.pow(inst.lv + 1, 2) * 5
     while inst.level >= cur and inst.lv < 30 do
         inst.lv = inst.lv + 1
@@ -41,33 +40,22 @@ local function levelexp(inst, data)
     end
 end
 
-local function onpreload(inst, data)
+local function OnPreLoad(inst, data)
     if data then
-        if data.lv and data.lv > 1 then
-            inst.lv = data.lv
-        end
-        if data.level then
-            inst.level = data.level
-            levelexp(inst)
-        end
-        if data.goggles_on then
-            inst.goggles_on = data.goggles_on
-        end
+        inst.lv = data.lv or 1
+        inst.level = data.level or 0
+        levelexp(inst)
+        inst.goggles_on = data.goggles_on
     end
 end
 
-local function onsave(inst, data)
+local function OnSave(inst, data)
     data.lv = inst.lv
     data.level = inst.level
     data.goggles_on = inst.goggles_on
 end
 ---------------------------------------
 local function UpgradeArmor(inst, data)
-    if inst.components.fueled:IsEmpty() then
-        inst.broken = true
-    elseif not inst.components.fueled:IsEmpty() then
-        inst.broken = false
-    end
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
         inst.components.talker:Say(STRINGS.MUSHA_HAT_BROKEN .. "\n" .. STRINGS.MUSHA_ARMOR .. " (0)\n" .. STRINGS.MUSHA_ITEM_DUR .. " (0)")
@@ -118,7 +106,14 @@ local function UpgradeArmor(inst, data)
     end
 end
 
-local function OnDurability(inst, data)
+local function PercentChanged(inst, data)
+    if data.percent > 0 and inst.broken then
+        inst.broken = false
+        UpgradeArmor(inst)
+    end
+end
+
+local function OnFinished(inst)
     inst.broken = true
     UpgradeArmor(inst)
 end
@@ -144,15 +139,12 @@ local function forgelab(inst, data)
     end
 end
 -------- --------
-local function TakeItem(inst, fuelvalue)
+local function OnRepaired(inst)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(500)
-    inst.components.armor:Repair(500 + fuelvalue)
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
-    inst.broken = false
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if math.random() < expchance1 and inst.level <= 4600 then
@@ -199,7 +191,7 @@ local function TakeItem(inst, fuelvalue)
 end
 -------- --------
 
-local function OnLoad(inst, data)
+local function OnLoad(inst)
     UpgradeArmor(inst)
 end
 
@@ -241,19 +233,6 @@ local function Goggles_on(inst)
     end
 end
 
-local function OnTakeDamage(inst, damage_amount)
-    if inst.components.fueled then
-        inst.components.fueled:DoDelta(-damage_amount)
-    end
-end
-
----燃料持续消耗更新函数
-local function UpDateFn(inst)
-    --print("-----fueled更新")
-    local armor = inst.components.armor
-    armor:SetCondition(inst.components.fueled.currentfuel)
-end
-
 local function onequip(inst, owner, fname_override)
     if not inst.share_item and owner and not owner:HasTag("musha") and owner.components.inventory then
         owner.components.inventory:Unequip(EQUIPSLOTS.HEAD, true)
@@ -277,7 +256,6 @@ local function onequip(inst, owner, fname_override)
             end
         end
     end
-
 
     if not inst.boost then
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunny", "swap_hat")
@@ -336,15 +314,6 @@ local function onunequip(inst, owner)
 
 end
 
-local function consume(inst, owner)
-    if not inst.broken and inst.boost then
-        OnTakeDamage(inst, 1)
-    end
-    if inst.broken and inst.boost then
-        inst.components.fueled:DoDelta(0)
-    end
-end
-
 local function Goggleson(inst, data, owner, fname_override)
     local owner = inst.components.inventoryitem.owner
     ChangeInsulation(inst)
@@ -366,10 +335,6 @@ local function Goggleson(inst, data, owner, fname_override)
     if owner and not inst.boost and not inst.broken then
         inst.boost = true
         Goggles_on(inst)
-        --owner.components.talker:Say("Goggle on !")
-        inst.task = inst:DoPeriodicTask(1, function()
-            consume(inst, owner)
-        end)
         owner.AnimState:OverrideSymbol("swap_hat", "hat_mbunny2", "swap_hat")
         owner.AnimState:Show("HAT")
         owner.AnimState:Show("HAT_HAIR")
@@ -445,12 +410,13 @@ local function fn()
 
     inst:AddComponent("armor")
     inst.components.armor:InitCondition(2000, 0.11)
-    inst.components.armor.ontakedamage = OnTakeDamage
+    inst.components.armor:SetOnFinished(OnFinished)
     inst.components.armor:SetKeepOnFinished()
-    inst.boost = false
+    inst:ListenForEvent("percentusedchange", PercentChanged)
 
     inst:AddComponent("useableitem")
     inst.components.useableitem:SetOnUseFn(Goggleson)
+
     inst:AddComponent("equippable")
     inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
     inst.components.equippable:SetOnEquip(onequip)
@@ -458,22 +424,17 @@ local function fn()
 
     inst:AddComponent("insulator")
 
+    inst:AddComponent("musha_repairable")
+    inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
+    inst.components.musha_repairable.repairmaterial = "musha_item"
+    inst.components.musha_repairable.justrunonrepaired = true
+
     inst.lv = 1
     inst.level = 0
-    inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
-    inst.OnSave = onsave
-    inst.OnPreLoad = onpreload
-
-    inst:AddComponent("fueled")
-    inst.components.fueled.rate = 0.1
-    inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetUpdateFn(UpDateFn)
-    inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled:SetTakeFuelFn(TakeItem)
-    inst.components.fueled.accepting = true
-    inst.components.fueled:StopConsuming()
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
+    inst.OnLoad = OnLoad
 
     return inst
 end

@@ -79,7 +79,7 @@ local function green_apple(inst)
 end
 
 local function Hatch(inst, cooker, chef)
-    local yamchebird = SpawnPrefab("musha_yamche")
+    local yamchebird = SpawnPrefab(inst.super_baby and "musha_yamche_super" or "musha_yamche")
     yamchebird.musha_chef = chef
     yamchebird.super_baby = inst.super_baby
     yamchebird.lv = inst.lv or 1

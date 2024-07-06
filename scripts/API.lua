@@ -141,7 +141,7 @@ local function alterGuardianHatEquipped(inst)
     local old_OnActivated = inst.OnActivated
     inst.OnActivated = function(self, owner, is_front)
         old_OnActivated(self, owner, is_front)
-        if owner.prefab == "musha_yamche" then
+        if owner:HasTag("musha_yamche") then
             inst.Follower:FollowSymbol(owner.GUID, owner.components.combat and owner.components.combat.hiteffectsymbol, 0, 0, 0) -- "swap_hat"
         end
     end

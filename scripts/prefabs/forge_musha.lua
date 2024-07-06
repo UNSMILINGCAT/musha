@@ -55,7 +55,6 @@ local function duration_fire(inst, data)
     if inst.burning then
         local fuel_all = inst.components.fueled:GetPercent() * 100
         local fuels_section = inst.components.fueled:GetSectionPercent() * 100
-
         if inst._5 then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_FORGE_ON .. " LV[5] " .. (fuels_section) .. " %/ " .. (fuel_all) .. "%")
         elseif inst._4 then
@@ -135,11 +134,6 @@ local function forgelab(inst, data)
         duration_fire(inst)
     end
 
-    --[[if inst.finished and inst.components.container then
-    inst.components.container.canbeopened = false
-    elseif not inst.finished and inst.components.container then
-    inst.components.container.canbeopened = true
-    end]]
     if inst.burning and inst.AnimState:AnimDone() and inst.components.burnable:IsBurning() then
         inst.AnimState:PlayAnimation("sleep_loop")
     elseif not inst.burning and inst.AnimState:AnimDone() and not inst.components.burnable:IsBurning() then
@@ -209,12 +203,6 @@ local function onbuilt(inst)
     inst.AnimState:PushAnimation("idle", true)
 end
 
-local function wakeuptest(inst, phase)
-    --   if phase ~= inst.sleep_phase then
-    --       inst.components.sleepingbag:DoWakeUp()
-    --	end
-end
-
 local function on_near(inst)
     if inst.light_on then
         inst.warm_tent = true
@@ -237,8 +225,6 @@ end
 
 local function on_light_forge(inst, data)
 
-    --inst.SoundEmitter:PlaySound("dontstarve/common/minerhatAddFuel")
-
     if inst.components.burnable ~= nil and not inst.components.burnable:IsBurning() then
         inst.burning = true
         inst.components.burnable:Ignite()
@@ -260,8 +246,6 @@ local function on_light_forge(inst, data)
     on_near(inst)
     musha_sleep(inst)
     inst.finished = false
-
-
 end
 
 -----------
@@ -403,60 +387,16 @@ local function TakeItem(inst, item, data)
     SpawnPrefab("orange_leaves").Transform:SetPosition(inst:GetPosition():Get())
 
     if not inst.finished then
-        --inst.AnimState:PlayAnimation("hit")
         inst.AnimState:PushAnimation("hit", true)
     elseif inst.finished then
         inst.finished = false
-        --inst.AnimState:PlayAnimation("enter")
         inst.AnimState:PushAnimation("enter", true)
-        --[[scheduler:ExecuteInTime(1, function()
-        inst.AnimState:SetBuild("forge_musha_on")
-        inst.AnimState:PlayAnimation("place") inst.AnimState:PushAnimation("idle", true)
-        end)]]
     end
 
     take_fuels(inst)
 end
 
-local function onpreload(inst, data)
-
-    if data ~= nil then
-        if data.burning ~= nil then
-            inst.burning = true
-        end
-    end
-end
-
-local function onsave(inst, data)
-    --data.duration = inst.duration
-    -- if inst:HasTag("burnt") or (inst.components.burnable ~= nil and inst.components.burnable:IsBurning()) then
-    --     data.burnt = true
-    -- end
-    if dater ~= nil then
-        data.burning = inst.burning
-    end
-
-end
-
-local function onload(inst, data)
-    --  if data ~= nil and data.burnt then
-    --      inst.components.burnable.onburnt(inst)
-    --  end
-end
-
-local function complete_onactivate(inst)
-    --inst.AnimState:PlayAnimation("use")
-    inst.AnimState:PushAnimation("enter", true)
-
-    inst._activecount = inst._activecount + 1
-
-    if not inst.SoundEmitter:PlayingSound("sound") then
-        inst.SoundEmitter:PlaySound("dontstarve/common/minerhatAddFuel")
-    end
-
-end
-
-local function fn(Sim)
+local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
@@ -594,7 +534,6 @@ local function fn(Sim)
                         inst.components.burnable:Extinguish()
                         inst.components.machine:TurnOff()
                     end
-
                 else
                     inst._5 = false
                     inst._4 = false
@@ -612,6 +551,7 @@ local function fn(Sim)
                     elseif section == 1 then
                         inst._1 = true
                     end
+                    inst.forge_lv = math.clamp(math.floor(section), 0, 5)
                     if inst.components.burnable:IsBurning() then
                         inst.burning = true
                         inst.components.machine:TurnOn()
@@ -631,11 +571,6 @@ local function fn(Sim)
     inst:ListenForEvent("onignite", on_light_forge)
     inst:ListenForEvent("itemget", itemGet)
     inst:ListenForEvent("itemlose", itemLose)
-
-    --inst.OnSave = onsave 
-    --inst.OnLoad = onload
-    --inst.OnPreLoad = onpreload
-
 
     MakeHauntableWork(inst)
 

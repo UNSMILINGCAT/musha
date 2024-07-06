@@ -94,6 +94,7 @@ modimport "scripts/musha_builder.lua"
 if GetModConfigData("musha_tag") then
     modimport "scripts/musha_tags.lua"
 end
+modimport "scripts/musha_crafting_container"
 
 local mushaBernie = GetModConfigData("musha_bernie")
 if mushaBernie then
@@ -2255,7 +2256,7 @@ if healthinfoActive == 0 or healthinfoActive == 1 then
                 if not string.find(str, "\n") then
                     str = str .. " " .. target.components.healthinfo_copy.text
                 end
-                if target.prefab == "musha_yamche" and target.equiped then
+                if target:HasTag("musha_yamche") and target.equiped then
                     local count = 0
                     for k, v in pairs(target.equiped) do
                         repeat
@@ -2543,7 +2544,7 @@ AddComponentPostInit("playeractionpicker", function(self)
         --for i, v in ipairs(result) do
         --    mushaprint("=====i = " .. tostring(i) .. " v = " .. tostring(v))
         --end
-        if target and target.prefab == "musha_yamche" then
+        if target and target:HasTag("musha_yamche") then
             local ret = {}
             if useitem and useitem.replica.equippable and (useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS or useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HEAD) then
                 --mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
@@ -2584,7 +2585,7 @@ AddComponentPostInit("playeractionpicker", function(self)
     local old_GetInventoryActions = self.GetInventoryActions
     function self:GetInventoryActions(item, ...)
         local result = old_GetInventoryActions(self, item, ...)
-        if item and (item.prefab == 'pirateback' or item.prefab == "musha_yamche") then
+        if item and (item.prefab == 'pirateback' or item:HasTag("musha_yamche")) then
             local equipslot = item.replica.equippable and item.replica.equippable:EquipSlot()
             local equipitem = self.inst.replica.inventory:GetEquippedItem(equipslot)
             if equipitem then
@@ -2603,7 +2604,7 @@ AddComponentPostInit("playeractionpicker", function(self)
     local old_GetRightClickActions = self.GetRightClickActions
     function self:GetRightClickActions(position, target, ...)
         local result = old_GetRightClickActions(self, position, target, ...)
-        if target and (target.prefab == "musha_yamche" or target.prefab == "arong" or target.prefab == "moontree_musha") then
+        if target and (target:HasTag("musha_yamche") or target.prefab == "arong" or target.prefab == "moontree_musha") then
             local ret = {}
             for k, v in ipairs(result) do
                 if k ~= 1 and v.action == ACTIONS.STORE then

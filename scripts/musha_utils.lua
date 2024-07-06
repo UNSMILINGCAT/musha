@@ -9,14 +9,6 @@ function _G.mushaprint(...)
     end
 end
 
-function _G.Musha_CanAcceptFuelItem(self, item)
-    if self.accepting and item then
-        local fuel = item.components.fuel or item.components.fueler
-        return fuel.fueltype == self.fueltype or fuel.fueltype == self.secondaryfueltype or fuel.musha_secondaryfueltype == self.fueltype or fuel.musha_secondaryfueltype == self.secondaryfueltype
-    end
-    return false
-end
-
 ---获取局部变量
 function _G.MushaGetLocalFn(fn, fname, nofn)
     if not (fn and fname) then

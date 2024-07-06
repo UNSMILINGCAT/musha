@@ -3,54 +3,175 @@
 --- Created by Erii.
 --- DateTime: 2022/1/12 10:33
 ---
+MUSHA_MATERIALS = {
+    "musha_item"
+}
+local actions = {
+    {
+        --收回海盗箱子
+        id = "MUSHA_DISMANTLE",
+        str = STRINGS.MUSHA_DISMANTLE,
+        fn = function(act)
+            if act.doer ~= nil and act.target ~= nil and act.doer:HasTag("player") and act.target:HasTag("musha_dismantle") then
+                if act.target.components.portablestructure then
+                    act.target.components.portablestructure:Dismantle(act.doer)
+                end
+                return true
+            else
+                return false
+            end
+        end,
+        state = "domediumaction",
+    },
+    {
+        --
+        id = "MUSHA_USEITEM",
+        str = STRINGS.MUSHA_USEITEM,
+        fn = function(act)
+            if act.invobject ~= nil and act.invobject:HasTag("musha_useitem") and
+                    act.invobject.components.useableitem ~= nil and act.doer.components.inventory ~= nil then
+                if not act.invobject.boost then
+                    act.invobject.components.useableitem:StartUsingItem()
+                    return true
+                end
+                if act.invobject.boost then
+                    act.invobject.components.useableitem.mushaOnStopUseFn(act.invobject)
+                    return true
+                end
+            end
+        end,
+    },
+    {
+        --
+        id = "MUSHA_REPAIRER",
+        str = "修复",
+        fn = function(act)
+            if act.target ~= nil then
+                if act.target.components.musha_repairable ~= nil then
+                    local material = act.invobject
+                    if material ~= nil and material.components.musha_repairer ~= nil then
+                        return act.target.components.musha_repairable:Repair(act.doer, material)
+                    end
+                end
+            end
+        end,
+        actiondata = {
+            priority = 10
+        },
+        state = "doshortaction"
+    },
+    {
+        --
+        id = "MUSHA_PET",
+        str = "契约",
+        fn = function(act)
+            if act.target and act.doer and act.doer:HasTag("musha") then
+                if act.doer.components.musha_petleash then
+                    if not act.target:HasTag("musha_link_pet") then
+                        if act.target.persists or act.target.components.follower and act.target.components.follower.leader == act.doer then
+                            if act.doer.components.musha_petleash:LinkPet(act.target) then
+                                act.doer.components.talker:Say("契约成功")
+                                return true
+                            end
+                        end
+                    elseif act.target:HasTag("owner_" .. act.doer.userid) then
+                        if act.doer.components.musha_petleash:UnLinkPet(act.target) then
+                            act.doer.components.talker:Say("不再契约")
+                            return true
+                        end
+                    end
+                end
+            end
+        end,
+        actiondata = {
+            priority = 10,
+            stroverridefn = function(act)
+                if act.target and act.doer then
+                    if act.target:HasTag("musha_link_pet") then
+                        if act.target:HasTag("owner_" .. act.doer.userid) then
+                            return "解除契约"
+                        end
+                    else
+                        return "契约"
+                    end
+                end
+            end,
+        },
+        state = "domediumaction"
+    },
+}
+local component_actions = {
+    {
+        type = "SCENE",
+        component = "portablestructure",
+        fn = function(inst, doer, actions, right)
+            if right then
+                if inst:HasTag("musha_dismantle") and doer:HasTag("player") then
+                    table.insert(actions, ACTIONS.MUSHA_DISMANTLE)
+                end
+            end
+        end
+    },
+    {
+        type = "SCENE",
+        component = "musha_pet",
+        fn = function(inst, doer, actions, right)
+            if right then
+                if doer:HasTag("musha") then
+                    if inst:HasTag("musha_link_pet") and not inst:HasTag("owner_" .. doer.userid) then
+                        return
+                    end
+                    --table.insert(actions, ACTIONS.MUSHA_PET)
+                end
+            end
+        end
+    },
+    {
+        type = "INVENTORY",
+        component = "useableitem",
+        fn = function(inst, doer, actions)
+            if inst:HasTag("musha_useitem") and inst.replica.equippable ~= nil and inst.replica.equippable:IsEquipped() and doer.replica.inventory ~= nil and doer.replica.inventory:IsOpenedBy(doer) then
+                table.insert(actions, ACTIONS.MUSHA_USEITEM)
+            end
+        end
+    },
+    {
+        type = "USEITEM",
+        component = "musha_repairer",
+        fn = function(inst, doer, target, actions, right)
+            for k, v in pairs(MUSHA_MATERIALS) do
+                if target:HasTag("musha_repairable_" .. v) and inst:HasTag("musha_repairer_" .. v) then
+                    table.insert(actions, ACTIONS.MUSHA_REPAIRER)
+                end
+                return
+            end
+        end
+    },
+}
+for _, v in pairs(actions) do
+    local action = AddAction(v.id, v.str, v.fn)
+    if v.actiondata then
+        for k, data in pairs(v.actiondata) do
+            action[k] = data
+        end
+    end
+    AddStategraphActionHandler("wilson", ActionHandler(action, v.state))
+    AddStategraphActionHandler("wilson_client", ActionHandler(action, v.state))
+end
 
-AddAction("MUSHA_HARVEST", STRINGS.MUSHA_HARVEST, function(act)
-    if act.target.components.dryer ~= nil then
-        return act.target.components.dryer:Musha_Harvest(act.doer)
-    end
-    return false
-end)
+for _, v in pairs(component_actions) do
+    AddComponentAction(v.type, v.component, v.fn)
+end
 
-AddAction("MUSHA_DISMANTLE", STRINGS.MUSHA_DISMANTLE, function(act)
-    if act.doer ~= nil and act.target ~= nil and act.doer:HasTag("player") and act.target:HasTag("musha_dismantle") then
-        if act.target.components.portablestructure then
-            act.target.components.portablestructure:Dismantle(act.doer)
-        end
-        return true
-    else
-        return false
-    end
-end)
-AddComponentAction("SCENE", "portablestructure", function(inst, doer, actions, right)
-    if right then
-        if inst:HasTag("musha_dismantle") and doer:HasTag("player") then
-            table.insert(actions, GLOBAL.ACTIONS.MUSHA_DISMANTLE)
+--动作兼容行为排队论
+local actionqueuer_status, actionqueuer_data = pcall(require, "components/actionqueuer")
+if actionqueuer_status then
+    if AddActionQueuerAction and next(actions) then
+        for k, v in pairs(actions) do
+            AddActionQueuerAction("allclick", v.id, true)
         end
     end
-end)
-AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
-AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_DISMANTLE, "domediumaction"))
-
-AddAction("MUSHA_USEITEM", STRINGS.MUSHA_USEITEM, function(act)
-    if act.invobject ~= nil and act.invobject:HasTag("musha_useitem") and
-            act.invobject.components.useableitem ~= nil and act.doer.components.inventory ~= nil then
-        if not act.invobject.boost then
-            act.invobject.components.useableitem:StartUsingItem()
-            return true
-        end
-        if act.invobject.boost then
-            act.invobject.components.useableitem.mushaOnStopUseFn(act.invobject)
-            return true
-        end
-    end
-end)
-AddComponentAction("INVENTORY", "useableitem", function(inst, doer, actions)
-    if inst:HasTag("musha_useitem") and inst.replica.equippable ~= nil and inst.replica.equippable:IsEquipped() and doer.replica.inventory ~= nil and doer.replica.inventory:IsOpenedBy(doer) then
-        table.insert(actions, ACTIONS.MUSHA_USEITEM)
-    end
-end)
-AddStategraphActionHandler("wilson", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_USEITEM, nil))
-AddStategraphActionHandler("wilson_client", GLOBAL.ActionHandler(GLOBAL.ACTIONS.MUSHA_USEITEM, nil))
+end
 
 AddAction("MUSHA_PORTAL", STRINGS.MUSHA_PORTAL, function(act)
     if act == nil or act.doer == nil or act.pos == nil then

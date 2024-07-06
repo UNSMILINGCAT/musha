@@ -235,7 +235,7 @@ params.chest_yamche8 = deepcopy(chest_scroll_3x3)
 for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 99 or 12 do
     table.insert(params.chest_yamche8.widget.slotpos, Vector3(0, 0, 0))
 end
----超级凤凰
+---超级凤凰，超过31个携带在身上会崩
 params.chest_yamche_super = deepcopy(chest_scroll_3x3)
 for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 0 do
     table.insert(params.chest_yamche_super.widget.slotpos, Vector3(0, 0, 0))
@@ -443,7 +443,7 @@ AddComponentPostInit("inventory", function(self)
     self.Hide = function(self)
         local musha_pirateback = {}
         for k, v in pairs(self.opencontainers) do
-            if k:HasTag("musha_backpack") then
+            if k:HasTag("musha_backpack") or k:HasTag("yamche") then
                 table.insert(musha_pirateback, k)
             end
         end
@@ -452,7 +452,7 @@ AddComponentPostInit("inventory", function(self)
             old_hide(self)
         end
 
-        if #musha_pirateback > 0 then
+        if next(musha_pirateback) then
             for k, v in ipairs(musha_pirateback) do
                 if not v.components.container:IsOpen() then
                     v.components.container:Open(self.inst)
@@ -1010,7 +1010,7 @@ local function TradeItem(self, stack_mod)
         end
         local musha_container = {}
         for k in pairs(opencontainers) do
-            if k:HasTag("musha_backpack") or k.replica.inventoryitem and k.replica.inventoryitem:IsGrandOwner(character) and k.replica.container and k.replica.container.issidewidget then
+            if k:HasTag("musha_backpack") or k.replica.inventoryitem and k.replica.inventoryitem:IsGrandOwner(character) then
                 musha_container[k] = true
             end
         end

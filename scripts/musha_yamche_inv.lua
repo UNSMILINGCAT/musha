@@ -6,12 +6,7 @@
 
 local function OpenContainer(inst, self)
     self.opentask = nil
-
-    --V2C: don't animate to and from the backpack position
-    --     when re-opening inventory as Werebeaver->Woodie
-
     self:Musha_Open(ThePlayer)
-
 end
 
 local function SetOwner(self, owner)

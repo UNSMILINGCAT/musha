@@ -1,12 +1,9 @@
 local fns = {} -- a table to store local functions in so that we don't hit the 60 upvalues limit
 local brain = require "brains/mushasmallbrain"
-require "stategraphs/SGmusha_small"
-require "stategraphs/SGmusha_tall6"
 require "stategraphs/SGmusha_yamche"
 require "musha_debug"
 
 local CRY_NEAR_LEADER_DISTANCE = 20
---local BACK_DISTANCE = 9
 
 local assets = {
     Asset("ANIM", "anim/musha_small.zip"),
@@ -21,7 +18,6 @@ local assets = {
     Asset("ANIM", "anim/musha_small_polly.zip"),
     Asset("ANIM", "anim/musha_polly.zip"),
     Asset("SOUND", "sound/tallbird.fsb"),
-
 
     Asset("IMAGE", "images/inventoryimages/musha_small.tex"),
     Asset("IMAGE", "images/inventoryimages/musha_teen.tex"),
@@ -64,9 +60,6 @@ local function ondeath(inst)
         inst.components.container:DropEverything()
     end
     local leader = inst.components.follower.leader
-    if leader and leader.musha_pet.yamche == inst then
-        inst.components.follower.leader.musha_pet.yamche = nil
-    end
     if inst.lv and not inst.ndie and not inst.super_baby then
         local cur = inst.lv - 2
         if cur < 1 then
@@ -99,7 +92,7 @@ local function InShadow(inst)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 8)
     for _, v in pairs(ents) do
-        if v.components.health and not v.components.health:IsDead() and v.components.combat and v.components.combat.target == inst and not (v:HasTag("berrythief") or v:HasTag("prey") or v:HasTag("bird") or v:HasTag("butterfly")) then
+        if v.components.health and not v.components.health:IsDead() and v.components.combat and v.components.combat.target == inst and not (v:HasTag("berrythief")) then
             v.components.combat.target = nil
         end
     end
@@ -115,8 +108,6 @@ end
 
 ---生成水花
 local function DoRipple(inst)
-    --print(string.format("-----musha_small %d-----DoRipple  inst = " .. tostring(inst), debug.getinfo(1).currentline))
-
     if inst.components.drownable ~= nil and inst.components.drownable:IsOverWater() then
         if inst.sg:HasStateTag("moving") then
             SpawnPrefab("weregoose_splash_less" .. tostring(math.random(2))).entity:SetParent(inst.entity)
@@ -128,13 +119,12 @@ end
 
 ----凤凰踏水
 local function Yamche_wing(inst)
-    if inst.yamche_moving_task == nil and not inst.house then
+    if inst.yamche_moving_task == nil and not inst:HasTag("INLIMBO") then
         inst.yamche_moving_task = inst:DoPeriodicTask(.7, DoRipple, FRAMES)
     elseif inst.yamche_moving_task ~= nil then
         inst.yamche_moving_task:Cancel()
         inst.yamche_moving_task = nil
     end
-
 end
 
 ---------------------------
@@ -175,7 +165,6 @@ end
 local normalchance = 0.9
 
 local function onkilll(inst, data)
-    --mushaprint("-----onkilll = " .. tostring(inst) .. " victim = " .. tostring(data.victim))
     local victim = data.victim
     if IsValidVictim(victim) then
         if math.random() < normalchance then
@@ -200,7 +189,6 @@ local function onkilll(inst, data)
             end
             levelexp(inst)
         end
-
         if (victim:HasTag("epic") or victim:HasTag("deerclops") or
                 victim:HasTag("bearger") or victim:HasTag("moose") or
                 victim:HasTag("dragonfly")) then
@@ -352,38 +340,27 @@ local function GetStatus(inst)
 end
 
 ------------------
-
+---每秒定时任务，包含饥饿速率，生命再生和光照范围
 local function ystarve(inst)
-
-    if not inst.house then
-        if (inst.sleep_on or inst.fightn) then
+    if not inst:HasTag("INLIMBO") then
+        if (inst.components.sleeper:IsAsleep() or inst.fightn) then
             inst.components.hunger:SetRate(0)
-        elseif not inst.sleep_on and not inst.fightn then
-            if not inst.light_on and not inst.pick1 then
-                --inst.components.hunger:SetRate(15/TUNING.TEENBIRD_STARVE_TIME)
+        else
+            if not inst.Light:IsEnabled() and not inst.pick1 then
                 inst.components.hunger:SetRate(0.015)
-            elseif inst.light_on and not inst.pick1 then
-                --inst.components.hunger:SetRate(120/TUNING.TEENBIRD_STARVE_TIME)
+            elseif inst.Light:IsEnabled() and not inst.pick1 then
                 inst.components.hunger:SetRate(0.12)
-            elseif inst.light_on and inst.pick1 then
-                --inst.components.hunger:SetRate(210/TUNING.TEENBIRD_STARVE_TIME)
+            elseif inst.Light:IsEnabled() and inst.pick1 then
                 inst.components.hunger:SetRate(0.21)
-            elseif not inst.light_on and inst.pick1 then
-                --inst.components.hunger:SetRate(90/TUNING.TEENBIRD_STARVE_TIME)
+            elseif not inst.Light:IsEnabled() and inst.pick1 then
                 inst.components.hunger:SetRate(0.075)
             end
         end
-    elseif inst.house and not inst:IsInLimbo() then
-        if not inst.baby_light_on then
-            inst.components.hunger:SetRate(0.015)
-        elseif inst.baby_light_on then
-            inst.components.hunger:SetRate(0.03)
-        end
     end
-
+    --生命再生
     fns.healthRegen(inst)
 
-    if not inst.fightn and inst.light_on then
+    if not inst.fightn and inst.Light:IsEnabled() then
         inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
         if not inst.level1 and inst.lv and inst.lv > 1 and inst.components.hunger:GetPercent() > .9 then
             --inst.entity:AddLight()
@@ -409,27 +386,23 @@ local function ystarve(inst)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
         elseif not inst.level1 and inst.components.hunger:GetPercent() <= .35 and inst.components.health:GetPercent() > .25 then
-            --inst.entity:AddLight()
             inst.Light:SetRadius(0.75)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
         elseif not inst.level1 and inst.components.hunger:GetPercent() <= .25 and inst.components.health:GetPercent() > .1 then
-            --inst.entity:AddLight()
             inst.Light:SetRadius(0.5)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
         elseif not inst.level1 and inst.components.hunger:GetPercent() <= .1 then
-            --inst.entity:AddLight()
             inst.Light:SetRadius(0.25)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
         end
-    elseif inst.fightn and inst.light_on then
+    elseif inst.fightn and inst.Light:IsEnabled() then
         inst.Light:SetRadius(inst.lv * 0.2)
         inst.Light:SetFalloff(.8)
         inst.Light:SetIntensity(.5)
@@ -438,25 +411,20 @@ local function ystarve(inst)
 
     if inst.house then
         local owner = inst.components.inventoryitem.owner
-        if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
-
+        if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.Light:IsEnabled() then
             if inst.components.hunger.current >= 15 then
-                --inst.entity:AddLight()
                 inst.Light:SetRadius(3)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
 
             elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-                --inst.entity:AddLight()
                 inst.Light:SetRadius(2.2)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
 
             elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-                --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-                --inst.entity:AddLight()
                 inst.Light:SetRadius(2)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
@@ -465,7 +433,6 @@ local function ystarve(inst)
             elseif inst.components.hunger.current <= 3 then
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
                 inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_FOOOD)
-                --inst.entity:AddLight()
                 inst.Light:SetRadius(1)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
@@ -474,29 +441,24 @@ local function ystarve(inst)
         end
     elseif not inst.house and (inst.level1 or inst.super_baby) then
         if inst.components.hunger.current >= 15 then
-            --inst.entity:AddLight()
             inst.Light:SetRadius(2)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
 
         elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
-            --inst.entity:AddLight()
             inst.Light:SetRadius(1.5)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
 
         elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
-            --inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
-            --inst.entity:AddLight()
             inst.Light:SetRadius(1)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
 
         elseif inst.components.hunger.current <= 3 then
-            --inst.entity:AddLight()
             inst.Light:SetRadius(0.5)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
@@ -504,26 +466,24 @@ local function ystarve(inst)
         end
     end
 end
-
+---凤凰戴在头上发光
 local function yamchehatchange(inst)
     if inst.house then
         local owner = inst.components.inventoryitem.owner
-        if inst.components.inventoryitem and owner and TheWorld.state.isnight and inst.light_on then
-            inst.Light:Enable(true)
-
-            if not inst.baby_light_on then
+        local isequip = inst.components.equippable:IsEquipped()
+        if owner and isequip and TheWorld.state.isnight then
+            if not inst.Light:IsEnabled() then
+                inst.Light:Enable(true)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x2)")
-                inst.baby_light_on = true
             end
             owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche_on", "swap_hat")
             owner.AnimState:Show("HAT")
             owner.AnimState:Hide("HAIR_NOHAT")
             owner.AnimState:Show("HAIR")
-        elseif owner and not TheWorld.state.isnight and inst.light_on then
-            inst.Light:Enable(false)
-            if inst.baby_light_on then
+        elseif owner and isequip and not TheWorld.state.isnight then
+            if inst.Light:IsEnabled() then
+                inst.Light:Enable(false)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                inst.baby_light_on = false
             end
             owner.AnimState:OverrideSymbol("swap_hat", "hat_yamche", "swap_hat")
             owner.AnimState:Show("HAT")
@@ -544,13 +504,11 @@ end
 ---------hat
 
 local function Dropped_Yamche(inst)
-    --mushaprint("-----Dropped_Yamche = " .. tostring(inst))
     inst.house = false
 
     if inst.components.inventoryitem ~= nil and inst.components.follower.leader then
         inst:RemoveComponent("inventoryitem")
     end
-    inst.light_on = false
     inst.Light:Enable(false)
 
     inst.picked = false
@@ -558,9 +516,6 @@ local function Dropped_Yamche(inst)
     inst.sg:GoToState("walk")
 
     if inst.lv == 1 or inst.super_baby then
-        inst.baby = false
-        inst.house = false
-        inst.baby_light_off = true
         ystarve(inst)
         inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT_OFF .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
         inst.AnimState:SetBloomEffectHandle("")
@@ -581,16 +536,15 @@ local function Dropped_Yamche(inst)
     inst:SaveSpawnPoint()
 end
 
-local function OnPutInInventory_Yamche(inst)
-    --mushaprint("-----OnPutInInventory_Yamche = " .. tostring(inst))
-    local grantowner = inst.components.inventoryitem:GetGrandOwner()
-    if grantowner and not grantowner:HasTag("musha") and grantowner.components.inventory then
-        grantowner:DoTaskInTime(0.5, function()
-            grantowner.components.inventory:DropItem(inst)
+local function OnPutInInventory_Yamche(inst, owner)
+    local grandowner = inst.components.inventoryitem:GetGrandOwner()
+    if grandowner and not grandowner:HasTag("musha") then
+        owner:DoTaskInTime(0, function()
+            owner.components.inventory:DropItem(inst)
         end)
     end
 
-    inst.musha_owner = grantowner
+    inst.musha_owner = grandowner
 
     inst.components.hunger:SetRate(0)
     inst.house = true
@@ -603,7 +557,6 @@ local function OnPutInInventory_Yamche(inst)
         inst.item_ready_drop = false
     end
 
-    inst.light_on = false
     inst.Light:Enable(false)
 
     inst.picked = true
@@ -634,28 +587,7 @@ local function onyamche_house(inst, owner)
     inst.working_food = false
 
     inst.item_ready_drop = false
-
-    inst.components.follower:SetLeader(nil)
-    if inst.lv ~= 1 and not inst.super_baby then
-
-        inst.light_on = true
-        inst.Light:Enable(true)
-        yamchehatchange(inst)
-
-    end
-    if inst.lv == 1 then
-        inst.baby = true
-        inst.light_on = true
-        inst.Light:Enable(true)
-        yamchehatchange(inst)
-    end
-    if inst.super_baby then
-
-        inst.baby = true
-        inst.light_on = true
-        inst.Light:Enable(true)
-        yamchehatchange(inst)
-    end
+    yamchehatchange(inst)
 end
 
 local function offyamche_house(inst, owner)
@@ -664,8 +596,6 @@ local function offyamche_house(inst, owner)
     owner.AnimState:Hide("HAT_HAIR")
     owner.AnimState:Show("HAIR_NOHAT")
     owner.AnimState:Show("HAIR")
-    inst.baby = false
-    inst.light_on = false
     inst.Light:Enable(false)
 end
 
@@ -730,7 +660,7 @@ end
 
 local function shouldAggro(inst)
     if inst.components.combat then
-
+        --超级凤凰血量低于两千不享受装备加成
         local old_CalcDamage = inst.components.combat.CalcDamage
         function inst.components.combat:CalcDamage(target, weapon, multiplier, ...)
             local result = old_CalcDamage and old_CalcDamage(self, target, weapon, multiplier, ...) or 0
@@ -742,7 +672,7 @@ local function shouldAggro(inst)
             end
             return result
         end
-
+        --索敌有最低血量设置的敌怪
         local old_ShouldAggro = inst.components.combat.ShouldAggro
         function inst.components.combat:ShouldAggro(target, ignore_forbidden, ...)
             local result = old_ShouldAggro(self, target, ignore_forbidden, ...)
@@ -848,8 +778,6 @@ local function Power_check(inst)
             SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
             inst.bloom2 = false
         end
-    elseif inst.yamche_lightning and inst.components.health:GetPercent() < 0.3 then
-        --scheduler:ExecuteInTime(3, function() inst.components.talker:Say("[Not enough cost]")end)
     end
 end
 
@@ -862,24 +790,9 @@ end
 ---被攻击回调函数
 local function OnAttacked(inst, data)
     local attacker = data.attacker
-
-    if not inst.components.health:IsDead() then
-        if inst.components.health:GetPercent() >= .7 then
-            SpawnPrefab("green_leaves").Transform:SetPosition(inst:GetPosition():Get())
-        elseif inst.components.health:GetPercent() < .7 and inst.components.health:GetPercent() >= .5 then
-            SpawnPrefab("yellow_leaves").Transform:SetPosition(inst:GetPosition():Get())
-        elseif inst.components.health:GetPercent() < .5 and inst.components.health:GetPercent() >= .3 then
-            SpawnPrefab("orange_leaves").Transform:SetPosition(inst:GetPosition():Get())
-        elseif inst.components.health:GetPercent() < .3 then
-            SpawnPrefab("red_leaves").Transform:SetPosition(inst:GetPosition():Get())
-        end
-    end
-
     if inst.forcefields then
-
         if attacker ~= nil and attacker.components.health ~= nil and attacker.components.combat ~= nil and not attacker:HasTag("musha") then
             if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") and not attacker:HasTag("groundspike") and not attacker:HasTag("smashable") then
-
                 if not inst.iceyamche and inst.components.health:GetPercent() < .3 then
                     if attacker and attacker.components.burnable and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
                         local fx = SpawnPrefab("firesplash_fx")
@@ -892,36 +805,22 @@ local function OnAttacked(inst, data)
                     if attacker and attacker.components.burnable and attacker.components.burnable:IsBurning() then
                         attacker.components.burnable:Extinguish()
                     end
-
                 elseif not inst.iceyamche and inst.components.health:GetPercent() then
                     if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
                         local fx = SpawnPrefab("firesplash_fx")
                         fx.Transform:SetScale(0.4, 0.4, 0.4)
                         fx.Transform:SetPosition(attacker:GetPosition():Get())
                         attacker.components.health:DoDelta(-10)
-
                     end
-
                 elseif inst.iceyamche and inst.components.health:GetPercent() < .3 then
                     if attacker and attacker.components.freezable then
+                        local coldness = inst.components.health:GetPercent() < 0.3 and 2 or 0.5
                         local prefab = "icespike_fx_" .. math.random(1, 4)
                         local fx = SpawnPrefab(prefab)
                         local shards = math.random(0.7, 0.8)
                         fx.Transform:SetScale(shards, shards, shards)
                         fx.Transform:SetPosition(attacker:GetPosition():Get())
-
-                        attacker.components.freezable:AddColdness(2)
-                        attacker.components.freezable:SpawnShatterFX()
-                    end
-                elseif inst.iceyamche and inst.components.health:GetPercent() >= .3 then
-                    if attacker and attacker.components.freezable then
-                        local prefab = "icespike_fx_" .. math.random(1, 4)
-                        local fx = SpawnPrefab(prefab)
-                        local shards = math.random(0.7, 0.8)
-                        fx.Transform:SetScale(shards, shards, shards)
-                        fx.Transform:SetPosition(attacker:GetPosition():Get())
-
-                        attacker.components.freezable:AddColdness(0.5)
+                        attacker.components.freezable:AddColdness(coldness)
                         attacker.components.freezable:SpawnShatterFX()
                     end
                 end
@@ -931,26 +830,19 @@ local function OnAttacked(inst, data)
         inst.SoundEmitter:PlaySound("dontstarve/characters/wendy/abigail/shield/on")
         ForceFields(inst)
         inst.forcefields = false
-
         if inst.field_check and not inst.field_check_on then
             inst.field_check_on = true
         end
         inst.field_check = true
-
         inst:DoTaskInTime(20, function()
             if not inst.forcefields then
                 inst.forcefields = true
             end
         end)
     end
-
     if attacker and attacker:HasTag("musha") then
         inst.components.combat:SetTarget(nil)
         inst.components.combat:GiveUp()
-    end
-
-    if inst.sleep_on then
-        InShadow(inst)
     end
     if not inst.fightn and attacker and not attacker:HasTag("player") then
         inst.components.combat:SuggestTarget(attacker)
@@ -974,24 +866,21 @@ local function OnRanger(inst, data)
         end
     end
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        if other and not inst.baby and not inst.ranger and math.random() < rangechance and not inst.ranger3 then
+        if other and not inst.ranger and math.random() < rangechance and not inst.ranger3 then
             inst.ranger = true
             SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
             --inst.components.talker:Say("Full charged\n[Spark Strike]")
             inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
             inst.components.combat:SetRange(10, 13)
-
             inst:DoTaskInTime(2, function()
-                if not inst.light_on then
+                if not inst.Light:IsEnabled() then
                     inst.AnimState:SetBloomEffectHandle("")
                 end
-            end
-            )
+            end)
         elseif other and inst.lv and inst.ranger then
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
             other.components.health:DoDelta(inst.lv * -5)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-
             inst.ranger = false
             if not inst.ranger2 then
                 inst.components.combat:SetRange(2, 3)
@@ -1000,7 +889,6 @@ local function OnRanger(inst, data)
             SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
             other.components.health:DoDelta(-15)
             SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-
             inst.ranger = false
             if not inst.ranger2 then
                 inst.components.combat:SetRange(2, 3)
@@ -1012,13 +900,13 @@ end
 local function hit_Ranger(inst, data)
     local other = data.target
     if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        if other and not inst.baby and inst.lv and inst.components.health:GetPercent() < .3 and inst.ranger3 then
+        if other and inst.lv and inst.components.health:GetPercent() < .3 and inst.ranger3 then
             other.components.health:DoDelta(inst.lv * -5)
             SpawnPrefab("sparks").Transform:SetPosition(other:GetPosition():Get())
             inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
             inst.ranger = false
             inst:DoTaskInTime(2, function()
-                if not inst.light_on then
+                if not inst.Light:IsEnabled() then
                     inst.AnimState:SetBloomEffectHandle("")
                 end
             end)
@@ -1029,7 +917,7 @@ local function hit_Ranger(inst, data)
             inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
             inst.ranger = false
             inst:DoTaskInTime(2, function()
-                if not inst.light_on then
+                if not inst.Light:IsEnabled() then
                     inst.AnimState:SetBloomEffectHandle("")
                 end
             end)
@@ -1038,11 +926,11 @@ local function hit_Ranger(inst, data)
 end
 
 local function continue_Ranger(inst)
-    if --[[not inst.baby and]] inst.components.health:GetPercent() < .3 and not inst.ranger2 then
+    if inst.components.health:GetPercent() < .3 and not inst.ranger2 then
         inst.ranger3 = true
         inst.components.combat:SetRange(10, 13)
 
-    elseif --[[not inst.baby and]] inst.components.health:GetPercent() >= .3 and not inst.ranger2 then
+    elseif inst.components.health:GetPercent() >= .3 and not inst.ranger2 then
         inst.ranger3 = false
         inst.components.combat:SetRange(2, 3)
     end
@@ -1157,7 +1045,7 @@ local function OnHitvampire(inst, data)
         end
     end
 end
-
+---生成叶子的特效
 local function flower_shield(inst)
     if not inst.components.health:IsDead() then
         if inst.components.health:GetPercent() >= .7 then
@@ -1171,9 +1059,61 @@ local function flower_shield(inst)
         end
     end
 end
+---
+local function on_shard_reflect(inst, data)
+    if data.attacker and not data.attacker:HasTag("musha") then
+        if not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and data.attacker.components.health then
+            if inst.components.health:GetPercent() <= .5 and not inst.components.health:IsDead() and math.random() < 0.35 then
+                SpawnPrefab("shock_fx").Transform:SetPosition(inst:GetPosition():Get())
+                inst.SoundEmitter:PlaySound("dontstarve/common/lightningrod")
+                inst.components.health:DoDelta(5)
+            end
+            if not inst.iceyamche and inst.components.health:GetPercent() < .3 then
+                if data.attacker and data.attacker.components.freezable then
+                    local prefab = "icespike_fx_" .. math.random(1, 4)
+                    local fx = SpawnPrefab(prefab)
+                    local shards = math.random(0.7, 0.8)
+                    fx.Transform:SetScale(shards, shards, shards)
+                    fx.Transform:SetPosition(data.attacker:GetPosition():Get())
+                    data.attacker.components.freezable:AddColdness(0.4)
+                    data.attacker.components.freezable:SpawnShatterFX()
+                end
+            elseif not inst.iceyamche and inst.components.health:GetPercent() >= .3 then
+                if data.attacker and data.attacker.components.burnable and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and math.random() < 0.25 then
+                    data.attacker.components.health:DoDelta(-10)
+                    data.attacker.components.burnable:Ignite(true)
+                end
+            elseif inst.iceyamche and inst.components.health:GetPercent() < .3 then
+                if data.attacker and data.attacker.components.freezable then
+                    local prefab = "icespike_fx_" .. math.random(1, 4)
+                    local fx = SpawnPrefab(prefab)
+                    local shards = math.random(0.7, 0.8)
+                    fx.Transform:SetScale(shards, shards, shards)
+                    fx.Transform:SetPosition(data.attacker:GetPosition():Get())
 
+                    data.attacker.components.freezable:AddColdness(0.6)
+                    data.attacker.components.freezable:SpawnShatterFX()
+                end
+            elseif inst.iceyamche and inst.components.health:GetPercent() >= .3 then
+                if data.attacker and data.attacker.components.freezable then
+                    local prefab = "icespike_fx_" .. math.random(1, 4)
+                    local fx = SpawnPrefab(prefab)
+                    local shards = math.random(0.7, 0.8)
+                    fx.Transform:SetScale(shards, shards, shards)
+                    fx.Transform:SetPosition(data.attacker:GetPosition():Get())
+                    data.attacker.components.freezable:AddColdness(0.5)
+                    data.attacker.components.freezable:SpawnShatterFX()
+                end
+            end
+            if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() then
+                data.attacker.components.burnable:Extinguish()
+            end
+        end
+    end
+end
+---生成护盾
 local function cure1_proc(inst)
-    inst.components.health:SetAbsorptionAmount(1)
+    inst.components.health.externalabsorbmodifiers:SetModifier(inst, 1, "shiedld")
     inst.components.health:DoDelta(100)
     local fx = SpawnPrefab("forcefieldfxx")
     inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
@@ -1184,24 +1124,11 @@ local function cure1_proc(inst)
     if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
         fx.Transform:SetPosition(0, 1, 0)
     end
-    local fx_hitanim = function()
-        fx.AnimState:PlayAnimation("hit")
-        fx.AnimState:PushAnimation("idle_loop")
-    end
-    fx:ListenForEvent("blocked", fx_hitanim, inst)
     inst.shield_on = true
     inst:DoTaskInTime(12, function()
-        fx:RemoveEventCallback("blocked", fx_hitanim, inst)
         if inst:IsValid() then
             fx.kill_fx(fx)
-            inst.components.health:SetAbsorptionAmount(0.3)
-            if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
-                inst.components.health:SetAbsorptionAmount(0.9)
-            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.fightn then
-                inst.components.health:SetAbsorptionAmount(0.5)
-            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.fightn then
-                inst.components.health:SetAbsorptionAmount(0.3)
-            end
+            inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, "shiedld")
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
             inst:DoTaskInTime(300, function()
                 inst.shield_on = false
@@ -1209,7 +1136,7 @@ local function cure1_proc(inst)
         end
     end)
 end
-
+---护盾
 local function tryproc(inst)
     if not inst.shield_on and inst.components.health:GetPercent() < .2 then
         cure1_proc(inst)
@@ -1253,30 +1180,28 @@ local function on_far(inst)
 end
 
 -----------------------
-local function onignite(inst)
-    local danger = FindEntity(inst, 3, function(target)
-        return target:HasTag("monster") or (target.components.combat and target.components.combat.target == inst)
-    end)
-    if danger then
-        if inst.components.burnable:IsBurning() and not inst.components.health:IsDead() then
-            inst.components.burnable:Extinguish()
-            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DANGER .. " \n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
-            inst.components.health:DoDelta(30)
+local function onignite(inst, data)
+    if inst:HasTag("INLIMBO") then
+        local owner = inst.components.follower.leader
+        if owner and inst.components.burnable:IsBurning() then
+            owner.components.health.fire_damage_scale = 0
+        elseif owner and not inst.components.burnable:IsBurning() then
+            if not owner.active_valkyrie and not owner.berserks then
+                owner.components.health.fire_damage_scale = 1
+            end
         end
     else
-        if inst.house then
-            local owner = inst.components.follower.leader
-            if owner and inst.components.burnable:IsBurning() then
-                --inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                --inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
-                owner.components.health.fire_damage_scale = 0
-            elseif owner and not inst.components.burnable:IsBurning() then
-                if not owner.active_valkyrie and not owner.berserks then
-                    owner.components.health.fire_damage_scale = 1
-                end
+        local danger = FindEntity(inst, 3, function(target)
+            return target:HasTag("monster") or (target.components.combat and target.components.combat.target == inst)
+        end)
+        if danger then
+            if inst.components.burnable:IsBurning() and not inst.components.health:IsDead() then
+                inst.components.burnable:Extinguish()
+                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+                inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_DANGER .. " \n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
+                inst.components.health:DoDelta(30)
             end
-        elseif not inst.house then
+        elseif data and data.doer and data.doer:HasTag("player") then
             InShadow(inst)
             inst.sg:GoToState("sleep")
             inst.campfire = true
@@ -1297,6 +1222,41 @@ local function onextinguish(inst)
     if inst.components.fueled then
         inst.components.fueled:InitializeFuelLevel(0)
     end
+    inst.campfire = false
+end
+
+local function OnUpdateFueled(inst)
+    local fueled = inst.components.fueled
+    fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
+    if inst.components.burnable ~= nil then
+        inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
+    end
+end
+
+local function FueledSectionCallback(newsection, oldsection, inst)
+    if inst.components.burnable then
+        if newsection == 0 then
+            inst.components.burnable:Extinguish()
+            inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
+        else
+            if not inst.components.burnable:IsBurning() then
+                inst.components.burnable:Ignite()
+            end
+            inst.components.burnable:SetFXLevel(newsection, inst.components.fueled:GetSectionPercent())
+        end
+
+    end
+end
+
+local function TakeFuel(inst)
+    local fx = SpawnPrefab(inst.iceyamche and "firepit_firebird_puff_blue_fx" or "firepit_firebird_puff_fx")
+    if fx then
+        fx.entity:SetParent(inst.entity)
+        if fx.level and fx.level.set then
+            fx.level:set(3)
+        end
+    end
+    inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
 end
 
 ---火凤凰烤食物
@@ -1343,7 +1303,6 @@ end
 ---打开container回调函数
 local function OnOpen(inst)
     if not inst.components.health:IsDead() then
-        inst.open = true
         inst.sg:GoToState("open")
         if not inst.iceyamche then
             inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
@@ -1447,18 +1406,22 @@ end
 ---凤凰自动回血
 function fns.healthRegen(inst)
     local health = inst.components.health
-    if health and not inst.open then
-        if (inst.sleep_on or inst.campfire) then
+    if health then
+        if (inst.components.sleeper:IsAsleep() or inst.campfire or inst.fightn) then
             if inst.health_regen ~= 2 then
                 health:StartRegen(health.maxhealth * .01, 1)
                 inst.health_regen = 2
             end
-        elseif health:GetPercent() > .3 and inst.health_regen ~= 3 then
-            health:StartRegen(health.maxhealth * .002, 10)
-            inst.health_regen = 3
-        elseif health:GetPercent() <= .3 and inst.health_regen ~= 2 then
-            health:StartRegen(health.maxhealth * .01, 1)
-            inst.health_regen = 2
+        elseif health:GetPercent() > .3 then
+            if inst.health_regen ~= 3 then
+                health:StartRegen(health.maxhealth * .002, 10)
+                inst.health_regen = 3
+            end
+        elseif health:GetPercent() <= .3 then
+            if inst.health_regen ~= 2 then
+                health:StartRegen(health.maxhealth * .01, 1)
+                inst.health_regen = 2
+            end
         end
     end
 end
@@ -1562,7 +1525,6 @@ local function yamche_firecoldchange(inst)
             SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
             SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
         end
-
         if math.random() < 0.25 then
             inst.doctor = true
         else
@@ -1584,14 +1546,12 @@ end
 
 local function OnClose(inst)
     if not inst.components.health:IsDead() then
-        inst.open = false
-        --inst.opening = true
         inst.opening = false
 
         inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
 
         inst.sg:GoToState("close")
-        if not inst.light_on then
+        if not inst.Light:IsEnabled() then
             inst.AnimState:SetBloomEffectHandle("")
         end
         cooked(inst)
@@ -1624,13 +1584,13 @@ local function PhoenixSanityAura(inst, observer)
     end
     return 0
 end
-
+---睡觉
 local function ShouldSleep(inst)
     local homepos = inst:GetSpawnPoint()
     if homepos and distsq(homepos, inst:GetPosition()) > 10 * 10 then
         return
     end
-    return (inst.fightn or inst.sleep_on) and not inst.components.hunger:IsStarving(inst) and StandardSleepChecks(inst)
+    return not inst.components.hunger:IsStarving(inst) and not inst.worker and (inst.fightn or inst.sleep_on or DefaultSleepTest(inst))
 end
 
 local function ShouldWake(inst)
@@ -1641,8 +1601,6 @@ local function abletoaccepttest(inst, item)
     if item.components.edible and inst.components.eater:CanEat(item) or (item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD)) then
         if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
-            inst.sleep_on = false
-            inst.fightn = false
         end
         if inst.components.burnable:IsBurning() then
             inst.components.burnable:Extinguish()
@@ -1756,7 +1714,6 @@ local function OnEat(inst, food)
         inst.components.health:DoDelta(inst.components.health.maxhealth * .05, nil, food.prefab)
         inst.components.combat:SetTarget(nil)
 
-        --if not inst.house then
         if food.prefab == "mandrakesoup" or food.nameoverride == "mandrakesoup" then
             inst.level = inst.level + 80
             levelexp(inst)
@@ -2078,23 +2035,19 @@ local function on_follow(inst)
         end
     end
 end
-
+---每秒定时任务，
 local function on_wakeup(inst)
-    --light
-    if TheWorld.state.isnight and not inst.light_on and not inst.house then
+    if TheWorld.state.isnight and not inst.Light:IsEnabled() and not inst.house then
         inst.Light:Enable(true)
-        inst.light_on = true
         inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
         inst.SoundEmitter:PlaySound("dontstarve/common/minerhatAddFuel")
         if not inst.campfire then
             if not inst.fightn and not inst.pick1 then
-                ystarve(inst)
                 if not inst.components.sleeper:IsAsleep() then
                     inst.sg:GoToState("taunt")
                 end
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x5)")
             elseif not inst.fightn and inst.pick1 then
-                ystarve(inst)
                 if not inst.components.sleeper:IsAsleep() then
                     inst.sg:GoToState("taunt")
                 end
@@ -2103,14 +2056,9 @@ local function on_wakeup(inst)
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_REST .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(0)")
                 inst.sg:GoToState("close")
             end
-            local leader = inst.components.follower.leader
-            if leader == nil then
-                inst.sleep_on = true
-            end
         end
-    elseif not TheWorld.state.isnight and inst.light_on and not inst.house then
+    elseif not TheWorld.state.isnight and inst.Light:IsEnabled() and not inst.house then
         inst.Light:Enable(false)
-        inst.light_on = false
         inst.AnimState:SetBloomEffectHandle("")
         inst.SoundEmitter:PlaySound("dontstarve/common/minerhatOut")
         if not inst.fightn and not inst.pick1 then
@@ -2123,43 +2071,28 @@ local function on_wakeup(inst)
         end
     end
 
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 4, { "musha" })
-    for _, v in pairs(ents) do
-        if (v.sleep_on or v.tiny_sleep) and v.components.leader and v.components.leader:IsFollower(inst) then
+    --跟随主人睡觉或者苏醒
+    local leader = inst.components.follower.leader
+    if inst.components.follower:IsNearLeader(4) then
+        if leader.components.sleeper and leader.components.sleeper:IsAsleep() then
             inst.sleep_on = true
-        elseif not (v.sleep_on and v.tiny_sleep) and v.components.leader and v.components.leader:IsFollower(inst) then
-            inst.sleep_on = false
-            inst.fightn = false
+        end
+    else
+        if leader and not (leader.components.sleeper and leader.components.sleeper:IsAsleep()) then
             if not inst.campfire and inst.components.sleeper:IsAsleep() then
                 inst.components.sleeper:WakeUp()
             end
         end
-
     end
-
-    --[[if not inst.components.follower:IsNearLeader(6) then
-        if inst.campfire and inst.components.sleeper:IsAsleep() then
-        inst.components.sleeper:WakeUp()
-        inst.campfire = false
-            if inst.components.burnable:IsBurning() then
-            inst.components.burnable:Extinguish() inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
-            end
-        end
-    end]]
 end
 
 local function updatestats(inst)
     if inst.components.health:GetPercent() >= .3 and not inst.iceyamche and not inst.open then
         inst.components.combat:SetAttackPeriod(0.8)
-
     elseif inst.components.health:GetPercent() >= .3 and inst.iceyamche and not inst.open then
         inst.components.combat:SetAttackPeriod(0.8)
-
     elseif inst.components.health:GetPercent() < .3 and not inst.iceyamche and not inst.open then
         inst.components.combat:SetAttackPeriod(2.4)
-
     elseif inst.components.health:GetPercent() < .3 and inst.iceyamche and not inst.open then
         inst.components.combat:SetAttackPeriod(2.4)
     end
@@ -2263,8 +2196,6 @@ local function Peace(inst)
         inst.yamche = false
         if inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
-            inst.sleep_on = false
-            inst.fightn = false
             inst.campfire = false
             if inst.onsleep then
                 local random2 = 0.2
@@ -2294,16 +2225,10 @@ local function Peace(inst)
     ---
 
     if owner == nil then
-
-        --if inst.components.hunger.current == 0 then
-        --inst.components.hunger:DoDelta(5)
-        --end
         if inst.sleepn then
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SLEEPY .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(0)")
             inst.sleepn = false
         end
-        inst.fightn = true
-        --inst.components.hunger:SetRate(0)
         if inst.components.sleeper:IsAsleep() and not inst.level1 then
             inst.onsleep = true
         end
@@ -2434,9 +2359,9 @@ local function Take_order(inst)
                         inst.sg:GoToState("command")
                         inst.item_1 = true
                     end
-                    if not inst.light_on then
+                    if not inst.Light:IsEnabled() then
                         inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV_FULL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x1)")
-                    elseif inst.light_on then
+                    elseif inst.Light:IsEnabled() then
                         inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV_FULL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_LIGHT .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_HUNGRY .. "(x5)")
                     end
                 end
@@ -2465,11 +2390,11 @@ local function GetPeepChance(inst)
     end
     return peep_percent
 end
-
+--给主人回血
 local function GetCryChance(inst)
     local cry_percent = 0
     local leader = inst.components.follower.leader
-    if inst.components.follower:IsNearLeader(CRY_NEAR_LEADER_DISTANCE) then
+    if inst.components.follower:IsNearLeader(CRY_NEAR_LEADER_DISTANCE) and leader.components.health:GetPercentWithPenalty() < 1 then
         if inst.components.health:GetPercent() < .15 then
             cry_percent = 0.5
             inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
@@ -2481,8 +2406,16 @@ local function GetCryChance(inst)
             SpawnPrefab("green_leaves").Transform:SetPosition(leader.Transform:GetWorldPosition())
             SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
         end
-        if leader.components.health:GetPercent() <= 0.7 and inst.components.hunger:GetPercent() >= .9 then
-            cry_percent = 0.05
+        local leader_health_perc = leader.components.health:GetPercent()
+        local hunger_perc = inst.components.hunger:GetPercent()
+        local percent = leader_health_perc <= 0.1 and hunger_perc >= 0.9 and 1 or
+                leader_health_perc <= 0.2 and hunger_perc >= 0.8 and 0.6 or
+                leader_health_perc <= 0.4 and inst.doctor and 0.5 or
+                leader_health_perc <= 0.5 and hunger_perc >= 0.5 and 0.4 or
+                leader_health_perc <= 0.6 and hunger_perc >= 0.7 and 0.1 or
+                leader_health_perc <= 0.7 and hunger_perc >= 0.9 and 0.05 or 0
+        if percent > 0 then
+            cry_percent = percent
             leader.components.health:DoDelta(15)
             leader.components.sanity:DoDelta(2)
             inst.components.health:DoDelta(20)
@@ -2498,79 +2431,6 @@ local function GetCryChance(inst)
             elseif inst.doctor then
                 inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
             end
-        elseif leader.components.health:GetPercent() <= 0.6 and inst.components.hunger:GetPercent() >= .7 then
-            cry_percent = 0.1
-            leader.components.health:DoDelta(15)
-            leader.components.sanity:DoDelta(2)
-            inst.components.health:DoDelta(20)
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-            SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("sparks").Transform:SetPosition(leader:GetPosition():Get())
-            SpawnPrefab("green_leaves").Transform:SetPosition(leader.Transform:GetWorldPosition())
-            SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
-            if not inst.doctor then
-                inst.components.hunger:DoDelta(-5)
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER)
-            elseif inst.doctor then
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
-            end
-        elseif leader.components.health:GetPercent() <= 0.5 and inst.components.hunger.current >= 30 then
-            cry_percent = 0.4
-            leader.components.health:DoDelta(15)
-            leader.components.sanity:DoDelta(2)
-            inst.components.health:DoDelta(20)
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-            SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("sparks").Transform:SetPosition(leader:GetPosition():Get())
-            if not inst.doctor then
-                inst.components.hunger:DoDelta(-5)
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER)
-            elseif inst.doctor then
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
-            end
-        elseif leader.components.health:GetPercent() <= 0.2 and inst.components.hunger.current >= 20 then
-            cry_percent = 0.6
-            leader.components.health:DoDelta(15)
-            leader.components.sanity:DoDelta(2)
-            inst.components.health:DoDelta(20)
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-            SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("sparks").Transform:SetPosition(leader:GetPosition():Get())
-            if not inst.doctor then
-                inst.components.hunger:DoDelta(-5)
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER)
-            elseif inst.doctor then
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
-            end
-        elseif leader.components.health:GetPercent() <= 0.1 and inst.components.hunger:GetPercent() >= 10 then
-            cry_percent = 1
-            leader.components.health:DoDelta(15)
-            leader.components.sanity:DoDelta(2)
-            inst.components.health:DoDelta(20)
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-            SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("sparks").Transform:SetPosition(leader:GetPosition():Get())
-            if not inst.doctor then
-                inst.components.hunger:DoDelta(-5)
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_COST_HUNGER)
-            elseif inst.doctor then
-                inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
-            end
-        elseif leader.components.health:GetPercent() <= 0.4 and inst.doctor then
-            cry_percent = 0.5
-            leader.components.health:DoDelta(15)
-            leader.components.sanity:DoDelta(2)
-            inst.components.health:DoDelta(20)
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
-            inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-            SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("sparks").Transform:SetPosition(leader:GetPosition():Get())
-            inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_HEAL)
-
         end
     end
     return cry_percent
@@ -2633,18 +2493,17 @@ local function growup(inst, lv)
     if not lv then
         return
     elseif lv > 1 then
-        if not inst.super_baby then
-            inst.Transform:SetScale(0.35 + lv * .05, 0.35 + lv * .05, 0.35 + lv * .05)
-            inst.DynamicShadow:SetSize(0.9 + lv * .05, .2 + lv * .1)
-        end
         if inst.super_baby then
             inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
             inst.components.hunger:SetMax(300)
             inst.components.combat:SetDefaultDamage(10)
         else
+            inst.Transform:SetScale(0.35 + lv * .05, 0.35 + lv * .05, 0.35 + lv * .05)
+            inst.DynamicShadow:SetSize(0.9 + lv * .05, .2 + lv * .1)
             inst.components.health:SetMaxHealth(math.ceil(lv * 100 + inst.level))
             inst.components.hunger:SetMax(60 + lv * 30)
             inst.components.combat:SetDefaultDamage(lv * 5)
+            inst.components.equippable.walkspeedmult = 1
         end
         growup_set(inst)
     end
@@ -2659,73 +2518,13 @@ local function GrowupYamche(inst)
     inst.components.named:SetName(inst.components.named.name, inst.components.named.name_author_netid)
 end
 
-local function onwakeup(inst)
+local function GoToSleep(inst)
+end
+---苏醒回调监听
+local function OnWakeUp(inst)
     if inst.components.burnable:IsBurning() and inst.components.fueled then
         inst.components.fueled:MakeEmpty()
     end
-end
-
-local function create_base(inst, physicscylinder)
-    inst:AddTag("yamche")
-    inst:AddTag("yamcheb")
-    --inst:AddTag("scarytoprey")
-    inst:AddTag("NOBLOCK")
-    inst:AddTag("companion")
-    inst:AddTag("campfire")
-    inst:AddTag("cooker")
-    inst:AddTag("stronggrip")
-    inst:AddTag("musha_irreplaceable")
-
-    inst.entity:AddMiniMapEntity()
-    inst.MiniMapEntity:SetIcon("musha_small.tex")
-    inst.MiniMapEntity:SetCanUseCache(false)
-    inst.entity:AddSoundEmitter()
-    inst.entity:AddDynamicShadow()
-
-    MakeCharacterPhysics(inst, 10, .5)
-
-    inst.Physics:SetDontRemoveOnSleep(true)
-
-    inst.Physics:ClearCollisionMask()
-    inst.Physics:CollidesWith(COLLISION.GROUND)
-    inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-    inst.Physics:CollidesWith(COLLISION.OBSTACLES)
-
-    if physicscylinder then
-        inst.Physics:SetCylinder(.5, 1)
-    end
-    inst.Transform:SetFourFaced()
-
-    inst.entity:AddLight()
-    inst.entity:AddDynamicShadow()
-    inst.Light:SetRadius(4)
-    inst.Light:SetFalloff(.8)
-    inst.Light:SetIntensity(.5)
-    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-    inst.DynamicShadow:SetSize(.8, .5)
-
-    inst:AddComponent("talker")
-    inst.components.talker.fontsize = 22
-    inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
-
-    if not TheWorld.ismastersim then
-        return inst
-    end
-
-    inst:AddComponent("waterproofer")
-    inst.components.waterproofer.effectiveness = 0
-
-    inst:AddComponent("trader")
-    inst.components.trader:SetAbleToAcceptTest(abletoaccepttest)
-    inst.components.trader:SetAcceptTest(ShouldAcceptItem)
-    inst.components.trader.onaccept = OnGetItemFromPlayer
-    inst.components.trader.onrefuse = OnRefuseItem
-    inst.components.trader.deleteitemonaccept = false
-
-    inst:AddComponent("eater")
-    inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
-    inst.components.eater.strongstomach = true
-    inst.components.eater:SetOnEatFn(OnEat)  --设置喂食回调函数
 end
 
 local function OnPreLoad(inst, data)
@@ -2755,8 +2554,13 @@ local function OnPreLoad(inst, data)
 end
 
 local function OnLoad(inst)
-    if (inst.lv and inst.lv == 1 or inst.super_baby) and inst.components.equippable then
+    if inst.lv == 1 or inst.super_baby then
         inst.components.equippable.walkspeedmult = 1.25
+    else
+        inst.components.equippable.walkspeedmult = 1
+    end
+    if inst.super_baby then
+        inst:SetPrefabName("musha_yamche_super")
     end
 end
 
@@ -2795,17 +2599,15 @@ local function OnSave(inst, data)
     data.iceyamche = inst.iceyamche
     data.attack_mode = inst.attack_mode
     data.collection_item = inst.collection_item
-    --data.doctor = inst.doctor
 end
 
 ---设置凤凰跟随
 local function FollowPlayer(inst, player)
     if player and player:HasTag("player") and player:HasTag("musha") and player.components.leader:CountFollowers("yamcheb") == 0 then
-        inst.components.follower:SetLeader(player)
-        player.musha_pet.yamche = inst
-        inst.persists = false
+        if player.components.tourguide then
+            player.components.tourguide:AddPet("yamche", inst)
+        end
         inst.sleepn = false
-        inst.fightn = false
         inst.slave = true
         player.follow = true
         return
@@ -2851,30 +2653,39 @@ local function GetSpawnPoint(inst)
     end
 end
 
+local function Remove(inst, remove)
+    if remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() or inst.components.inventoryitem then
+        inst:OldRemove()
+    end
+end
+---
 local function startfollowing(inst, data)
-    print("=====startfollowing", inst)
     local leader = data and data.leader
     if leader then
         if leader.musha_pet and leader.musha_pet.yamche == nil then
             leader.musha_pet.yamche = inst
         end
-        inst:SaveSpawnPoint(nil, nil, true)
         inst.replica.inventory:Musha_AddOpener(leader)
         if leader.HUD then
             leader.HUD:Musha_OpenIvn(inst)
         end
     end
-    if inst.components.inventoryitem and inst.components.equippable then
+    if inst.components.inventoryitem then
         inst:RemoveComponent("inventoryitem")
-        inst:RemoveComponent("equippable")
     end
+    inst.Remove = Remove
+    inst:SaveSpawnPoint(nil, nil, true)
     inst.Physics:ClearCollisionMask()
     inst.Physics:CollidesWith(COLLISION.GROUND)
     inst.Physics:CollidesWith(COLLISION.CHARACTERS)
-end
+    inst.fightn = false
 
+    inst.yamche = true
+    inst.sleepn = false
+    inst.slave = true
+end
+---
 local function stopfollowing(inst, data)
-    print("=====stopfollowing", inst)
     local leader = data and data.leader
     if leader then
         inst.replica.inventory:Musha_RemoveOpener(leader)
@@ -2891,208 +2702,52 @@ local function stopfollowing(inst, data)
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
     end
-    if not inst.components.equippable then
-        inst:AddComponent("equippable")
-        inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-        inst.components.equippable:SetOnEquip(onyamche_house)
-        inst.components.equippable:SetOnUnequip(offyamche_house)
-        if inst.lv and inst.lv == 1 or inst.super_baby then
-            inst.components.equippable.walkspeedmult = 1.25
-        end
-    end
+    inst.Remove = inst.OldRemove
+    inst.fightn = true
     inst.Physics:ClearCollisionMask()
     inst.Physics:CollidesWith(COLLISION.GROUND)
     inst.Physics:CollidesWith(COLLISION.CHARACTERS)
     inst.Physics:CollidesWith(COLLISION.OBSTACLES)
+
+    inst.sleepn = true
+    inst.yamche = true
+    inst.slave = false
+
+    if inst.pick1 then
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_GATHER_STOP)
+        inst.pick1 = false
+        inst.working_food = false
+    end
 end
 
 ---通用
 local function create_common(inst)
-    inst:SetBrain(brain)
-
-    inst.userfunctions = {
-        fetch = fetch,
-        toCheck = toCheck,
-        FollowPlayer = FollowPlayer,
-        GetPeepChance = GetPeepChance,
-        GetCryChance = GetCryChance,
-        GrowupYamche = GrowupYamche,
-        updatestats = updatestats
-    }
-
-    inst:AddComponent("maprevealable")
-    inst.components.maprevealable:SetIconPrefab("globalmapiconunderfog")
-
-    inst:AddComponent("characterspecific_musha")
-    inst.components.characterspecific_musha:SetOwner("musha")
-    inst.components.characterspecific_musha:SetStorable(false)
-
-    inst:AddComponent("named")
-    inst.components.named.possiblenames = STRINGS.PHOENIXS
-    inst.components.named:PickNewName()
-
-    inst:AddComponent("sanityaura")
-    inst.components.sanityaura.aurafn = PhoenixSanityAura
-
     inst:AddComponent("playerprox")
     inst.components.playerprox:SetDist(8, 8)
     inst.components.playerprox:SetOnPlayerNear(on_close)
     inst.components.playerprox:SetOnPlayerFar(on_far)
 
-    inst:AddComponent("health")
-    inst.components.health.fire_damage_scale = 0
-    inst.components.health.canmurder = false
-    local old_healthKill = inst.components.health.Kill
-    inst.components.health.Kill = function(self)
-        if self.inst and self.inst.ndie then
-            old_healthKill(self)
-        end
-    end
-
-    if TheWorld.shard then
-        inst:AddComponent("sanity")
-        inst.components.sanity.ignore = true
-        inst.components.sanity:SetPlayerGhostImmunity(true)
-    end
-
-    inst:AddComponent("hunger")
-
     inst:AddComponent("electricattacks")
 
-    inst:AddComponent("combat")
-    shouldAggro(inst)
-
-    inst.forcefields = true
-
-    local old_GetAttacked = inst.components.combat.GetAttacked
-    function inst.components.combat:GetAttacked(attacker, damage, weapon, stimuli)
-        attacker = attacker or inst.components.combat.lastattacker
-        if attacker and attacker:HasTag("player") then
-            return
-        end
-        old_GetAttacked(self, attacker, damage, weapon, stimuli)
-    end
-
-    inst:ListenForEvent("attacked", OnAttacked)
-    inst.procfn = function()
-        tryproc(inst)
-    end
-    inst:ListenForEvent("attacked", inst.procfn)
-    inst:ListenForEvent("onattackother", OnAttackOtherFreeze)
-    --inst:ListenForEvent("hungerdelta", Checklevel)
-    inst:ListenForEvent("healthdelta", resist)
     inst.ystarve = inst:DoPeriodicTask(1, ystarve)
     inst.on_wakeup = inst:DoPeriodicTask(2, on_wakeup)
-    --inst:ListenForEvent("hungerdelta", on_wakeup)
-
-    inst:ListenForEvent("onhitother", OnHitfire)
-    inst:ListenForEvent("onhitother", OnHitfreeze)
-    inst:ListenForEvent("onhitother", OnHitvampire)
-    inst:ListenForEvent("onhitother", OnRanger)
-    inst:ListenForEvent("onhitother", hit_Ranger)
-    inst:ListenForEvent("healthdelta", continue_Ranger)
-    inst:ListenForEvent("hungerdelta", Power_check)
-    inst:ListenForEvent("onhitother", OnPower)
-    inst:ListenForEvent("death", ondeath)
-    inst:ListenForEvent("attacked", flower_shield)
 
     inst.Take_order = inst:DoPeriodicTask(1, Take_order)
     inst.Peaceful = inst:DoPeriodicTask(0, Peace)
     inst.on_follow = inst:DoPeriodicTask(0, on_follow)
-
-    inst.components.combat:SetRetargetFunction(1, yamche_hunt)
-    inst.components.combat:SetKeepTargetFunction(Onhunt)
-
-    inst:AddComponent("follower")
-    inst.components.follower:KeepLeaderOnAttacked()
-    inst.components.follower.keepdeadleader = true
-    inst.components.follower.keepleaderduringminigame = true
 
     inst:AddComponent("leader")
 
     inst.taunting = inst:DoPeriodicTask(8, taunting)
     --------------------------------------------------------------------------
 
-    inst.on_shard_reflect = function(_, data)
-        if data.attacker and not data.attacker:HasTag("musha") then
-            if data.attacker and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and data.attacker.components.health then
-                if inst.components.health:GetPercent() <= .5 and not inst.components.health:IsDead() and math.random() < 0.35 then
-                    SpawnPrefab("shock_fx").Transform:SetPosition(inst:GetPosition():Get())
-                    inst.SoundEmitter:PlaySound("dontstarve/common/lightningrod")
-                    inst.components.health:DoDelta(5)
-                end
-
-                if not inst.iceyamche and inst.components.health:GetPercent() < .3 then
-                    if data.attacker and data.attacker.components.freezable then
-                        local prefab = "icespike_fx_" .. math.random(1, 4)
-                        local fx = SpawnPrefab(prefab)
-                        local shards = math.random(0.7, 0.8)
-                        fx.Transform:SetScale(shards, shards, shards)
-                        fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-
-                        data.attacker.components.freezable:AddColdness(0.4)
-                        data.attacker.components.freezable:SpawnShatterFX()
-                    end
-                elseif not inst.iceyamche and inst.components.health:GetPercent() >= .3 then
-                    if data.attacker and data.attacker.components.burnable and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and math.random() < 0.25 then
-                        data.attacker.components.burnable:IsBurning()
-                        data.attacker.components.health:DoDelta(-10)
-                        data.attacker.components.burnable:Ignite(true)
-                    end
-                elseif inst.iceyamche and inst.components.health:GetPercent() < .3 then
-                    if data.attacker and data.attacker.components.freezable then
-                        local prefab = "icespike_fx_" .. math.random(1, 4)
-                        local fx = SpawnPrefab(prefab)
-                        local shards = math.random(0.7, 0.8)
-                        fx.Transform:SetScale(shards, shards, shards)
-                        fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-
-                        data.attacker.components.freezable:AddColdness(0.6)
-                        data.attacker.components.freezable:SpawnShatterFX()
-                    end
-                elseif inst.iceyamche and inst.components.health:GetPercent() >= .3 then
-                    if data.attacker and data.attacker.components.freezable then
-                        local prefab = "icespike_fx_" .. math.random(1, 4)
-                        local fx = SpawnPrefab(prefab)
-                        local shards = math.random(0.7, 0.8)
-                        fx.Transform:SetScale(shards, shards, shards)
-                        fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-
-                        data.attacker.components.freezable:AddColdness(0.5)
-                        data.attacker.components.freezable:SpawnShatterFX()
-                    end
-                end
-
-                if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() then
-                    data.attacker.components.burnable:Extinguish()
-                end
-            end
-        end
-    end
-
-    inst:ListenForEvent("attacked", inst.on_shard_reflect, inst)
-    --------------------------------------------------------------------------
     inst:AddComponent("sharekilled")
-
-    inst:AddComponent("inventoryitem")
-    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
-    inst.components.inventoryitem.canonlygoinpocket = true
-    inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
-    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
-
-    inst:AddComponent("equippable")
-    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
-    inst.components.equippable:SetOnEquip(onyamche_house)
-    inst.components.equippable:SetOnUnequip(offyamche_house)
 
     inst:AddComponent("insulator")
     inst.components.insulator.insulation = TUNING.INSULATION_LARGE
 
-    --------------------------------------------------------------------------
-
     inst:AddComponent("inspectable")
     inst.components.inspectable.getstatus = GetStatus
-    --inst:AddComponent("thief")
     ----------resurrect
     inst:AddComponent("hauntable")
     inst.components.hauntable:SetHauntValue(TUNING.HAUNT_INSTANT_REZ)
@@ -3105,31 +2760,20 @@ local function create_common(inst)
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
     inst.components.locomotor.walkspeed = 10
     inst.components.locomotor.pathcaps = { allowocean = true }
-    --inst.components.locomotor:SetAllowPlatformHopping(true)
 
-    --inst:AddComponent("embarker")   --添加上船组件
     inst:AddComponent("drownable")  --添加水上组件
 
     inst:AddComponent("lootdropper")
-
-    inst:AddComponent("sleeper")
-    inst.components.sleeper:SetResistance(20)
-    inst.components.sleeper.testperiod = GetRandomWithVariance(8, 4)
-    inst.components.sleeper:SetSleepTest(ShouldSleep)
-    inst.components.sleeper:SetWakeTest(ShouldWake)
-    inst:ListenForEvent("onwakeup", onwakeup)
 
     inst:AddComponent("periodicspawner")
     inst.components.periodicspawner:SetPrefab("glowdust")
     inst.components.periodicspawner:SetOnSpawnFn(onspawnfn)
     inst.components.periodicspawner:SetRandomTimes(450, 900)
-
     inst.components.periodicspawner:Start()
 
     inst:AddComponent("burnable")
     inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, 0, 0), "head")
     inst.components.burnable:SetFXOffset(15, -160, 0)
-
     inst:ListenForEvent("onignite", onignite)
     inst:ListenForEvent("onextinguish", onextinguish)
 
@@ -3138,42 +2782,9 @@ local function create_common(inst)
     inst.components.fueled.accepting = true
     inst.components.fueled.bonusmult = 2
     inst.components.fueled:SetSections(6)
-    inst.components.fueled.ontakefuelfn = function()
-        local fx = SpawnPrefab(inst.iceyamche and "firepit_firebird_puff_blue_fx" or "firepit_firebird_puff_fx")
-        if fx then
-            fx.entity:SetParent(inst.entity)
-            if fx.level and fx.level.set then
-                fx.level:set(3)
-            end
-        end
-        inst.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
-    end
-    inst.components.fueled:SetUpdateFn(function()
-        local fueled = inst.components.fueled
-
-        fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
-
-        if inst.components.burnable ~= nil then
-            inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
-        end
-    end)
-
-    inst.components.fueled:SetSectionCallback(function(section)
-        if inst.components.burnable then
-            if section == 0 then
-                inst.components.burnable:Extinguish()
-                inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
-                inst.campfire = false
-            else
-                if not inst.components.burnable:IsBurning() then
-                    inst.components.burnable:Ignite()
-                end
-
-                inst.components.burnable:SetFXLevel(section, inst.components.fueled:GetSectionPercent())
-            end
-
-        end
-    end)
+    inst.components.fueled:SetUpdateFn(OnUpdateFueled)
+    inst.components.fueled:SetSectionCallback(FueledSectionCallback)
+    inst:ListenForEvent("takefuel", TakeFuel)
 
     inst:AddComponent("cooker")
 
@@ -3181,65 +2792,17 @@ local function create_common(inst)
 
     inst:AddComponent("entitytracker")
 
-    ----------------------------------------------------
-    inst.Light:Enable(false)
-    inst.light_on = false
-
-    inst:ListenForEvent("healthdelta", updatestats)
-
-    inst.level = 0
-    --inst:ListenForEvent("entity_death", function(wrld, data) onkilll(inst, data) end, TheWorld)
-    inst:ListenForEvent("killed", onkilll)
     inst:ListenForEvent("levelup", levelexp)
     inst:ListenForEvent("despawn", fns.OnDespawnRequest)
     inst:ListenForEvent("player_despawn", on_player_despawned)
-    inst:ListenForEvent("itemget", fns.itemGet)
-    inst:ListenForEvent("itemlose", fns.itemLose)
 
     inst:AddComponent("colourtweener")
 
     inst:WatchWorldState("isnight", OnIsNight)
     inst:WatchWorldState("isday", OnIsDay)
 
-    inst.OnSave = OnSave
-    inst.OnPreLoad = OnPreLoad
-    inst.OnLoad = OnLoad
-    local old_GetSaveRecord = inst.GetSaveRecord
-    inst.GetSaveRecord = function(self)
-        --mushaprint("=====凤凰 GetSaveRecord inst = " .. tostring(inst))
-        local record, references = old_GetSaveRecord(self)
-        inst.record = record
-        inst:DoTaskInTime(0, function()
-            inst.record = nil
-        end)
-        return record, references
-    end
-    local old_Remove = inst.Remove
-    inst.Remove = function(self, is_remove)
-        if is_remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() or inst.components.inventoryitem then
-            local leader = self.components.follower and self.components.follower.leader
-            if leader then
-                inst.replica.inventory:Musha_RemoveOpener(leader)
-                if leader.HUD then
-                    leader.HUD:Musha_CloseInv(inst)
-                end
-            end
-            old_Remove(self)
-        else
-            if inst.components.inventoryitem then
-                inst.components.inventoryitem:OnDropped()
-            end
-            --if inst.record then
-            --    inst.record.prefab = ""
-            --    inst.record.data = nil
-            --    inst.record = nil
-            --end
-        end
-    end
-    Yamche_wing(inst)
+    inst.OldRemove = inst.Remove
 
-    inst.yamche_lightning = true
-    inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.active
     return inst
 end
 
@@ -3285,34 +2848,169 @@ local function create_musha_yamche()
     inst.entity:AddDynamicShadow()
     inst.entity:AddNetwork()
 
+    MakeCharacterPhysics(inst, 10, .5)
+
+    inst.DynamicShadow:SetSize(.8, .5)
+
+    inst.entity:AddMiniMapEntity()
+    inst.MiniMapEntity:SetIcon("musha_small.tex")
+    inst.MiniMapEntity:SetCanUseCache(false)
+
+    inst.Transform:SetFourFaced()
+    inst.Transform:SetScale(.4, 0.4, 0.4)
+
     inst.AnimState:SetBank("smallbird")
     inst.AnimState:SetBuild("musha_small")
     inst.AnimState:PlayAnimation("idle")
     inst.AnimState:Hide("beakfull")
-    create_base(inst)
+
+    inst.Physics:SetDontRemoveOnSleep(true)
+
+    inst.entity:AddLight()
+    inst.Light:SetRadius(4)
+    inst.Light:SetFalloff(.8)
+    inst.Light:SetIntensity(.5)
+    inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
+    inst.Light:Enable(false)
+
+    --凤凰标签
+    inst:AddTag("musha_yamche")
+    inst:AddTag("yamche")
+    inst:AddTag("yamcheb")
+    inst:AddTag("NOBLOCK")
+    inst:AddTag("companion")
+    inst:AddTag("campfire")
+    inst:AddTag("cooker")
+    inst:AddTag("stronggrip")
+    inst:AddTag("musha_irreplaceable")
+
+    inst:AddComponent("talker")
+    inst.components.talker.fontsize = 22
+    inst.components.talker.colour = Vector3(1, 0.85, 0.75, 1)
+
     inst.equiped = {}
     inst._equips = {}
     inst.yamchecheststate = net_smallbyte(inst.GUID, "yamchecheststate", "yamche_container_change")
     for _, v in pairs(EQUIPSLOTS) do
         inst._equips[v] = net_string(inst.GUID, "inventory._equips[" .. v .. "]", "equips[" .. v .. "]dirty")
     end
+
     inst.entity:SetPristine()
+
     if not TheWorld.ismastersim then
         inst.OnEntityReplicated = OnEntityReplicated
         inst:ListenForEvent("yamche_container_change", setyamchecontainer)
         registerNetListeners(inst)
         return inst
     end
+
+    inst:SetBrain(brain)
+    inst:SetStateGraph("SGmusha_yamche")
+
+    inst:AddComponent("health")
+    inst.components.health:SetMaxHealth(100)
+    inst.components.health.fire_damage_scale = 0
+    inst.components.health.canmurder = false
+    local old_healthKill = inst.components.health.Kill
+    inst.components.health.Kill = function(self)
+        if self.inst and self.inst.ndie then
+            old_healthKill(self)
+        end
+    end
+    inst:ListenForEvent("healthdelta", resist)
+    inst:ListenForEvent("healthdelta", continue_Ranger)
+    inst:ListenForEvent("healthdelta", updatestats)
+    inst:ListenForEvent("death", ondeath)
+
+    if TheWorld.shard then
+        inst:AddComponent("sanity")
+        inst.components.sanity.ignore = true
+        inst.components.sanity:SetPlayerGhostImmunity(true)
+    end
+
+    inst:AddComponent("hunger")
+    inst.components.hunger:SetMax(30)
+    inst:ListenForEvent("hungerdelta", Power_check)
+
+    inst:AddComponent("combat")
+    inst.components.combat.hiteffectsymbol = "head"
+    inst.components.combat:SetRange(2, 3)
+    inst.components.combat:SetDefaultDamage(TUNING.SMALLBIRD_DAMAGE)
+    inst.components.combat:SetRetargetFunction(1, yamche_hunt)
+    inst.components.combat:SetKeepTargetFunction(Onhunt)
+    shouldAggro(inst)
+    --免疫来自玩家的攻击
+    local old_GetAttacked = inst.components.combat.GetAttacked
+    function inst.components.combat:GetAttacked(attacker, damage, weapon, stimuli)
+        attacker = attacker or inst.components.combat.lastattacker
+        if attacker and attacker:HasTag("player") then
+            return
+        end
+        old_GetAttacked(self, attacker, damage, weapon, stimuli)
+    end
+    inst:ListenForEvent("newcombattarget", OnNewTarget)
+    inst:ListenForEvent("attacked", OnAttacked)
+    inst:ListenForEvent("attacked", tryproc)
+    inst:ListenForEvent("attacked", flower_shield)
+    inst:ListenForEvent("attacked", on_shard_reflect)
+    inst:ListenForEvent("onattackother", OnAttackOtherFreeze)
+    inst:ListenForEvent("onhitother", OnHitfire)
+    inst:ListenForEvent("onhitother", OnHitfreeze)
+    inst:ListenForEvent("onhitother", OnHitvampire)
+    inst:ListenForEvent("onhitother", OnRanger)
+    inst:ListenForEvent("onhitother", hit_Ranger)
+    inst:ListenForEvent("onhitother", OnPower)
+    inst:ListenForEvent("killed", onkilll)
+
+    inst:AddComponent("follower")
+    inst.components.follower:KeepLeaderOnAttacked()
+    inst.components.follower.keepdeadleader = true
+    inst.components.follower.keepleaderduringminigame = true
+    inst:ListenForEvent("startfollowing", startfollowing)
+    inst:ListenForEvent("stopfollowing", stopfollowing)
+
+    inst:AddComponent("sanityaura")
+    inst.components.sanityaura.aurafn = PhoenixSanityAura
+
+    inst:AddComponent("waterproofer")
+    inst.components.waterproofer.effectiveness = 0
+
+    inst:AddComponent("trader")
+    inst.components.trader:SetAbleToAcceptTest(abletoaccepttest)
+    inst.components.trader:SetAcceptTest(ShouldAcceptItem)
+    inst.components.trader.onaccept = OnGetItemFromPlayer
+    inst.components.trader.onrefuse = OnRefuseItem
+    inst.components.trader.deleteitemonaccept = false
+
+    inst:AddComponent("eater")
+    inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
+    inst.components.eater.strongstomach = true
+    inst.components.eater:SetOnEatFn(OnEat)  --设置喂食回调函数
+
     inst:AddComponent("inventory")
     removesetter(inst.components.inventory, "maxslots")
     inst.components.inventory.isopen = true
     inst.components.inventory.maxslots = 0
     inst.components.inventory.DropEverything = DropEverything
     inst.components.inventory.GetOverflowContainer = getOverflowContainer
-
     inst:ListenForEvent("equip", fns.equip)
     inst:ListenForEvent("unequip", fns.unequip)
     inst:ListenForEvent("armorbroke", fns.ArmorBroke)
+    inst:ListenForEvent("itemget", fns.itemGet)
+    inst:ListenForEvent("itemlose", fns.itemLose)
+
+    inst:AddComponent("inventoryitem")
+    inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
+    inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
+    inst.components.inventoryitem:ChangeImageName("musha_yamche")
+    inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
+    inst.components.inventoryitem.canonlygoinpocket = true
+
+    inst:AddComponent("equippable")
+    inst.components.equippable.equipslot = EQUIPSLOTS.HEAD
+    inst.components.equippable:SetOnEquip(onyamche_house)
+    inst.components.equippable:SetOnUnequip(offyamche_house)
+    inst.components.equippable.walkspeedmult = 1.25
 
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")
@@ -3323,42 +3021,52 @@ local function create_musha_yamche()
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
 
+    inst:AddComponent("sleeper")
+    inst.components.sleeper:SetResistance(20)
+    inst.components.sleeper.testperiod = GetRandomWithVariance(8, 4)
+    inst.components.sleeper:SetSleepTest(ShouldSleep)
+    inst.components.sleeper:SetWakeTest(ShouldWake)
+    inst:ListenForEvent("gotosleep", GoToSleep)
+    inst:ListenForEvent("onwakeup", OnWakeUp)
+
+    --小地图
+    inst:AddComponent("maprevealable")
+    inst.components.maprevealable:SetIconPrefab("globalmapiconunderfog")
+
+    inst:AddComponent("named")
+    inst.components.named.possiblenames = STRINGS.PHOENIXS
+    inst.components.named:PickNewName()
+    --技能树
     inst:AddComponent("skilltreeupdater")
-    -------------------------------------
 
     inst.lv = 1
-
-    inst.baby = false
-
+    inst.level = 0
     inst.iceyamche = true
-
     inst.darkyamche = false
-
+    inst.forcefields = true
+    inst.userfunctions = {
+        fetch = fetch,
+        toCheck = toCheck,
+        FollowPlayer = FollowPlayer,
+        GetPeepChance = GetPeepChance,
+        GetCryChance = GetCryChance,
+        GrowupYamche = GrowupYamche,
+        updatestats = updatestats
+    }
     create_common(inst)
-    inst:SetStateGraph("SGmusha_yamche")
-
-    inst.Transform:SetScale(.4, 0.4, 0.4)
-
-    -- inst.Physics:SetCylinder(.5, 1)
-
-    inst.DynamicShadow:SetSize(.8, .3)
-
-    inst.components.health:SetMaxHealth(100)
-
-    inst.components.hunger:SetMax(30)
-
-    inst.components.combat.hiteffectsymbol = "head"
-    inst.components.combat:SetRange(2, 3)
-    inst.components.combat:SetDefaultDamage(TUNING.SMALLBIRD_DAMAGE)
-
-    inst:ListenForEvent("newcombattarget", OnNewTarget)
-    inst:ListenForEvent("startfollowing", startfollowing)
-    inst:ListenForEvent("stopfollowing", stopfollowing)
 
     inst.SaveSpawnPoint = SaveSpawnPoint
     inst.GetSpawnPoint = GetSpawnPoint
 
+    inst.yamche_lightning = true
+    inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.active
+    Yamche_wing(inst)
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
+    inst.OnLoad = OnLoad
+
     return inst
 end
 
-return Prefab("musha_yamche", create_musha_yamche, assets)
+return Prefab("musha_yamche", create_musha_yamche, assets),
+Prefab("musha_yamche_super", create_musha_yamche, assets)

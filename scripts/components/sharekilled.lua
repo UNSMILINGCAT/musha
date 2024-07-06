@@ -8,12 +8,11 @@
 
 require("musha_debug")
 local function ondeathexp(inst, data)
-    --mushaprint("-----ondeathexp isnt = " .. tostring(inst) .. " target = " .. tostring(data))
     local afflicter = data and data.afflicter
     if inst.sharecombat then
         for _, v in pairs(inst.sharecombat) do
             if v and v:IsValid() and v ~= afflicter then
-                v:PushEvent("killed", { victim = inst })
+                v:PushEvent("killed", { victim = inst, killer = afflicter })
             end
         end
     end
@@ -21,7 +20,6 @@ end
 
 ---攻击添加监听，以便得到助攻
 local function onhitexp(inst, data)
-    --mushaprint("-----onhitexp inst = " .. tostring(inst) .. " target = " .. tostring(data.target))
     local target = data.target
     if not target or target:HasTag("player") then
         return
@@ -47,35 +45,25 @@ local function onhitexp(inst, data)
 end
 
 local function killed(inst, data)
-    --mushaprint("-----killed inst = " .. tostring(inst) .. " target = " .. tostring(data.victim))
+    if inst.components.inventory then
+        local head = inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
+        if head and head:HasTag("yamche") then
+            head:PushEvent("killed", { victim = data.victim })
+        end
+        local items = inst.components.inventory:GetItemsWithTag("yamche")
+        for k, v in pairs(items) do
+            v:PushEvent("killed", { victim = data.victim })
+        end
+    end
 end
 
 local ShareKilled = Class(function(self, inst)
     self.inst = inst
     self:SetUp()
-    self:FollowerKill()
 end)
 
 function ShareKilled:SetUp()
     self.inst:ListenForEvent("onhitother", onhitexp)
-end
-
-function ShareKilled:FollowerKill()
-    local follower = self.inst.components.follower
-    if not follower then
-        return
-    end
-    local oldSetLeader = follower.SetLeader
-    function follower:SetLeader(new_leader)
-        local prev_leader = self.leader
-        local changed_leader = prev_leader ~= new_leader
-        if changed_leader and prev_leader then
-            prev_leader:RemoveEventCallback("killed", killed)
-        end
-        if changed_leader and new_leader then
-            new_leader:ListenForEvent("killed", killed)
-        end
-        oldSetLeader(self, new_leader)
-    end
+    self.inst:ListenForEvent("killed", killed)
 end
 return ShareKilled

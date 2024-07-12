@@ -11,6 +11,6 @@ if MOD_Language == "auto" then
         MOD_Language = "_en"
     end
 end
-
+MOD_Language = "_cn"
 STRINGS.CHARACTERS.MUSHA = require("speech_musha" .. MOD_Language)
 modimport("scripts/strings_musha" .. MOD_Language)

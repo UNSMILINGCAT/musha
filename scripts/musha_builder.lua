@@ -60,7 +60,7 @@ local function builder(self)
 
         if self.musha_freebuildmode then
             return true
-        elseif recipe.builder_tag and (not self.inst:HasTag(recipe.builder_tag) and table.contains(self.musha_builder_tags, recipe.builder_tag) or self.musha_tagbuildmode) then
+        elseif recipe.builder_tag and not self.inst:HasTag(recipe.builder_tag) and (table.contains(self.musha_builder_tags, recipe.builder_tag) or self.musha_tagbuildmode) then
             for i, v in ipairs(TechTree.AVAILABLE_TECH) do
                 if ignore_tempbonus then
                     if recipe.level[v] > (self[string.lower(v) .. "_bonus"] or 0) then
@@ -74,6 +74,7 @@ local function builder(self)
             end
             return true
         end
+        return result
     end
 
     local OldCanLearn = self.CanLearn
@@ -83,7 +84,7 @@ local function builder(self)
             return result
         end
         local recipe = GetValidRecipe(recname)
-        return recipe ~= nil and (recipe.builder_tag == nil or table.contains(self.musha_builder_tags, recipe.builder_tag) or self.musha_tagbuildmode)
+        return recipe ~= nil and recipe.builder_tag and (table.contains(self.musha_builder_tags, recipe.builder_tag) or self.musha_tagbuildmode)
     end
 
     function self:MushaAddTag(tag)
@@ -166,7 +167,7 @@ local function builder_replica(self)
             return self.inst.components.builder:CanLearn(recipename)
         elseif self.classified ~= nil then
             local recipe = GetValidRecipe(recipename)
-            return recipe ~= nil and (recipe.builder_tag == nil or table.contains(self.classified.musha_builder_tags, recipe.builder_tag) or self.classified.musha_istagbuildmode:value())
+            return recipe ~= nil and recipe.builder_tag and (table.contains(self.classified.musha_builder_tags, recipe.builder_tag) or self.classified.musha_istagbuildmode:value())
         else
             return false
         end

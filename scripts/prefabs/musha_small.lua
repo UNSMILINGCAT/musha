@@ -144,6 +144,7 @@ local function levelexp(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
         end
     end
+    inst.components.combat.externaldamagemultipliers:SetModifier(inst, 1 + inst.level / 10000, "exp")
 end
 
 local function IsValidVictim(victim)
@@ -166,6 +167,10 @@ local normalchance = 0.9
 
 local function onkilll(inst, data)
     local victim = data.victim
+    if victim and victim.components.health then
+        local exp = victim.components.health.maxhealth / 100
+        inst.level = inst.level + exp
+    end
     if IsValidVictim(victim) then
         if math.random() < normalchance then
             inst.level = inst.level + 1
@@ -1355,12 +1360,15 @@ end
 --end
 
 local function setyamchecontainer(inst)
+    --这里需要做一下延迟处理，防止container_classified的re-initialize在RegisterNetListeners之前
+    --inst:DoTaskInTime(0, function()
     local numsolt = inst.yamchecheststate:value()
     if numsolt and numsolt >= 1 and numsolt <= 8 then
         inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
     else
         inst.replica.container:WidgetSetup("chest_yamche" .. "_super")
     end
+    --end)
     --local widget = inst.replica.container:GetWidget()
     --local slotpos = widget.slotpos[#widget.slotpos].y
     --widget.buttoninfo = {
@@ -1590,11 +1598,11 @@ local function ShouldSleep(inst)
     if homepos and distsq(homepos, inst:GetPosition()) > 10 * 10 then
         return
     end
-    return not inst.components.hunger:IsStarving(inst) and not inst.worker and (inst.fightn or inst.sleep_on or DefaultSleepTest(inst))
+    return not (inst.components.hunger:IsStarving(inst) or inst.collection_item or inst.worker) and (inst.fightn or inst.sleep_on or DefaultSleepTest(inst))
 end
 
 local function ShouldWake(inst)
-    return not inst.sg:HasStateTag("sleeping")
+    return not inst.campfire
 end
 
 local function abletoaccepttest(inst, item)
@@ -2530,14 +2538,10 @@ end
 local function OnPreLoad(inst, data)
     if data then
         inst.super_baby = data.super_baby
-        if data.lv then
-            inst.lv = data.lv
-            growup(inst, inst.lv)
-        end
-        if data.level then
-            inst.level = data.level
-            levelexp(inst)
-        end
+        inst.lv = data.lv or 1
+        growup(inst, inst.lv)
+        inst.level = data.level or 0
+        levelexp(inst)
         if data.iceyamche ~= nil then
             if inst.iceyamche ~= data.iceyamche then
                 inst.iceyamche = data.iceyamche
@@ -2547,7 +2551,6 @@ local function OnPreLoad(inst, data)
                 end
             end
         end
-
         inst.attack_mode = data.attack_mode or inst.attack_mode
         inst.collection_item = data.collection_item
     end
@@ -2588,6 +2591,7 @@ fns.OnDespawnRequest = function(inst)
 end
 
 local function on_player_despawned(inst)
+    inst.components.container.ignoreoverstacked = true
     inst.isRemove = true
 end
 
@@ -2697,10 +2701,11 @@ local function stopfollowing(inst, data)
     if not inst.components.inventoryitem then
         local inv_name = inst.prefab
         inst:AddComponent("inventoryitem")
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. inv_name .. ".xml"
-        inst.components.inventoryitem.canonlygoinpocket = true
-        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
+        inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)
+        inst.components.inventoryitem:ChangeImageName("musha_yamche")
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
+        inst.components.inventoryitem.canonlygoinpocket = true
     end
     inst.Remove = inst.OldRemove
     inst.fightn = true

@@ -235,7 +235,7 @@ params.chest_yamche8 = deepcopy(chest_scroll_3x3)
 for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 99 or 12 do
     table.insert(params.chest_yamche8.widget.slotpos, Vector3(0, 0, 0))
 end
----超级凤凰，超过31个携带在身上会崩
+---超级凤凰
 params.chest_yamche_super = deepcopy(chest_scroll_3x3)
 for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 0 do
     table.insert(params.chest_yamche_super.widget.slotpos, Vector3(0, 0, 0))
@@ -471,7 +471,7 @@ local uiloot = {}--UI列表，方便重置
 --拖拽坐标，局部变量存储，减少io操作
 local dragpos = {}
 
-local persistentString = "musha_drag_pos"
+local persistentString = "medal_drag_pos"
 --更新同步拖拽坐标(如果容器没打开过，那么存储的坐标信息就没被赋值到dragpos里，这时候直接去存储就会导致之前存储的数据缺失，所以要主动取一下数据存到dragpos里)
 local function loadDragPos()
     TheSim:GetPersistentString(persistentString, function(load_success, data)
@@ -605,9 +605,11 @@ local function Musha_Dragable(self, dragtype, drag_offset)
             MakeMushaDragableUI(self, self.bganim, dragname, { drag_offset = drag_offset or 0.6 })
         end
         --设置容器坐标(可装备的容器第一次打开做个延迟，不然加载游戏进来位置读不到)
-        local newpos = GetMedalDragPos(dragname)
-        if newpos then
-            self:SetPosition(newpos)
+        if uiloot[self] then
+            local newpos = GetMedalDragPos(dragname)
+            if newpos then
+                self:SetPosition(newpos)
+            end
         end
     end
 end
@@ -631,15 +633,17 @@ local function newcontainerwidget(self)
                         MakeMushaDragableUI(self, self.bganim, dragname, { drag_offset = 0.6 })
                     end
                     --设置容器坐标(可装备的容器第一次打开做个延迟，不然加载游戏进来位置读不到)
-                    local newpos = GetMedalDragPos(dragname)
-                    if newpos then
-                        if self.container:HasTag("_equippable") and not self.container.isopended then
-                            self.container:DoTaskInTime(0, function()
+                    if uiloot[self] then
+                        local newpos = GetMedalDragPos(dragname)
+                        if newpos then
+                            if self.container:HasTag("_equippable") and not self.container.isopended then
+                                self.container:DoTaskInTime(0, function()
+                                    self:SetPosition(newpos)
+                                end)
+                                self.container.isopended = true
+                            else
                                 self:SetPosition(newpos)
-                            end)
-                            self.container.isopended = true
-                        else
-                            self:SetPosition(newpos)
+                            end
                         end
                     end
                 end
@@ -647,10 +651,7 @@ local function newcontainerwidget(self)
         end
     end
 end
-
-if not TUNING.MEDAL_CONTAINERDRAG_SETTING then
-    AddClassPostConstruct("widgets/containerwidget", newcontainerwidget)
-end
+AddClassPostConstruct("widgets/containerwidget", newcontainerwidget)
 
 -----调整融合背包布局下,大于14格的排列
 if true then
@@ -833,12 +834,21 @@ local function newcontainerwidgetbutton(self)
                 return old_OnFocusMove(self, dir, down)
             end
 
-            self:SetOnGainFocus(function()
-                TheCamera:SetControllable(false)
-            end)
-            self:SetOnLoseFocus(function()
-                TheCamera:SetControllable(true)
-            end)
+            if ThePlayer and ThePlayer.components.playercontroller then
+                local old_OnControl = self.options_scroll_list.OnControl
+                function self.options_scroll_list:OnControl(control, down)
+                    local time = GetStaticTime()
+                    local result = old_OnControl(self, control, down)
+                    if down and (self.focus or FunctionOrValue(self.custom_focus_check)) and self.scroll_bar:IsVisible() then
+                        if control == self.control_up then
+                            ThePlayer.components.playercontroller.lastzoomtime = time
+                        elseif control == self.control_down then
+                            ThePlayer.components.playercontroller.lastzoomtime = time
+                        end
+                    end
+                    return result
+                end
+            end
 
             if widget.musha_pos then
                 self.options_scroll_list:SetPosition(widget.musha_pos)

@@ -10,11 +10,8 @@ local UIAnim = require "widgets/uianim"
 local ItemTile = require "widgets/itemtile"
 local EquipSlot = require "widgets/musha_equipslot"
 
-local HUD_ATLAS = "images/hud.xml"
-
 local W = 68
 local SEP = 12
-local INTERSEP = 28
 
 local MushaIvnWidget = Class(Widget, function(self, owner, other)
     Widget._ctor(self, "Inv")
@@ -22,7 +19,9 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     self:SetScale(scale, scale, scale)
     self.open = false
     self.inv = {}
+    --玩家
     self.owner = owner
+    --凤凰
     self.other = other
     self:SetPosition(696, 80, 0)
     self.slotsperrow = 3
@@ -36,12 +35,12 @@ local MushaIvnWidget = Class(Widget, function(self, owner, other)
     self.bganim:SetPosition(80, 0, 0)
     self.isopen = false
 
-    self:AddEquipSlot(EQUIPSLOTS.HANDS, HUD_ATLAS, "equip_slot.tex")
-    self:AddEquipSlot(EQUIPSLOTS.BODY, HUD_ATLAS, "equip_slot_body.tex")
-    self:AddEquipSlot(EQUIPSLOTS.HEAD, HUD_ATLAS, "equip_slot_head.tex")
-    if TUNING.FUNCTIONAL_MEDAL_IS_OPEN and EQUIPSLOTS.MEDAL then
-        self:AddEquipSlot(EQUIPSLOTS.MEDAL, "images/medal_equipslots.xml", "medal_equipslots.tex")
+    --获取玩家的InvBar，用于匹配五格等装备栏
+    local equipslotinfo = self.owner.HUD.controls.inv.equipslotinfo
+    for k, v in pairs(equipslotinfo) do
+        self:AddEquipSlot(v.slot, v.atlas, v.image)
     end
+
     Musha_Dragable(self, "yamche_inv", scale)
 end)
 
@@ -108,20 +107,23 @@ function MushaIvnWidget:Open(other)
         overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
 
         local do_integrated_backpack = overflow ~= nil and self.integrated_backpack
+        --凤凰装备栏的x,y坐标
         local x, y = self:GetPosition():Get()
-        local hand_slot = invBar.equipslotinfo and invBar.equipslotinfo[1]
-        local hand_equip = invBar.equip[hand_slot.slot]
-        local pt = hand_equip and hand_equip:GetPosition()
-        local hx = pt and pt.x or 0
+        --凤凰第一个装备栏的x绝对坐标
+        local x1 = self.equip[self.equipslotinfo[1].slot]:GetWorldPosition().x
+        --玩家第一个装备栏的x绝对坐标
+        local hx = invBar.equip[invBar.equipslotinfo[1].slot]:GetWorldPosition().x
+        --位置差值
+        local x2 = x1 - hx
         local _scrnw, _scrnh = TheSim:GetScreenSize()
-        if x >= hx - 80 and x <= hx + 80 and y < 90 then
-            self:SetPosition(hx or x, do_integrated_backpack and -40 or 80, 0)
+        if x1 >= hx - 80 and x1 <= hx + 80 and y < 90 then
+            self:SetPosition(x - x2, do_integrated_backpack and -40 or 80, 0)
             Musha_saveDragPos("yamche_inv", self:GetPosition())
-        elseif x > hx - 1200 and x < hx - 100 and y < 130 then
+        elseif x1 > hx - 1200 and x1 < hx - 100 and y < 130 then
             self:SetPosition(x, do_integrated_backpack and 120 or 80, 0)
             Musha_saveDragPos("yamche_inv", self:GetPosition())
         end
-        if x > _scrnw or x < -_scrnw or y > _scrnh or y < -40 then
+        if x1 > _scrnw or x1 < -_scrnw or y > _scrnh or y < -40 then
             self:SetPosition(696, 80, 0)
         end
         self.owner:DoTaskInTime(0, function()

@@ -339,7 +339,7 @@ function ArongBrain:OnStart()
                         DoAction(self.inst, gottohitchspot, "hitchup", true)),
 
                 Follow(self.inst, GetLeader, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST, false),
-                Follow(self.inst, crazyness, 6, 9, 15),
+                Follow(self.inst, crazyness, 1, 9, 15),
 
                 FaceEntity(self.inst, Leader_close, Leader_close),
                 FaceEntity(self.inst, GetFaceTargetFn, KeepFaceTargetFn),

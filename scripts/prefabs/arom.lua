@@ -79,51 +79,20 @@ local function getbasebuild(inst)
 end
 ---------------------------
 local function levelexp(inst, data)
-
     local max_exp = 99999999999999993000
     local exp = math.min(inst.level, max_exp)
-    local health_percent = inst.components.health:GetPercent()
-
     inst.components.health.maxhealth = math.ceil(exp + 600)
     inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
-    inst.components.health:SetPercent(health_percent)
-end
-
---level?
-local function Checklevel(inst, data)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 15, { "musha" })
-    for k, v in pairs(ents) do
-        if inst.yamcheinfo then
-            inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
-            inst.yamcheinfo = false
-        end
-    end
-end
-
-local function Activateicon(inst)
-    local minimap = TheWorld.minimap.MiniMap
-    inst.activatetask = nil
-    minimap:DrawForgottenFogOfWar(true)
-    if not inst.components.maprevealer then
-        inst:AddComponent("maprevealer")
-    end
-    inst.components.maprevealer.revealperiod = 0.5
-    inst.components.maprevealer:Start()
-
 end
 
 local function ClearBuildOverrides(inst, animstate)
     if animstate ~= inst.AnimState then
         animstate:ClearOverrideBuild("arom_build")
     end
-    -- this presumes that all the face builds have the same symbols
     animstate:ClearOverrideBuild("arom_personality_docile")
 end
 
--- This takes an anim state so that it can apply to itself, or to its rider
 local function ApplyBuildOverrides(inst, animstate)
-    --  local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
     local basebuild = (inst:HasTag("baby") and "arong_baby_build")
             -- or (inst.components.beard.bits == 0 and "beefalo_shaved_build")
             -- or (inst.components.domesticatable:IsDomesticated() and "beefalo_domesticated")
@@ -135,22 +104,16 @@ local function ApplyBuildOverrides(inst, animstate)
         animstate:SetBuild(basebuild)
     end
 
-    --[[if (herd and herd.components.mood and herd.components.mood:IsInMood()) or 
-		(inst.components.mood and inst.components.mood:IsInMood()) then
-        animstate:Show("HEAT")
-    else
-        animstate:Hide("HEAT")
-    end]]
+    if inst.components.skinner_beefalo then
+        local clothing_names = inst.components.skinner_beefalo:GetClothing()
+        SetBeefaloSkinsOnAnim(animstate, clothing_names, animstate ~= inst.AnimState and inst.GUID or nil)
+    end
 
     if tendencies[inst.tendency].build ~= nil then
         animstate:AddOverrideBuild(tendencies[inst.tendency].build)
     elseif animstate == inst.AnimState then
         -- this presumes that all the face builds have the same symbols
         animstate:ClearOverrideBuild("arom_personality_docile")
-    end
-    if inst.components.skinner_beefalo then
-        local clothing_names = inst.components.skinner_beefalo:GetClothing()
-        SetBeefaloSkinsOnAnim(animstate, clothing_names, inst.GUID)
     end
 end
 
@@ -451,25 +414,25 @@ local function ShouldBeg(inst)
 end
 
 local function CalculateBuckDelay(inst)
-    local obedience = inst.components.domesticatable ~= nil
-            and inst.components.domesticatable:GetObedience()
-            or 0
+    --服从度
+    local domestication = inst.components.domesticatable ~= nil and inst.components.domesticatable:GetDomestication() or 0
+    --顺从度
+    local obedience = inst.components.domesticatable ~= nil and inst.components.domesticatable:GetObedience() or 0
 
-    local moodmult = 1
-    --[[(   (inst.components.herdmember ~= nil and inst.components.herdmember.herd ~= nil and inst.components.herdmember.herd.components.mood ~= nil and inst.components.herdmember.herd.components.mood:IsInMood()) or            (inst.components.mood ~= nil and inst.components.mood:IsInMood())   )
-    and TUNING.BEEFALO_BUCK_TIME_MOOD_MULT
-    or 1]]
-
-    local domesticmult = inst.components.domesticatable:IsDomesticated()
-            and 1
-            or TUNING.BEEFALO_BUCK_TIME_UNDOMESTICATED_MULT
-
-    local basedelay = obedience > TUNING.BEEFALO_MIN_BUCK_OBEDIENCE
-            and Remap(obedience, TUNING.BEEFALO_MIN_BUCK_OBEDIENCE, 1, TUNING.BEEFALO_MIN_BUCK_TIME, TUNING.BEEFALO_MAX_BUCK_TIME)
-            or (Remap(obedience, 0, TUNING.BEEFALO_MIN_BUCK_OBEDIENCE, 0, TUNING.BEEFALO_MIN_BUCK_TIME)
-            + math.random() * TUNING.BEEFALO_BUCK_TIME_VARIANCE)
-
-    return basedelay * moodmult * domesticmult
+    local domesticmult = inst.components.domesticatable:IsDomesticated() and 1 or TUNING.BEEFALO_BUCK_TIME_UNDOMESTICATED_MULT
+    --当前饥饿值
+    local hunger = inst.components.hunger.current
+    --当前饥饿百分比
+    local hungeer_per = math.min(inst.components.hunger:GetPercent() + 0.2, 1)
+    --50
+    local x = TUNING.BEEFALO_MIN_BUCK_TIME + hunger
+    --800
+    local y = TUNING.BEEFALO_MAX_BUCK_TIME + hunger
+    --(((i - a)/(b - a)) * (y - x)) + x
+    local basedelay = Remap(domestication, 0, 1, x, y)
+    local t = math.max(basedelay * domesticmult * obedience * hungeer_per, 1)
+    --print("=====CalculateBuckDelay", inst, basedelay, t)
+    return t
 end
 
 local function OnBuckTime(inst)
@@ -479,13 +442,7 @@ local function OnBuckTime(inst)
 end
 
 local function OnObedienceDelta(inst, data)
-    --inst.components.rideable:SetSaddleable(data.new >= TUNING.BEEFALO_SADDLEABLE_OBEDIENCE)
     inst.components.rideable:SetSaddleable(0)
-    if data.new > data.old and inst._bucktask ~= nil then
-        --Restart buck timer if we gained obedience!
-        inst._bucktask:Cancel()
-        inst._bucktask = inst:DoTaskInTime(CalculateBuckDelay(inst), OnBuckTime)
-    end
 end
 
 local function OnDeath(inst, data)
@@ -535,11 +492,9 @@ local function OnHungerDelta(inst, data)
 end
 
 local function OnEat(inst, food)
-    local poopchance2 = 0.6
     local poopchance = 0.4
     local rebackchance = 0.2
     local tynychance = 0.1
-    local eggchance = 1.0
     inst.components.domesticatable:DeltaObedience(0.5)
     local full = inst.components.hunger:GetPercent() >= 1
     if not full then
@@ -579,43 +534,6 @@ local function OnEat(inst, food)
         inst.components.hunger:DoDelta(50)
         inst.level = inst.level + 15
         levelexp(inst)
-        local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end
     end
 
     if food.components.edible and (food.components.edible.hungervalue > 49 or food.components.edible.healthvalue > 39) then
@@ -623,40 +541,6 @@ local function OnEat(inst, food)
         inst.components.hunger:DoDelta(30)
         inst.level = inst.level + 8
         levelexp(inst)
-        local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end
     end
 
     if food.components.edible and (food.components.edible.hungervalue > 24 or food.components.edible.healthvalue > 29 or food.components.edible.sanityvalue > 14) then
@@ -665,40 +549,6 @@ local function OnEat(inst, food)
         if math.random() < poopchance then
             inst.level = inst.level + 4
             levelexp(inst)
-        end
-        local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
         end
     end
 
@@ -713,32 +563,16 @@ local function OnEat(inst, food)
 end
 
 local function BreedArong (inst)
-
-    if inst.follow then
+    --跟随时增加顺从度
+    local leader = inst.components.follower.leader
+    if leader and leader:HasTag("musha") and inst.components.domesticatable:GetDomestication() > 0 then
         inst.components.domesticatable:DeltaObedience(0.01)
-
-    elseif not inst.follow and inst.components.rideable and inst.components.rideable:GetRider() then
-        inst.components.domesticatable:DeltaObedience(0.01)
-
     end
     local musha = inst.components.rideable:GetRider()
     if musha and musha:HasTag("groggy") then
         inst.components.locomotor.runspeed = 5
     else
         inst.components.locomotor.runspeed = 12
-    end
-
-    if inst.components.health:GetPercent() < 0.1 or inst.components.hunger:GetPercent() < 0.1 then
-        if inst.components.rideable and inst.components.rideable:GetRider() ~= nil then
-            inst.components.rideable:Buck(true)
-        end
-    end
-
-    if inst.components.rideable and inst.components.rideable:GetRider() ~= nil then
-        inst.components.hunger:SetRate(TUNING.BEEFALO_HUNGER_RATE * 1.5)
-    elseif inst.components.rideable and not inst.components.rideable:GetRider() then
-        inst.components.hunger:SetRate(0)
-        --inst.components.hunger:DoDelta(0.5)
     end
 end
 
@@ -1312,10 +1146,8 @@ local function arom()
 
     inst:AddComponent("hunger")
     inst.components.hunger:SetMax(400)
-
-    inst.components.hunger:SetRate(0)
-    inst.components.hunger:SetPercent(0.2)
-    --inst.components.hunger:SetPercent(inst.components.hunger:GetPercent())
+    inst.components.hunger:SetRate(TUNING.BEEFALO_HUNGER_RATE)
+    inst.components.hunger:SetPercent(0)
     inst.components.hunger:SetOverrideStarveFn(OnStarving)
 
     inst:AddComponent("domesticatable")
@@ -1328,7 +1160,7 @@ local function arom()
     inst:AddComponent("locomotor") -- locomotor must be constructed before the stategraph
     inst.components.locomotor.walkspeed = 0.5
     --TUNING.BEEFALO_WALK_SPEED
-    --inst.components.locomotor.runspeed = TUNING.BEEFALO_RUN_SPEED.DEFAULT 
+    --inst.components.locomotor.runspeed = TUNING.BEEFALO_RUN_SPEED.DEFAULT
 
     inst:AddComponent("sleeper")
     inst.components.sleeper:SetResistance(20)
@@ -1413,10 +1245,6 @@ local function arom()
 
     inst:SetStateGraph("SGBeefalo")
     inst:DoTaskInTime(0, OnInit)
-    local leader = inst.components.follower.leader
-    if not inst.components.follower.leader then
-        inst.components.hunger:SetRate(0)
-    end
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
 

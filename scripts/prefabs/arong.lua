@@ -1,35 +1,4 @@
 local fns = {} -- copied from Beefalo.lua
-require("writeables").AddLayout("arong", {
-    prompt = STRINGS.SIGNS.MENU.PROMPT_BEEFALO,
-    animbank = "ui_board_5x3",
-    animbuild = "ui_board_5x3",
-    menuoffset = Vector3(6, -70, 0),
-    maxcharacters = TUNING.BEEFALO_NAMING_MAX_LENGTH,
-
-
-    defaulttext = function(inst, doer)
-        return subfmt("{buddy}的{name}", { buddy = doer.name, name = inst.name })
-    end,
-
-    cancelbtn = {
-        text = STRINGS.BEEFALONAMING.MENU.CANCEL,
-        cb = nil,
-        control = CONTROL_CANCEL
-    },
-    middlebtn = {
-        text = STRINGS.BEEFALONAMING.MENU.RANDOM,
-        cb = function(inst, doer, widget)
-            local name_index = math.random(#STRINGS.BEEFALONAMING.BEEFNAMES)
-            widget:OverrideText(STRINGS.BEEFALONAMING.BEEFNAMES[name_index])
-        end,
-        control = CONTROL_MENU_MISC_2
-    },
-    acceptbtn = {
-        text = STRINGS.BEEFALONAMING.MENU.ACCEPT,
-        cb = nil,
-        control = CONTROL_ACCEPT
-    },
-})
 local assets = {
     Asset("ANIM", "anim/beefalo_basic.zip"),
     Asset("ANIM", "anim/arong_build.zip"),
@@ -115,14 +84,10 @@ end
 
 ---------------------------
 local function levelexp(inst, data)
-
     local max_exp = 99999999999999993000
     local exp = math.min(inst.level, max_exp)
-    local health_percent = inst.components.health:GetPercent()
-
     inst.components.health.maxhealth = math.ceil(exp + 600)
     inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 600))
-    inst.components.health:SetPercent(health_percent)
 end
 
 ----------
@@ -271,7 +236,6 @@ end
 
 -- This takes an anim state so that it can apply to itself, or to its rider
 local function ApplyBuildOverrides(inst, animstate)
-    --  local herd = inst.components.herdmember and inst.components.herdmember:GetHerd()
     local basebuild = getbasebuild(inst)
     if animstate ~= nil and animstate ~= inst.AnimState then
         animstate:AddOverrideBuild(basebuild)
@@ -279,22 +243,16 @@ local function ApplyBuildOverrides(inst, animstate)
         animstate:SetBuild(basebuild)
     end
 
-    --[[if (herd and herd.components.mood and herd.components.mood:IsInMood()) or
-		(inst.components.mood and inst.components.mood:IsInMood()) then
-        animstate:Show("HEAT")
-    else
-        animstate:Hide("HEAT")
-    end]]
+    if inst.components.skinner_beefalo then
+        local clothing_names = inst.components.skinner_beefalo:GetClothing()
+        SetBeefaloSkinsOnAnim(animstate, clothing_names, animstate ~= inst.AnimState and inst.GUID or nil)
+    end
 
     if tendencies[inst.tendency].build ~= nil then
         animstate:AddOverrideBuild(tendencies[inst.tendency].build)
     elseif animstate == inst.AnimState then
         -- this presumes that all the face builds have the same symbols
         animstate:ClearOverrideBuild("arong_personality_docile")
-    end
-    if inst.components.skinner_beefalo then
-        local clothing_names = inst.components.skinner_beefalo:GetClothing()
-        SetBeefaloSkinsOnAnim(animstate, clothing_names, inst.GUID)
     end
 end
 
@@ -333,9 +291,6 @@ local function flower_shield(inst, attacked, data)
     end
 end
 
-local function musha(dude)
-    return dude:HasTag("musha")
-end
 local function OnNewTarget(inst, data)
 
     if data ~= nil and data.target ~= nil and inst.components.follower ~= nil and data.target == inst.components.follower.leader then
@@ -385,31 +340,6 @@ local function GetStatus(inst)
             or nil
 end
 
-local function OnResetBeard(inst)
-    inst.sg:GoToState("shaved")
-end
-
-local function CanShaveTest(inst)
-    if inst.components.sleeper:IsAsleep() then
-        return true
-    else
-        return false, "AWAKEBEEFALO"
-    end
-end
-
-local function OnShaved(inst)
-    inst:ApplyBuildOverrides(inst.AnimState)
-end
-
-local function OnHairGrowth(inst)
-    if inst.components.beard.bits == 0 then
-        inst.hairGrowthPending = true
-        if inst.components.rideable ~= nil then
-            inst.components.rideable:Buck()
-        end
-    end
-end
-
 local function OnBrushed(inst, doer, numprizes)
     if numprizes > 0 and inst.components.domesticatable ~= nil then
         inst.components.domesticatable:DeltaDomestication(TUNING.BEEFALO_DOMESTICATION_BRUSHED_DOMESTICATION)
@@ -436,8 +366,7 @@ local function OnRefuseItem(inst, item)
 end
 
 local function OnDomesticated(inst, data)
-    --print("-----OnDomesticated")
-    inst.components.rideable:Buck()
+    inst.components.rideable:Buck(true)
     inst.domesticationPending = true
 end
 
@@ -528,47 +457,40 @@ local function ShouldBeg(inst)
             and (herd and herd.components.mood ~= nil and herd.components.mood:IsInMood() == false)
             and (inst.components.mood ~= nil and inst.components.mood:IsInMood() == false)
 end
-
+---计算骑乘时间
 local function CalculateBuckDelay(inst)
-    local obedience = inst.components.domesticatable ~= nil
-            and inst.components.domesticatable:GetObedience()
-            or 0
+    --服从度
+    local domestication = inst.components.domesticatable ~= nil and inst.components.domesticatable:GetDomestication() or 0
+    --顺从度
+    local obedience = inst.components.domesticatable ~= nil and inst.components.domesticatable:GetObedience() or 0
 
-    local moodmult = 1
-
-    local domesticmult = inst.components.domesticatable:IsDomesticated()
-            and 1
-            or TUNING.BEEFALO_BUCK_TIME_UNDOMESTICATED_MULT
-
-    local basedelay = obedience > TUNING.BEEFALO_MIN_BUCK_OBEDIENCE
-            and Remap(obedience, TUNING.BEEFALO_MIN_BUCK_OBEDIENCE, 1, TUNING.BEEFALO_MIN_BUCK_TIME, TUNING.BEEFALO_MAX_BUCK_TIME)
-            or (Remap(obedience, 0, TUNING.BEEFALO_MIN_BUCK_OBEDIENCE, 0, TUNING.BEEFALO_MIN_BUCK_TIME)
-            + math.random() * TUNING.BEEFALO_BUCK_TIME_VARIANCE)
-
-    return basedelay * moodmult * domesticmult
+    local domesticmult = inst.components.domesticatable:IsDomesticated() and 1 or TUNING.BEEFALO_BUCK_TIME_UNDOMESTICATED_MULT
+    --当前饥饿值
+    local hunger = inst.components.hunger.current
+    --当前饥饿百分比
+    local hungeer_per = math.min(inst.components.hunger:GetPercent() + 0.2, 1)
+    --50
+    local x = TUNING.BEEFALO_MIN_BUCK_TIME + hunger
+    --800
+    local y = TUNING.BEEFALO_MAX_BUCK_TIME + hunger
+    --(((i - a)/(b - a)) * (y - x)) + x
+    local basedelay = Remap(domestication, 0, 1, x, y)
+    local t = math.max(basedelay * domesticmult * obedience * hungeer_per, 1)
+    --print("=====CalculateBuckDelay", inst, basedelay, t)
+    return t
 end
 
 local function OnBuckTime(inst)
-    --V2C: reschedule because :Buck() is not guaranteed!
-    --print("-----OnBuckTime")
     inst._bucktask = inst:DoTaskInTime(1 + math.random(), OnBuckTime)
-    inst.components.rideable:Buck()
+    inst.components.rideable:Buck(true)
 end
 
 local function OnObedienceDelta(inst, data)
-    --inst.components.rideable:SetSaddleable(data.new >= TUNING.BEEFALO_SADDLEABLE_OBEDIENCE)
     inst.components.rideable:SetSaddleable(0)
-    if data.new > data.old and inst._bucktask ~= nil then
-        --Restart buck timer if we gained obedience!
-        inst._bucktask:Cancel()
-        inst._bucktask = inst:DoTaskInTime(CalculateBuckDelay(inst), OnBuckTime)
-    end
 end
 
 local function OnDeath(inst, data)
     if inst.components.rideable:IsBeingRidden() then
-        --SG won't handle "death" event while we're being ridden
-        --SG is forced into death state AFTER dismounting (OnRiderChanged)
         inst.components.rideable:Buck(true)
     end
 
@@ -592,11 +514,9 @@ local function DomesticationTriggerFn(inst)
 end
 
 local function OnStarving(inst, dt)
-    -- apply no health damage; the stomach is just used by domesticatable
     inst.components.domesticatable:DeltaObedience(TUNING.BEEFALO_DOMESTICATION_STARVE_OBEDIENCE * dt)
-    --inst.components.domesticatable:DeltaDomestication(TUNING.BEEFALO_DOMESTICATION_STARVE_DOMESTICATION * dt)
 end
-
+---监听饥饿值变化改变训势
 local function OnHungerDelta(inst, data)
     --print("-----OnHungerDelta  inst = " .. tostring(inst))
     if data.oldpercent > 0 and data.delta < 0 then
@@ -605,7 +525,6 @@ local function OnHungerDelta(inst, data)
         if data.oldpercent > 0.5 and inst.components.hunger:GetPercent() >= .8 then
             --inst.components.domesticatable:DeltaTendency(TENDENCY.PUDGY, TUNING.BEEFALO_PUDGY_WELLFED * -data.delta)
             inst.components.domesticatable:DeltaTendency(TENDENCY.PUDGY, TUNING.BEEFALO_PUDGY_WELLFED * -data.delta)
-
         end
     end
 
@@ -616,18 +535,14 @@ local function OnHungerDelta(inst, data)
 end
 
 local function OnEat(inst, food)
-    local poopchance2 = 0.6
     local poopchance = 0.4
     local rebackchance = 0.2
-    local tynychance = 0.1
-    local eggchance = 1.0
-    inst.components.domesticatable:DeltaObedience(0.5)
     local full = inst.components.hunger:GetPercent() >= 1
     if not full then
         inst.components.hunger:DoDelta(10)
         inst.components.health:DoDelta(10)
         inst.components.domesticatable:DeltaObedience(TUNING.BEEFALO_DOMESTICATION_FEED_OBEDIENCE)
-
+        --尝试驯服完成
         inst.components.domesticatable:TryBecomeDomesticated()
     else
         inst.components.domesticatable:DeltaObedience(TUNING.BEEFALO_DOMESTICATION_OVERFEED_OBEDIENCE)
@@ -644,40 +559,16 @@ local function OnEat(inst, food)
         inst.components.health:DoDelta(300)
         inst.components.hunger:DoDelta(100)
         inst.components.talker:Say(" !!!!!!!!!! \n" .. STRINGS.MUSHA_HEALTH_MAX .. " + 80 ")
-
     end
 
-    -- food heal
-    --if inst:HasTag("companion") then
     inst.components.health:DoDelta(inst.components.health.maxhealth * .05, nil, food.prefab)
     inst.components.combat:SetTarget(nil)
-    -- else
-    --   inst.components.health:DoDelta(inst.components.health.maxhealth, nil, food.prefab)
-    -- end
 
     if food.components.edible and (food.components.edible.hungervalue > 100 and food.components.edible.healthvalue > 91) then
         inst.components.health:DoDelta(150)
         inst.components.hunger:DoDelta(50)
         inst.level = inst.level + 15
         levelexp(inst)
-        local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
-            if seed then
-                seed.Transform:SetPosition(inst:GetPosition():Get())
-            end
-        elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end
     end
 
     if food.components.edible and (food.components.edible.hungervalue > 49 or food.components.edible.healthvalue > 39) then
@@ -685,21 +576,6 @@ local function OnEat(inst, food)
         inst.components.hunger:DoDelta(30)
         inst.level = inst.level + 8
         levelexp(inst)
-        local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
-            if seed then
-                seed.Transform:SetPosition(inst:GetPosition():Get())
-            end
-        elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end
     end
 
     if food.components.edible and (food.components.edible.hungervalue > 24 or food.components.edible.healthvalue > 29 or food.components.edible.sanityvalue > 14) then
@@ -708,21 +584,6 @@ local function OnEat(inst, food)
         if math.random() < poopchance then
             inst.level = inst.level + 4
             levelexp(inst)
-        end
-        local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local seed = SpawnPrefab(plant_seed_prefabs[math.random(#plant_seed_prefabs)])
-            if seed then
-                seed.Transform:SetPosition(inst:GetPosition():Get())
-            end
-        elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
         end
     end
 
@@ -737,7 +598,6 @@ local function OnEat(inst, food)
 end
 
 local function OnDomesticationDelta(inst, data)
-    --print("-----OnDomesticationDelta")
     inst:SetTendency()
 end
 
@@ -777,6 +637,7 @@ local function OnRiderChanged(inst, data)
         if inst.components.sleeper ~= nil then
             inst.components.sleeper:WakeUp()
         end
+        --骑乘计时
         inst._bucktask = inst:DoTaskInTime(CalculateBuckDelay(inst), OnBuckTime)
         inst.components.knownlocations:RememberLocation("loiteranchor", inst:GetPosition())
     elseif inst.components.health:IsDead() then
@@ -794,7 +655,7 @@ local function OnRiderChanged(inst, data)
         end
     end
 end
-
+---判断是否可骑乘
 local function PotentialRiderTest(inst, potential_rider)
     local leader = inst.components.follower:GetLeader()
     if leader == nil or leader.components.inventoryitem == nil then
@@ -841,34 +702,18 @@ local function OnUnhitch(inst, data)
     inst:RemoveEventCallback("onignite", dobeefalounhitch)
     inst:RemoveEventCallback("onremove", dobeefalounhitch)
 end
+
 local function BreedArong (inst)
-
-    if inst.follow then
+    --跟随时增加顺从度
+    local leader = inst.components.follower.leader
+    if leader and leader:HasTag("musha") and inst.components.domesticatable:GetDomestication() > 0 then
         inst.components.domesticatable:DeltaObedience(0.01)
-
-    elseif not inst.follow and inst.components.rideable and inst.components.rideable:GetRider() then
-        inst.components.domesticatable:DeltaObedience(0.01)
-
     end
     local musha = inst.components.rideable:GetRider()
-
     if musha and musha:HasTag("groggy") then
         inst.components.locomotor.runspeed = 5
     else
         inst.components.locomotor.runspeed = 12
-    end
-
-    if inst.components.health:GetPercent() < 0.1 or inst.components.hunger:GetPercent() < 0.1 then
-        if inst.components.rideable and inst.components.rideable:GetRider() ~= nil then
-            inst.components.rideable:Buck(true)
-        end
-    end
-
-    if inst.components.rideable and inst.components.rideable:GetRider() ~= nil then
-        inst.components.hunger:SetRate(TUNING.BEEFALO_HUNGER_RATE * 1.5)
-    elseif inst.components.rideable and not inst.components.rideable:GetRider() then
-        inst.components.hunger:SetRate(0)
-        --inst.components.hunger:DoDelta(0.5)
     end
 end
 
@@ -1287,6 +1132,7 @@ local function arong()
     inst.components.periodicspawner:Stop()
 
     inst:AddComponent("rideable")
+    --设置多少顺从度才能骑乘
     inst.components.rideable:SetRequiredObedience(0)
     inst.components.rideable:SetCustomRiderTest(PotentialRiderTest)
     inst:ListenForEvent("refusedrider", OnRefuseRider)
@@ -1303,15 +1149,12 @@ local function arong()
 
     inst:AddComponent("hunger")
     inst.components.hunger:SetMax(400)
-
-    inst.components.hunger:SetRate(0)
-    inst.components.hunger:SetPercent(0.2)
-    --inst.components.hunger:SetPercent(inst.components.hunger:GetPercent())
+    inst.components.hunger:SetRate(TUNING.BEEFALO_HUNGER_RATE)
+    inst.components.hunger:SetPercent(0)
     inst.components.hunger:SetOverrideStarveFn(OnStarving)
 
     inst:AddComponent("domesticatable")
     inst.components.domesticatable:SetDomesticationTrigger(DomesticationTriggerFn)
-    inst.components.domesticatable:DeltaObedience(0.2)
 
     MakeLargeBurnableCharacter(inst, "beefalo_body")
     MakeLargeFreezableCharacter(inst, "beefalo_body")
@@ -1366,6 +1209,7 @@ local function arong()
     inst:ListenForEvent("domesticated", OnDomesticated)
     inst.DoFeral = DoFeral
     inst:ListenForEvent("goneferal", OnFeral)
+    --监听顺从度
     inst:ListenForEvent("obediencedelta", OnObedienceDelta)
     inst:ListenForEvent("domesticationdelta", OnDomesticationDelta)
     inst:ListenForEvent("beingridden", OnBeingRidden)
@@ -1395,6 +1239,7 @@ local function arong()
     inst:ListenForEvent("unhitch", OnUnhitch)
     inst:ListenForEvent("despawn", fns.OnDespawnRequest)
     inst:ListenForEvent("stopfollowing", fns.ClearBellOwner)
+    --皮肤
     inst:AddComponent("skinner_beefalo")
     inst:ListenForEvent("onclothingchanged", onclothingchanged)
 
@@ -1419,9 +1264,6 @@ local function arong()
 
     inst:SetStateGraph("SGBeefalo")
     inst:DoTaskInTime(0, OnInit)
-    if not inst.components.follower.leader then
-        inst.components.hunger:SetRate(0)
-    end
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
 

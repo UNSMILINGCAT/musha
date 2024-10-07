@@ -64,7 +64,7 @@ local function FindObjectToWorkAction(inst, action)
         return BufferedAction(inst, target, action)
     end
 end
-
+---判断饥饿是否小于0.2
 local function IsHungry(inst)
     return inst.components.hunger and inst.components.hunger:GetPercent() < FIND_FOOD_HUNGER_PERCENT
 end
@@ -118,15 +118,16 @@ local productIgnoreItems = {
 }
 
 local itemIgnoreItems = {
-    --红鞭炮           沐浴球     肥料包         强心针         火药
-    "firecrackers", "bathbomb", "compostwrap", "lifeinjector", "gunpowder",
+    --红鞭炮           沐浴球     肥料包         强心针         火药                                                          灵魂石
+    "firecrackers", "bathbomb", "compostwrap", "lifeinjector", "gunpowder", "archive_switch", "atrium_gate", "moonbase", "erd_sprock", "erd_iris"
 }
 
 local eatIgnore = {
-    "ice"
+    --      芝士蛋糕
+    "ice", "powcake"
 }
 
-local function canTakeItem(inst, item)
+local function CanTakeItem(inst, item)
     local container = inst.components.container
 
     if not item then
@@ -152,7 +153,7 @@ local function canTakeItem(inst, item)
 end
 
 local function itemIgnoreList(item, list)
-    if item == nil then
+    if item == nil or type(item) == "string" and (string.find(item, "_oversized") or string.find(item, "farm_plant_")) then
         return false
     end
     for _, v in pairs(list) do
@@ -170,18 +171,15 @@ local function ItemIsInList(item, list)
         end
     end
 end
-
+local EATFOOD_CANT_TAGS = { "INLIMBO" }
+---寻找附近能吃的食物
 local function CanSeeFood(inst)
     local target = FindEntity(inst, SEE_FOOD_DIST, function(item)
-        return itemIgnoreList(item.prefab, eatIgnore) and inst.components.eater:CanEat(item) and item.components.perishable and (not item:HasTag("no_edible")) and (not inst:HasTag("fire"))
-    end)
-
-    if target then
-        --print("CanSeeFood", inst.name, target.name)
-    end
+        return itemIgnoreList(item.prefab, eatIgnore) and inst.components.eater:CanEat(item) and item.components.perishable and item.components.edible.hungervalue > 0
+    end, nil, EATFOOD_CANT_TAGS)
     return target
 end
-
+---吃食物的动作
 local function FindFoodAction(inst)
     local target = CanSeeFood(inst)
     if target then
@@ -192,17 +190,9 @@ end
 local function EatFoodAction(inst)
 
     local target
-
-    --[[if inst.sg:HasStateTag("busy") or
-    (inst.components.inventory and inst.components.inventory:IsFull()) or
-    math.random() < 0.75 then
-        return
-    end]]
-
     if inst.components.inventory and inst.components.eater then
-
         target = inst.components.inventory:FindItem(function(item)
-            return inst.components.eater:CanEat(item) and item.components.perishable
+            return inst.components.eater:CanEat(item) and item.components.perishable and item.components.edible.hungervalue > 0
         end)
 
         if target then
@@ -254,43 +244,45 @@ local function Working_food(inst)
 
     for _, item in pairs(ents) do
 
-        if not item:IsInLimbo() and canTakeItem(inst, item) then
-            if inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                target = item
-                action = ACTIONS.PICKUP
-                break
+        if itemIgnoreList(item.prefab, itemIgnoreItems) then
+            if not item:IsInLimbo() and CanTakeItem(inst, item) then
+                if inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                    target = item
+                    action = ACTIONS.PICKUP
+                    break
+                end
+
+                local invItem = item.components.inventoryitem
+                if (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                    target = item
+                    action = ACTIONS.PICKUP
+                    break
+                end
             end
 
-            local invItem = item.components.inventoryitem
-            if (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable and itemIgnoreList(item.prefab, itemIgnoreItems)) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                target = item
-                action = ACTIONS.PICKUP
-                break
-            end
-        end
+            if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+                local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
+                if itemIgnoreList(product, productIgnoreItems) and CanTakeItem(inst, product) then
+                    target = item
+                    action = ACTIONS.PICK
+                    break
+                end
 
-        if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-            local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
-            if itemIgnoreList(product, productIgnoreItems) and canTakeItem(inst, product) then
-                target = item
-                action = ACTIONS.PICK
-                break
             end
 
-        end
-
-        if item.components.crop and item.components.crop:IsReadyForHarvest() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and canTakeItem(inst, item.components.crop.product_prefab) then
-            target = item
-            action = ACTIONS.HARVEST
-            break
-        elseif item.components.dryer and item.components.dryer:IsDone() and (not inst:HasTag("fire")) and canTakeItem(inst, item.components.dryer.product) then
-            target = item
-            action = ACTIONS.HARVEST
-            break
-        elseif item.components.stewer and item.components.stewer:IsDone() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) and canTakeItem(inst, item.components.stewer.product) then
-            target = item
-            action = ACTIONS.HARVEST
-            break
+            if item.components.crop and item.components.crop:IsReadyForHarvest() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.crop.product_prefab) then
+                target = item
+                action = ACTIONS.HARVEST
+                break
+            elseif item.components.dryer and item.components.dryer:IsDone() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.dryer.product) then
+                target = item
+                action = ACTIONS.HARVEST
+                break
+            elseif item.components.stewer and item.components.stewer:IsDone() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.stewer.product) then
+                target = item
+                action = ACTIONS.HARVEST
+                break
+            end
         end
     end
 
@@ -802,7 +794,7 @@ function mushasmallbrain:OnStart()
         --WhileNode( function() return self.inst.components.follower.leader and self.inst.follow end, self.inst.components.combat:GiveUp()),
         FaceEntity(self.inst, GetTraderFn, KeepTraderFn),
 
-        -- when starving prefer finding food over fighting
+        -- 饥饿的时候找附近食物
         SequenceNode {
             ConditionNode(function()
                 return IsStarving(self.inst) and CanSeeFood(self.inst)
@@ -848,25 +840,41 @@ function mushasmallbrain:OnStart()
                 DoAction(self.inst, function()
                     return FindAnyEntityToWorkActionsOn(self.inst, pickupparams.ignorethese)
                 end, nil, nil, 1)),
-
+        --当饥饿小于0.2，找附近食物
         SequenceNode {
             ConditionNode(function()
                 return IsHungry(self.inst) and CanSeeFood(self.inst)
             end, "SeesFoodToEat"),
             ParallelNodeAny {
                 WaitNode(1 + math.random() * 2),
-                --[[  PriorityNode {
-                      StandStill(self.inst, ShouldStandStill),
-                      Follow(self.inst, function() return self.inst.components.follower.leader end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),},]]
+                PriorityNode {
+                    StandStill(self.inst, ShouldStandStill),
+                    Follow(self.inst, function()
+                        return self.inst.components.follower.leader
+                    end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+                },
             },
             DoAction(self.inst, function()
                 return FindFoodAction(self.inst)
             end), },
 
-        WhileNode(function()
-            return IsHungry2(self.inst)
-        end, "Should Eat",
-                DoAction(self.inst, EatFoodAction)),
+        --当饥饿小于0.2，找容器内食物
+        SequenceNode {
+            ConditionNode(function()
+                return IsHungry(self.inst)
+            end, "Should Eat"),
+            ParallelNodeAny {
+                WaitNode(1 + math.random() * 2),
+                PriorityNode {
+                    StandStill(self.inst, ShouldStandStill),
+                    Follow(self.inst, function()
+                        return self.inst.components.follower.leader
+                    end, MIN_FOLLOW_DIST, TARGET_FOLLOW_DIST, MAX_FOLLOW_DIST),
+                },
+            },
+            DoAction(self.inst, function()
+                return EatFoodAction(self.inst)
+            end), },
 
         SequenceNode {
             ConditionNode(function()

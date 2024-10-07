@@ -86,10 +86,15 @@ modimport("scripts/musha_other_yamche.lua")
 modimport "scripts/optimize"
 modimport "scripts/yamache"
 modimport "scripts/musha_legion"
+--温蒂能力
 --modimport "scripts/musha_wendy"
+--大力士能力
 --modimport "scripts/musha_wolfgang"
+--植物人能力
 modimport "scripts/musha_wormwood"
-modimport "scripts/musha_builder.lua"
+--老麦能力
+modimport "scripts/musha_waxwell"
+--modimport "scripts/musha_builder.lua"
 --开启标签上限
 if GetModConfigData("musha_tag") then
     modimport "scripts/musha_tags.lua"
@@ -2681,4 +2686,4 @@ local function builder(inst)
         end)
     end
 end
-AddPrefabPostInit("musha", builder)
+--AddPrefabPostInit("musha", builder)

@@ -3050,10 +3050,6 @@ local function force_berserk(inst)
 end
 
 local function levelexp(inst, data)
-
-    local health_percent = inst.components.health:GetPercent()
-    local sanity_percent = inst.components.sanity:GetPercent()
-
     if inst.level <= 7000 then
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_EXP .. "\n" .. (inst.level))
     end
@@ -3071,8 +3067,6 @@ local function levelexp(inst, data)
         inst.components.health.maxhealth = math.ceil(80 + inst.lv * multiply + offset)
         local sanity = math.max(0, (inst.level - 7000) * 0.01)
         inst.components.sanity.max = math.ceil(80 + inst.lv * multiply + offset + sanity)
-        inst.components.health:SetPercent(health_percent)
-        inst.components.sanity:SetPercent(sanity_percent)
     end
 
     if inst.level >= 7000 then
@@ -5155,11 +5149,6 @@ local function onpreload(inst, data)
 end
 
 local function onsave(inst, data)
-
-    if data ~= nil and data.level then
-        data.level = inst.level:GetSaveRecord()
-    end
-
     data.lv = inst.lv
     data.cur_level = inst.cur_level
     data.level = inst.level > 0 and inst.level or nil
@@ -5353,7 +5342,6 @@ local function common_postinit (inst)
     inst:AddTag("bookbuilder") -- book maker
     inst:AddTag("reader")
     inst:AddTag("musha")
-    inst:AddTag("shadowmagic")
     --解锁沃利专属配方的标签
     inst:AddTag("masterchef")
     inst:AddTag("professionalchef")

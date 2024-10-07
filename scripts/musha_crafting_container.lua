@@ -80,36 +80,34 @@ local function stopfollowing(inst, data)
     end
 end
 
-local function onputininventory(inst, owner)
-    if owner and owner:HasTag("player") then
-        if inst.replica.container.CraftingOpen then
-            inst.replica.container:CraftingOpen(owner)
+local function yamche(inst)
+    local OldTryAttachClassifiedToReplicaComponent = inst.TryAttachClassifiedToReplicaComponent
+    function inst:TryAttachClassifiedToReplicaComponent(classified, name, ...)
+        local cmp = rawget(self.replica, "_")[name]
+        if name == "container" and cmp == nil then
+            if ThePlayer then
+                if ThePlayer.crafting_containers == nil then
+                    ThePlayer.crafting_containers = {}
+                end
+                ThePlayer.crafting_containers[inst] = true
+            end
+            refreshcrafting()
         end
+        return OldTryAttachClassifiedToReplicaComponent(inst, classified, name, ...)
+    end
+    if TheWorld.ismastersim then
+        inst:ListenForEvent("startfollowing", startfollowing)
+        inst:ListenForEvent("stopfollowing", stopfollowing)
     end
 end
-
-local function ondropped(inst)
-    if inst.replica.container.CraftingClose then
-        inst.replica.container:CraftingClose()
-    end
-end
+AddPrefabPostInit("musha_yamche", yamche)
+AddPrefabPostInit("musha_yamche_super", yamche)
 
 local function container_replica(self)
 
     local inst = self.inst
     self.openlist = {}
     self.opencount = 0
-
-    if not self:AcceptsStacks() then
-        return
-    end
-
-    if TheWorld.ismastersim then
-        inst:ListenForEvent("startfollowing", startfollowing)
-        inst:ListenForEvent("stopfollowing", stopfollowing)
-        inst:ListenForEvent("onputininventory", onputininventory)
-        inst:ListenForEvent("ondropped", ondropped)
-    end
 
     local old_OnRemoveFromEntity = self.OnRemoveFromEntity
     function self:OnRemoveFromEntity(...)
@@ -124,24 +122,26 @@ local function container_replica(self)
     end
 
     local old_AttachClassified = self.AttachClassified
-    function self:AttachClassified(...)
-        if ThePlayer and ThePlayer.replica.inventory and ThePlayer.replica.inventory.crafting_containers then
-            ThePlayer.replica.inventory.crafting_containers[self.inst] = true
+    function self:AttachClassified(classified, ...)
+        if ThePlayer then
+            if ThePlayer.crafting_containers == nil then
+                ThePlayer.crafting_containers = {}
+            end
+            ThePlayer.crafting_containers[self.inst] = true
         end
-        old_AttachClassified(self, ...)
+        old_AttachClassified(self, classified, ...)
     end
 
     local old_DetachClassified = self.DetachClassified
     function self:DetachClassified(...)
-        if ThePlayer and ThePlayer.replica.inventory and ThePlayer.replica.inventory.crafting_containers then
-            ThePlayer.replica.inventory.crafting_containers[self.inst] = nil
+        if ThePlayer and ThePlayer.crafting_containers then
+            ThePlayer.crafting_containers[self.inst] = nil
             refreshcrafting()
         end
         old_DetachClassified(self, ...)
     end
 
     function self:AddOpener(opener, noOpen)
-        --print("=====Crafting_Container:AddOpener", self.inst, opener)
         --容器打开的次数
         local opencount = self.inst.components.container.opencount
         local crafting_opencount = self.opencount
@@ -172,7 +172,6 @@ local function container_replica(self)
     end
 
     function self:RemoveOpener(opener, noClose)
-        --print("=====Crafting_Container:RemoveOpener", self.inst, opener)
         local container_opencount = self.inst.components.container.opencount
         local crafting_opencount = self.opencount
         local opencount = math.max(container_opencount, crafting_opencount)
@@ -206,7 +205,6 @@ local function container_replica(self)
 
     function self:CraftingOpen(doer)
         if doer ~= nil and self.openlist[doer] == nil and doer.replica.inventory and doer.replica.inventory.crafting_containers and not doer.replica.inventory.crafting_containers[inst] then
-            --print("=====CraftingOpen", doer)
             doer.replica.inventory.crafting_containers[inst] = true
             self.openlist[doer] = true
             self.opencount = self.opencount + 1
@@ -215,7 +213,6 @@ local function container_replica(self)
     end
 
     function self:CraftingClose(doer)
-        --print("======CraftingClose", doer)
         if doer == nil then
             for opener, _ in pairs(self.openlist) do
                 self:CraftingClose(opener)
@@ -254,7 +251,7 @@ local function Has(inst, prefab, amount, checkallcontainers, ...)
     local iscrafting = checkallcontainers
     local has, count = old_has(inst, prefab, amount, checkallcontainers, ...)
     if checkallcontainers and not has then
-        local containers = inst._parent and inst._parent.replica.inventory and inst._parent.replica.inventory.crafting_containers
+        local containers = inst._parent and inst._parent.crafting_containers
         if containers then
             for container_inst in pairs(containers) do
                 local container = container_inst.replica.container
@@ -277,9 +274,6 @@ AddPrefabPostInit("inventory_classified", inventory_classified)
 
 --服务端检测
 local function inventory(self)
-
-    self.crafting_containers = {}
-
     local old_has = self.Has
     function self:Has(item, amount, checkallcontainers, ...)
         local iscrafting = checkallcontainers

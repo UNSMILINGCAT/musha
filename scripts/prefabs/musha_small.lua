@@ -706,6 +706,22 @@ end
 ---闪电攻击
 local function OnPower(inst, data)
     --mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
+    local target = data.target
+    if target and target:IsValid() then
+        --扣血量上限
+        if target.components.health then
+            local random = math.random()
+            local penaltyPercent = target.components.health:GetPenaltyPercent()
+            local damageresolved = data.damageresolved
+            local perc = damageresolved / target.components.health.maxhealth
+            if target:HasTag("player") then
+                target.components.health:SetPenalty(penaltyPercent + perc)
+            else
+                target.components.health.penalty = math.clamp(penaltyPercent + perc, 0, 1)
+            end
+        end
+    end
+
     local other = data.target
     if other and other:IsValid() and not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         local spin_fx_prefab = inst.iceyamche and "musha_spin_blue_fx" or "musha_spin_fx"
@@ -2488,6 +2504,12 @@ local function growup_set(inst)
     if inst.components.container and inst.components.container:IsOpen() then
         inst.components.container:Close()
     end
+    local leader = inst.components.follower.leader
+    if leader and leader:HasTag("player") then
+        if inst.replica.container.CraftingClose then
+            inst.replica.container:CraftingClose(leader)
+        end
+    end
     inst.components.container:WidgetSetup("chest_yamche" .. (inst.super_baby and "_super" or inst.lv))
     inst.components.container.canbeopened = true
     if inst.super_baby then
@@ -2495,6 +2517,13 @@ local function growup_set(inst)
     else
         inst.yamchecheststate:set(inst.lv)
     end
+    inst:DoTaskInTime(1, function()
+        if leader and leader:HasTag("player") then
+            if inst.replica.container.CraftingOpen then
+                inst.replica.container:CraftingOpen(leader)
+            end
+        end
+    end)
 end
 
 local function growup(inst, lv)
@@ -3020,6 +3049,7 @@ local function create_musha_yamche()
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("chest_yamche1")
     inst.components.container:EnableInfiniteStackSize(true)
+    inst.components.container.stay_open_on_hide = true
     inst.components.container.canbeopened = false
     inst.components.container.onopenfn = OnOpen
     inst.components.container.onclosefn = OnClose

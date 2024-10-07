@@ -153,12 +153,15 @@ end
 local function OnHatchState(inst, state)
     inst.SoundEmitter:KillSound("uncomfy")
     if state == "crack" then
-        local cracked = SpawnPrefab("musha_egg_cracked")
-        cracked.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        cracked.AnimState:PlayAnimation("crack")
-        cracked.AnimState:PushAnimation("idle_happy", true)
-        cracked.SoundEmitter:PlaySound("dontstarve/creatures/egg/egg_hatch_crack")
-        inst:Remove()
+        local prefab = inst.super_baby and "musha_egg_random_cracked" or inst.lv and "musha_egg_cracked" .. inst.lv or "musha_egg_cracked"
+        local cracked = SpawnPrefab(prefab)
+        if cracked then
+            cracked.Transform:SetPosition(inst.Transform:GetWorldPosition())
+            cracked.AnimState:PlayAnimation("crack")
+            cracked.AnimState:PushAnimation("idle_happy", true)
+            cracked.SoundEmitter:PlaySound("dontstarve/creatures/egg/egg_hatch_crack")
+            inst:Remove()
+        end
     elseif state == "uncomfy" then
         if inst.components.hatchable.toohot then
             inst.AnimState:PlayAnimation("idle_hot", true)

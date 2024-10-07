@@ -141,6 +141,10 @@ local function onhammered(inst)
     OnDismantle(inst)
 end
 
+local function on_player_despawned(inst)
+    inst.components.container.ignoreoverstacked = true
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -195,6 +199,7 @@ local function fn()
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("pirateback")  --主机设置容日
     inst.components.container:EnableInfiniteStackSize(true)
+    inst.components.container.stay_open_on_hide = true
     inst.components.container.onopenfn = onopen
     inst.components.container.onclosefn = onclose
 
@@ -206,6 +211,8 @@ local function fn()
 
     inst:AddComponent("insulator")
     inst.components.insulator.insulation = TUNING.INSULATION_MED
+
+    inst:ListenForEvent("player_despawn", on_player_despawned)
 
     MakeHauntableLaunchAndDropFirstItem(inst)
 
@@ -257,6 +264,7 @@ local function chest()
     inst:AddComponent("container")
     inst.components.container:WidgetSetup("musha_chest")
     inst.components.container:EnableInfiniteStackSize(true)
+    inst.components.container.stay_open_on_hide = true
     inst.components.container.onopenfn = chest_open
     inst.components.container.onclosefn = chest_close
 

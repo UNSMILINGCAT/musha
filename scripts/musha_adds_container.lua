@@ -247,11 +247,14 @@ function params.chest_arong.itemtestfn(container, item, slot)
 end
 
 ---海盗箱子
-params.musha_chest = chest_4x4
-params.pirateback_chest = chest_4x4
+params.musha_chest = deepcopy(chest_4x4)
+params.musha_chest.type = "chest"
+params.pirateback_chest = deepcopy(chest_4x4)
+params.pirateback_chest.type = "chest"
 
 ---青蛙烤箱
 params.musha_oven = deepcopy(chest_scroll_3x3)
+params.musha_oven.type = "chest"
 for _ = 1, 18 do
     table.insert(params.musha_oven.widget.slotpos, Vector3(0, 0, 0))
 end
@@ -275,10 +278,10 @@ end
 params.chest_moon = {
     widget = {
         slotpos = {},
-        animbank = "ui_fish_box_5x4",
-        animbuild = "ui_fish_box_5x4",
+        animbank = "",
+        animbuild = "",
         pos = Vector3(0, 220, 0),
-        musha_scroll = { num_columns = 5, num_visible_rows = 4, widget_width = 70, widget_height = 70 },
+        musha_scroll = { num_columns = 15, num_visible_rows = 6, widget_width = 70, widget_height = 70 },
         side_align_tip = 160,
         buttoninfos = {
             {
@@ -286,8 +289,9 @@ params.chest_moon = {
             }
         }
     },
+    type = "chest"
 }
-for _ = 1, 105 do
+for _ = 1, 90 do
     table.insert(params.chest_moon.widget.slotpos, Vector3(0, 0, 0))
 end
 params.chest_moon.widget.buttoninfos[1].fn = function(inst, doer)
@@ -436,32 +440,6 @@ local containers = require "containers"
 for k, v in pairs(params) do
     containers.MAXITEMSLOTS = math.max(containers.MAXITEMSLOTS, v.widget.slotpos ~= nil and #v.widget.slotpos or 0)
 end
-
---睡觉等特殊情况不关闭亡灵宝藏
-AddComponentPostInit("inventory", function(self)
-    local old_hide = self.Hide
-    self.Hide = function(self)
-        local musha_pirateback = {}
-        for k, v in pairs(self.opencontainers) do
-            if k:HasTag("musha_backpack") or k:HasTag("yamche") then
-                table.insert(musha_pirateback, k)
-            end
-        end
-
-        if old_hide then
-            old_hide(self)
-        end
-
-        if next(musha_pirateback) then
-            for k, v in ipairs(musha_pirateback) do
-                if not v.components.container:IsOpen() then
-                    v.components.container:Open(self.inst)
-                end
-            end
-        end
-
-    end
-end)
 ---------------------------------------------------------------------------------------------------------
 ----------------------------------------------容器拖拽代码来自能力勋章---------------------------------------------------
 ---------------------------------------------------------------------------------------------------------

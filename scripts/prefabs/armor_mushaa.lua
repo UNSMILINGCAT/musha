@@ -33,7 +33,7 @@ end
 local function UpgradeArmor(inst)
     if inst.broken then
         inst.components.armor:SetAbsorption(0)
-        inst.components.talker:Say(string.format("%s\n%s (0)\n%s (0)"), STRINGS.MUSHA_ARMOR_BROKEN, STRINGS.MUSHA_ARMOR, STRINGS.MUSHA_ITEM_DUR)
+        inst.components.talker:Say(string.format("%s\n%s (0)\n%s (0)", STRINGS.MUSHA_ARMOR_BROKEN, STRINGS.MUSHA_ARMOR, STRINGS.MUSHA_ITEM_DUR))
     elseif not inst.broken then
         inst.components.armor:SetAbsorption(0.5 + 0.01 * inst.lv)
         inst.components.talker:Say(string.format("%s (%d)\n%s (%d)", STRINGS.MUSHA_ARMOR_MUSHAA, inst.lv, STRINGS.MUSHA_ARMOR, inst.components.armor.absorb_percent * 100))

@@ -89,7 +89,8 @@ PrefabFiles = {
     "musha_spin_blue_fx",
     "musha_campfirefire",
     "musha_inv_opener",
-    "musha_buffs"
+    "musha_buffs",
+    "musha_reticuleaoe"
     --"yamchae",
 }
 

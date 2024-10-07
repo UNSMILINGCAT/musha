@@ -153,13 +153,6 @@ local states = {
             inst.AnimState:PlayAnimation("transform_tree", false)
             inst.SoundEmitter:PlaySound("dontstarve/creatures/leif/transform_VO")
         end,
-        events = {
-            EventHandler("attacked", function(inst)
-                if not inst.components.health:IsDead() then
-                    inst.sg:GoToState("wake")
-                end
-            end),
-        },
 
         timeline = {
             TimeEvent(10 * FRAMES, function(inst)
@@ -169,7 +162,6 @@ local states = {
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/leif/foley")
             end),
         },
-
     },
 
     State {

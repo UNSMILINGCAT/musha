@@ -117,63 +117,7 @@ local function levelexp(inst, data)
     end
 end
 
-local function forgelab(inst, data)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 6, { "musha_items" })
-    for k, v in pairs(ents) do
-        v.forgelab_on = true
-    end
-end
-
-
---level?
-local function Checklevel(inst, data)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 12, { "musha" })
-    for k, v in pairs(ents) do
-        if inst.yamcheinfo then
-            inst.components.talker:Say("[EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            if inst.level <= 10 then
-                inst.components.talker:Say("[Level]: 1  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 10 and inst.level <= 20 then
-                inst.components.talker:Say("[Level]: 2  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 20 and inst.level <= 30 then
-                inst.components.talker:Say("[Level]: 3  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 30 and inst.level <= 40 then
-                inst.components.talker:Say("[Level]: 4  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 40 and inst.level <= 50 then
-                inst.components.talker:Say("[Level]: 5  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 50 and inst.level <= 70 then
-                inst.components.talker:Say("[Level]: 6  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 70 and inst.level <= 90 then
-                inst.components.talker:Say("[Level]: 7  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 90 and inst.level <= 120 then
-                inst.components.talker:Say("[Level]: 8  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 120 and inst.level <= 150 then
-                inst.components.talker:Say("[Level]: 9  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 150 and inst.level <= 180 then
-                inst.components.talker:Say("[Level]: 10  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 180 and inst.level <= 210 then
-                inst.components.talker:Say("[Level]: 11  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 210 and inst.level <= 250 then
-                inst.components.talker:Say("[Level]: 12  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 250 and inst.level <= 300 then
-                inst.components.talker:Say("[Level]: 13  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 300 and inst.level <= 400 then
-                inst.components.talker:Say("[Level]: 14  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 400 and inst.level <= 500 then
-                inst.components.talker:Say("[Level]: 15  /  [EXP]: " .. (inst.level) .. "\n[Max Health]\n" .. (inst.level * 2 + 800))
-            elseif inst.level > 500 then
-                inst.components.talker:Say("[Level]: 16 \n[Max Health]\n" .. (inst.level * 2 + 800))
-            end
-            inst.yamcheinfo = false
-        end
-    end
-end
-
-local smallllchance = 0.45
 local normalchance = 0.85
-local largechance = 1
 
 local function onkilll(inst, data)
     local victim = data.victim
@@ -185,158 +129,8 @@ local function onkilll(inst, data)
                 victim:HasTag("structure")) then
             if math.random() < normalchance then
                 inst.level = inst.level + 1
-                if victim:HasTag("monster1x") then
-                    --inst.level = inst.level + 1
-                elseif victim:HasTag("monster2x") then
-                    inst.level = inst.level + 1
-                    if math.random() < 0.09 then
-                        SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                        SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                        SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                    end
-                elseif victim:HasTag("monster3x") then
-                    inst.level = inst.level + 2
-                    if math.random() < 0.12 then
-                        SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                        SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                        SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                    end
-                elseif victim:HasTag("monster4x") then
-                    inst.level = inst.level + 3
-                    if math.random() < 0.15 then
-                        SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                        SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                        SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                    end
-                end
                 levelexp(inst)
             end
-        end
-        if (victim:HasTag("epic") or victim:HasTag("deerclops") or
-                victim:HasTag("bearger") or victim:HasTag("moose") or
-                victim:HasTag("dragonfly")) then
-            if victim:HasTag("small_giant1x") then
-                inst.level = inst.level + 5
-                inst.components.talker:Say("Kill Epic Monster\n [EXP] + 5 ")
-
-            elseif victim:HasTag("small_giant2x") then
-                inst.level = inst.level + 10
-                inst.components.talker:Say("Kill Epic Monster\n [EXP] + 10 ")
-                if math.random() < 0.2 then
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.02 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("small_giant3x") then
-                inst.level = inst.level + 15
-                inst.components.talker:Say("Kill Epic Monster\n [EXP] + 15 ")
-                if math.random() < 0.3 then
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.05 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("small_giant4x") then
-                inst.level = inst.level + 20
-                inst.components.talker:Say("Kill Epic Monster\n [EXP] + 20 ")
-                if math.random() < 0.4 then
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.1 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("amulet").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("giant1x") then
-                inst.level = inst.level + 10
-                inst.components.talker:Say("Kill Giant\n [EXP] + 10 ")
-                SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                if math.random() < 0.2 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("amulet").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("giant2x") then
-                inst.level = inst.level + 20
-                inst.components.talker:Say("Kill Giant\n [EXP] + 20 ")
-                SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("redgem").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                if math.random() < 0.5 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("bluegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.15 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("amulet").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.05 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("mandrake").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("giant3x") then
-                inst.level = inst.level + 30
-                inst.components.talker:Say("Kill Giant\n [EXP] + 30 ")
-                SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("redgem").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("bluegem").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                if math.random() < 0.5 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("amulet").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.3 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("greengem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.2 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("mandrake").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("giant4x") then
-                inst.level = inst.level + 40
-                inst.components.talker:Say("Kill Giant\n [EXP] + 40 ")
-                SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("redgem").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("bluegem").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("amulet").Transform:SetPosition(victim:GetPosition():Get())
-                SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                if math.random() < 0.7 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("amulet").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("greengem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.6 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("yellowgem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.5 then
-                    SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("orangegem").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("mandrake").Transform:SetPosition(victim:GetPosition():Get())
-                    SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            end
-            levelexp(inst)
         end
         if (victim:HasTag("prey") or victim:HasTag("insect") or victim:HasTag("frog")) then
             if math.random() < normalchance then
@@ -369,11 +163,8 @@ local function OnRefuseItem(inst, item)
 end
 
 local function OnEat(inst, food)
-    local poopchance2 = 0.6
     local poopchance = 0.4
     local rebackchance = 0.2
-    local tynychance = 0.1
-    local eggchance = 1.0
     local full = inst.components.hunger:GetPercent() >= 1
     if not full then
         --inst.sg:GoToState("eat")
@@ -404,43 +195,6 @@ local function OnEat(inst, food)
         inst.components.hunger:DoDelta(50)
         inst.level = inst.level + 10
         levelexp(inst)
-        --[[local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-          elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end]]
     end
 
     if food.components.edible and (food.components.edible.hungervalue > 49 or food.components.edible.healthvalue > 39) then
@@ -448,40 +202,6 @@ local function OnEat(inst, food)
         inst.components.hunger:DoDelta(30)
         inst.level = inst.level + 4
         levelexp(inst)
-        --[[local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-          elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end]]
     end
 
     if food.components.edible and (food.components.edible.hungervalue > 24 or food.components.edible.healthvalue > 29 or food.components.edible.sanityvalue > 14) then
@@ -491,40 +211,6 @@ local function OnEat(inst, food)
             inst.level = inst.level + 2
             levelexp(inst)
         end
-        --[[local fx = SpawnPrefab("poopcloud")
-        fx.Transform:SetScale(0.5, 0.5, 0.5)
-        fx.Transform:SetPosition(inst:GetPosition():Get())
-        if math.random() < poopchance then
-            local poo = SpawnPrefab("seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("carrot_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pumpkin_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("dragonfruit_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("watermelon_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("pomegranate_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("corn_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("eggplant_seeds")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-          elseif math.random() < tynychance then
-            local poo = SpawnPrefab("lightbulb")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        elseif math.random() < poopchance then
-            local poo = SpawnPrefab("ash")
-            poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-        end]]
     end
 
     if food.components.edible and food.components.edible.hungervalue > 9 or food.components.edible.healthvalue > 9 or food.components.edible.sanityvalue > 4 then
@@ -632,7 +318,7 @@ end
 --[[local function anti_monkey(inst)
 if inst.anti_monkey then
 inst:DoTaskInTime(6, function() inst.anti_monkey = false inst.components.container.canbeopened = true end)
-end 
+end
 end]]
 
 local function on_follow(inst, data)
@@ -1806,6 +1492,12 @@ local function OnBurnt(inst)
     end
 end
 
+local function RedirectFn(inst)
+    if not inst.components.follower.leader and inst.sg:HasStateTag("sleeping") then
+        return true
+    end
+end
+
 local function InShadow(inst, data)
     local x, y, z = inst.Transform:GetWorldPosition()
     local ents = TheSim:FindEntities(x, y, z, 10)
@@ -1824,7 +1516,6 @@ local function OnAttacked(inst, data)
     end
     if inst.sleep_on then
         InShadow(inst)
-        inst.sg:GoToState("sleeping")
     elseif not inst.sleep_on then
         inst.components.combat:SetTarget(data.attacker)
     end
@@ -1933,11 +1624,6 @@ local function common_fn(build)
     inst:AddComponent("locomotor")
     inst.components.locomotor.walkspeed = 1.5
 
-    ------------------------------------------
-    inst:SetStateGraph("SGDall")
-
-    ------------------------------------------
-
     inst:AddComponent("sanityaura")
     inst.components.sanityaura.aurafn = CalcSanityAura
 
@@ -1947,6 +1633,7 @@ local function common_fn(build)
     inst.components.propagator.acceptsheat = true
 
     MakeHugeFreezableCharacter(inst, "marker")
+    inst.components.freezable:SetRedirectFn(RedirectFn)
     ------------------
     inst:AddComponent("health")
     inst.components.health:SetMaxHealth(800)
@@ -1982,7 +1669,6 @@ local function common_fn(build)
 
     inst.on_follow = inst:DoPeriodicTask(0, on_follow)
     inst.on_sleep = inst:DoPeriodicTask(5, on_sleep)
-    ---inst.forgelab = inst:DoPeriodicTask(0, forgelab)
 
     inst.summon_check = inst:DoPeriodicTask(1, summon_check)
     inst.summon_drake = inst:DoPeriodicTask(25, summon_drake)
@@ -1991,12 +1677,7 @@ local function common_fn(build)
     inst.summon_3 = inst:DoPeriodicTask(360, summon_dusk)
     inst.summon_4 = inst:DoPeriodicTask(180, summon_night)
 
-    local leader = inst.components.follower.leader
-    if not inst.components.follower.leader then
-        inst.sg:GoToState("sleeping")
-        inst.sleep_on = true
-        inst.components.hunger:SetRate(0)
-    end
+    inst.sleep_on = true
     ------------------------------------------
     MakeHauntableIgnite(inst)
     ------------------------------------------
@@ -2013,19 +1694,6 @@ local function common_fn(build)
     inst.components.playerprox:SetOnPlayerNear(on_close)
     inst.components.playerprox:SetOnPlayerFar(on_far)
 
-    --[[
-        inst:AddComponent("sleeper")
-         inst.components.sleeper:SetResistance(80)
-         inst.components.sleeper.sleeptestfn = DallSleepTest
-        inst.components.sleeper:SetWakeTest(ShouldWakeUp)
-        ]]
-    ------------------------------------------
-
-    --inst:AddComponent("lootdropper")
-    -- inst.components.lootdropper:SetLoot({"livinglog", "livinglog", "livinglog", })
-
-    ------------------------------------------
-
     inst:AddComponent("inspectable")
     inst.components.inspectable:RecordViews()
     ------------------------------------------
@@ -2037,7 +1705,10 @@ local function common_fn(build)
     inst.OnSave = OnSave
     inst.OnLoad = OnLoad
 
+    inst:SetStateGraph("SGDall")
     inst:SetBrain(brain)
+
+    inst.sg:GoToState("sleeping")
 
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("death", ondeath)
@@ -2046,5 +1717,3 @@ end
 
 return Prefab("moontree_musha", common_fn, assets, prefabs),
 MakePlacer("moontree_musha_placer", "leif", "leif_moon_build", "idle")
- 
-  

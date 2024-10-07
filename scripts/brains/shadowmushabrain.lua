@@ -9,10 +9,43 @@ require "behaviours/leash"
 require "behaviours/runaway"
 
 local BrainCommon = require("brains/braincommon")
+---官方瓦器人
+local StorageRobotCommon = require "prefabs/storage_robot_common"
+--忽略列表
+local ignorethese = { --[[ [item] = worker ]] }
 
 local ShadowMushaBrain = Class(Brain, function(self, inst)
     Brain._ctor(self, inst)
 end)
+---忽略物品
+function ShadowMushaBrain:IgnoreItem(item)
+    self:UnignoreItem()
+
+    self._targetitem = item
+    self._targetitem_event_onputininventory = function()
+        self:UnignoreItem()
+    end
+
+    ignorethese[item] = self.inst
+    item:ListenForEvent("onputininventory", self._targetitem_event_onputininventory)
+end
+---取消忽略
+function ShadowMushaBrain:UnignoreItem()
+    if self._targetitem then
+        ignorethese[self._targetitem] = nil
+        if self._targetitem_event_onputininventory ~= nil then
+            if self._targetitem:IsValid() then
+                self._targetitem:RemoveEventCallback("onputininventory", self._targetitem_event_onputininventory)
+            end
+            self._targetitem_event_onputininventory = nil
+        end
+        self._targetitem = nil
+    end
+end
+
+function ShadowMushaBrain:ShouldIgnoreItem(item)
+    return ignorethese[item] ~= nil and ignorethese[item] ~= self.inst
+end
 
 --Images will help chop, mine and fight.
 
@@ -204,6 +237,19 @@ local function GetSpawn(inst)
     return inst.GetSpawnPoint ~= nil and inst:GetSpawnPoint() or nil
 end
 
+--重新生成工作点
+local function SpawnWorkerLocation(inst)
+    local leader = inst.components.follower.leader
+    if not leader then
+        return nil
+    end
+    if inst.SaveSpawnPoint and (inst.work_not_target or not GetSpawn(inst)) then
+        local pt = leader:GetPosition()
+        inst:SaveSpawnPoint(false, pt)
+    end
+    return nil
+end
+
 local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     -- This is similar to FindEntityToWorkAction, but to be very mod safe FindEntityToWorkAction has been deprecated.
     if inst.sg:HasStateTag("busy") then
@@ -211,7 +257,6 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     end
     local leader = GetLeader(inst)
     if leader == nil then
-        -- There is no purpose for a puppet without strings attached.
         return nil
     end
 
@@ -258,6 +303,8 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
     if target == nil and spawn then
         target = FilterAnyWorkableTargets(TheSim:FindEntities(spawn.x, spawn.y, spawn.z, TUNING.MUSHA_WORKER_WORK_RADIUS, nil, TOWORK_CANT_TAGS, ANY_TOWORK_MUSTONE_TAGS), ignorethese, leader, inst)
     end
+
+    inst.work_not_target = not target and true or false
 
     action = target ~= nil and PickValidActionFrom(target) or nil
 
@@ -389,6 +436,82 @@ local function IsLeaderInCombat(leader)
     -- No threats known at this time.
     return false
 end
+---瓦器人拾取代码
+local function PickUpAction(inst)
+
+    --if inst.components.fueled:GetPercent() < TUNING.WINONA_STORAGE_ROBOT_LOW_FUEL_PCT and StorageRobotCommon.GetSpawnPoint(inst) then
+    --    return
+    --end
+
+    local activeitem = inst.components.inventory:GetActiveItem()
+
+    if activeitem ~= nil then
+        inst.components.inventory:DropItem(activeitem, true, true)
+    end
+
+    ----------------
+
+    local item = inst.components.inventory:GetFirstItemInAnySlot()
+
+    if item and (item.components.stackable == nil or item.components.stackable:IsFull()) then
+        return
+    end
+
+    ----------------
+
+    item = StorageRobotCommon.FindItemToPickupAndStore(inst, item)
+
+    if item == nil then
+        return
+    end
+
+    inst.brain:IgnoreItem(item)
+
+    return BufferedAction(inst, item, ACTIONS.PICKUP, nil, nil, nil, nil, nil, nil, inst.PICKUP_ARRIVE_DIST)
+end
+---瓦器人存取代码
+local function StoreItemAction(inst)
+    --if inst.components.fueled:GetPercent() < TUNING.WINONA_STORAGE_ROBOT_LOW_FUEL_PCT
+    --        and StorageRobotCommon.GetSpawnPoint(inst) then
+    --    return
+    --end
+
+    local item = inst.components.inventory:GetFirstItemInAnySlot() or inst.components.inventory:GetActiveItem() -- This is intentionally backwards to give the bigger stacks first.
+
+    if item == nil then
+        return nil
+    end
+
+    inst.brain:UnignoreItem()
+
+    local container = StorageRobotCommon.FindContainerWithItem(inst, item)
+
+    return container ~= nil and BufferedAction(inst, container, ACTIONS.STORE, item) or nil
+end
+
+local function GoHomeAction(inst)
+    local pos = StorageRobotCommon.GetSpawnPoint(inst)
+
+    if pos == nil then
+        return
+    end
+
+    inst.brain:UnignoreItem()
+
+    local item = inst.components.inventory:GetFirstItemInAnySlot() or inst.components.inventory:GetActiveItem() -- This is intentionally backwards to give the bigger stacks first.
+
+    --V2C: Why are we doing work in a GET action function?
+    if item ~= nil then
+        inst.components.inventory:DropItem(item, true, true)
+    end
+
+    --V2C: Why are we not using Leash?
+    --     For now, just adding this min-dist check so we don't get locked in this node forever.
+    if inst:GetDistanceSqToPoint(pos) < 0.25 then
+        return
+    end
+    return BufferedAction(inst, nil, ACTIONS.WALKTO, nil, pos, nil, 0.2)
+end
 
 function ShadowMushaBrain:OnStart()
     -- Common AI for most of the shadow minions.
@@ -460,6 +583,13 @@ function ShadowMushaBrain:OnStart()
             avoid_explosions,
             avoid_danger,
             -- Do the work needed to be done.
+            --判断主人有砍树等动作，重新生成工作点
+            --WhileNode(function()
+            --    return StartWorkingCondition(self.inst, { "chopping", "prechop", "mining", "premine" })
+            --end, "worker location", DoAction(self.inst, function()
+            --    SpawnWorkerLocation(self.inst)
+            --end)),
+
             WhileNode(function()
                 return not self.inst.sg:HasStateTag("phasing")
             end, "Keep Working",
@@ -499,6 +629,31 @@ function ShadowMushaBrain:OnStart()
             --    CreateIdleOblivion(self, TUNING.SHADOWWAXWELL_MINION_IDLE_DESPAWN_TIME, TUNING.SHADOWWAXWELL_PROTECTOR_DEFEND_RADIUS),
             --},
         }, 0.25)
+    elseif self.inst.job == "musha_storage" then
+        root = PriorityNode({
+            WhileNode(function()
+                return not self.inst.sg:HasAnyStateTag("busy")
+            end, "NO BRAIN WHEN BUSY OR BROKEN",
+                    PriorityNode({
+                        DoAction(self.inst, PickUpAction, "Pick Up Item", true),
+                        DoAction(self.inst, StoreItemAction, "Store Item", true),
+                        DoAction(self.inst, GoHomeAction, "Return to spawn", true),
+                        ParallelNode {
+                            StandStill(self.inst),
+                            SequenceNode {
+                                ParallelNodeAny {
+                                    WaitNode(6),
+                                    ConditionWaitNode(function()
+                                        --return self.inst.LOW_BATTERY_GOHOME and self.inst.components.fueled:GetPercent() < TUNING.WINONA_STORAGE_ROBOT_LOW_FUEL_PCT
+                                    end), },
+                                ActionNode(function()
+                                    self.inst:PushEvent("sleepmode")
+                                end),
+                            },
+                        },
+                    }, .25)
+            ),
+        }, .25)
     else
         root = PriorityNode({
             ChaseAndAttack(self.inst, 10),

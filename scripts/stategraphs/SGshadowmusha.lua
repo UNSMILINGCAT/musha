@@ -212,6 +212,8 @@ local actionhandlers = {
                 "dolongaction")
                 or nil
     end),
+    --存储动作
+    ActionHandler(ACTIONS.STORE, "doshortaction"),
 }
 
 local events = {

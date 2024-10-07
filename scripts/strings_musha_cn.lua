@@ -787,6 +787,7 @@ STRINGS.MUSHA_CHANGE = "变小"
 STRINGS.MUSHA_SPELLS = {
     MUSHA_SHADOW_WORKER = "Musha的影子工具人",
     MUSHA_SHADOW_PROTECTOR = "Musha的影子战士",
+    MUSHA_SHADOW_COLLECTION = "Musha的影子收集人",
 }
 --========================================物品================================================
 STRINGS.NAMES.MUSHA_ARROW = "箭"

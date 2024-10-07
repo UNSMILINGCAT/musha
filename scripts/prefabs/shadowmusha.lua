@@ -16,7 +16,9 @@ local prefabs = {
 
 }
 
-local function onkilll(inst, data)
+local StorageRobotCommon = require "prefabs/storage_robot_common"
+
+local function OnKill(inst, data)
     local smallllchance = 0.05
     local normalchance = 0.1
 
@@ -53,7 +55,6 @@ local function onkilll(inst, data)
 end
 
 local function OnAttacked(inst, data)
-
     if data.attacker ~= nil then
         if data.attacker.components.petleash ~= nil and
                 data.attacker.components.petleash:IsPet(inst) then
@@ -69,6 +70,8 @@ local function OnAttacked(inst, data)
             data.attacker.components.petleash:DespawnPet(inst)
         elseif inst.components.follower and inst.components.follower.leader == data.attacker then
             inst.components.health:Kill()
+        elseif inst.job == "musha_storage" and data.attacker:HasTag("player") then
+            inst.sg:GoToState("quickdespawn")
         elseif data.attacker.components.combat ~= nil then
             inst.components.combat:SuggestTarget(data.attacker)
             inst.components.combat:ShareTarget(data.attacker, 10, function(dude)
@@ -77,7 +80,7 @@ local function OnAttacked(inst, data)
         end
     end
 end
-local function ondeath(inst)
+local function Ondeath(inst)
     SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
     inst.SoundEmitter:PlaySound("dontstarve/common/fireOut")
 
@@ -225,7 +228,7 @@ local function OnHitvampire(inst, data)
 end
 -------------
 
-local function dead(inst, data)
+local function Dead(inst, data)
     if inst.components.hunger:GetPercent() < 1 and inst.components.hunger:GetPercent() >= 0.9 then
         inst.Transform:SetScale(1, 1, 1)
         --  inst.components.combat:SetDefaultDamage(60)
@@ -259,32 +262,16 @@ local function dead(inst, data)
     end
 end
 local function onclose(inst)
-    local leader = inst.components.follower.leader
     if inst.components.follower:IsNearLeader(MUSHA_NEAR_LEADER_DISTANCE) then
         inst.components.locomotor.runspeed = TUNING.SHADOWWAXWELL_SPEED
     end
 end
 
 local function far(inst)
-    local leader = inst.components.follower.leader
     if inst.components.follower:IsNearLeader(MUSHA_NEAR_LEADER_DISTANCE) then
         inst.components.locomotor.runspeed = (TUNING.SHADOWWAXWELL_SPEED * 1.5)
         inst.components.combat:GiveUp()
     end
-end
-
-local function musha_update(inst)
-    --local x, y, z = inst.Transform:GetWorldPosition()
-    --local ents = TheSim:FindEntities(x, y, z, 10, { "player" })
-    --for k, v in pairs(ents) do
-    --    if inst.gmusha and not inst.components.follower.leader then
-    --        v.components.leader:AddFollower(inst)
-    --        --inst.components.hunger:SetRate(100/TUNING.TEENBIRD_STARVE_TIME)
-    --    elseif not inst.gmusha then
-    --        inst.components.follower:SetLeader(nil)
-    --        --inst.components.hunger:SetRate(0)
-    --    end
-    --end
 end
 
 local function onusemusha(inst, data)
@@ -379,7 +366,7 @@ local function OnRemoveEntity(inst)
     inst.ripple_pool.invalid = true
 end
 
-local function setJob(inst, job)
+local function SetJob(inst, job)
     inst.job = job
     inst:RestartBrain()
     if job == "musha_protector" then
@@ -387,6 +374,10 @@ local function setJob(inst, job)
         inst.AnimState:OverrideSymbol("swap_object", "swap_nightmaresword_shadow", "swap_nightmaresword_shadow")
         inst.AnimState:Show("ARM_carry")
         inst.AnimState:Hide("ARM_normal")
+    elseif job == "musha_storage" then
+        StorageRobotCommon.UpdateSpawnPoint(inst)
+        inst.components.hunger:SetRate(0)
+        inst.components.combat:SetRange(15, 15)
     end
 end
 
@@ -429,16 +420,26 @@ local function GetSpawnPoint(inst)
     end
 end
 
-local function onSave(inst, data)
+local function OnSave(inst, data)
     data.job = inst.job
 end
 
-local function onPreLoad(inst, data)
+local function OnPreLoad(inst, data)
     inst:SetJob(data.job)
 end
 
-local function onLoad(inst)
-    dead(inst)
+local function OnLoad(inst)
+    Dead(inst)
+end
+
+local function OnOriginDirty(inst)
+    if inst.helper ~= nil then
+        inst.helper.Transform:SetPosition(inst._originx:value(), 0, inst._originz:value())
+    end
+end
+
+local function NewState(inst)
+    RemovePhysicsColliders(inst)
 end
 
 local function fn()
@@ -477,9 +478,6 @@ local function fn()
     inst:AddTag("soulless")
     inst:AddTag("crazy")
 
-    if inst.DLC2_fly then
-        MakeAmphibiousCharacterPhysics(inst, 2, .5)
-    end
     inst.entity:AddLight()
     inst.Light:SetRadius(.3)
     inst.Light:SetFalloff(.5)
@@ -490,6 +488,9 @@ local function fn()
     inst.components.talker.fontsize = 22
     inst.components.talker.colour = Vector3(0.7, 0.75, 0.95, 1)
 
+    inst._originx = net_float(inst.GUID, "storage_robot._originx", "origindirty")
+    inst._originz = net_float(inst.GUID, "storage_robot._originz", "origindirty")
+
     if not TheNet:IsDedicated() then
         inst.ripple_pool = {}
         inst:DoPeriodicTask(.6, TryRipple, math.random() * .6, TheWorld.Map)
@@ -499,8 +500,11 @@ local function fn()
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
+        inst:ListenForEvent("origindirty", OnOriginDirty)
         return inst
     end
+
+    inst.PICKUP_ARRIVE_DIST = 0
 
     inst:AddComponent("skinner")
     inst.components.skinner:SetupNonPlayerData()
@@ -530,8 +534,8 @@ local function fn()
     inst:ListenForEvent("attacked", OnAttacked)
 
     inst:AddComponent("hunger")
-    inst.components.hunger:SetMax(1000)
-    inst.components.hunger:SetRate(1)
+    inst.components.hunger:SetMax(500)
+    inst.components.hunger:SetRate(0.5)
 
     inst:AddComponent("sleeper")
     inst.components.sleeper:SetResistance(0)
@@ -558,24 +562,24 @@ local function fn()
     inst:AddComponent("entitytracker")
 
     --inst:DoPeriodicTask(0, leader_yamche)
-    inst:ListenForEvent("death", ondeath)
-    inst:ListenForEvent("hungerdelta", dead)
+    inst:ListenForEvent("death", Ondeath)
+    inst:ListenForEvent("hungerdelta", Dead)
     inst:ListenForEvent("onhitother", OnHitfreeze)
-    inst:ListenForEvent("killed", onkilll)
+    inst:ListenForEvent("killed", OnKill)
     inst:ListenForEvent("onhitother", OnHitvampire)
-    inst:ListenForEvent("hungerdelta", musha_update)
+    inst:ListenForEvent("newstate", NewState)
 
     inst:SetBrain(brain)
     inst:SetStateGraph("SGshadowmusha")
 
-    inst.SetJob = setJob
+    inst.SetJob = SetJob
 
     inst.SaveSpawnPoint = SaveSpawnPoint
     inst.GetSpawnPoint = GetSpawnPoint
 
-    inst.OnSave = onSave
-    inst.OnPreLoad = onPreLoad
-    inst.OnLoad = onLoad
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
+    inst.OnLoad = OnLoad
 
     return inst
 end

@@ -1452,7 +1452,6 @@ local musha_idle_anim_fn = {
 }
 
 local function idle_anim(player, customidleanim, overrideBuild, customidlestate)
-    --mushaprint("=====idle_anim idle_anim =", customidleanim, " overrideBuild =", overrideBuild)
     if overrideBuild then
         player.AnimState:AddOverrideBuild(overrideBuild)
     end
@@ -1461,9 +1460,17 @@ local function idle_anim(player, customidleanim, overrideBuild, customidlestate)
         player._customidleanim = customidleanim
         customidleanim = musha_idle_anim_fn[customidleanim]
     end
-
-    player.customidleanim = customidleanim
-    player.customidlestate = customidlestate
+    if player.musha_old_customidleanim == nil and player.musha_old_customidlestate == nil then
+        player.musha_old_customidleanim = player.customidleanim
+        player.musha_old_customidlestate = player.customidlestate
+    end
+    if customidleanim or customidlestate then
+        player.customidleanim = customidleanim
+        player.customidlestate = customidlestate
+    else
+        player.customidleanim = player.musha_old_customidleanim
+        player.customidlestate = player.musha_old_customidlestate
+    end
 end
 AddModRPCHandler("musha_idle_anim", "idle_anim", idle_anim)
 

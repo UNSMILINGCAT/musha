@@ -107,25 +107,33 @@ function MushaIvnWidget:Open(other)
         overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
 
         local do_integrated_backpack = overflow ~= nil and self.integrated_backpack
+        --屏幕大小
+        local _scrnw, _scrnh = TheSim:GetScreenSize()
         --凤凰装备栏的x,y坐标
         local x, y = self:GetPosition():Get()
         --凤凰第一个装备栏的x绝对坐标
         local x1 = self.equip[self.equipslotinfo[1].slot]:GetWorldPosition().x
         --玩家第一个装备栏的x绝对坐标
-        local hx = invBar.equip[invBar.equipslotinfo[1].slot]:GetWorldPosition().x
-        --位置差值
-        local x2 = x1 - hx
-        local _scrnw, _scrnh = TheSim:GetScreenSize()
-        if x1 >= hx - 80 and x1 <= hx + 80 and y < 90 then
-            self:SetPosition(x - x2, do_integrated_backpack and -40 or 80, 0)
-            Musha_saveDragPos("yamche_inv", self:GetPosition())
-        elseif x1 > hx - 1200 and x1 < hx - 100 and y < 130 then
-            self:SetPosition(x, do_integrated_backpack and 120 or 80, 0)
-            Musha_saveDragPos("yamche_inv", self:GetPosition())
+        if invBar and invBar.equip and next(invBar.equip) then
+            local slot = invBar.equipslotinfo[1] and invBar.equipslotinfo[1].slot
+            if slot then
+                local hx = invBar.equip[slot]:GetWorldPosition().x
+                --位置差值
+                local x2 = x1 - hx
+                if x1 >= hx - 80 and x1 <= hx + 80 and y < 90 then
+                    self:SetPosition(x - x2, do_integrated_backpack and -40 or 80, 0)
+                    Musha_saveDragPos("yamche_inv", self:GetPosition())
+                elseif x1 > hx - 1200 and x1 < hx - 100 and y < 130 then
+                    self:SetPosition(x, do_integrated_backpack and 120 or 80, 0)
+                    Musha_saveDragPos("yamche_inv", self:GetPosition())
+                end
+            end
         end
+        --如果坐标超出屏幕就重置到默认位置
         if x1 > _scrnw or x1 < -_scrnw or y > _scrnh or y < -40 then
             self:SetPosition(696, 80, 0)
         end
+
         self.owner:DoTaskInTime(0, function()
             self:MoveToFront()
         end)
@@ -133,6 +141,7 @@ function MushaIvnWidget:Open(other)
 
     if TheInput:ControllerAttached() or Profile:GetIntegratedBackpack() then
         self.inst:ListenForEvent("musha_yamche_inv_rebuild", self.onRebuild, self.owner)
+        self.onRebuild()
     end
 
     self.musha_inv = other

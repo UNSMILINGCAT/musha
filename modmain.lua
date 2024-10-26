@@ -195,6 +195,7 @@ require("musha_fx")
 local MushaCommands = GLOBAL.require("usercommands")
 
 TUNING.MUSHA_IDLE = {
+    default = {},
     willow = { customidleanim = "willow", overrideBuild = "player_idles_willow" },
     winona = { customidleanim = "idle_winona" },
     walter = { customidleanim = "idle_walter", overrideBuild = "player_idles_walter" },

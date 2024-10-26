@@ -670,9 +670,7 @@ if true then
     AddGlobalClassPostConstruct("widgets/inventorybar", "Inv", function(self)
         local old_Rebuild = self.Rebuild
         self.Rebuild = function(self)
-            if self.rebuild_pending then
-                self.owner:PushEvent("musha_yamche_inv_rebuild")
-            end
+            local rebuild_pending = self.rebuild_pending
             local inventory = self.owner.replica.inventory
             local overflow = inventory and inventory:GetOverflowContainer()
             overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
@@ -681,7 +679,9 @@ if true then
             if equipitem and equipitem.prefab == "pirateback" and Profile:GetIntegratedBackpack() and overflow then
                 RebuildLayout(self, inventory, overflow, true)
             end
-
+            if rebuild_pending then
+                self.owner:PushEvent("musha_yamche_inv_rebuild")
+            end
         end
     end)
 end

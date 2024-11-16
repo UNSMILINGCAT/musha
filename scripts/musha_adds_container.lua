@@ -285,7 +285,7 @@ params.chest_moon = {
         side_align_tip = 160,
         buttoninfos = {
             {
-                position = Vector3(0, -200, 0),
+                position = Vector3(0, -250, 0),
             }
         }
     },

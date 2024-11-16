@@ -705,23 +705,6 @@ end
 
 ---闪电攻击
 local function OnPower(inst, data)
-    --mushaprint("=====OnPower inst = " .. tostring(inst) .. " target = " .. tostring(data.target) .. " damage = " .. tostring(data.damage) .. " damageresolved = " .. tostring(data.damageresolved))
-    local target = data.target
-    if target and target:IsValid() then
-        --扣血量上限
-        if target.components.health then
-            local random = math.random()
-            local penaltyPercent = target.components.health:GetPenaltyPercent()
-            local damageresolved = data.damageresolved
-            local perc = damageresolved / target.components.health.maxhealth
-            if target:HasTag("player") then
-                target.components.health:SetPenalty(penaltyPercent + perc)
-            else
-                target.components.health.penalty = math.clamp(penaltyPercent + perc, 0, 1)
-            end
-        end
-    end
-
     local other = data.target
     if other and other:IsValid() and not other:HasTag("smashable") and not other:HasTag("shadowminion") then
         local spin_fx_prefab = inst.iceyamche and "musha_spin_blue_fx" or "musha_spin_fx"

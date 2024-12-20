@@ -11,7 +11,6 @@
 require "musha_share"
 local IsServer = GLOBAL.TheNet:GetIsServer()
 local health = GetModConfigData("difficulthealth")
-local sanity = GetModConfigData("difficultsanity")
 --Add seting
 local Dtired = GetModConfigData("difficulttired")
 local Dsleep = GetModConfigData("difficultsleep")
@@ -20,20 +19,11 @@ local Dmana = GetModConfigData("difficultmana")
 local Dsniff = GetModConfigData("difficultysniff")
 --Musha food
 --other seting
-local death_penalty = GetModConfigData("deathPenalty")
-local Loud_Lightning = GetModConfigData("loudlightning")
-local bodyguard_wilson = GetModConfigData("bodyguardwilson")--fix
+--fix
 local share_item = GetModConfigData("shareitems")
 local in_container = GetModConfigData("incontainer")
 local musha_in_container = GetModConfigData("musha_incontainer")
 --Game effect
-local avisual_Musha = GetModConfigData("avisual_musha")
-local avisual_Princess = GetModConfigData("avisual_princess")
-local avisual_Pirate = GetModConfigData("avisual_pirate")
-local avisual_Pirate_Armor = GetModConfigData("avisual_pirate_armor")
-local butterfly_shield = GetModConfigData("on_butterfly_shield")
-local musha_moon_tree_stop = GetModConfigData("stop_spawning")
-local frostblade3rd = GetModConfigData("frostblade3rd")
 --UI
 local Badge_type = GetModConfigData("badge_type")
 

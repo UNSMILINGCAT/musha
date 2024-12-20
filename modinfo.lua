@@ -330,19 +330,6 @@ configuration_options = {
         default = "dmusic_normal",
     },
     {
-        name = "difficultover",
-        label = "敌人难度",
-        hover = "敌人的血量难度",
-        options = {
-            { description = "默认", data = "monster1x" },
-            { description = "困难", data = "monster2x" },
-            { description = "地狱", data = "monster3x" },
-            { description = "地狱", data = "monster4x" },
-        },
-        default = "monster1x",
-
-    },
-    {
         name = "difficulthealth",
         label = "Musha状态",
         hover = "Musha的血量/精神值",
@@ -667,17 +654,17 @@ configuration_options = {
         },
         default = false,
     },
-    header("强化"),
-    {
-        name = "musha_bernie",
-        label = "伯尼军团",
-        hover = "开启这个，可以制作伯尼军团。",
-        options = {
-            { description = "关闭", data = false },
-            { description = "打开", data = true },
-        },
-        default = false,
-    },
+    --header("强化"),
+    --{
+    --    name = "musha_bernie",
+    --    label = "伯尼军团",
+    --    hover = "开启这个，可以制作伯尼军团。",
+    --    options = {
+    --        { description = "关闭", data = false },
+    --        { description = "打开", data = true },
+    --    },
+    --    default = false,
+    --},
     header("其它"),
     {
         name = "musha_tag",

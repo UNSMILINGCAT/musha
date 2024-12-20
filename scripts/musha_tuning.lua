@@ -3,6 +3,7 @@
 --- Created by Erii.
 --- DateTime: 2022/12/4 19:56
 ---
+TUNING.MUSHA = TUNING.MUSHA or {}
 ---musha影子战士召唤消耗
 TUNING.MUSHA_SHADOW_PROTECTOR = 20
 TUNING.MUSHA_BOOK_GARDENING_ENHANCE = GetModConfigData("musha_book_gardening_enhance")

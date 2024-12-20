@@ -110,6 +110,12 @@ local function GiveItem(self, item, slot, src_pos, drop_on_fail)
     if objectDestroyed then
         return
     end
+
+    --判断是不是有固定格子
+    if not slot and item.prevslot and not item.prevcontainer then
+        slot = item.prevslot
+    end
+
     local result
     if slot == nil and drop_on_fail == nil and self.inst:HasTag("player") then
         result = self:TradeItem(item, slot, src_pos)
@@ -119,6 +125,7 @@ local function GiveItem(self, item, slot, src_pos, drop_on_fail)
     end
     return result
 end
+--修改拾取逻辑，拾取时优先放入有相同物品的容器里面，但物品栏背包栏满了，可以直接拾取到打开的容器内
 local function inventory(self)
     self.Musha_GiveItem = self.GiveItem
     self.GiveItem = GiveItem
@@ -126,7 +133,6 @@ end
 AddComponentPostInit("inventory", inventory)
 
 local function ambientlighting(self)
-
     local NIGHTVISION_COLOURS = {
         PHASE_COLOURS = {
             default = {
@@ -159,7 +165,6 @@ local function ambientlighting(self)
             local listenFn = MushaGetListenFn(self.inst, "nightvision", "scripts/components/ambientlighting.lua")
             _overridecolour = MushaGetLocalFn(type(listenFn) == "function" and listenFn, "_overridecolour", true)
             ComputeTargetColour = MushaGetLocalFn(type(listenFn) == "function" and listenFn, "ComputeTargetColour")
-            --mushaprint("===== _overridecolour =", _overridecolour)
         end
         inst:ListenForEvent("nightvision", OnNightVision, player)
     end
@@ -170,15 +175,6 @@ local function ambientlighting(self)
     self.inst:ListenForEvent("playerdeactivated", OnPlayerDeactivated)
 end
 AddComponentPostInit("ambientlighting", ambientlighting)
-
-local function fueled(self)
-    local DoDelta = self.DoDelta
-    function self:DoDelta(amount, doer, ...)
-        DoDelta(self, amount, doer, ...)
-        self.inst:PushEvent("fueledpercentusedchange", { percent = self:GetPercent() })
-    end
-end
-AddComponentPostInit("fueled", fueled)
 
 local musha_SinkEntity = SinkEntity
 GLOBAL.SinkEntity = function(entity)

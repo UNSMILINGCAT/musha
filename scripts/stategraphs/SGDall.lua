@@ -150,6 +150,8 @@ local states = {
 
         onenter = function(inst)
             inst.Physics:Stop()
+            --无法被推动
+            ChangeToObstaclePhysics(inst)
             inst.AnimState:PlayAnimation("transform_tree", false)
             inst.SoundEmitter:PlaySound("dontstarve/creatures/leif/transform_VO")
         end,
@@ -170,6 +172,7 @@ local states = {
 
         onenter = function(inst, start_anim)
             inst.Physics:Stop()
+            ChangeToCharacterPhysics(inst, 1000, .5)
             inst.AnimState:PlayAnimation("transform_ent")
             inst.SoundEmitter:PlaySound("dontstarve/creatures/leif/transform_VO")
         end,

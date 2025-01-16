@@ -308,13 +308,7 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
 
     action = target ~= nil and PickValidActionFrom(target) or nil
 
-    local tool
-    if action then
-        local hands = leader.components.inventory and leader.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        tool = hands and hands.components.tool and hands.components.tool:CanDoAction(action) and hands or nil
-    end
-
-    return action ~= nil and BufferedAction(leader or inst, target, action, tool) or nil
+    return action ~= nil and BufferedAction(leader or inst, target, action, inst) or nil
 end
 
 local function DanceParty(inst)
@@ -507,7 +501,17 @@ local function GoHomeAction(inst)
 
     --V2C: Why are we not using Leash?
     --     For now, just adding this min-dist check so we don't get locked in this node forever.
+    --快到home附近时，关闭所有打开的容器，防止站在箱子附近时会造成箱子一直是打开的状态
     if inst:GetDistanceSqToPoint(pos) < 0.25 then
+        if inst.components.inventory then
+            local containers = inst.components.inventory.opencontainers
+            for container_inst in pairs(containers) do
+                local container = container_inst.components.container
+                if container then
+                    container:Close(inst)
+                end
+            end
+        end
         return
     end
     return BufferedAction(inst, nil, ACTIONS.WALKTO, nil, pos, nil, 0.2)
@@ -591,15 +595,18 @@ function ShadowMushaBrain:OnStart()
             --end)),
 
             WhileNode(function()
-                return not self.inst.sg:HasStateTag("phasing")
+                local leader = GetLeader(self.inst)
+                return not self.inst.sg:HasStateTag("phasing") and leader and leader.musha_worker
             end, "Keep Working",
                     DoAction(self.inst, function()
                         return FindAnyEntityToWorkActionsOn(self.inst, pickupparams.ignorethese)
                     end)),
             -- This Leash is to stop chasing after leader with loot if they keep moving too far away.
             --Leash(self.inst, GetSpawn, pickupparams.range + 4, math.min(6, pickupparams.range)),
-
-            BrainCommon.NodeAssistLeaderPickUps(self, pickupparams),
+            WhileNode(function()
+                local leader = GetLeader(self.inst)
+                return leader and leader.musha_worker
+            end, "Keep PickUp", BrainCommon.NodeAssistLeaderPickUps(self, pickupparams)),
             -- Leashing is low priority.
             --Leash(self.inst, GetSpawn, math.min(8, pickupparams.range), math.min(4, pickupparams.range)),
             -- Wander around and stare.

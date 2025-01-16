@@ -1,3 +1,4 @@
+local FollowText = require "widgets/followtext"
 require "brains/shadowmushabrain"
 local brain = require "brains/shadowmushabrain"
 require "stategraphs/SGshadowmusha"
@@ -359,25 +360,58 @@ local function TryRipple(inst, map)
     end
 end
 
+local function OnEntityReplicated(inst)
+    if ThePlayer and inst:HasTag("musha_worker") then
+        if not inst.widget then
+            inst.widget = ThePlayer.HUD:AddChild(FollowText(TALKINGFONT, 35))
+            inst.widget:SetHUD(ThePlayer.HUD.inst)
+            inst.widget:SetOffset(Vector3(0, -400, 0))
+            inst.widget:SetTarget(inst)
+        end
+        if inst.widget then
+            local message = inst:HasTag("musha_work_on") and "工作模式：开" or "工作模式：关"
+            inst.widget.text:SetString(message)
+        end
+    end
+end
+
 local function OnRemoveEntity(inst)
     for i, v in ipairs(inst.ripple_pool) do
         v:Remove()
     end
     inst.ripple_pool.invalid = true
+    if inst.widget then
+        inst.widget:Kill()
+    end
 end
 
 local function SetJob(inst, job)
     inst.job = job
     inst:RestartBrain()
-    if job == "musha_protector" then
+    --工作影人
+    if job == "musha_worker" then
+        inst:AddTag("musha_worker")
+        inst.components.health:SetMaxHealth(600)
+        inst.components.health:StartRegen(30, 1)
+        inst.components.hunger:SetRate(0)
+        inst:AddComponent("tool")
+        inst.components.tool:SetAction(ACTIONS.MINE, 10)
+        inst.components.tool:SetAction(ACTIONS.CHOP, 10)
+        inst.components.tool:SetAction(ACTIONS.DIG, 10)
+    elseif job == "musha_protector" then
         inst.AnimState:AddOverrideBuild("lavaarena_shadow_lunge")
         inst.AnimState:OverrideSymbol("swap_object", "swap_nightmaresword_shadow", "swap_nightmaresword_shadow")
         inst.AnimState:Show("ARM_carry")
         inst.AnimState:Hide("ARM_normal")
     elseif job == "musha_storage" then
         StorageRobotCommon.UpdateSpawnPoint(inst)
+        inst.components.health:SetMaxHealth(600)
+        inst.components.health:StartRegen(30, 1)
         inst.components.hunger:SetRate(0)
         inst.components.combat:SetRange(15, 15)
+    end
+    if inst.WorkerFn then
+        inst:WorkerFn()
     end
 end
 
@@ -442,6 +476,54 @@ local function NewState(inst)
     RemovePhysicsColliders(inst)
 end
 
+local function OnTalkFn(inst, data)
+    if ThePlayer then
+        if not inst.widget then
+            inst.widget = ThePlayer.HUD:AddChild(FollowText(TALKINGFONT, 35))
+            inst.widget:SetHUD(ThePlayer.HUD.inst)
+            inst.widget:SetOffset(Vector3(0, -400, 0))
+            inst.widget:SetTarget(inst)
+        end
+        if inst.widget ~= nil then
+            inst.widget.text:SetString(data.message)
+        end
+    end
+end
+
+local function StartFollowing(inst, data)
+    inst.leader = data.leader
+    if inst.leader and not inst.WorkerFn then
+        inst.WorkerFn = function()
+            if inst.job == "musha_worker" then
+                local worker = inst.leader.musha_worker
+                if worker then
+                    inst:AddTag("musha_work_on")
+                else
+                    inst:RemoveTag("musha_work_on")
+                    inst:ClearBufferedAction()
+                end
+                local message = worker and "工作模式：开" or "工作模式：关"
+                inst.components.talker:Say(message)
+            end
+        end
+        inst:ListenForEvent("musha_worker", inst.WorkerFn, inst.leader)
+        inst:WorkerFn()
+    end
+end
+
+local function StopFollowing(inst, data)
+    local leader = data.leader
+    if leader and inst.WorkerFn then
+        inst:RemoveEventCallback("musha_worker", inst.WorkerFn, leader)
+    end
+end
+
+local function OnRemove(inst)
+    if inst.leader and inst.WorkerFn then
+        inst:RemoveEventCallback("musha_worker", inst.WorkerFn, inst.leader)
+    end
+end
+
 local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -485,6 +567,7 @@ local function fn()
     inst.Light:SetColour(50 / 255, 50 / 255, 50 / 255)
 
     inst:AddComponent("talker")
+    inst.components.talker.ontalkfn = OnTalkFn
     inst.components.talker.fontsize = 22
     inst.components.talker.colour = Vector3(0.7, 0.75, 0.95, 1)
 
@@ -501,6 +584,7 @@ local function fn()
 
     if not TheWorld.ismastersim then
         inst:ListenForEvent("origindirty", OnOriginDirty)
+        inst.OnEntityReplicated = OnEntityReplicated
         return inst
     end
 
@@ -556,6 +640,8 @@ local function fn()
     inst.components.follower:KeepLeaderOnAttacked()
     inst.components.follower.keepdeadleader = true
     inst.components.follower.keepleaderduringminigame = true
+    inst:ListenForEvent("startfollowing", StartFollowing)
+    inst:ListenForEvent("stopfollowing", StopFollowing)
 
     inst:AddComponent("knownlocations")
 
@@ -568,6 +654,7 @@ local function fn()
     inst:ListenForEvent("killed", OnKill)
     inst:ListenForEvent("onhitother", OnHitvampire)
     inst:ListenForEvent("newstate", NewState)
+    inst:ListenForEvent("onremove", OnRemove)
 
     inst:SetBrain(brain)
     inst:SetStateGraph("SGshadowmusha")

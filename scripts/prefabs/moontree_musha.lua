@@ -1571,10 +1571,6 @@ local function common_fn(build)
     inst:AddTag("crazy")
 
     inst:AddTag("self_fertilizable")
-    --  inst:AddTag("leif")
-    --  inst:AddTag("tree")
-    --  inst:AddTag("evergreens")
-    --  inst:AddTag("largecreature")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("moontree_musha.tex")
@@ -1609,6 +1605,7 @@ local function common_fn(build)
         inst.OnEntityReplicated = function(inst)
             inst.replica.container:WidgetSetup("chest_moon")
         end
+        --监听网络改变客户端是否生成作物stop_spawning的值
         inst:ListenForEvent("moontree_spawn_change", moontree_spawn_change)
         return inst
     end

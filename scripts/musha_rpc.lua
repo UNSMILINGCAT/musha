@@ -1394,26 +1394,31 @@ AddModRPCHandler("musha", "yamche", order_yamche)
 
 ---凤凰工作模式
 local function yamche_worker(inst)
-    local yamche = inst.musha_pet.yamche
-    local last_time = GetStaticTime()
-    inst.musha_worker_last_time = inst.musha_worker_last_time or 0
-    if yamche and yamche:IsValid() then
-        if yamche.worker then
-            yamche.worker = false
-            yamche.yamche = true
-            inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_OFF)
-            yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_OFF)
-        else
-            yamche.worker = true
-            yamche.yamche = true
-            inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
-            yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
-        end
-    end
-    if last_time - inst.musha_worker_last_time < 1 then
-        inst.musha_worker = not inst.musha_worker
-    end
-    inst.musha_worker_last_time = last_time
+    --local yamche = inst.musha_pet.yamche
+    --local last_time = GetStaticTime()
+    --inst.musha_worker_last_time = inst.musha_worker_last_time or 0
+    --if yamche and yamche:IsValid() then
+    --    if yamche.worker then
+    --        yamche.worker = false
+    --        yamche.yamche = true
+    --        inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_OFF)
+    --        yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_OFF)
+    --    else
+    --        yamche.worker = true
+    --        yamche.yamche = true
+    --        inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
+    --        yamche.components.talker:Say(STRINGS.MUSHA_YAMCHE_WORKABLE_ON)
+    --    end
+    --end
+    --if last_time - inst.musha_worker_last_time < 0.5 then
+    inst.musha_worker = not inst.musha_worker
+    local say = inst.musha_worker and STRINGS.MUSHA_YAMCHE_WORKABLE_ON or STRINGS.MUSHA_YAMCHE_WORKABLE_OFF
+    inst.components.talker:Say(say)
+    inst:PushEvent("musha_worker")
+    --inst.musha_worker_last_time = 0
+    --else
+    --    inst.musha_worker_last_time = last_time
+    --end
 end
 AddModRPCHandler("musha", "yamche_worker", yamche_worker)
 

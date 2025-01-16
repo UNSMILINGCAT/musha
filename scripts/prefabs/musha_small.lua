@@ -1359,15 +1359,18 @@ end
 --end
 
 local function setyamchecontainer(inst)
-    --这里需要做一下延迟处理，防止container_classified的re-initialize在RegisterNetListeners之前
-    --inst:DoTaskInTime(0, function()
+    --容器名
+    local name
     local numsolt = inst.yamchecheststate:value()
+
     if numsolt and numsolt >= 1 and numsolt <= 8 then
-        inst.replica.container:WidgetSetup("chest_yamche" .. numsolt)
+        name = "chest_yamche" .. numsolt
     else
-        inst.replica.container:WidgetSetup("chest_yamche" .. "_super")
+        name = "chest_yamche_super"
     end
-    --end)
+    if inst.replica.container and name and not (inst.replica.container.classified and inst.replica.container.classified._slottasks) then
+        inst.replica.container:WidgetSetup(name)
+    end
     --local widget = inst.replica.container:GetWidget()
     --local slotpos = widget.slotpos[#widget.slotpos].y
     --widget.buttoninfo = {
@@ -2855,6 +2858,11 @@ end
 local function OnEntityReplicated(inst)
     inst.replica.container:WidgetSetup("chest_yamche1")
 end
+
+local function OnRemove(inst)
+    inst.components.container.ignoreoverstacked = true
+end
+
 -----------super baby yamche
 local function create_musha_yamche()
 
@@ -3078,6 +3086,9 @@ local function create_musha_yamche()
 
     inst.yamche_lightning = true
     inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.active
+
+    inst:ListenForEvent("onremove", OnRemove)
+
     Yamche_wing(inst)
     inst.OnSave = OnSave
     inst.OnPreLoad = OnPreLoad

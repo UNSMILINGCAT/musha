@@ -2039,7 +2039,8 @@ local function yamche3(inst)
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_LEVEL1)
                     v.yamche = true
 
-                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.components.container and v.components.container:IsFull() then
+                    --这一条判断不需要了
+                elseif not v.level1 and v.components.follower and v.components.follower.leader and inst.components.leader:IsFollower(v) and not inst:HasTag("playerghost") and v.components.container and v.components.container:IsFull() and false then
                     v.collection_item = not v.collection_item
                     v.working_food = false
                     v.pick1 = false

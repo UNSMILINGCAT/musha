@@ -671,7 +671,7 @@ local function FindAnyEntityToWorkActionsOn(inst, ignorethese)
         local hands_leader = leader.components.inventory and leader.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
         hands = hands and hands.components.tool and hands.components.tool:CanDoAction(action) and hands or nil
         hands_leader = hands_leader and hands_leader.components.tool and hands_leader.components.tool:CanDoAction(action) and hands_leader or nil
-        tool = hands or hands_leader
+        tool = hands or hands_leader and hands_leader.components.tool:GetEffectiveness(action) > 1 and hands_leader
         if hands and hands_leader then
             tool = hands_leader.components.tool:GetEffectiveness(action) > hands.components.tool:GetEffectiveness(action) and hands_leader or hands
         end
@@ -755,6 +755,12 @@ function mushasmallbrain:OnStart()
         --end, "AttackMomentarily", ChaseAndAttack(self.inst, 9, 14)),
 
         WhileNode(function()
+            local target = self.inst.components.combat.target
+            if target and target.components.combat then
+                if getAttackOrHitRange(target, self.inst) > getAttackOrHitRange(self.inst, target) then
+                    return false
+                end
+            end
             return dodge(self.inst)
         end, "Dodge", Musha_Dodge(self.inst)),
 
@@ -767,17 +773,11 @@ function mushasmallbrain:OnStart()
                 return
             end
             local dodge_range = math.max(getAttackOrHitRange(ent, self.inst), getAttackOrHitRange(ent, self.inst, true))
-            return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 0.3 and self.inst:IsNear(ent, dodge_range)
+            return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 0.2 and self.inst:IsNear(ent, dodge_range)
         end, 10, 10),
 
         WhileNode(function()
-            local target = self.inst.components.combat.target
-            if target and target.components.combat then
-                if getAttackOrHitRange(target, self.inst) > getAttackOrHitRange(self.inst, target) and targetIsAttack(self.inst) then
-                    return false
-                end
-            end
-            return Peace_check(self.inst) and self.inst.components.health:GetPercent() <= 1 and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
+            return Peace_check(self.inst) and (self.inst.components.combat.target == nil or not self.inst.components.combat:InCooldown())
         end, "AttackMomentarily", ChaseAndAttack(self.inst, 10, 20)),
 
         --ChaseAndAttack(self.inst, 10,14),

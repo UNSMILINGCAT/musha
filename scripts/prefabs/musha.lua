@@ -72,6 +72,39 @@ local function OnNewSGState(inst)
         inst:UpdateBloomStage()
     end
 end
+
+local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "eyeplant", "warg" }
+local function AreaHitCheck(guy, inst)
+    local canTarget = inst.components.combat:CanTarget(guy)
+    if not canTarget then
+        return false
+    end
+
+    if guy:HasOneOfTags(YH_CANT_TAGS) then
+        return
+    end
+
+    local leader = guy and guy.components.follower and guy.components.follower.leader or nil
+    if leader and leader:HasTag("player") then
+        return false
+    end
+    if must_target[guy.prefab] then
+        return canTarget
+    end
+
+    if guy.components.health ~= nil and guy.components.health.minhealth and guy.components.health.currenthealth <= guy.components.health.minhealth then
+        return false
+    end
+
+    local target = guy and guy.components.combat and guy.components.combat.target
+    local targetfn = guy and guy.components.combat and guy.components.combat.targetfn
+    if (not guy:HasTag("hostile") or not targetfn and not guy.components.inventory) and guy.prefab ~= "butterfly" and (target == nil or target ~= inst and not target:HasTag("player")) then
+        return false
+    end
+    return canTarget
+end
+
 local function UpdateBloomStage(inst, stage)
     --The setters will all check for dirty values, since refreshing bloom
     --stage can potentially get triggered quite often with state changes.
@@ -4055,9 +4088,9 @@ local function phasechange(inst, data)
     if inst.strength == "full" then
         inst.soundsname = "willow"
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
-            inst.components.combat:SetAreaDamage(2, .5)
+            inst.components.combat:SetAreaDamage(2, .5, AreaHitCheck)
         else
-            inst.components.combat:SetAreaDamage(0, .5)
+            inst.components.combat:SetAreaDamage(0, .5, AreaHitCheck)
         end
         --inst.components.health:StartRegen(0, 0)
         --inst:RemoveEventCallback("onhitother", berserk_hit)
@@ -4199,9 +4232,9 @@ local function phasechange(inst, data)
     if inst.strength == "normal" then
         inst.soundsname = "willow"
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
-            inst.components.combat:SetAreaDamage(2, .5)
+            inst.components.combat:SetAreaDamage(2, .5, AreaHitCheck)
         else
-            inst.components.combat:SetAreaDamage(0, .5)
+            inst.components.combat:SetAreaDamage(0, .5, AreaHitCheck)
         end
         --inst.components.health:StartRegen(0, 0)
         --inst:RemoveEventCallback("onhitother", berserk_hit)
@@ -4342,9 +4375,9 @@ local function phasechange(inst, data)
     if inst.strength == "valkyrie" then
         inst.soundsname = "willow"
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
-            inst.components.combat:SetAreaDamage(2, .5)
+            inst.components.combat:SetAreaDamage(2, .5, AreaHitCheck)
         else
-            inst.components.combat:SetAreaDamage(0, .5)
+            inst.components.combat:SetAreaDamage(0, .5, AreaHitCheck)
         end
         --inst.components.sanity.dapperness = (0)
         --inst:RemoveEventCallback("onhitother", berserk_hit)
@@ -4478,9 +4511,9 @@ local function phasechange(inst, data)
     if inst.strength == "berserk" then
         inst.soundsname = "wendy"
         if weapon and weapon:HasTag("frost_hammer") and not weapon.boost then
-            inst.components.combat:SetAreaDamage(4, .5)
+            inst.components.combat:SetAreaDamage(4, .5, AreaHitCheck)
         else
-            inst.components.combat:SetAreaDamage(2.5, .5)
+            inst.components.combat:SetAreaDamage(2.5, .5, AreaHitCheck)
         end
         inst.components.combat:SetRange(2)
         --inst.components.health:StartRegen(1, 1)

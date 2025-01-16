@@ -3,6 +3,10 @@ local assets = {
     Asset("ANIM", "anim/mushasword_frost.zip"),
     Asset("ATLAS", "images/inventoryimages/mushasword_frost.xml"),
     Asset("IMAGE", "images/inventoryimages/mushasword_frost.tex"),
+    Asset("IMAGE", "images/inventoryimages/musha_sickle.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_sickle.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_sickle_boost.tex"),
+    Asset("ATLAS", "images/inventoryimages/musha_sickle_boost.xml"),
     Asset("ANIM", "anim/swap_mushasword_base.zip"),
     Asset("ANIM", "anim/swap_mushasword_frost1.zip"),
     Asset("ANIM", "anim/swap_mushasword_frost2.zip"),
@@ -11,7 +15,10 @@ local assets = {
     Asset("ANIM", "anim/swap_mushasword_frost2_boost.zip"),
     Asset("ANIM", "anim/swap_mushasword_frost3_boost.zip"),
     Asset("ANIM", "anim/swap_phoenixspear3rd.zip"),
-
+    Asset("ANIM", "anim/musha_sickle.zip"),
+    Asset("ANIM", "anim/musha_sickle_boost.zip"),
+    Asset("ANIM", "anim/swap_musha_sickle.zip"),
+    Asset("ANIM", "anim/swap_musha_sickle_boost.zip"),
 }
 local function boostFX(inst)
     local owner = inst.components.inventoryitem.owner
@@ -51,7 +58,6 @@ local function levelexp(inst)
         cur = math.pow(inst.lv + 1, 2) * 5
         fns.Upgradedamage(inst)
         setLight(inst)
-        inst.components.fueled.rate = -inst.lv * .1
     end
     if inst.lv < 30 then
         inst.components.talker:Say("[" .. STRINGS.MUSHA_WEAPON_SWORD_FROST .. "] \n[" .. STRINGS.MUSHA_ITEM_GROWPOINTS .. "]\n" .. (inst.level) .. "/" .. tostring(cur))
@@ -83,7 +89,6 @@ local function OnLoad(inst)
     if inst.boost then
         fns.on_boost(inst)
     end
-    inst.components.fueled.rate = -inst.lv * .1
 end
 
 local function onsave(inst, data)
@@ -157,12 +162,11 @@ local function TakeItem_effect(inst)
         fx.Transform:SetPosition(owner:GetPosition():Get())
     end
 end
-local function TakeItem(inst)
+local function OnRepaired(inst)
     local expchance0 = 1
     local expchance1 = 0.3
     local expchance2 = 0.2
     local expchance3 = 0.12
-    inst.components.fueled:DoDelta(500)
     TakeItem_effect(inst)
     inst.broken = false
     fns.Upgradedamage(inst)
@@ -226,24 +230,12 @@ local function onattack_Frost(inst, attacker, target)
     local freezechance2b = 0.6
     local freezechance3b = 0.8
     local expchance = 0.1
-    local damagedur1 = 0.2
-    local damagedur2 = 0.5
-    local damagedur3 = 0.7
-    local damagedur4 = 1
 
     if math.random() < expchance and not inst.broken and inst.level <= 4500 then
         inst.level = inst.level + 1
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON .. ":GP+1")
     end
-    if target and not inst.broken and math.random() < damagedur1 then
-        inst.components.fueled:DoDelta(-15)
-    elseif target and not inst.broken and math.random() < damagedur2 then
-        inst.components.fueled:DoDelta(-7)
-    elseif target and not inst.broken and math.random() < damagedur3 then
-        inst.components.fueled:DoDelta(-3)
-    elseif target and not inst.broken and math.random() < damagedur4 then
-        inst.components.fueled:DoDelta(-2)
-    elseif target and inst.broken then
+    if target and inst.broken then
         TakeItem_effect(inst)
         inst.components.talker:Say(STRINGS.MUSHA_WEAPON_BROKEN .. " \n" .. STRINGS.MUSHA_WEAPON_DAMAGE .. " (1)")
     end
@@ -305,49 +297,43 @@ local function onattack_Frost(inst, attacker, target)
     end
 end
 
+local function SkinInitFn(inst, skin_name)
+    if inst.boost then
+        local build = skin_name .. "_boost"
+        inst.AnimState:SetBuild(build)
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. build .. ".xml"
+        inst.components.inventoryitem:ChangeImageName(build)
+    end
+end
+
 function fns.changeAnim(inst, owner)
     owner = owner or inst.components.inventoryitem and inst.components.inventoryitem.owner
-    if inst == nil or owner == nil then
-        return
+
+    local skin_build = inst:GetSkinBuild()
+    if skin_build then
+        local build = inst.boost and skin_build .. "_boost" or skin_build
+        inst.AnimState:SetBuild(build)
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. build .. ".xml"
+        inst.components.inventoryitem:ChangeImageName(build)
     end
-    if inst.components.equippable and inst.components.equippable:IsEquipped() then
-        if inst.broken then
-            owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
-            owner.AnimState:Show("ARM_carry")
-            owner.AnimState:Hide("ARM_normal")
-        elseif inst.boost then
-            if inst.level < 250 then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost1_boost", "swap_nightmaresword")
-                owner.AnimState:Show("ARM_carry")
-                owner.AnimState:Hide("ARM_normal")
-            elseif inst.level >= 250 and inst.level < 1400 then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost2_boost", "swap_nightmaresword")
-                owner.AnimState:Show("ARM_carry")
-                owner.AnimState:Hide("ARM_normal")
-            elseif inst.level >= 1400 then
-                if not inst.frostblade3rd_spear then
-                    owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost3_boost", "swap_nightmaresword")
-                elseif inst.frostblade3rd_spear then
-                    owner.AnimState:OverrideSymbol("swap_object", "swap_phoenixspear3rd", "phoenixspear")
-                end
-                owner.AnimState:Show("ARM_carry")
-                owner.AnimState:Hide("ARM_normal")
-            end
+
+    if inst.components.equippable and inst.components.equippable:IsEquipped() and owner then
+        if skin_build then
+            local swap_build = "swap_" .. skin_build
+            swap_build = inst.boost and swap_build .. "_boost" or swap_build
+            owner.AnimState:OverrideSymbol("swap_object", swap_build, "swap_" .. skin_build)
         else
-            if inst.level >= 0 and inst.level < 250 then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_base", "swap_nightmaresword")
-                owner.AnimState:Show("ARM_carry")
-                owner.AnimState:Hide("ARM_normal")
-            elseif inst.level >= 250 and inst.level < 1400 then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost1", "swap_nightmaresword")
-                owner.AnimState:Show("ARM_carry")
-                owner.AnimState:Hide("ARM_normal")
-            elseif inst.level >= 1400 then
-                owner.AnimState:OverrideSymbol("swap_object", "swap_mushasword_frost2", "swap_nightmaresword")
-                owner.AnimState:Show("ARM_carry")
-                owner.AnimState:Hide("ARM_normal")
+            local swap_build = inst.boost and (inst.level < 250 and "swap_mushasword_frost1_boost" or inst.level < 1400 and "swap_mushasword_frost2_boost" or
+                    (inst.frostblade3rd_spear and "swap_phoenixspear3rd" or "swap_mushasword_frost3_boost"))
+            swap_build = not inst.boost and (inst.level < 250 and "swap_mushasword_base" or inst.level < 1400 and "swap_mushasword_frost1" or "swap_mushasword_frost2") or swap_build
+            swap_build = inst.broken and "swap_mushasword_base" or swap_build
+            if swap_build then
+                local swap_bank = swap_build == "swap_phoenixspear3rd" and "phoenixspear" or "swap_nightmaresword"
+                owner.AnimState:OverrideSymbol("swap_object", swap_build, swap_bank)
             end
         end
+        owner.AnimState:Show("ARM_carry")
+        owner.AnimState:Hide("ARM_normal")
     end
 end
 
@@ -540,6 +526,10 @@ local function fn()
     if not TheWorld.ismastersim then
         return inst
     end
+
+    inst.boost = false
+    inst.SkinInitFn = SkinInitFn
+
     inst:AddComponent("weapon")
     inst.components.weapon:SetOnAttack(onattack_Frost)
 
@@ -562,15 +552,15 @@ local function fn()
     inst.components.equippable:SetOnEquip(onequip)
     inst.components.equippable:SetOnUnequip(onunequip)
 
-    inst:AddComponent("fueled")
-    inst.components.fueled.rate = -.1
-    inst.components.fueled.fueltype = "CHEMICAL"
-    inst.components.fueled:InitializeFuelLevel(2000)
-    inst.components.fueled:SetDepletedFn(OnDurability)
-    inst.components.fueled.ontakefuelfn = TakeItem
-    inst.components.fueled.accepting = true
-    inst.components.fueled:StartConsuming()
-    inst.boost = false
+    inst:AddComponent("finiteuses")
+    inst.components.finiteuses:SetMaxUses(500)
+    inst.components.finiteuses:SetUses(500)
+    inst.components.finiteuses:SetOnFinished(OnDurability)
+
+    inst:AddComponent("musha_repairable")
+    inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
+    inst.components.musha_repairable.repairmaterial = "musha_item"
+    inst.components.musha_repairable.justrunonrepaired = true
 
     inst.lv = 1
     inst.level = 0

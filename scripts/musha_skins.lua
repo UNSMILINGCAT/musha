@@ -137,3 +137,14 @@ MakeItemSkin("musha_yamche", "musha_polly",
             atlas = "images/inventoryimages/musha_rpice.xml",
             image = "musha_rpice",
         })
+
+MakeItemSkin("mushasword_frost", "musha_sickle",
+        {
+            basebuild = "mushasword_frost",
+            basebank = "nightmaresword",
+            bank = "musha_sickle",
+            rarity = "Loyal",
+            type = "item",
+            atlas = "images/inventoryimages/musha_sickle.xml",
+            image = "musha_sickle",
+        })

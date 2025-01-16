@@ -137,8 +137,12 @@ function MakeItemSkin(base, skinname, data)
         end
     end
     --注册到字符串
-    STRINGS.SKIN_NAMES[skinname] = data.name or skinname
-    STRINGS.SKIN_DESCRIPTIONS[skinname] = data.des or ""
+    if data.name then
+        STRINGS.SKIN_NAMES[skinname] = data.name
+    end
+    if data.des then
+        STRINGS.SKIN_DESCRIPTIONS[skinname] = data.des or ""
+    end
     if data.atlas and data.image then
         RegisterInventoryItemAtlas(data.atlas, data.image .. ".tex")
     end
@@ -439,6 +443,10 @@ function basic_skininit_fn(inst, skinname)
     if data.skininit_fn then
         data.skininit_fn(inst, skinname)
     end
+
+    if inst.SkinInitFn then
+        inst:SkinInitFn(skinname)
+    end
 end
 function basic_skinclear_fn(inst, skinname)
     --默认认为 build 和prefab同名 不对的话自己改
@@ -471,7 +479,7 @@ function basic_skinclear_fn(inst, skinname)
     end
     inst.AnimState:SetBuild(data.basebuild or prefab)
     if inst.components.inventoryitem ~= nil then
-        inst.components.inventoryitem.atlasname = GetInventoryItemAtlas(prefab .. ".tex")
+        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. prefab .. ".xml"
         inst.components.inventoryitem:ChangeImageName(prefab)
 
     end

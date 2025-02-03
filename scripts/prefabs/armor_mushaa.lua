@@ -210,7 +210,6 @@ local function fn()
     inst.components.talker.symbol = "swap_object"
 
     inst:AddTag("backpack")
-    --inst:AddTag("fridge")  --冰箱的标签  有了就可以保鲜
     inst:AddTag("musha_items")
     inst:AddTag("waterproofer")
     inst:AddTag("aquatic")
@@ -218,6 +217,7 @@ local function fn()
     inst:AddTag("ruins")
     inst:AddTag("metal")
     inst:AddTag("armor")
+    inst:AddTag("show_broken_ui")
 
     inst.foleysound = "dontstarve/movement/foley/metalarmour"
 

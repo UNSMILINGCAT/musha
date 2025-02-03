@@ -3581,15 +3581,15 @@ local function onkilll(inst, data)
                     or medScale
             inst:DoTaskInTime(time, spawnspirit, x, y, z, scale)
 
-            if not inst.berserk and math.random() < 0.3 and victim:HasTag("hound") then
-                local hounds = SpawnPrefab("ghosthound2")
-                --inst.components.talker:Say("Come to me! Ghost puppy")
-                inst:DoTaskInTime(1, function()
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                    hounds.Transform:SetPosition(victim:GetPosition():Get())
-                end)
-                hounds.followdog = true --[[hounds.components.follower:SetLeader(inst)]]
-            end
+            --if not inst.berserk and math.random() < 0.3 and victim:HasTag("hound") then
+            --    local hounds = SpawnPrefab("ghosthound2")
+            --    --inst.components.talker:Say("Come to me! Ghost puppy")
+            --    inst:DoTaskInTime(1, function()
+            --        SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
+            --        hounds.Transform:SetPosition(victim:GetPosition():Get())
+            --    end)
+            --    hounds.followdog = true --[[hounds.components.follower:SetLeader(inst)]]
+            --end
 
             if math.random() < 0.15 and (victim:HasTag("hound") or victim:HasTag("prey") or victim:HasTag("spider")) and victim.components.combat then
 

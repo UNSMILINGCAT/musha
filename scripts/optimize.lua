@@ -21,7 +21,6 @@ local Dsniff = GetModConfigData("difficultysniff")
 --other seting
 --fix
 local share_item = GetModConfigData("shareitems")
-local in_container = GetModConfigData("incontainer")
 local musha_in_container = GetModConfigData("musha_incontainer")
 --Game effect
 --UI
@@ -172,18 +171,6 @@ AddPrefabPostInit("hat_mwildcat", share_items)
 AddPrefabPostInit("broken_frosthammer", share_items)
 AddPrefabPostInit("armor_mushaa", share_items)
 AddPrefabPostInit("armor_mushab", share_items)
-
-function backpack_incontainer(inst)
-    if IsServer then
-        if in_container == 1 then
-            if inst.components.inventoryitem then
-                inst.components.inventoryitem.cangoincontainer = true
-            end
-        end
-    end
-end
-AddPrefabPostInit("backpack", backpack_incontainer)
-AddPrefabPostInit("icepack", backpack_incontainer)
 
 function musha_incontainer(inst)
     if IsServer then

@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[修复版]" or "Musha[bug fix]"
-version = "14.9.45"
+version = "14.9.47"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -127,19 +127,19 @@ local function header(label)
 end
 
 configuration_options = {
-    --{
-    --    name = "modlanguage",
-    --    label = isCh and "语言" or "Mod Language",
-    --    hover = isCh and "选择语言" or "[*]If your server has a cave, you have to select a language.\n[*]케이브 포함 서버인 경우 언어를 선택해야합니다.               \n[*]如果你的服务器有一个洞穴，你必须选择一种语言.            \n[*]Если на вашем сервере есть пещера, вы должны выбрать язык.",
-    --    options = {
-    --        { description = "自动", data = "auto" },
-    --        { description = "英语", data = "_en" },
-    --        { description = "韩语", data = "_ko" },
-    --        { description = "中文", data = "_cn" },
-    --        { description = "俄语", data = "_ru" },
-    --    },
-    --    default = "auto",
-    --},
+    {
+        name = "modlanguage",
+        label = isCh and "语言" or "Mod Language",
+        hover = isCh and "选择语言" or "[*]If your server has a cave, you have to select a language.\n[*]케이브 포함 서버인 경우 언어를 선택해야합니다.               \n[*]如果你的服务器有一个洞穴，你必须选择一种语言.            \n[*]Если на вашем сервере есть пещера, вы должны выбрать язык.",
+        options = {
+            { description = "自动", data = "auto" },
+            { description = "英语", data = "_en" },
+            { description = "韩语", data = "_ko" },
+            { description = "中文", data = "_cn" },
+            { description = "俄语", data = "_ru" },
+        },
+        default = "auto",
+    },
     {
         name = "key",
         label = isCh and "信息 : 等级" or "Infomation : Level",
@@ -569,16 +569,6 @@ configuration_options = {
         default = 1,
     },
     {
-        name = "incontainer",
-        label = "包中包中包模式",
-        hover = "游戏背包可以放进容器里",
-        options = {
-            { description = "禁用", data = 0 },
-            { description = "启用", data = 1 },
-        },
-        default = 0,
-    },
-    {
         name = "frostblade3rd",
         label = "[冰刃]：更改三段冲锋",
         hover = "[视觉效果]：更改冰刃三段冲锋的视效。\n[视效+范围]：修改视觉效果和攻击范围",
@@ -634,6 +624,7 @@ configuration_options = {
         },
         default = false,
     },
+    header("凤凰"),
     {
         name = "musha_yamche_enhance",
         label = "凤凰加强",
@@ -645,16 +636,56 @@ configuration_options = {
         default = false,
     },
     {
-        name = "musha_book_gardening_enhance",
-        label = "园艺学加强",
-        hover = "开启这个，你将成为龙蝇克星。",
+        name = "musha_yamche_container_slot",
+        label = "凤凰容器格子加强",
+        hover = "凤凰容器格子加强",
         options = {
             { description = "关闭", data = false },
             { description = "打开", data = true },
         },
         default = false,
     },
-    --header("强化"),
+    {
+        name = "musha_yamche_perishable",
+        label = "凤凰卡永鲜",
+        hover = "凤凰卡永鲜",
+        options = {
+            { description = "关闭", data = false },
+            { description = "打开", data = true },
+        },
+        default = true,
+    },
+    {
+        name = "musha_yamche_equip",
+        label = "凤凰装备",
+        hover = "凤凰是否可以穿戴装备",
+        options = {
+            { description = "关闭", data = false },
+            { description = "打开", data = true },
+        },
+        default = true,
+    },
+    {
+        name = "musha_yamche_crafting",
+        label = "凤凰跟随状态容器内材料可直接用来制作",
+        hover = "凤凰跟随状态容器内材料可直接用来制作",
+        options = {
+            { description = "关闭", data = false },
+            { description = "打开", data = true },
+        },
+        default = true,
+    },
+    header("强化"),
+    {
+        name = "musha_book_gardening_enhance",
+        label = "园艺学加强",
+        hover = "园艺学也会给土地施肥自动和作物对话，并且不影响巨大化",
+        options = {
+            { description = "关闭", data = false },
+            { description = "打开", data = true },
+        },
+        default = false,
+    },
     --{
     --    name = "musha_bernie",
     --    label = "伯尼军团",

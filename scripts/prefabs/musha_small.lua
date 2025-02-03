@@ -1468,8 +1468,8 @@ function fns.itemLose(inst, data)
     if not item then
         return
     end
-
-    if not TUNING.MUSHA_YAMCHE_ENHANCE then
+    --卡永鲜
+    if not TUNING.MUSHA_YAMCHE_PERISHABLE then
         if item.components.perishable and not item.components.perishable:IsPerishing() then
             item.components.perishable:StartPerishing()
         end
@@ -1504,6 +1504,11 @@ function fns.equip(inst, data)
         SetOwner(item.replica.inventoryitem, leader)
         setSlotEquip(inst, data.eslot, data.item)
         --SetOwner(item.components.inventoryitem)
+    end
+
+    --如果没开启凤凰装备，自动卸下之前的装备
+    if not TUNING.MUSHA_YAMCHE_EQUIP then
+        inst.components.inventory:DropItem(item, nil, nil, nil, true)
     end
 
     if item and not item:HasTag("nosteal") then
@@ -1608,7 +1613,7 @@ local function ShouldWake(inst)
 end
 
 local function abletoaccepttest(inst, item)
-    if item.components.edible and inst.components.eater:CanEat(item) or (item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD)) then
+    if item.components.edible and inst.components.eater:CanEat(item) or TUNING.MUSHA_YAMCHE_EQUIP and item.components.equippable then
         if inst.components.sleeper ~= nil and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
         end
@@ -1632,7 +1637,7 @@ local function ShouldAcceptItem(inst, item, giver)
         return inst.components.eater:CanEat(item) and (item.prefab == "cristal" or inst.components.hunger:GetPercent() <= 0.9)
     end
 
-    if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
+    if TUNING.MUSHA_YAMCHE_EQUIP and item.components.equippable ~= nil then
         if leader and leader ~= giver then
             return false
         end
@@ -1653,7 +1658,7 @@ local function OnGetItemFromPlayer(inst, giver, item)
     end
 
     --I wear hats
-    if item.components.equippable ~= nil and (item.components.equippable.equipslot == EQUIPSLOTS.HANDS or item.components.equippable.equipslot == EQUIPSLOTS.HEAD) then
+    if TUNING.MUSHA_YAMCHE_EQUIP and item.components.equippable ~= nil then
         local current = inst.components.inventory:GetEquippedItem(item.components.equippable.equipslot)
         if current ~= nil and giver.components.inventory then
             giver.components.inventory:GiveItem(current)
@@ -2684,10 +2689,6 @@ local function startfollowing(inst, data)
         if leader.musha_pet and leader.musha_pet.yamche == nil then
             leader.musha_pet.yamche = inst
         end
-        inst.replica.inventory:Musha_AddOpener(leader)
-        if leader.HUD then
-            leader.HUD:Musha_OpenIvn(inst)
-        end
     end
     if inst.components.inventoryitem then
         inst:RemoveComponent("inventoryitem")
@@ -2707,14 +2708,9 @@ end
 local function stopfollowing(inst, data)
     local leader = data and data.leader
     if leader then
-        inst.replica.inventory:Musha_RemoveOpener(leader)
-        if leader.HUD then
-            leader.HUD:Musha_CloseInv()
-        end
         inst:SaveSpawnPoint()
     end
     if not inst.components.inventoryitem then
-        local inv_name = inst.prefab
         inst:AddComponent("inventoryitem")
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
         inst.components.inventoryitem:SetOnDroppedFn(Dropped_Yamche)

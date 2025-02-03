@@ -52,6 +52,13 @@ local function StartWorkingCondition(inst, actiontags)
     return inst.components.follower.leader and not inst.pick1 and not inst.working_food and HasStateTags(inst.components.follower.leader, actiontags) and not HasStateTags(inst, actiontags)
 end
 
+local function ItemIgnore(item)
+    --拾取忽略掉设置为陷阱的物品
+    if item and item.components.bait and item.components.bait.trap then
+        return true
+    end
+end
+
 local function FindObjectToWorkAction(inst, action)
     if inst.sg:HasStateTag("working") then
         return
@@ -243,6 +250,10 @@ local function Working_food(inst)
     local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
 
     for _, item in pairs(ents) do
+
+        if ItemIgnore(item) then
+            break
+        end
 
         if itemIgnoreList(item.prefab, itemIgnoreItems) then
             if not item:IsInLimbo() and CanTakeItem(inst, item) then
@@ -907,16 +918,13 @@ function mushasmallbrain:OnStart()
         FaceEntity(self.inst, focus_leader, focus_leader),
         FaceEntity(self.inst, crazyness, crazyness),
 
-        Wander(self.inst, function()
-            return not self.inst.components.follower.leader and self.inst:GetSpawnPoint()
-        end, 10),
-
         WhileNode(function()
             return not self.inst.components.combat.target
         end, "wander", Wander(self.inst, function()
             if self.inst.components.follower.leader then
                 return Vector3(self.inst.components.follower.leader.Transform:GetWorldPosition())
             end
+            return self.inst:GetSpawnPoint()
         end, MAX_FOLLOW_DIST - 1, { minwalktime = .5, randwalktime = .5, minwaittime = 6, randwaittime = 3 }))
     }, .25)
     self.bt = BT(self.inst, root)

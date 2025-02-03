@@ -336,7 +336,7 @@ local function fn()
     inst:AddTag("hat")
     inst:AddTag("musha_items")
     inst:AddTag("musha_useitem")
-    --inst:AddTag("goggles")
+    inst:AddTag("show_broken_ui")
 
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 20

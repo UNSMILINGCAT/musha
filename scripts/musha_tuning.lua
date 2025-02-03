@@ -3,11 +3,22 @@
 --- Created by Erii.
 --- DateTime: 2022/12/4 19:56
 ---
+--玩家选人界面默认携带物品
+TUNING.GAMEMODE_STARTING_ITEMS.DEFAULT.MUSHA = { "glowdust" }
+TUNING.STARTING_ITEM_IMAGE_OVERRIDE["glowdust"] = {
+    atlas = "images/inventoryimages/glowdust.xml",
+    image = "glowdust.tex"
+}
 TUNING.MUSHA = TUNING.MUSHA or {}
 ---musha影子战士召唤消耗
 TUNING.MUSHA_SHADOW_PROTECTOR = 20
 TUNING.MUSHA_BOOK_GARDENING_ENHANCE = GetModConfigData("musha_book_gardening_enhance")
 TUNING.MUSHA_YAMCHE_ENHANCE = GetModConfigData("musha_yamche_enhance")
+TUNING.MUSHA_YAMCHE_CONTAINER_SLOT = GetModConfigData("musha_yamche_container_slot")
+---凤凰卡永鲜
+TUNING.MUSHA_YAMCHE_PERISHABLE = GetModConfigData("musha_yamche_perishable")
+---凤凰穿戴装备
+TUNING.MUSHA_YAMCHE_EQUIP = GetModConfigData("musha_yamche_equip")
 TUNING.MUSHA_YAMCHE_BLOOD = TUNING.MUSHA_YAMCHE_ENHANCE and 1 or 0.5
 TUNING.MUSHA_YAMCHE_ATTACK_MULT = TUNING.MUSHA_YAMCHE_ENHANCE and 1.5 or 0
 TUNING.MUSHA_PORTAL_CD = 9

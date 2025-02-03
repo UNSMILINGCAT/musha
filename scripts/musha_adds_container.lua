@@ -199,45 +199,45 @@ function params.pirateback.itemtestfn(container, item, slot)
 end
 
 ---1级凤凰容器
-params.chest_yamche1 = TUNING.MUSHA_YAMCHE_ENHANCE and chest_scroll_3x3 or chest_scroll_1x1
+params.chest_yamche1 = TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and chest_scroll_3x3 or chest_scroll_1x1
 ---2级凤凰容器
-params.chest_yamche2 = TUNING.MUSHA_YAMCHE_ENHANCE and deepcopy(chest_scroll_3x3) or chest_scroll_2x1
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 9 or 0 do
+params.chest_yamche2 = TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and deepcopy(chest_scroll_3x3) or chest_scroll_2x1
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 9 or 0 do
     table.insert(params.chest_yamche2.widget.slotpos, Vector3(0, 0, 0))
 end
 ---3级凤凰容器
-params.chest_yamche3 = TUNING.MUSHA_YAMCHE_ENHANCE and deepcopy(chest_scroll_3x3) or chest_scroll_2x2
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 18 or 0 do
+params.chest_yamche3 = TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and deepcopy(chest_scroll_3x3) or chest_scroll_2x2
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 18 or 0 do
     table.insert(params.chest_yamche3.widget.slotpos, Vector3(0, 0, 0))
 end
 ---4级凤凰
-params.chest_yamche4 = TUNING.MUSHA_YAMCHE_ENHANCE and deepcopy(chest_scroll_3x3) or chest_scroll_3x2
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 27 or 0 do
+params.chest_yamche4 = TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and deepcopy(chest_scroll_3x3) or chest_scroll_3x2
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 27 or 0 do
     table.insert(params.chest_yamche4.widget.slotpos, Vector3(0, 0, 0))
 end
 ---5级凤凰
 params.chest_yamche5 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 36 or 0 do
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 36 or 0 do
     table.insert(params.chest_yamche5.widget.slotpos, Vector3(0, 0, 0))
 end
 ---6级凤凰
 params.chest_yamche6 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 6 do
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 45 or 6 do
     table.insert(params.chest_yamche6.widget.slotpos, Vector3(0, 0, 0))
 end
 ---7级凤凰
 params.chest_yamche7 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 54 or 9 do
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 54 or 9 do
     table.insert(params.chest_yamche7.widget.slotpos, Vector3(0, 0, 0))
 end
 ---8级凤凰
 params.chest_yamche8 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 99 or 12 do
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 99 or 12 do
     table.insert(params.chest_yamche8.widget.slotpos, Vector3(0, 0, 0))
 end
 ---超级凤凰
 params.chest_yamche_super = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_ENHANCE and 45 or 0 do
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 45 or 0 do
     table.insert(params.chest_yamche_super.widget.slotpos, Vector3(0, 0, 0))
 end
 ---arong
@@ -670,7 +670,6 @@ if true then
     AddGlobalClassPostConstruct("widgets/inventorybar", "Inv", function(self)
         local old_Rebuild = self.Rebuild
         self.Rebuild = function(self)
-            local rebuild_pending = self.rebuild_pending
             local inventory = self.owner.replica.inventory
             local overflow = inventory and inventory:GetOverflowContainer()
             overflow = (overflow ~= nil and overflow:IsOpenedBy(self.owner)) and overflow or nil
@@ -678,9 +677,6 @@ if true then
             old_Rebuild(self)
             if equipitem and equipitem.prefab == "pirateback" and Profile:GetIntegratedBackpack() and overflow then
                 RebuildLayout(self, inventory, overflow, true)
-            end
-            if rebuild_pending then
-                self.owner:PushEvent("musha_yamche_inv_rebuild")
             end
         end
     end)

@@ -780,6 +780,7 @@ STRINGS.NAMES.MUSHA_NAMETAG = "命名项圈"
 STRINGS.RECIPE_DESC.MUSHA_NAMETAG = "可以给你的Yamche或宠物替换一个新的名字"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_NAMETAG = " 正在思考 .. "
 
+--===================其它===================================
 STRINGS.MUSHA_KEY_BUTTON = "配置快捷键"
 
 STRINGS.MUSHA_CHANGE = "变小"

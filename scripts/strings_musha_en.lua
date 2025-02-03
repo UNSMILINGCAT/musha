@@ -739,6 +739,9 @@ STRINGS.NAMES.MUSHA_NAMETAG = "Name Tag"
 STRINGS.RECIPE_DESC.MUSHA_NAMETAG = "When Yamche or Pet need a new name"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_NAMETAG = " still thinking .. "
 
+--===================其它===================================
+STRINGS.MUSHA_KEY_BUTTON = "配置快捷键"
+
 STRINGS.MUSHA_CHANGE = "变小"
 
 STRINGS.MUSHA_SPELLS = {
@@ -746,6 +749,12 @@ STRINGS.MUSHA_SPELLS = {
     MUSHA_SHADOW_PROTECTOR = "Musha的影子战士",
     MUSHA_SHADOW_COLLECTION = "Musha的影子收集人",
 }
-
-STRINGS.MUSHA_YAMCHE_WORKABLE_ON = ""
-STRINGS.MUSHA_YAMCHE_WORKABLE_OFF = ""
+--========================================物品================================================
+STRINGS.NAMES.MUSHA_ARROW = "箭"
+STRINGS.RECIPE_DESC.MUSHA_ARROW = "基本的箭"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_ARROW = "你好，刀锋男孩。"
+--========================================皮肤=================================================
+STRINGS.SKIN_NAMES.musha_sickle = "收割镰刀"
+--====================================================动作=====================================
+--=================================================buff=======================================
+STRINGS.NAMES.BUFF_MUSHABUILDER = "标签侠"

@@ -75,7 +75,11 @@ modimport("scripts/musha_adds_container.lua")
 
 modimport("scripts/musha_addPrefabPostInit.lua")
 modimport("scripts/musha_addComponentPostInit.lua")
-modimport("scripts/musha_yamche_inv.lua")
+
+if TUNING.MUSHA_YAMCHE_EQUIP then
+    modimport("scripts/musha_yamche_inv.lua")
+end
+
 modimport("scripts/musha_net.lua")
 modimport("scripts/musha_rpc.lua")
 
@@ -99,7 +103,11 @@ modimport "scripts/musha_waxwell"
 if GetModConfigData("musha_tag") then
     modimport "scripts/musha_tags.lua"
 end
-modimport "scripts/musha_crafting_container"
+
+--凤凰跟随状态容器内材料可直接用来制作
+if GetModConfigData("musha_yamche_crafting") then
+    modimport "scripts/musha_crafting_container"
+end
 
 local mushaBernie = GetModConfigData("musha_bernie")
 if mushaBernie then

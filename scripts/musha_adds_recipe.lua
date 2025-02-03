@@ -119,7 +119,8 @@ local musha_recipe = {
         config = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/glowdust.xml",
-            image = "glowdust.tex"
+            image = "glowdust.tex",
+            allowautopick = true
         }
     },
     {
@@ -130,7 +131,8 @@ local musha_recipe = {
         config = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/portion_e.xml",
-            image = "portion_e.tex"
+            image = "portion_e.tex",
+            allowautopick = true
         }
     },
     {
@@ -146,7 +148,7 @@ local musha_recipe = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow0.xml",
             image = "dummy_arrow0.tex",
-            product = "musha_arrow"
+            product = "musha_arrow",
         }
     },
     {
@@ -208,7 +210,8 @@ local musha_recipe = {
         config = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/dummy_arrow3.xml",
-            image = "dummy_arrow3.tex"
+            image = "dummy_arrow3.tex",
+            allowautopick = true
         }
     },
     {
@@ -549,7 +552,8 @@ local musha_recipe = {
         config = {
             builder_tag = "musha",
             atlas = "images/inventoryimages/cristal.xml",
-            image = "cristal.tex"
+            image = "cristal.tex",
+            allowautopick = true
         }
     },
     {
@@ -704,6 +708,7 @@ if Gem_Recipe == "color" then
             tech = TECH.NONE,
             config = {
                 builder_tag = "musha",
+                allowautopick = true
             }
         },
         {
@@ -715,6 +720,7 @@ if Gem_Recipe == "color" then
             tech = TECH.NONE,
             config = {
                 builder_tag = "musha",
+                allowautopick = true
             }
         },
         {
@@ -726,6 +732,7 @@ if Gem_Recipe == "color" then
             tech = TECH.SCIENCE_TWO,
             config = {
                 builder_tag = "musha",
+                allowautopick = true
             }
         },
         {
@@ -737,6 +744,7 @@ if Gem_Recipe == "color" then
             tech = TECH.SCIENCE_TWO,
             config = {
                 builder_tag = "musha",
+                allowautopick = true
             }
         },
         {
@@ -748,6 +756,7 @@ if Gem_Recipe == "color" then
             tech = TECH.SCIENCE_TWO,
             config = {
                 builder_tag = "musha",
+                allowautopick = true
             }
         },
     }

@@ -3,6 +3,35 @@
 --- Created by Erii.
 --- DateTime: 2022/11/14 13:28
 ---
+local function StartFollowing(inst, data)
+    local leader = data and data.leader
+    if leader then
+        inst.replica.inventory:Musha_AddOpener(leader)
+        if leader.HUD then
+            leader.HUD:Musha_OpenIvn(inst)
+        end
+    end
+end
+
+local function StopFollowing(inst, data)
+    local leader = data and data.leader
+    if leader then
+        inst.replica.inventory:Musha_RemoveOpener(leader)
+        if leader.HUD then
+            leader.HUD:Musha_CloseInv()
+        end
+    end
+end
+
+local function musha_yamche(inst)
+    if not TheWorld.ismastersim then
+        return inst
+    end
+    inst:ListenForEvent("startfollowing", StartFollowing)
+    inst:ListenForEvent("stopfollowing", StopFollowing)
+end
+AddPrefabPostInit("musha_yamche", musha_yamche)
+AddPrefabPostInit("musha_yamche_super", musha_yamche)
 
 local function OpenContainer(inst, self)
     self.opentask = nil
@@ -357,3 +386,43 @@ local function inventory(self)
     self.CanAccessItem = CanAccessItem
 end
 AddComponentPostInit("inventory", inventory)
+
+local function TakeActiveItemFromOtherEquipSlot(player, eslot)
+    local inventory = player.components.inventory
+    local yamche = player.musha_pet and player.musha_pet.yamche
+    if inventory ~= nil and yamche then
+        inventory:TakeActiveItemFromOtherEquipSlotID(eslot, yamche)
+    end
+end
+AddModRPCHandler("musha_inventoy", "TakeActiveItemFromOtherEquipSlot", TakeActiveItemFromOtherEquipSlot)
+
+local function EquipOtherActionItem(player, item)
+    local yamche = player.musha_pet and player.musha_pet.yamche
+    local inventory = yamche and yamche.components.inventory
+    if inventory ~= nil then
+        inventory:EquipOtherActionItem(item)
+    end
+end
+AddModRPCHandler("musha_inventoy", "EquipOtherActionItem", EquipOtherActionItem)
+
+local function SwapEquipWithOtherActiveItem(player, item)
+    local yamche = player.musha_pet and player.musha_pet.yamche
+    local inventory = yamche and yamche.components.inventory
+    if inventory ~= nil then
+        inventory:SwapEquipWithOtherActiveItem(item, player)
+    end
+end
+AddModRPCHandler("musha_inventoy", "SwapEquipWithOtherActiveItem", SwapEquipWithOtherActiveItem)
+
+AddGlobalClassPostConstruct("widgets/inventorybar", "Inv", function(self)
+    local old_Rebuild = self.Rebuild
+    self.Rebuild = function(self)
+        --先记录下rebuild_pending，不然执行原版的rebuild会重置rebuild_pending
+        local rebuild_pending = self.rebuild_pending
+        old_Rebuild(self)
+        --这个事件需要在rebuild之后
+        if rebuild_pending then
+            self.owner:PushEvent("musha_yamche_inv_rebuild")
+        end
+    end
+end)

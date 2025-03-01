@@ -11,6 +11,8 @@ local assets = {
     Asset("ANIM", "anim/swap_pickaxe.zip"),
     Asset("ANIM", "anim/swap_axe.zip"),
     Asset("ANIM", "anim/swap_nightmaresword.zip"),
+    Asset("ATLAS", "images/inventoryimages/musha_shadow.xml"),
+    Asset("IMAGE", "images/inventoryimages/musha_shadow.tex"),
 }
 
 local prefabs = {
@@ -524,6 +526,11 @@ local function OnRemove(inst)
     end
 end
 
+local function OnBuilt(inst, data)
+    inst:SetJob("musha_storage")
+    inst.sg:GoToState("spawn")
+end
+
 local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -671,4 +678,15 @@ local function fn()
     return inst
 end
 
-return Prefab("common/shadowmusha", fn, assets, prefabs)
+local function StorageFn()
+    local inst = fn()
+    if not TheWorld.ismastersim then
+        return inst
+    end
+    inst:ListenForEvent("onbuilt", OnBuilt)
+    return inst
+end
+
+return Prefab("common/shadowmusha", fn, assets, prefabs),
+Prefab("shadowmusha_storage", StorageFn, assets, prefabs),
+MakePlacer("shadowmusha_storage_placer", "wilson", "musha_h", "idle", nil, nil, nil, nil, nil, "four")

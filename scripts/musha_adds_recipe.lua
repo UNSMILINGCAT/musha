@@ -243,6 +243,18 @@ local musha_recipe = {
             image = "musha_hut.tex"
         }
     },
+    --{
+    --    --
+    --    name = "shadowmusha_storage",
+    --    ingredients = { { Ingredient("ash", 1), Ingredient("honey", 5) } },
+    --    tech = TECH.NONE,
+    --    config = {
+    --        placer = "shadowmusha_storage_placer",
+    --        builder_tag = "musha",
+    --        atlas = "images/inventoryimages/musha_shadow.xml",
+    --        image = "musha_shadow.tex",
+    --    }
+    --},
     {
         --桂树
         name = "moontree_musha",

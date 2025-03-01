@@ -794,6 +794,10 @@ STRINGS.MUSHA_SPELLS = {
 STRINGS.NAMES.MUSHA_ARROW = "箭"
 STRINGS.RECIPE_DESC.MUSHA_ARROW = "基本的箭"
 STRINGS.CHARACTERS.GENERIC.DESCRIBE.MUSHA_ARROW = "你好，刀锋男孩。"
+
+STRINGS.NAMES.SHADOWMUSHA_STORAGE = "Musha的影子-收集"
+STRINGS.RECIPE_DESC.SHADOWMUSHA_STORAGE = "Musha的影子-收集"
+STRINGS.CHARACTERS.GENERIC.DESCRIBE.SHADOWMUSHA_STORAGE = "Musha的影子-收集"
 --========================================皮肤=================================================
 STRINGS.SKIN_NAMES.musha_sickle = "收割镰刀"
 --====================================================动作=====================================

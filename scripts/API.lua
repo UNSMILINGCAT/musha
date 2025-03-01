@@ -210,7 +210,7 @@ local function playercontroller(self)
 end
 AddComponentPostInit("playercontroller", playercontroller)
 
-local GARDENING_CANT_TAGS = { "pickable", "stump", "withered", "barren", "INLIMBO" }
+local HORTICULTURE_CANT_TAGS = { "player", "FX", "pickable", "stump", "withered", "barren", "INLIMBO" }
 
 local function MaximizePlant(inst)
     if inst.components.farmplantstress ~= nil then
@@ -240,7 +240,6 @@ function fns.domagicgrowthfn(inst)
     end
 
     if inst.magic_growth_delay ~= nil then
-        inst:AddTag("magicgrowth")
         inst._magicgrowthtask = inst:DoTaskInTime(inst.magic_growth_delay, RepeatMagicGrowth)
         inst.magic_growth_delay = nil
         return true
@@ -274,26 +273,19 @@ function fns.domagicgrowthfn(inst)
         end
 
         if inst.components.pickable == nil then
-            inst:AddTag("magicgrowth")
-            inst._magicgrowthtask = inst:DoTaskInTime(3 + math.random(), RepeatMagicGrowth)    -- we need a new function so that seeds grow into a weeds, it will call the right function
+            inst._magicgrowthtask = inst:DoTaskInTime(0, RepeatMagicGrowth)    -- we need a new function so that seeds grow into a weeds, it will call the right function
         else
-            inst:RemoveTag("magicgrowth")
             inst.magic_tending = nil
         end
 
         return true
     end
-
-    inst:RemoveTag("magicgrowth")
     inst.magic_tending = nil
     return false
 end
 
-local function trygrowth(inst, maximize)
-    if not inst:IsValid()
-            or inst:IsInLimbo()
-            or (inst.components.witherable ~= nil and inst.components.witherable:IsWithered()) then
-
+local function trygrowth(inst, maximize, force_oversized)
+    if not inst:IsValid() or inst:IsInLimbo() or (inst.components.witherable ~= nil and inst.components.witherable:IsWithered()) then
         return false
     end
 
@@ -308,26 +300,42 @@ local function trygrowth(inst, maximize)
 
     if inst.components.growable ~= nil then
         -- If we're a tree and not a stump, or we've explicitly allowed magic growth, do the growth.
-        if inst.components.growable.magicgrowable or ((inst:HasTag("tree") or inst:HasTag("winter_tree")) and not inst:HasTag("stump")) then
+        if inst.components.growable.magicgrowable or ((inst:HasTag("tree") or inst:HasTag("winter_tree") or inst:HasTag("boulder") or inst:HasTag("siving_derivant")) and not inst:HasTag("stump")) then
             if inst.components.simplemagicgrower ~= nil then
                 inst.components.simplemagicgrower:StartGrowing()
                 return true
+            elseif inst.plant_def then
+                inst.magic_growth_delay = maximize and 2 or nil
+                inst.force_oversized = force_oversized
+                return fns.domagicgrowthfn(inst)
             elseif inst.components.growable.domagicgrowthfn ~= nil then
                 -- The upgraded horticulture book has a delayed start to make sure the plants get tended to first
                 inst.magic_growth_delay = maximize and 2 or nil
-                if inst.plant_def then
-                    fns.domagicgrowthfn(inst)
-                else
-                    inst.components.growable:DoMagicGrowth()
-                end
-                return true
+                inst.force_oversized = force_oversized
+                return inst.components.growable:DoMagicGrowth()
             else
-                return inst.components.growable:DoGrowth()
+                if inst:HasTag("siving_derivant") then
+                    inst.components.growable:DoGrowth()
+                    inst.components.growable:DoMagicGrowth()
+                    inst.components.growable:DoMagicGrowth()
+                    inst.components.growable:DoMagicGrowth()
+                    return true
+                else
+                    local stage = inst.components.growable.stage
+                    local maxstage = #inst.components.growable.stages
+                    if stage ~= maxstage then
+                        return inst.components.growable:DoGrowth()
+                    end
+                    return false
+                end
             end
         end
     end
 
     if inst.components.pickable ~= nil then
+        if inst.components.pickable.transplanted then
+            inst.components.pickable.transplanted = false
+        end
         if inst.components.pickable:CanBePicked() and inst.components.pickable.caninteractwith then
             return false
         end
@@ -355,28 +363,84 @@ local function trygrowth(inst, maximize)
 
     end
 
+    if inst.components.timer ~= nil and inst.components.timer:TimerExists("grow") then
+        inst.components.timer:StopTimer("grow")
+        inst:PushEvent("timerdone", { name = "grow" })
+    end
+    if inst.components.timer ~= nil and inst.components.timer:TimerExists("growth") then
+        inst.components.timer:StopTimer("growth")
+        inst:PushEvent("timerdone", { name = "growth" })
+    end
+    if inst.components.timer ~= nil and inst.components.timer:TimerExists("growup") then
+        inst.components.timer:StopTimer("growup")
+        inst:PushEvent("timerdone", { name = "growup" })
+    end
+
+    if inst.components.worldsettingstimer and inst.components.worldsettingstimer:TimerExists("grow") then
+        inst.components.worldsettingstimer:StopTimer("grow")
+        inst:PushEvent("timerdone", { name = "grow" })
+    end
+    if inst.components.worldsettingstimer and inst.components.worldsettingstimer:TimerExists("growth") then
+        inst.components.worldsettingstimer:StopTimer("growth")
+        inst:PushEvent("timerdone", { name = "growth" })
+    end
+    if inst.components.crop_legion ~= nil then
+        inst.components.crop_legion:DoGrow(TUNING.TOTAL_DAY_TIME * 6, true) -- 增加3天生长时间
+    end
+    if inst.components.perennialcrop ~= nil then
+        inst.components.perennialcrop:DoMagicGrowth(doer, TUNING.TOTAL_DAY_TIME * 3) -- 增加3天生长时间
+    end
+    if inst.components.perennialcrop2 ~= nil then
+        inst.components.perennialcrop2:DoMagicGrowth(doer, TUNING.TOTAL_DAY_TIME * 3) -- 增加3天生长时间
+    end
+
     return false
 end
-
-local function onread(_, reader)
-    local x, y, z = reader.Transform:GetWorldPosition()
-    local range = 30
-    local ents = TheSim:FindEntities(x, y, z, range, nil, GARDENING_CANT_TAGS)
-    if #ents > 0 then
-        trygrowth(table.remove(ents, math.random(#ents)), true)
-        if #ents > 0 then
-            local timevar = 1 - 1 / (#ents + 1)
-            for _, v in ipairs(ents) do
-                v:DoTaskInTime(timevar * math.random(), trygrowth, true)
+local function GrowNext(spell)
+    while #spell._targets > 0 do
+        local target = table.remove(spell._targets, 1)
+        if target:IsValid() and trygrowth(target, spell._maximize, spell._force_oversized) then
+            if not spell._count or spell._count > 1 then
+                spell._count = spell._count and spell._count - 1 or nil
+                spell:DoTaskInTime(0.1 + 0.3 * math.random(), GrowNext)
+                return
             end
+            break
         end
     end
+    spell:Remove()
+end
+local function do_book_horticulture_spell(x, z, max_targets, maximize, force_oversized)
+    local ents = TheSim:FindEntities(x, 0, z, 30, nil, HORTICULTURE_CANT_TAGS)
+
+    if #ents == 0 then
+        return false, "NOHORTICULTURE"
+    end
+
+    local spell = SpawnPrefab("book_horticulture_spell")
+    spell.Transform:SetPosition(x, 0, z)
+    spell._targets = ents
+    spell._count = max_targets
+    spell._maximize = maximize
+    spell._force_oversized = force_oversized
+
+    GrowNext(spell)
+
     return true
 end
-
+local function OnRead(inst, reader)
+    local x, _, z = reader.Transform:GetWorldPosition()
+    if reader and reader:HasTag("musha") then
+        return do_book_horticulture_spell(x, z, nil, true)
+    end
+    if inst.components.book and inst.components.book.MushaOldOnRead then
+        return inst.components.book.MushaOldOnRead(inst, reader)
+    end
+end
 local function book_gardening(inst)
     if inst.components.book ~= nil then
-        inst.components.book:SetOnRead(onread)
+        inst.components.book.MushaOldOnRead = inst.components.book.onread
+        inst.components.book:SetOnRead(OnRead)
     end
 end
 if TUNING.MUSHA_BOOK_GARDENING_ENHANCE then
@@ -424,5 +488,53 @@ if STACK_SIZES then
     MushaSetupvalue(stackable_replica.MaxSize, "STACK_SIZES", STACK_SIZES, true)
     local STACK_SIZE_CODES = table.invert(STACK_SIZES)
     MushaSetupvalue(stackable_replica.SetMaxSize, "STACK_SIZE_CODES", STACK_SIZE_CODES, true)
+end
+
+--技能树相关
+if GetModConfigData("musha_other_skill_max") then
+    local skilltreedata_all = require("prefabs/skilltree_defs")
+    local SKILLTREE_DEFS = skilltreedata_all.SKILLTREE_DEFS
+    TUNING.FIXME_DO_NOT_USE_FOR_MODS_OLD_MAX_XP_VALUE = TUNING.FIXME_DO_NOT_USE_FOR_MODS_OLD_MAX_XP_VALUE * 100
+    TUNING.MUSHA_SKILL_THRESHOLDS = {
+        3, -- 5, --1
+        3, -- 8, --2
+        4, -- 8, --3
+        4, -- 8, --4
+        4, --10, --5
+        5, --10, --6
+        5, --10, --7
+        5, --10, --8
+        5, --10, --9
+        5, --12, --10
+        5, --12, --11
+        5, -- 12, --12
+        5, --15, --13
+        5, -- 15, --14
+        5, -- 15, --15
+    }
+
+    for i = 1, 100, 1 do
+        table.insert(TUNING.MUSHA_SKILL_THRESHOLDS, 5)
+    end
+
+    AddClassPostConstruct("skilltreedata", function(self)
+        local GetPointsForSkillXP = self.GetPointsForSkillXP
+        function self:GetPointsForSkillXP(skillxp, ...)
+            if self.owner and self.owner:HasTag("musha") then
+                local totalxp = 0
+                local skill_tree = self.owner and SKILLTREE_DEFS[self.owner.prefab]
+                local total_skill_point = skill_tree and #table.getkeys(SKILLTREE_DEFS[self.owner.prefab]) or 99
+                for skillcount, xpthreshold in ipairs(TUNING.MUSHA_SKILL_THRESHOLDS) do
+                    totalxp = totalxp + xpthreshold
+                    if skillxp < totalxp then
+                        return math.min(skillcount - 1, total_skill_point)
+                    end
+                end
+                return math.min(#TUNING.MUSHA_SKILL_THRESHOLDS, total_skill_point)
+            else
+                return GetPointsForSkillXP(self, skillxp, ...)
+            end
+        end
+    end)
 end
 

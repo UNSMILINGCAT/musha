@@ -713,8 +713,8 @@ end
 local function sleep_test(inst, data)
     ---------------- warm_on_test ----------------
     local fire = FindEntity(inst, 6, function(ent)
-        return ent.components.burnable and ent.components.burnable:IsBurning()
-    end, { "campfire" })
+        return not ent.components.burnable or ent.components.burnable:IsBurning()
+    end, nil, nil, { "campfire", "HASHEATER" })
     local yamche = FindEntity(inst, 6, function(ent)
         return ent.components.burnable and ent.components.burnable:IsBurning()
     end, { "yamche" })

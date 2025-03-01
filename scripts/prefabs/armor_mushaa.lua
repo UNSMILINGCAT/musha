@@ -126,16 +126,9 @@ end
 
 --local function onopen(inst, owner) 
 local function onopen(inst, data)
-    local owner = data.doer
-    if inst.components.container ~= nil then
-        inst.components.container:Open(owner)
-    end
 end
 
 local function onclose(inst, owner)
-    if inst.components.container ~= nil then
-        inst.components.container:Close(owner)
-    end
 end
 
 local function onequip(inst, owner)

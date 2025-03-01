@@ -905,7 +905,6 @@ function on_sleep(inst)
     --inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_straw", "bedroll_straw")
 
     if inst.components.temperature:GetCurrent() < 10 then
-
         inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_furry", "bedroll_furry")
     else
         inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_straw", "bedroll_straw")
@@ -1085,11 +1084,9 @@ function on_wakeup(inst)
     end
 end
 
-function on_sleeping(inst)
-    inst.writing = false
-    if not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
+local function on_sleeping(inst)
+    if not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
         if TheWorld.state.isday and not inst.tiny_sleep then
-
             if math.random() < 0.2 then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_1)
             elseif math.random() < 0.2 then
@@ -1106,7 +1103,7 @@ function on_sleeping(inst)
             inst.musha_press = true
             on_wakeup(inst)
         end
-    elseif not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current < 90 then
+    elseif not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current < 90 then
         if TheWorld.state.isday and not inst.tiny_sleep then
             if (inst.warm_on or inst.warm_tent) then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_3)
@@ -1129,7 +1126,7 @@ function on_sleeping(inst)
             on_wakeup(inst)
         end
     end
-    if not inst.writing and not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and not TheWorld.state.isday and not inst.sleep_on and not inst.tiny_sleep and not inst.nsleep and not (inst.warm_on or inst.warm_tent) then
+    if not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and not TheWorld.state.isday and not inst.sleep_on and not inst.tiny_sleep and not inst.nsleep and not (inst.warm_on or inst.warm_tent) then
         if not TheWorld.state.isnight then
             if inst.components.stamina_sleep.current >= 40 and not (inst.warm_on or inst.warm_tent) then
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_DIZZY_1)

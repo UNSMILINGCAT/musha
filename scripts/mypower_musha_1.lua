@@ -378,7 +378,6 @@ local Lightning = GLOBAL.State(
                     --inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_whoosh")
                 end
                 --inst.sg:SetTimeout(cooldown)
-                inst:PerformPreviewBufferedAction()
             end,
             timeline = {
                 TimeEvent(6 * FRAMES, function(inst)

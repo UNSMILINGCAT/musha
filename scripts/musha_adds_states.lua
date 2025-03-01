@@ -721,9 +721,7 @@ local attack_frosthammer = GLOBAL.State(
           tags = { "prehammer", "attack", "notalking", "abouttoattack", "autopredict", "doing", "busy" },
 
           onenter = function(inst)
-
               inst.f_attack = true
-              --inst:DoTaskInTime(1.6, function(inst) inst.f_attack = false end )
               if inst:HasTag("musha") and not inst.on_sparkshield and not inst.light_shield then
                   inst.components.health:SetAbsorptionAmount(0.5)
               end
@@ -770,8 +768,6 @@ local attack_frosthammer = GLOBAL.State(
                   inst.AnimState:PlayAnimation("punch")
                   --inst.SoundEmitter:PlaySound("dontstarve/wilson/attack_whoosh")
               end
-              --inst.sg:SetTimeout(cooldown)
-              inst:PerformPreviewBufferedAction()
           end,
           timeline = {
               TimeEvent(6 * FRAMES, function(inst)

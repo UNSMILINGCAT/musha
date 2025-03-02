@@ -41,7 +41,7 @@ local assets = {
     Asset("IMAGE", "images/inventoryimages/musha_small_super.tex"),
     Asset("ATLAS", "images/inventoryimages/musha_small_super.xml")
 }
-
+local musha_anim = { "musha_small", "musha_teen", "musha_tall", "musha_tall2", "musha_tall3", "musha_tall4", "musha_tall5" }
 local PLANT_DEFS = require("prefabs/farm_plant_defs").PLANT_DEFS
 local plant_seed_prefabs = {}
 for _, v in pairs(PLANT_DEFS) do
@@ -136,12 +136,11 @@ local function levelexp(inst)
     inst.components.talker:Say(STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.components.health.maxhealth))
     if inst.lv < 8 and not inst.super_baby then
         local cur = math.pow(2, inst.lv) * 10 + (inst.lv - 1) * 20
-        local pre = inst.lv - 2 < 0 and 0 or (cur * 0.5 + 10 * inst.lv - 30)
-        if inst.level > pre and inst.level < cur then
-            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
-        elseif inst.level >= cur then
+        if inst.level >= cur then
             stop_working(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
+        else
+            inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
         end
     end
     inst.components.combat.externaldamagemultipliers:SetModifier(inst, 1 + inst.level / 10000, "exp")
@@ -2678,8 +2677,8 @@ local function GetSpawnPoint(inst)
 end
 
 local function Remove(inst, remove)
-    if remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() or inst.components.inventoryitem then
-        inst:OldRemove()
+    if remove or inst.isRemove or inst.components.health and inst.components.health:IsDead() or inst:HasTag("INLIMBO") then
+        inst:MushaRemove()
     end
 end
 ---
@@ -2693,7 +2692,6 @@ local function startfollowing(inst, data)
     if inst.components.inventoryitem then
         inst:RemoveComponent("inventoryitem")
     end
-    inst.Remove = Remove
     inst:SaveSpawnPoint(nil, nil, true)
     inst.Physics:ClearCollisionMask()
     inst.Physics:CollidesWith(COLLISION.GROUND)
@@ -2718,7 +2716,6 @@ local function stopfollowing(inst, data)
         inst.components.inventoryitem.atlasname = "images/inventoryimages/musha_yamche.xml"
         inst.components.inventoryitem.canonlygoinpocket = true
     end
-    inst.Remove = inst.OldRemove
     inst.fightn = true
     inst.Physics:ClearCollisionMask()
     inst.Physics:CollidesWith(COLLISION.GROUND)
@@ -2816,8 +2813,6 @@ local function create_common(inst)
 
     inst:WatchWorldState("isnight", OnIsNight)
     inst:WatchWorldState("isday", OnIsDay)
-
-    inst.OldRemove = inst.Remove
 
     return inst
 end
@@ -3089,9 +3084,35 @@ local function create_musha_yamche()
     inst.OnSave = OnSave
     inst.OnPreLoad = OnPreLoad
     inst.OnLoad = OnLoad
+    inst.MushaRemove = inst.Remove
+    inst.Remove = Remove
 
     return inst
 end
 
-return Prefab("musha_yamche", create_musha_yamche, assets),
-Prefab("musha_yamche_super", create_musha_yamche, assets)
+local function MakeYamche(prefab, lv, ice, is_super)
+    local function CreateMushaYamche()
+        local inst = create_musha_yamche()
+        if not TheWorld.ismastersim then
+            return inst
+        end
+        --等级
+        inst.lv = lv or 1
+        --超级凤凰
+        inst.super_baby = is_super
+        --冰凤凰
+        inst.iceyamche = ice or math.random() < 0.13 and true
+        --凤凰设置随机皮肤，判断是不是有没有皮肤
+        if not inst.skinname then
+            local skinname = inst.iceyamche and "musha_ice" or musha_anim[math.random(#musha_anim)]
+            inst.AnimState:SetBuild(skinname)
+            inst.skinname = skinname
+        end
+
+        return inst
+    end
+    return Prefab(prefab, CreateMushaYamche, assets)
+end
+
+return MakeYamche("musha_yamche", 1, nil, false),
+MakeYamche("musha_yamche_super", 1, nil, true)

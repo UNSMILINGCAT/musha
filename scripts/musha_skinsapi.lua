@@ -479,8 +479,8 @@ function basic_skinclear_fn(inst, skinname)
     end
     inst.AnimState:SetBuild(data.basebuild or prefab)
     if inst.components.inventoryitem ~= nil then
-        inst.components.inventoryitem.atlasname = "images/inventoryimages/" .. prefab .. ".xml"
-        inst.components.inventoryitem:ChangeImageName(prefab)
+        inst.components.inventoryitem.atlasname = data.baseatlas or ("images/inventoryimages/" .. prefab .. ".xml")
+        inst.components.inventoryitem:ChangeImageName(data.baseimage or prefab)
 
     end
     if itemskins[skinname].skinclear_fn then

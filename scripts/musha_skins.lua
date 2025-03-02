@@ -43,100 +43,142 @@ MakeCharacterSkin("musha", "musha_qiya", {
     share_bigportrait_name = "musha_none",
     build_name_override = "musha",
 })
+local musha_yamche_skin_data = {
+    basebuild = "musha_small",
+    rarity = "Loyal",
+    type = "item",
+    name = STRINGS.MUSHA_RIPCE_SKIN,
+    baseatlas = "images/inventoryimages/musha_yamche.xml",
+    baseimage = "musha_yamche",
+    atlas = "images/inventoryimages/musha_yamche.xml",
+    image = "musha_yamche",
+}
+local musha_yamche_skin_data_polly = {
+    basebuild = "musha_small",
+    basebank = "smallbird",
+    bank = "polly_rogers",
+    rarity = "Loyal",
+    type = "item",
+    name = STRINGS.MUSHA_RIPCE_SKIN,
+    baseatlas = "images/inventoryimages/musha_yamche.xml",
+    baseimage = "musha_yamche",
+    atlas = "images/inventoryimages/musha_yamche.xml",
+    image = "musha_yamche",
+}
+local musha_yamche_skin_list = {
+    { "musha_teen", shallowcopy(musha_yamche_skin_data) },
+    { "musha_tall", shallowcopy(musha_yamche_skin_data) },
+    { "musha_tall2", shallowcopy(musha_yamche_skin_data) },
+    { "musha_tall3", shallowcopy(musha_yamche_skin_data) },
+    { "musha_tall4", shallowcopy(musha_yamche_skin_data) },
+    { "musha_tall5", shallowcopy(musha_yamche_skin_data) },
+    { "musha_ice", shallowcopy(musha_yamche_skin_data) },
+    { "musha_small_polly", shallowcopy(musha_yamche_skin_data_polly) },
+    { "musha_polly", shallowcopy(musha_yamche_skin_data_polly) },
+}
+local musha_yamche_skins = {
+    musha_yamche = deepcopy(musha_yamche_skin_list),
+    musha_yamche_super = deepcopy(musha_yamche_skin_list)
+}
+for k, v in pairs(musha_yamche_skins) do
+    for _, j in pairs(v) do
+        MakeItemSkin(k, j[1], j[2])
+    end
+end
 
-MakeItemSkin("musha_yamche", "musha_teen",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_tall",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_tall2",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_tall3",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_tall4",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_tall5",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_ice",
-        {
-            basebuild = "musha_small",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_yamche.xml",
-            image = "musha_yamche",
-        })
-
-MakeItemSkin("musha_yamche", "musha_small_polly",
-        {
-            basebuild = "musha_small",
-            basebank = "smallbird",
-            bank = "polly_rogers",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_rpice.xml",
-            image = "musha_rpice",
-        })
-
-MakeItemSkin("musha_yamche", "musha_polly",
-        {
-            basebuild = "musha_small",
-            basebank = "smallbird",
-            bank = "polly_rogers",
-            rarity = "Loyal",
-            type = "item",
-            name = STRINGS.MUSHA_RIPCE_SKIN,
-            atlas = "images/inventoryimages/musha_rpice.xml",
-            image = "musha_rpice",
-        })
+--MakeItemSkin("musha_yamche", "musha_teen",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_tall",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_tall2",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_tall3",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_tall4",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_tall5",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_ice",
+--        {
+--            basebuild = "musha_small",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_yamche.xml",
+--            image = "musha_yamche",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_small_polly",
+--        {
+--            basebuild = "musha_small",
+--            basebank = "smallbird",
+--            bank = "polly_rogers",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_rpice.xml",
+--            image = "musha_rpice",
+--        })
+--
+--MakeItemSkin("musha_yamche", "musha_polly",
+--        {
+--            basebuild = "musha_small",
+--            basebank = "smallbird",
+--            bank = "polly_rogers",
+--            rarity = "Loyal",
+--            type = "item",
+--            name = STRINGS.MUSHA_RIPCE_SKIN,
+--            atlas = "images/inventoryimages/musha_rpice.xml",
+--            image = "musha_rpice",
+--        })
 
 MakeItemSkin("mushasword_frost", "musha_sickle",
         {

@@ -94,34 +94,38 @@ function inventory:TradeItem(item, slot, src_pos)
     end
     return false
 end
-local function GiveItem(self, item, slot, src_pos, drop_on_fail)
-    if item.components.inventoryitem == nil or not item:IsValid() then
+local function GiveItem(self, inst, slot, src_pos, drop_on_fail)
+    if inst.components.inventoryitem == nil or not inst:IsValid() then
         print("Warning: Can't give item because it's not an inventory item.")
         return
     end
 
-    local eslot = self:IsItemEquipped(item)
+    local eslot = self:IsItemEquipped(inst)
 
     if eslot then
         self:Unequip(eslot)
     end
 
-    local objectDestroyed = item.components.inventoryitem:OnPickup(self.inst, src_pos)
+    if inst.components.inventoryitem.owner and inst.components.inventoryitem.owner ~= self.inst then
+        inst.components.inventoryitem:RemoveFromOwner(true)
+    end
+
+    local objectDestroyed = inst.components.inventoryitem:OnPickup(self.inst, src_pos)
     if objectDestroyed then
         return
     end
 
     --判断是不是有固定格子
-    if not slot and item.prevslot and not item.prevcontainer then
-        slot = item.prevslot
+    if not slot and inst.prevslot and not inst.prevcontainer then
+        slot = inst.prevslot
     end
 
     local result
     if slot == nil and drop_on_fail == nil and self.inst:HasTag("player") then
-        result = self:TradeItem(item, slot, src_pos)
+        result = self:TradeItem(inst, slot, src_pos)
     end
     if not result then
-        return self:Musha_GiveItem(item, slot, src_pos)
+        return self:Musha_GiveItem(inst, slot, src_pos)
     end
     return result
 end

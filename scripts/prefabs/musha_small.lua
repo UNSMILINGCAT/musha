@@ -137,8 +137,8 @@ local function levelexp(inst)
     if inst.lv < 8 and not inst.super_baby then
         local cur = math.pow(2, inst.lv) * 10 + (inst.lv - 1) * 20
         if inst.level >= cur then
-            stop_working(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_GROWUP)
+            stop_working(inst)
         else
             inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. cur)
         end
@@ -1443,14 +1443,14 @@ end
 
 ---监听获得的新物品
 function fns.itemGet(inst, data)
-    if data.item == nil then
+    local item = data.item
+    if item == nil then
         return
     end
-    local item = data.item
+    if not item:HasTag("nosteal") then
+        item:AddTag("nosteal")
+    end
     if inst.iceyamche then
-        if item and not item:HasTag("nosteal") then
-            item:AddTag("nosteal")
-        end
         if item and item.components.perishable and item.components.perishable:IsPerishing() then
             item.components.perishable:StopPerishing()
             if not item.musha_perishchange and item.components.health then

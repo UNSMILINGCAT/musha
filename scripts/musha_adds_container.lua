@@ -186,6 +186,61 @@ end
 local chest_scroll_upgraded_3x3 = deepcopy(chest_scroll_3x3)
 chest_scroll_upgraded_3x3.widget.animbank = "ui_chest_upgraded_3x3"
 chest_scroll_upgraded_3x3.widget.animbuild = "ui_chest_upgraded_3x3"
+
+---滚动容器3x4布局模板
+local scroll_chest_3x4 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chester_shadow_3x4",
+        animbuild = "ui_chester_shadow_3x4",
+        musha_scroll = { num_columns = 3, num_visible_rows = 4, widget_width = 80, widget_height = 80 },
+        pos = Vector3(0, 220, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 12 do
+    table.insert(scroll_chest_3x4.widget.slotpos, Vector3(0, 0, 0))
+end
+function scroll_chest_3x4.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
+---滚动容器4x4 16格布局模板
+local chest_scroll_4x4 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chest_3x3",
+        animbuild = "ui_chest_3x3",
+        musha_scroll = { num_columns = 4, num_visible_rows = 4, widget_width = 60, widget_height = 60 },
+        pos = Vector3(0, 200, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 16 do
+    table.insert(chest_scroll_4x4.widget.slotpos, Vector3(0, 0, 0))
+end
+function chest_scroll_4x4.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
+---滚动容器3x4 20格布局模板
+local chest_scroll_4x5 = {
+    widget = {
+        slotpos = {},
+        animbank = "ui_chester_shadow_3x4",
+        animbuild = "ui_chester_shadow_3x4",
+        musha_scroll = { num_columns = 4, num_visible_rows = 5, widget_width = 60, widget_height = 60 },
+        pos = Vector3(0, 200, 0),
+        side_align_tip = 160,
+    },
+}
+for _ = 1, 20 do
+    table.insert(chest_scroll_4x5.widget.slotpos, Vector3(0, 0, 0))
+end
+function chest_scroll_4x5.itemtestfn(container, item, slot)
+    return container and container.inst ~= item
+end
+
 --基础甲容器
 params.armor_mushaa = backpack_2x4
 --公主甲
@@ -221,18 +276,18 @@ for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 36 or 0 do
     table.insert(params.chest_yamche5.widget.slotpos, Vector3(0, 0, 0))
 end
 ---6级凤凰
-params.chest_yamche6 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 45 or 6 do
+params.chest_yamche6 = deepcopy(chest_scroll_4x4)
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 40 or 0 do
     table.insert(params.chest_yamche6.widget.slotpos, Vector3(0, 0, 0))
 end
 ---7级凤凰
-params.chest_yamche7 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 54 or 9 do
+params.chest_yamche7 = deepcopy(chest_scroll_4x5)
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 44 or 0 do
     table.insert(params.chest_yamche7.widget.slotpos, Vector3(0, 0, 0))
 end
 ---8级凤凰
-params.chest_yamche8 = deepcopy(chest_scroll_3x3)
-for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 99 or 12 do
+params.chest_yamche8 = deepcopy(chest_scroll_4x5)
+for _ = 1, TUNING.MUSHA_YAMCHE_CONTAINER_SLOT and 99 or 0 do
     table.insert(params.chest_yamche8.widget.slotpos, Vector3(0, 0, 0))
 end
 ---超级凤凰

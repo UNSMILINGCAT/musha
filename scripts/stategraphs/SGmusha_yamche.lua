@@ -665,9 +665,12 @@ local states = {
                 inst.sg:GoToState("idle")
             end),
         },
+
         ontimeout = function(inst)
+            inst:ClearBufferedAction()
             inst.sg:GoToState("idle")
         end,
+
         onexit = function(inst)
             inst:ClearBufferedAction()
         end

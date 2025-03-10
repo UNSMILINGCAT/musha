@@ -333,6 +333,7 @@ local function trygrowth(inst, maximize, force_oversized)
     end
 
     if inst.components.pickable ~= nil then
+        --移植过后的也不会枯萎
         if inst.components.pickable.transplanted then
             inst.components.pickable.transplanted = false
         end

@@ -2696,3 +2696,8 @@ local function builder(inst)
     end
 end
 --AddPrefabPostInit("musha", builder)
+--========================================打开轮盘会导致容器UI关闭===============================================
+local playerhud = require "screens/playerhud"
+MushaSetupvalue(playerhud.OpenSpellWheel, "CloseAllChestContainerWidgets", function()
+end)
+--==========================================================================================================

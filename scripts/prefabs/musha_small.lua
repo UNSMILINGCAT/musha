@@ -1231,7 +1231,7 @@ end
 local function OnUpdateFueled(inst)
     local fueled = inst.components.fueled
     fueled.rate = TheWorld.state.israining and 1 + TUNING.FIREPIT_RAIN_RATE * TheWorld.state.precipitationrate or 1
-    if inst.components.burnable ~= nil then
+    if inst.components.burnable and fueled:GetCurrentSection() > 0 then
         inst.components.burnable:SetFXLevel(fueled:GetCurrentSection(), fueled:GetSectionPercent())
     end
 end

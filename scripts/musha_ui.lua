@@ -19,6 +19,10 @@ local function musha_key(self)
             if self.owner:HasTag("musha") then
                 self.keyButton:Show()
                 musha_move(self.keyButton, "musha_keyButton")
+                local x, y = self.keyButton:GetPosition():Get()
+                if x > self._scrnw or y > self._scrnh then
+                    self.keyButton:SetPosition(self._scrnw - 150, 26, 0)
+                end
                 updateMushaKey()
             else
                 self.keyButton:Hide()

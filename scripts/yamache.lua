@@ -7,7 +7,9 @@ local function init(inst)
     if inst.icon == nil then
         inst.icon = SpawnPrefab("globalmapicon")
         inst.icon.MiniMapEntity:SetIsFogRevealer(true)
-        inst.icon:TrackEntity(inst)
+        if inst.icon.TrackEntity then
+            inst.icon:TrackEntity(inst)
+        end
     end
 end
 local function aaa(inst)

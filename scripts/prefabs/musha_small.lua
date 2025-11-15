@@ -1697,14 +1697,20 @@ local function OnEat(inst, food)
     --冰凤凰吃光尘回复容器中食物保鲜
     if inst.iceyamche then
         if food.prefab == "glowdust" then
+            for _, v in pairs(inst.components.inventory.equipslots) do
+                if v.components.perishable then
+                    v.components.perishable:SetPercent(1)
+                end
+            end
+
             local inv = inst.components.container
             for i = 1, inv:GetNumSlots() do
                 local item = inv:GetItemInSlot(i)
                 if item and item.components.perishable then
                     item.components.perishable:SetPercent(1)
-                    inst.components.talker:Say(" ※ ")
                 end
             end
+            inst.components.talker:Say(" ※ ")
         end
     end
     --食用冰淇淋或者西瓜冰，火凤凰变冰凤凰
@@ -2785,7 +2791,7 @@ local function create_common(inst)
     inst.components.periodicspawner:Start()
 
     inst:AddComponent("burnable")
-    inst.components.burnable:AddBurnFX("coldfirefire", Vector3(0, 0, 0), "head")
+    inst.components.burnable:AddBurnFX(inst.iceyamche and "coldfirefire" or "campfirefire", Vector3(0, 0, 0), "head")
     inst.components.burnable:SetFXOffset(15, -160, 0)
     inst:ListenForEvent("onignite", onignite)
     inst:ListenForEvent("onextinguish", onextinguish)
@@ -2855,7 +2861,7 @@ local function OnRemove(inst)
 end
 
 -----------super baby yamche
-local function create_musha_yamche()
+local function create_musha_yamche(ice)
 
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -2919,6 +2925,9 @@ local function create_musha_yamche()
         registerNetListeners(inst)
         return inst
     end
+
+    --冰凤凰
+    inst.iceyamche = ice or math.random() < 0.13 and true or nil
 
     inst:SetBrain(brain)
     inst:SetStateGraph("SGmusha_yamche")
@@ -3048,7 +3057,7 @@ local function create_musha_yamche()
 
     --小地图
     inst:AddComponent("maprevealable")
-    inst.components.maprevealable:SetIconPrefab("globalmapiconunderfog")
+    inst.components.maprevealable:SetIconPrefab("musha_globalmapiconunderfog")
 
     inst:AddComponent("named")
     inst.components.named.possiblenames = STRINGS.PHOENIXS
@@ -3092,7 +3101,7 @@ end
 
 local function MakeYamche(prefab, lv, ice, is_super)
     local function CreateMushaYamche()
-        local inst = create_musha_yamche()
+        local inst = create_musha_yamche(ice)
         if not TheWorld.ismastersim then
             return inst
         end
@@ -3100,8 +3109,6 @@ local function MakeYamche(prefab, lv, ice, is_super)
         inst.lv = lv or 1
         --超级凤凰
         inst.super_baby = is_super
-        --冰凤凰
-        inst.iceyamche = ice or math.random() < 0.13 and true
         --凤凰设置随机皮肤，判断是不是有没有皮肤
         if not inst.skinname then
             local skinname = inst.iceyamche and "musha_ice" or musha_anim[math.random(#musha_anim)]
@@ -3114,5 +3121,5 @@ local function MakeYamche(prefab, lv, ice, is_super)
     return Prefab(prefab, CreateMushaYamche, assets)
 end
 
-return MakeYamche("musha_yamche", 1, nil, false),
+return MakeYamche("musha_yamche", 1),
 MakeYamche("musha_yamche_super", 1, nil, true)

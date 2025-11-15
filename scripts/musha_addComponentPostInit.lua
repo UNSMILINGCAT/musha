@@ -26,6 +26,16 @@ local function FindBestContainer(self, item, containers, exclude_containers)
         end
         containerwithsameitem = nil
     end
+    --优先人物物品栏
+    for _, v1 in pairs(self.itemslots or self.slots) do
+        if v1 and v1.prefab == item.prefab and v1.skinname == item.skinname then
+            if v1.components.stackable ~= nil and not v1.components.stackable:IsFull() then
+                return self.inst
+            elseif not self:IsFull() and (containerwithsameitem == nil or containerwithsameitem ~= self.inst) then
+                containerwithsameitem = self.inst
+            end
+        end
+    end
 
     --local containerwithsameitem = nil --reused with construction containers code above
     local containerwithemptyslot
@@ -88,7 +98,7 @@ function inventory:TradeItem(item, slot, src_pos)
         local dest_inst
         dest_inst = FindBestContainer(self, item, opencontainers, exclude_containers)
         opencontainers[self.inst] = nil
-        if dest_inst and dest_inst ~= self.inst and dest_inst ~= backpack then
+        if dest_inst and dest_inst ~= self.inst and dest_inst ~= backpack and dest_inst.components.container then
             return dest_inst.components.container:GiveItem(item, slot, src_pos)
         end
     end

@@ -512,7 +512,7 @@ end
 local function dodge(inst, range_offset)
     range_offset = range_offset or 0
     local target = inst.components.combat.target
-    if not (target and target.components.combat) then
+    if not (target and target.components.combat) or target:HasTag("INLIMBO") then
         return
     end
 
@@ -776,7 +776,7 @@ function mushasmallbrain:OnStart()
         end, "Dodge", Musha_Dodge(self.inst)),
 
         RunAway(self.inst, function(ent)
-            if not (ent.components.combat and ent.components.combat.target == self.inst) then
+            if not (ent.components.combat and ent.components.combat.target == self.inst) or ent:HasTag("INLIMBO") then
                 return
             end
             local target_isFrozen = ent.components.freezable and ent.components.freezable:IsFrozen()

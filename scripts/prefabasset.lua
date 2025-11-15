@@ -90,7 +90,8 @@ PrefabFiles = {
     "musha_campfirefire",
     "musha_inv_opener",
     "musha_buffs",
-    "musha_reticuleaoe"
+    "musha_reticuleaoe",
+    "musha_globalmapicon"
     --"yamchae",
 }
 

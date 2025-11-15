@@ -113,7 +113,10 @@ local mushaBernie = GetModConfigData("musha_bernie")
 if mushaBernie then
     modimport "scripts/musha_bernie"
 end
---modimport "scripts/musha_wortox"
+
+if GetModConfigData("musha_wortox") then
+    modimport "scripts/musha_wortox"
+end
 
 TUNING.MUSHA_PORTAL = GetModConfigData("musha_portal")
 TUNING.MUSHA_PORTAL_CD = math.max(GetModConfigData("musha_portal_cd"), 9)
@@ -2554,14 +2557,9 @@ AddComponentPostInit("playeractionpicker", function(self)
     local old_GetUseItemActions = self.GetUseItemActions
     function self:GetUseItemActions(target, useitem, right)
         local result = old_GetUseItemActions(self, target, useitem, right)
-        --mushaprint("=====GetUseItemActions target = " .. tostring(target) .. " useitem = " .. tostring(useitem))
-        --for i, v in ipairs(result) do
-        --    mushaprint("=====i = " .. tostring(i) .. " v = " .. tostring(v))
-        --end
         if target and target:HasTag("musha_yamche") then
             local ret = {}
-            if useitem and useitem.replica.equippable and (useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HANDS or useitem.replica.equippable:EquipSlot() == EQUIPSLOTS.HEAD) then
-                --mushaprint("=====useitem EQUIPSLOTS = " .. tostring(useitem.replica.equippable:EquipSlot()))
+            if useitem and useitem.replica.equippable then
                 table.insert(ret, BufferedAction(self.inst, target, ACTIONS.GIVE, useitem, nil, nil, nil, nil, nil))
             end
             if useitem and (not target:HasTag("INLIMBO") or target.replica.equippable and target.replica.equippable:IsEquipped()) then
@@ -2701,3 +2699,21 @@ local playerhud = require "screens/playerhud"
 MushaSetupvalue(playerhud.OpenSpellWheel, "CloseAllChestContainerWidgets", function()
 end)
 --==========================================================================================================
+
+AddComponentPostInit("maprevealable", function(self)
+    local OldStartRevealing = self.StartRevealing
+    function self:StartRevealing(restriction)
+        if self.icon == nil then
+            local icon = SpawnPrefab(self.iconprefab)
+            if icon then
+                if icon.TrackEntity == nil then
+                    icon:Remove()
+                    return
+                else
+                    icon:Remove()
+                end
+            end
+        end
+        OldStartRevealing(self, restriction)
+    end
+end)

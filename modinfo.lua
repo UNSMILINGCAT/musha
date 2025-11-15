@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[修复版]" or "Musha[bug fix]"
-version = "14.9.48"
+version = "14.9.54"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -673,13 +673,23 @@ configuration_options = {
             { description = "关闭", data = false },
             { description = "打开", data = true },
         },
-        default = true,
+        default = false,
     },
     header("强化"),
     {
         name = "musha_book_gardening_enhance",
         label = "园艺学加强",
         hover = "园艺学也会给土地施肥自动和作物对话，并且不影响巨大化",
+        options = {
+            { description = "关闭", data = false },
+            { description = "打开", data = true },
+        },
+        default = false,
+    },
+    {
+        name = "musha_wortox",
+        label = "小恶魔能力",
+        hover = "小恶魔能力",
         options = {
             { description = "关闭", data = false },
             { description = "打开", data = true },

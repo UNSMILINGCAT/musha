@@ -3,6 +3,7 @@
 --- Created by Erii.
 --- DateTime: 2023/7/29 7:40
 ---
+TUNING.MUSHA_MAX_SOULS = 40
 local wortox_soul_common = require("prefabs/wortox_soul_common")
 local function IsValidVictim(victim, explosive)
     return wortox_soul_common.HasSoul(victim) and (victim.components.health:IsDead() or explosive)
@@ -228,18 +229,18 @@ end
 local function CheckSoulsAdded(inst)
     inst._checksoulstask = nil
     local souls, count = GetSouls(inst)
-    if count > TUNING.WORTOX_MAX_SOULS then
+    if count > TUNING.MUSHA_MAX_SOULS then
         if inst._souloverloadtask then
             inst._souloverloadtask:Cancel()
             inst._souloverloadtask = nil
         end
         inst._souloverloadtask = inst:DoTaskInTime(1.2, ClearSoulOverloadTask) -- NOTES(JBK): This is >1.1 max keep it in sync with "[WST]"
         --convert count to drop count
-        count = count - math.floor(TUNING.WORTOX_MAX_SOULS / 2) + math.random(0, 2) - 1
+        count = count - TUNING.MUSHA_MAX_SOULS
         DropSouls(inst, souls, count)
-        inst.components.sanity:DoDelta(-TUNING.SANITY_MEDLARGE)
-        inst:PushEvent("souloverload")
-    elseif count > TUNING.WORTOX_MAX_SOULS * TUNING.WORTOX_WISECRACKER_TOOMANY then
+        --inst.components.sanity:DoDelta(-TUNING.SANITY_MEDLARGE)
+        --inst:PushEvent("souloverload")
+    elseif count > TUNING.MUSHA_MAX_SOULS * TUNING.WORTOX_WISECRACKER_TOOMANY then
         inst:PushEvent("soultoomany") -- This event is not used elsewhere outside of wisecracker.
     end
 end
@@ -248,7 +249,7 @@ local function CheckSoulsRemoved(inst)
     local count = 0
     for i, v in ipairs(inst.components.inventory:FindItems(IsSoul)) do
         count = count + GetStackSize(v)
-        if count >= TUNING.WORTOX_MAX_SOULS * TUNING.WORTOX_WISECRACKER_TOOFEW then
+        if count >= TUNING.MUSHA_MAX_SOULS * TUNING.WORTOX_WISECRACKER_TOOFEW then
             return
         end
     end

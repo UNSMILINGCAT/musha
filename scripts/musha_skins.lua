@@ -86,6 +86,49 @@ for k, v in pairs(musha_yamche_skins) do
     end
 end
 
+--local function CreateData(data)
+--    return {
+--        baseprefab = "musha_amulet",
+--        basebuild = "amulets",
+--        baseanim = "yellowamulet",
+--        baseimage = "yellowamulet",
+--        build = data.name,
+--        image = data.name,
+--        base_prefab = data.base_prefab,
+--        type = data.type,
+--        rarity = data.rarity,
+--        skin_tags = data.skin_tags,
+--        release_group = data.release_group,
+--        init_fn = data.init_fn
+--    }
+--end
+--
+----加载官方所有皮肤，并放入到Prefabs里面
+--local Prefabs = {}
+--local fn, _ = loadfile("prefabs/skinprefabs.lua")
+--local ret = { fn() }
+--for _, v in pairs(ret) do
+--    Prefabs[v.name] = v
+--end
+----
+--local a = {
+--    pirateback = "treasurechest",
+--    pirateback_chest = "treasurechest",
+--}
+--for k, v in pairs(a) do
+--    local skins = PREFAB_SKINS[v]
+--    if skins then
+--        for i, j in pairs(skins) do
+--            local data = Prefabs[v]
+--            if data then
+--                --MakeItemSkin("musha_amulet", v, CreateData(data))
+--            end
+--        end
+--    end
+--end
+--海盗箱子皮肤
+
+
 --MakeItemSkin("musha_yamche", "musha_teen",
 --        {
 --            basebuild = "musha_small",

@@ -153,7 +153,7 @@ local function OnRepaired(inst, item, data)
     elseif inst.forgelab_on then
         inst.active_forge = true
         forgelab(inst)
-        local exp = inst.forge_lv >= 5 and 30 or inst.forge_lv >= 4 and 20 or inst.forge_lv >= 3 and 10 or inst.forge_lv >= 2 and 5 or inst.forge_lv >= 1 and 2 or 1
+        local exp = inst.forge_lv and (inst.forge_lv >= 5 and 30 or inst.forge_lv >= 4 and 20 or inst.forge_lv >= 3 and 10 or inst.forge_lv >= 2 and 5 or inst.forge_lv >= 1 and 2) or 1
         if inst.level <= 4600 then
             inst.level = inst.level + exp
             inst.components.talker:Say(string.format("%s\n+(%d)\n[%s]%d", STRINGS.MUSHA_TALK_FORGE_LUCKY, exp, STRINGS.MUSHA_ITEM_GROWPOINTS, inst.level))

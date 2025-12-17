@@ -147,6 +147,15 @@ local component_actions = {
             end
         end
     },
+    {
+        type = "USEITEM",
+        component = "planardamage",
+        fn = function(inst, doer, target, actions, right)
+            if target:HasTag("musha_planardamage") then
+                table.insert(actions, ACTIONS.GIVE)
+            end
+        end
+    },
 }
 for _, v in pairs(actions) do
     local action = AddAction(v.id, v.str, v.fn)

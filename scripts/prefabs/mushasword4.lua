@@ -60,6 +60,13 @@ local function OnLoad(inst, data)
     end
     work(inst)
     inst.components.fueled.rate = -inst.lv * .1
+    --设置位面伤害
+    if data and data.basedamage then
+        if not inst.components.planardamage then
+            inst:AddComponent("planardamage")
+        end
+        inst.components.planardamage:SetBaseDamage(data.basedamage)
+    end
 end
 
 local function onsave(inst, data)
@@ -68,6 +75,8 @@ local function onsave(inst, data)
     data.boost = inst.boost
     data.broken = inst.broken
     data.charge_time = inst.charge_time
+    --保存位面伤害
+    data.basedamage = inst.components.planardamage and inst.components.planardamage:GetBaseDamage()
 end
 
 local function OnDurability(inst)
@@ -492,6 +501,21 @@ local function on_boost(inst)
     end
 end
 
+local function AcceptTest(inst, item)
+    --判断给与的物品是否带有位面伤害
+    if item and item.components.planardamage then
+        local basedamage = inst.components.planardamage and inst.components.planardamage:GetBaseDamage() or 0
+        return item.components.planardamage:GetBaseDamage() > basedamage
+    end
+end
+
+local function OnAccept(inst, giver, item, count)
+    if not inst.components.planardamage then
+        inst:AddComponent("planardamage")
+    end
+    inst.components.planardamage:SetBaseDamage(item.components.planardamage:GetBaseDamage())
+end
+
 local function fn()
     local inst = CreateEntity()
     inst.entity:AddTransform()
@@ -508,6 +532,7 @@ local function fn()
     inst:AddTag("sharp")
     inst:AddTag("metal")
     inst:AddTag("musha_useitem")
+    inst:AddTag("musha_planardamage")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("mushasword4.tex")
@@ -558,6 +583,10 @@ local function fn()
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
     inst.components.fueled:StartConsuming()
+
+    inst:AddComponent("trader")
+    inst.components.trader:SetAcceptTest(AcceptTest)
+    inst.components.trader:SetOnAccept(OnAccept)
 
     --inst.boost = false
     inst.axe = true

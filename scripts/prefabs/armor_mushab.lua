@@ -102,6 +102,7 @@ local function OnRepaired(inst)
     ---0.12
     local expchance3 = 0.12
     SpawnPrefab("splash").Transform:SetPosition(inst:GetPosition():Get())
+    --更新一下护甲
     UpgradeArmor(inst)
     if not inst.forgelab_on then
         if inst.level <= 4600 then
@@ -227,6 +228,15 @@ local function onunequip(inst, owner)
     inst:RemoveEventCallback("attacked", inst.freezefn, owner)
     inst:RemoveEventCallback("attacked", inst.expfn, owner)
 end
+
+local function AcceptTest(inst, item)
+
+end
+
+local function OnAccept(inst, giver, item, count)
+
+end
+
 ---公主甲
 local function fn()
     local inst = CreateEntity()
@@ -308,6 +318,10 @@ local function fn()
     inst.components.musha_repairable:SetOnRepairedFn(OnRepaired)
     inst.components.musha_repairable.repairmaterial = "musha_item"
     inst.components.musha_repairable.justrunonrepaired = true
+
+    --inst:AddComponent("trader")
+    --inst.components.trader:SetAcceptTest(AcceptTest)
+    --inst.components.trader:SetOnAccept(OnAccept)
 
     inst.lv = 1
     inst.level = 0

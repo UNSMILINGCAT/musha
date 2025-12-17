@@ -397,20 +397,7 @@ local function trygrowth(inst, maximize, force_oversized)
 
     return false
 end
-local function GrowNext(spell)
-    while #spell._targets > 0 do
-        local target = table.remove(spell._targets, 1)
-        if target:IsValid() and trygrowth(target, spell._maximize, spell._force_oversized) then
-            if not spell._count or spell._count > 1 then
-                spell._count = spell._count and spell._count - 1 or nil
-                spell:DoTaskInTime(0.1 + 0.3 * math.random(), GrowNext)
-                return
-            end
-            break
-        end
-    end
-    spell:Remove()
-end
+
 local function do_book_horticulture_spell(x, z, max_targets, maximize, force_oversized)
     local ents = TheSim:FindEntities(x, 0, z, 30, nil, HORTICULTURE_CANT_TAGS)
 
@@ -418,15 +405,17 @@ local function do_book_horticulture_spell(x, z, max_targets, maximize, force_ove
         return false, "NOHORTICULTURE"
     end
 
-    local spell = SpawnPrefab("book_horticulture_spell")
-    spell.Transform:SetPosition(x, 0, z)
-    spell._targets = ents
-    spell._count = max_targets
-    spell._maximize = maximize
-    spell._force_oversized = force_oversized
-
-    GrowNext(spell)
-
+    if #ents > 0 then
+        trygrowth(table.remove(ents, math.random(#ents)), maximize, force_oversized)
+        if #ents > 0 then
+            local timevar = 1 - 1 / (#ents + 1)
+            for i, v in ipairs(ents) do
+                v:DoTaskInTime(timevar * math.random(), function()
+                    trygrowth(v, maximize, force_oversized)
+                end)
+            end
+        end
+    end
     return true
 end
 local function OnRead(inst, reader)

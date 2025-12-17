@@ -66,7 +66,7 @@ local function levelexp(inst)
     end
 end
 
-local function onpreload(inst, data)
+local function OnPreLoad(inst, data)
     if data then
         if data.lv and data.lv > 1 then
             inst.lv = data.lv
@@ -83,19 +83,28 @@ local function onpreload(inst, data)
     end
 end
 
-local function OnLoad(inst)
+local function OnLoad(inst, data)
     fns.Upgradedamage(inst)
     setLight(inst)
     if inst.boost then
         fns.on_boost(inst)
     end
+    --设置位面伤害
+    if data and data.basedamage then
+        if not inst.components.planardamage then
+            inst:AddComponent("planardamage")
+        end
+        inst.components.planardamage:SetBaseDamage(data.basedamage)
+    end
 end
 
-local function onsave(inst, data)
+local function OnSave(inst, data)
     data.lv = inst.lv
     data.level = inst.level
     data.boost = inst.boost
     data.broken = inst.broken
+    --保存位面伤害
+    data.basedamage = inst.components.planardamage and inst.components.planardamage:GetBaseDamage()
 end
 
 local function onblink(_, _, caster)
@@ -479,6 +488,21 @@ function fns.on_boost(inst)
     end
 end
 
+local function AcceptTest(inst, item)
+    --判断给与的物品是否带有位面伤害
+    if item and item.components.planardamage then
+        local basedamage = inst.components.planardamage and inst.components.planardamage:GetBaseDamage() or 0
+        return item.components.planardamage:GetBaseDamage() > basedamage
+    end
+end
+
+local function OnAccept(inst, giver, item, count)
+    if not inst.components.planardamage then
+        inst:AddComponent("planardamage")
+    end
+    inst.components.planardamage:SetBaseDamage(item.components.planardamage:GetBaseDamage())
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -505,6 +529,7 @@ local function fn()
     inst.MiniMapEntity:SetIcon("blade_f.tex")
     inst:AddTag("sharp")
     inst:AddTag("musha_items")
+    inst:AddTag("musha_planardamage")
     inst:AddTag("musha_useitem")
     inst:AddTag("waterproofer")
     --inst:AddTag("aquatic")
@@ -562,12 +587,16 @@ local function fn()
     inst.components.musha_repairable.repairmaterial = "musha_item"
     inst.components.musha_repairable.justrunonrepaired = true
 
+    inst:AddComponent("trader")
+    inst.components.trader:SetAcceptTest(AcceptTest)
+    inst.components.trader:SetOnAccept(OnAccept)
+
     inst.lv = 1
     inst.level = 0
     inst:ListenForEvent("levelup", levelexp)
     inst.check_level = levelexp
-    inst.OnSave = onsave
-    inst.OnPreLoad = onpreload
+    inst.OnSave = OnSave
+    inst.OnPreLoad = OnPreLoad
     inst.OnLoad = OnLoad
 
     MakeHauntableLaunch(inst)

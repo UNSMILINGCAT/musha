@@ -101,11 +101,20 @@ local function OnLoad(inst, data)
     fns.Upgradedamage(inst)
     inst.components.fueled.rate = -inst.lv * .1
     work(inst)
+    --设置位面伤害
+    if data and data.basedamage then
+        if not inst.components.planardamage then
+            inst:AddComponent("planardamage")
+        end
+        inst.components.planardamage:SetBaseDamage(data.basedamage)
+    end
 end
 
 local function onsave(inst, data)
     data.lv = inst.lv
     data.level = inst.level
+    --保存位面伤害
+    data.basedamage = inst.components.planardamage and inst.components.planardamage:GetBaseDamage()
 end
 
 function fns.Upgradedamage(inst, data)
@@ -645,6 +654,21 @@ local function on_boost(inst)
     fns.changeAnim(inst)
 end
 
+local function AcceptTest(inst, item)
+    --判断给与的物品是否带有位面伤害
+    if item and item.components.planardamage then
+        local basedamage = inst.components.planardamage and inst.components.planardamage:GetBaseDamage() or 0
+        return item.components.planardamage:GetBaseDamage() > basedamage
+    end
+end
+
+local function OnAccept(inst, giver, item, count)
+    if not inst.components.planardamage then
+        inst:AddComponent("planardamage")
+    end
+    inst.components.planardamage:SetBaseDamage(item.components.planardamage:GetBaseDamage())
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -672,6 +696,7 @@ local function fn()
     inst:AddTag("waterproofer")
     inst:AddTag("frost_hammer")
     inst:AddTag("musha_useitem")
+    inst:AddTag("musha_planardamage")
 
     inst.entity:SetPristine()
     if not TheWorld.ismastersim then
@@ -720,6 +745,10 @@ local function fn()
     inst.components.fueled.ontakefuelfn = TakeItem
     inst.components.fueled.accepting = true
     inst.components.fueled:StartConsuming()
+
+    inst:AddComponent("trader")
+    inst.components.trader:SetAcceptTest(AcceptTest)
+    inst.components.trader:SetOnAccept(OnAccept)
 
     inst.lv = 1
     inst.level = 0

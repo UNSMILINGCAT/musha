@@ -342,11 +342,9 @@ local function fn()
     inst:AddComponent("inspectable")
     inst:AddComponent("inventoryitem")
     inst.components.inventoryitem:SetOnDroppedFn(OnDropped)
-    inst:DoTaskInTime(0, OnDropped)
     inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory)
     inst.components.inventoryitem.atlasname = "images/inventoryimages/mushasword_base.xml"
-
-    inst.OnLoad = OnLoad
+    inst:DoTaskInTime(0, OnDropped)
 
     inst:AddComponent("equippable")
     inst.components.equippable.restrictedtag = not getmushashare() and "musha" or nil
@@ -368,6 +366,7 @@ local function fn()
     inst.check_level = levelexp
     inst.OnSave = onsave
     inst.OnPreLoad = onpreload
+    inst.OnLoad = OnLoad
 
     MakeHauntableLaunch(inst)
     return inst

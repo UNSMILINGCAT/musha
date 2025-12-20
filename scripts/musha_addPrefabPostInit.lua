@@ -560,3 +560,13 @@ local function pondCavePrefabPostInit(inst)
     inst:SetStateGraph("SGmusha_sewing_mannequin")
 end
 AddPrefabPostInit("sewing_mannequin", pondCavePrefabPostInit)
+
+--修复某种原因导致官方方法不存在
+local function IsStuck(self)
+    return self.stuck == true
+end
+AddPrefabPostInitAny(function(inst)
+    if inst.components.pickable and inst.components.pickable.IsStuck == nil then
+        inst.components.pickable.IsStuck = IsStuck
+    end
+end)

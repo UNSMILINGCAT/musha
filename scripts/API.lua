@@ -389,10 +389,10 @@ local function trygrowth(inst, maximize, force_oversized)
         inst.components.crop_legion:DoGrow(TUNING.TOTAL_DAY_TIME * 6, true) -- 增加3天生长时间
     end
     if inst.components.perennialcrop ~= nil then
-        inst.components.perennialcrop:DoMagicGrowth(doer, TUNING.TOTAL_DAY_TIME * 3) -- 增加3天生长时间
+        --inst.components.perennialcrop:DoMagicGrowth(doer, TUNING.TOTAL_DAY_TIME * 3) -- 增加3天生长时间
     end
     if inst.components.perennialcrop2 ~= nil then
-        inst.components.perennialcrop2:DoMagicGrowth(doer, TUNING.TOTAL_DAY_TIME * 3) -- 增加3天生长时间
+        --inst.components.perennialcrop2:DoMagicGrowth(doer, TUNING.TOTAL_DAY_TIME * 3) -- 增加3天生长时间
     end
 
     return false

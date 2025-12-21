@@ -2578,6 +2578,7 @@ local function OnPreLoad(inst, data)
         end
         inst.attack_mode = data.attack_mode or inst.attack_mode
         inst.collection_item = data.collection_item
+        inst.musha_yamche_collection = data.musha_yamche_collection or inst.musha_yamche_collection
     end
 end
 
@@ -2628,6 +2629,7 @@ local function OnSave(inst, data)
     data.iceyamche = inst.iceyamche
     data.attack_mode = inst.attack_mode
     data.collection_item = inst.collection_item
+    data.musha_yamche_collection = inst.musha_yamche_collection
 end
 
 ---设置凤凰跟随
@@ -2905,6 +2907,8 @@ local function create_musha_yamche(ice)
     inst:AddTag("cooker")
     inst:AddTag("stronggrip")
     inst:AddTag("musha_irreplaceable")
+    --可控燃烧，防止点燃之后蔓延
+    inst:AddTag("controlled_burner")
 
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 22
@@ -2928,6 +2932,7 @@ local function create_musha_yamche(ice)
 
     --冰凤凰
     inst.iceyamche = ice or math.random() < 0.13 and true or nil
+    inst.musha_yamche_collection = MUSHA_YAMCHE_COLLECTION.stop
 
     inst:SetBrain(brain)
     inst:SetStateGraph("SGmusha_yamche")

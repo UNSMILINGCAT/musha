@@ -243,63 +243,63 @@ local function EatFoodAction(inst)
 end
 
 local function Working_food(inst)
-
-    local target
-    local action
-    local pt = inst:GetPosition()
-    local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
-
-    for _, item in pairs(ents) do
-
-        if ItemIgnore(item) then
-            break
-        end
-
-        if itemIgnoreList(item.prefab, itemIgnoreItems) then
-            if not item:IsInLimbo() and CanTakeItem(inst, item) then
-                if inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                    target = item
-                    action = ACTIONS.PICKUP
-                    break
-                end
-
-                local invItem = item.components.inventoryitem
-                if (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                    target = item
-                    action = ACTIONS.PICKUP
-                    break
-                end
-            end
-
-            if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
-                local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
-                if itemIgnoreList(product, productIgnoreItems) and CanTakeItem(inst, product) then
-                    target = item
-                    action = ACTIONS.PICK
-                    break
-                end
-
-            end
-
-            if item.components.crop and item.components.crop:IsReadyForHarvest() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.crop.product_prefab) then
-                target = item
-                action = ACTIONS.HARVEST
-                break
-            elseif item.components.dryer and item.components.dryer:IsDone() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.dryer.product) then
-                target = item
-                action = ACTIONS.HARVEST
-                break
-            elseif item.components.stewer and item.components.stewer:IsDone() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.stewer.product) then
-                target = item
-                action = ACTIONS.HARVEST
-                break
-            end
-        end
-    end
-
-    if target and action then
-        return BufferedAction(inst, target, action)
-    end
+    --local target
+    --local action
+    --local pt = inst:GetPosition()
+    --local ents = TheSim:FindEntities(pt.x, pt.y, pt.z, SEE_FOOD_DIST)
+    --
+    --for _, item in pairs(ents) do
+    --
+    --    if ItemIgnore(item) then
+    --        break
+    --    end
+    --
+    --    if itemIgnoreList(item.prefab, itemIgnoreItems) then
+    --        if not item:IsInLimbo() and CanTakeItem(inst, item) then
+    --            if inst.components.eater:CanEat(item) and item.components.inventoryitem and item.components.inventoryitem.canbepickedup and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+    --                target = item
+    --                action = ACTIONS.PICKUP
+    --                break
+    --            end
+    --
+    --            local invItem = item.components.inventoryitem
+    --            if (ItemIsInList(item.prefab, ValidItems) or invItem and invItem.canbepickedup and not invItem.canonlygoinpocket and item.components.stackable) and not item:HasTag("irreplaceable") and not item:HasTag("_equippable") and not item:HasTag("_container") and not item:HasTag("bundle") and not item:HasTag("nobundling") and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+    --                target = item
+    --                action = ACTIONS.PICKUP
+    --                break
+    --            end
+    --        end
+    --
+    --        if item.components.pickable and item.components.pickable.caninteractwith and item.components.pickable:CanBePicked() and (not item:HasTag("no_edible")) and (not inst:HasTag("fire")) then
+    --            local product = item.components.pickable.product or item.components.pickable.use_lootdropper_for_product
+    --            if itemIgnoreList(product, productIgnoreItems) and CanTakeItem(inst, product) then
+    --                target = item
+    --                action = ACTIONS.PICK
+    --                break
+    --            end
+    --
+    --        end
+    --
+    --        if item.components.crop and item.components.crop:IsReadyForHarvest() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.crop.product_prefab) then
+    --            target = item
+    --            action = ACTIONS.HARVEST
+    --            break
+    --        elseif item.components.dryer and item.components.dryer:IsDone() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.dryer.product) then
+    --            target = item
+    --            action = ACTIONS.HARVEST
+    --            break
+    --        elseif item.components.stewer and item.components.stewer:IsDone() and not inst:HasTag("fire") and CanTakeItem(inst, item.components.stewer.product) then
+    --            target = item
+    --            action = ACTIONS.HARVEST
+    --            break
+    --        end
+    --    end
+    --end
+    --
+    --if target and action then
+    --    return BufferedAction(inst, target, action)
+    --end
+    return MushaCollection(inst)
 end
 
 local function GetTraderFn(inst)

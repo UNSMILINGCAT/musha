@@ -803,10 +803,7 @@ local function OnAttacked(inst, data)
                         fx.Transform:SetPosition(attacker:GetPosition():Get())
                         attacker.components.burnable:IsBurning()
                         attacker.components.health:DoDelta(-50)
-                        attacker.components.burnable:Ignite(true)
-                    end
-                    if attacker and attacker.components.burnable and attacker.components.burnable:IsBurning() then
-                        attacker.components.burnable:Extinguish()
+                        attacker.components.burnable:Ignite(true, inst)
                     end
                 elseif not inst.iceyamche and inst.components.health:GetPercent() then
                     if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
@@ -958,7 +955,7 @@ local function OnHitfire(inst, data)
             --local pos = other:GetPosition()
             if other and other.components.burnable and not other:HasTag("structure") and inst.super_baby then
                 if not other:HasTag("buzzard") then
-                    other.components.burnable:Ignite()
+                    other.components.burnable:Ignite(nil, inst)
                 end
                 if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
                     SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
@@ -967,7 +964,7 @@ local function OnHitfire(inst, data)
                 other.components.health:DoDelta(-5)
             elseif other and other.components.burnable and not other:HasTag("structure") and inst.lv and not inst.doctor then
                 if not other:HasTag("buzzard") then
-                    other.components.burnable:Ignite()
+                    other.components.burnable:Ignite(nil, inst)
                 end
                 if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
                     SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
@@ -975,7 +972,7 @@ local function OnHitfire(inst, data)
                 other.components.health:DoDelta(-5 * inst.lv)
             elseif other and other.components.burnable and not other:HasTag("structure") and inst.lv and inst.doctor then
                 if not other:HasTag("buzzard") then
-                    other.components.burnable:Ignite()
+                    other.components.burnable:Ignite(nil, inst)
                 end
                 if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
                     SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
@@ -985,9 +982,6 @@ local function OnHitfire(inst, data)
                 inst.components.combat:SetTarget(nil)
                 inst.components.combat:GiveUp()
             end
-            if other.components.burnable and other.components.burnable:IsBurning() and not other:HasTag("buzzard") then
-                other.components.burnable:Extinguish()
-            end
         end
     end
 end
@@ -996,7 +990,6 @@ end
 local function OnHitfreeze(inst, data)
     local other = data.target
     if inst.iceyamche and not other:HasTag("smashable") and not other:HasTag("shadowminion") and not other:HasTag("alignwall") and other.components.health and not other.components.health:IsDead() then
-
         if other and other.components.freezable and not other:HasTag("structure") and inst.lv and inst.lv > 1 and not inst.ranger2 then
             local i = inst.lv / 10
             other.components.freezable:AddColdness(i)
@@ -1016,9 +1009,8 @@ local function OnHitfreeze(inst, data)
         elseif other and other:HasTag("musha") then
             inst.components.combat:SetTarget(nil)
             inst.components.combat:GiveUp()
-
         end
-        if other.components.burnable and other.components.burnable:IsBurning() then
+        if other.components.burnable and other.components.burnable:IsBurning() and not other.components.burnable:IsControlledBurn() then
             other.components.burnable:Extinguish()
         end
     end
@@ -1071,45 +1063,25 @@ local function on_shard_reflect(inst, data)
                 inst.SoundEmitter:PlaySound("dontstarve/common/lightningrod")
                 inst.components.health:DoDelta(5)
             end
-            if not inst.iceyamche and inst.components.health:GetPercent() < .3 then
-                if data.attacker and data.attacker.components.freezable then
-                    local prefab = "icespike_fx_" .. math.random(1, 4)
-                    local fx = SpawnPrefab(prefab)
-                    local shards = math.random(0.7, 0.8)
-                    fx.Transform:SetScale(shards, shards, shards)
-                    fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-                    data.attacker.components.freezable:AddColdness(0.4)
-                    data.attacker.components.freezable:SpawnShatterFX()
-                end
-            elseif not inst.iceyamche and inst.components.health:GetPercent() >= .3 then
+            if not inst.iceyamche and inst.components.health:GetPercent() >= .3 then
                 if data.attacker and data.attacker.components.burnable and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and math.random() < 0.25 then
                     data.attacker.components.health:DoDelta(-10)
-                    data.attacker.components.burnable:Ignite(true)
+                    data.attacker.components.burnable:Ignite(true, inst)
                 end
-            elseif inst.iceyamche and inst.components.health:GetPercent() < .3 then
+            elseif inst.iceyamche or not inst.iceyamche and inst.components.health:GetPercent() < .3 then
                 if data.attacker and data.attacker.components.freezable then
+                    local coldness = inst.components.health:GetPercent() < 0.3 and 0.6 or 0.5
+                    if not inst.iceyamche then
+                        coldness = 0.4
+                    end
                     local prefab = "icespike_fx_" .. math.random(1, 4)
                     local fx = SpawnPrefab(prefab)
                     local shards = math.random(0.7, 0.8)
                     fx.Transform:SetScale(shards, shards, shards)
                     fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-
-                    data.attacker.components.freezable:AddColdness(0.6)
+                    data.attacker.components.freezable:AddColdness(coldness)
                     data.attacker.components.freezable:SpawnShatterFX()
                 end
-            elseif inst.iceyamche and inst.components.health:GetPercent() >= .3 then
-                if data.attacker and data.attacker.components.freezable then
-                    local prefab = "icespike_fx_" .. math.random(1, 4)
-                    local fx = SpawnPrefab(prefab)
-                    local shards = math.random(0.7, 0.8)
-                    fx.Transform:SetScale(shards, shards, shards)
-                    fx.Transform:SetPosition(data.attacker:GetPosition():Get())
-                    data.attacker.components.freezable:AddColdness(0.5)
-                    data.attacker.components.freezable:SpawnShatterFX()
-                end
-            end
-            if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() then
-                data.attacker.components.burnable:Extinguish()
             end
         end
     end

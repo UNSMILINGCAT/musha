@@ -3088,10 +3088,8 @@ local function levelexp(inst, data)
     end
     --stat
     --level 1
-    while inst.level >= inst.cur_level and inst.lv < 30 do
+    while inst.lv < 30 and inst.level >= math.floor(9.455 * math.pow(inst.lv + 1, 2) - 9.455) do
         inst.lv = inst.lv + 1
-        inst.cur_level = inst.cur_level + math.ceil(inst.lv / 4.5) * (10 + math.floor(inst.lv / 3) * 10)
-        -- 320 200 150 120
     end
 
     local multiply = inst.easyh and 8 or (inst.normalh and 4) or (inst.hardh and 2) or 1
@@ -5195,7 +5193,7 @@ end
 
 --------------------------------------------------------------
 local function musha_taste(inst)
-    if not inst.full_state and inst.components.hunger.current > 180 then
+    if not inst.full_state and inst.components.hunger:GetPercent() > 0.9 then
         inst.full_state = true
         inst.normal_state = false
         inst.hungry_state = false
@@ -5211,7 +5209,7 @@ local function musha_taste(inst)
             end
         end
         inst.zero_hungry = false
-    elseif not inst.normal_state and inst.components.hunger.current <= 180 and inst.components.hunger.current > 0 then
+    elseif not inst.normal_state and inst.components.hunger:GetPercent() <= 0.9 and inst.components.hunger:GetPercent() > 0 then
         inst.full_state = false
         inst.normal_state = true
         inst.hungry_state = false
@@ -5223,7 +5221,7 @@ local function musha_taste(inst)
             inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODTYPE.VEGGIE, FOODTYPE.GOODIES })
         end
         --inst.zero_hungry = false
-    elseif not inst.hungry_state and inst.components.hunger.current <= 0 then
+    elseif not inst.hungry_state and inst.components.hunger:GetPercent() <= 0 then
         inst.full_state = false
         inst.normal_state = false
         inst.hungry_state = true

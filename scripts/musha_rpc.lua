@@ -1265,71 +1265,14 @@ function INFO(inst)
         if not inst.keep_check then
             inst.keep_check = true
             --inst.sg:AddStateTag("notalking")
-
             inst.components.talker:Say("[" .. STRINGS.MUSHA_LEVEL_NEXT_LEVEL_UP .. "] " .. STRINGS.MUSHA_LEVEL_EXP .. ":" .. (inst.level) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
             on_yamcheinfo(inst)
             on_critterinfo(inst)
-            if inst.level < 5 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "1 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 5" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 5 and inst.level < 9 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "2 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 10" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 10 and inst.level < 29 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "3 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 30" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 30 and inst.level < 49 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "4 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 50" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 50 and inst.level < 79 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "5 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 80" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 80 and inst.level < 124 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "6 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 125" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 125 and inst.level < 199 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "7 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 200" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 200 and inst.level < 339 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "8 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 340" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 340 and inst.level < 429 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "9 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 430" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 430 and inst.level < 529 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "10 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 530" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 530 and inst.level < 639 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "11 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 640" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 640 and inst.level < 759 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "12 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 760" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 760 and inst.level < 889 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "13 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 890" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 890 and inst.level < 1029 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "14 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1030" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 1030 and inst.level < 1179 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "15 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1180" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 1180 and inst.level < 1339 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "16 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1340" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 1340 and inst.level < 1509 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "17 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1510" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 1510 and inst.level < 1689 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "18 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1690" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 1690 and inst.level < 1879 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "19 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 1880" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 1880 and inst.level < 2079 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "20 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2080" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 2080 and inst.level < 2289 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "21 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2289" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 2290 and inst.level < 2499 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "22 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2500" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 2500 and inst.level < 2849 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "23 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 2850" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 2850 and inst.level < 3199 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "24 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 3200" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 3200 and inst.level < 3699 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "25 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 3700" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 3700 and inst.level < 4199 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "26 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 4200" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 4200 and inst.level < 4699 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "27 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 4700" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 4700 and inst.level < 5499 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "28 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 5500" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 5500 and inst.level < 6999 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "29 " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ 7000" .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            elseif inst.level >= 7000 then
+            --提升等级和经验
+            if inst.lv < 30 then
+                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. " " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ " .. math.floor(9.455 * math.pow(inst.lv + 1, 2) - 9.455) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
+            else
                 inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "30 \n[MAX]\n Extra EXP " .. (inst.level - 7000) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-
             end
         elseif inst.keep_check then
             inst.keep_check = false

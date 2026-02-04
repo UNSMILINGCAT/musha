@@ -1693,7 +1693,6 @@ local function OnEat(inst, food)
     end
 
     if not inst.changed then
-
         if not inst.house and food.components.edible and food.components.edible.hungervalue <= 0 then
             --inst.sg:GoToState("refuse")
             inst.components.talker:Say("foo? food?")
@@ -1758,11 +1757,8 @@ local function OnEat(inst, food)
                     poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                     poo.Transform:SetScale(0.5, 0.5, 0.5)
                 end
-
-
             elseif food.components.edible and (food.components.edible.hungervalue >= 140 or food.components.edible.healthvalue >= 30) then
                 inst.components.health:DoDelta(400)
-
                 if math.random() < rebackchance then
                     local poo = SpawnPrefab("goldnugget")
                     poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -1795,12 +1791,9 @@ local function OnEat(inst, food)
                     local poo = SpawnPrefab("wormlight_lesser")
                     poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                     poo.Transform:SetScale(0.5, 0.5, 0.5)
-
                 end
-
             elseif food.components.edible and (food.components.edible.hungervalue >= 50 or food.components.edible.healthvalue >= 20) then
                 inst.components.health:DoDelta(200)
-
                 if math.random() < rebackchance then
                     local poo = SpawnPrefab("goldnugget")
                     poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
@@ -1843,14 +1836,6 @@ local function OnEat(inst, food)
 
                 if math.random() < poopchance then
                     local poo = SpawnPrefab("guano")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("poop")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < poopchance then
-                    local poo = SpawnPrefab("spoiled_food")
                     poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                     poo.Transform:SetScale(0.5, 0.5, 0.5)
                 elseif inst.iceyamche and math.random() < poopchance then

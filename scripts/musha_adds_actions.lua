@@ -183,7 +183,7 @@ if actionqueuer_status then
 end
 
 AddAction("MUSHA_PORTAL", STRINGS.MUSHA_PORTAL, function(act)
-    if act == nil or act.doer == nil or act.pos == nil then
+    if act == nil or act.doer == nil or act.pos == nil or not act.doer.musha_portal then
         return false
     end
     local inst = act.doer
@@ -199,18 +199,21 @@ AddAction("MUSHA_PORTAL", STRINGS.MUSHA_PORTAL, function(act)
     portal.Transform:SetPosition(pt:Get())
     portal:SpawnExit(TheShard:GetShardId(), targetpos.x or pt.x, 0, targetpos.z or pt.z)
     inst.SoundEmitter:PlaySound("wanda1/wanda/portal_entrance_pre")
-    inst.musha_portal = true
-    if inst.musha_task_portal == nil then
-        inst.musha_task_portal = inst:DoTaskInTime(TUNING.MUSHA_PORTAL_CD, function()
-            inst.musha_portal = false
-            inst.musha_task_portal = nil
-        end)
-    end
+    inst.musha_portal = false
     return true
 end).map_action = true
 ACTIONS.MUSHA_PORTAL.do_not_locomote = true
 ACTIONS.MUSHA_PORTAL.rmb = true
 STRINGS.MUSHA_MODNAME = ACTIONS.MUSHA_PORTAL.mod_name
+ACTIONS.MUSHA_PORTAL.pre_action_cb = function(act)
+    if act.doer.musha_task_portal == nil then
+        act.doer.musha_portal = true
+        act.doer.musha_task_portal = act.doer:DoTaskInTime(TUNING.MUSHA_PORTAL_CD, function()
+            act.doer.musha_portal = false
+            act.doer.musha_task_portal = nil
+        end)
+    end
+end
 
 AddStategraphActionHandler("wilson", ActionHandler(GLOBAL.ACTIONS.MUSHA_PORTAL, nil))
 AddStategraphActionHandler("wilson_client", ActionHandler(GLOBAL.ACTIONS.MUSHA_PORTAL, nil))
@@ -220,10 +223,11 @@ Musha_ACTIONS_MAP_REMAP = {}
 Musha_ACTIONS_MAP_REMAP[ACTIONS.MUSHA_PORTAL.code] = function(act, targetpos)
     local doer = act.doer
     if doer == nil then
-        return nil
+        return
     end
-    if doer.musha_portal then
-        return nil
+    --判断是不是在冷却中
+    if doer.musha_task_portal then
+        return
     end
     if not TheWorld.Map:IsVisualGroundAtPoint(targetpos.x, targetpos.y, targetpos.z) then
         local ents = TheSim:FindEntities(targetpos.x, targetpos.y, targetpos.z, PLAYER_REVEAL_RADIUS * 0.4, BLINK_MAP_MUST)

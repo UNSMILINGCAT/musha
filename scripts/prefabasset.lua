@@ -615,29 +615,56 @@ AddMinimapAtlas("images/inventoryimages/bowm.xml")
 AddMinimapAtlas("images/inventoryimages/musha_chest.xml")
 
 local mod_assets = {}
---读取所有已加载的mod
-local enabledmods = ModManager.enabledmods
-
 --hook一下加载prefabs 加载完prefabs在检索数据
 local oldRegisterPrefabs = ModManager.RegisterPrefabs
-
 ModManager.RegisterPrefabs = function(self)
     oldRegisterPrefabs(self)
-    for i, modname in ipairs(enabledmods) do
-        local mod = GLOBAL.ModManager:GetMod(modname)
+    local mod = ModManager:GetMod(env.modname)
+    --检索modmain里注册的资源
+    if mod.Assets then
+        local modatlas = {}
+        local modatlas_build = {}
+        --检索所有的贴图
+        for k, v in ipairs(mod.Assets) do
+            if v.type == "ATLAS" then
+                table.insert(modatlas, v.file)
+            elseif v.type == "ATLAS_BUILD" then
+                table.insert(modatlas_build, v.file)
+            end
 
-        --检索 modmain里注册的资源
-        if mod.Assets then
+        end
+        --判断是否有对应的ATLAS_BUILD
+        for k, v in ipairs(modatlas) do
+            local notfind = true
+            for x, y in ipairs(modatlas_build) do
+                if v == y then
+                    notfind = false
+                    break
+                end
+            end
+            if notfind then
+                --没有就插入
+                --因为注册的时候会自动搜索路径，所以自己注册的时候要还原回原来的路径
+                v = string.gsub(v, "%.%./mods/[^/]+/", "", 1)
+                table.insert(mod_assets, Asset("ATLAS_BUILD", v, 256))
+            end
+        end
+    end
+
+    --检索 prefabs 里注册的资源
+    if mod.Prefabs then
+        for n, prefab in pairs(mod.Prefabs) do
             local modatlas = {}
             local modatlas_build = {}
             --检索所有的贴图
-            for k, v in ipairs(mod.Assets) do
-                if v.type == "ATLAS" then
-                    table.insert(modatlas, v.file)
-                elseif v.type == "ATLAS_BUILD" then
-                    table.insert(modatlas_build, v.file)
+            if prefab.assets then
+                for k, v in pairs(prefab.assets) do
+                    if v.type == "ATLAS" then
+                        table.insert(modatlas, v.file)
+                    elseif v.type == "ATLAS_BUILD" then
+                        table.insert(modatlas_build, v.file)
+                    end
                 end
-
             end
             --判断是否有对应的ATLAS_BUILD
             for k, v in ipairs(modatlas) do
@@ -650,47 +677,13 @@ ModManager.RegisterPrefabs = function(self)
                 end
                 if notfind then
                     --没有就插入
-                    --因为注册的时候会自动搜索路径，所以自己注册的时候要还原回原来的路径
                     v = string.gsub(v, "%.%./mods/[^/]+/", "", 1)
                     table.insert(mod_assets, Asset("ATLAS_BUILD", v, 256))
                 end
             end
         end
-
-        --检索 prefabs 里注册的资源
-        if mod.Prefabs then
-            for n, prefab in pairs(mod.Prefabs) do
-                local modatlas = {}
-                local modatlas_build = {}
-                --检索所有的贴图
-                if prefab.assets then
-                    for k, v in pairs(prefab.assets) do
-                        if v.type == "ATLAS" then
-                            table.insert(modatlas, v.file)
-                        elseif v.type == "ATLAS_BUILD" then
-                            table.insert(modatlas_build, v.file)
-                        end
-                    end
-                end
-                --判断是否有对应的ATLAS_BUILD
-                for k, v in ipairs(modatlas) do
-                    local notfind = true
-                    for x, y in ipairs(modatlas_build) do
-                        if v == y then
-                            notfind = false
-                            break
-                        end
-                    end
-                    if notfind then
-                        --没有就插入
-                        v = string.gsub(v, "%.%./mods/[^/]+/", "", 1)
-                        table.insert(mod_assets, Asset("ATLAS_BUILD", v, 256))
-                    end
-                end
-            end
-        end
     end
-    RegisterPrefabs(Prefab("MOD_assets", nil, mod_assets, nil, true))
-    TheSim:LoadPrefabs({ "MOD_assets" })
-    table.insert(self.loadedprefabs, "MOD_assets")
+    RegisterPrefabs(Prefab("musha_mod_assets", nil, mod_assets, nil, true))
+    TheSim:LoadPrefabs({ "musha_mod_assets" })
+    table.insert(self.loadedprefabs, "musha_mod_assets")
 end

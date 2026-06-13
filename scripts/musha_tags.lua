@@ -4,14 +4,14 @@
 --- DateTime: 2024/6/11 23:30
 ---
 local function musha_tag(inst)
-    local value = inst.musha_tag_nets[env.modname]:value()
-    inst.musha_tags[env.modname] = json.decode(value)
+    local value = inst.musha_tag_nets["musha"]:value()
+    inst.musha_tags["musha"] = json.decode(value)
 end
 local function any(inst)
     inst.musha_tag_nets = inst.musha_tag_nets or {}
-    inst.musha_tag_nets[env.modname] = net_string(inst.GUID, env.modname, env.modname .. "_dirty")
+    inst.musha_tag_nets["musha"] = net_string(inst.GUID, "musha", "musha_dirty")
     if not TheWorld.ismastersim then
-        inst:ListenForEvent(env.modname .. "_dirty", musha_tag)
+        inst:ListenForEvent("musha_dirty", musha_tag)
         return inst
     end
 end
@@ -19,13 +19,13 @@ AddPrefabPostInitAny(any)
 local function entityscript(self)
     self.musha_tags = self.musha_tags or {}
     self.musha_tag_nums = self.musha_tag_nums or {}
-    self.musha_tags[env.modname] = {}
-    self.musha_tag_nums[env.modname] = 0
+    self.musha_tags["musha"] = {}
+    self.musha_tag_nums["musha"] = 0
 end
 AddGlobalClassPostConstruct("entityscript", "EntityScript", entityscript)
 
 function EntityScript:MushaHasTag(tag, ...)
-    return table.contains(self.musha_tags[env.modname], tag)
+    return table.contains(self.musha_tags["musha"], tag)
 end
 
 local OldHasTag = EntityScript.HasTag
@@ -34,9 +34,9 @@ function EntityScript:HasTag(tag, ...)
 end
 
 function EntityScript:MushaAddTag(tag)
-    table.insert(self.musha_tags[env.modname], tag)
-    if self.musha_tag_nets[env.modname] then
-        self.musha_tag_nets[env.modname]:set(json.encode(self.musha_tags[env.modname]))
+    table.insert(self.musha_tags["musha"], tag)
+    if self.musha_tag_nets["musha"] then
+        self.musha_tag_nets["musha"]:set(json.encode(self.musha_tags["musha"]))
     end
 end
 
@@ -45,23 +45,23 @@ function EntityScript:AddTag(tag, ...)
     if self:HasTag(tag, ...) then
         return
     end
-    if self.musha_tag_nums[env.modname] >= 50 then
+    if self.musha_tag_nums["musha"] >= 50 then
         self:MushaAddTag(tag)
     else
         OldAddTag(self, tag, ...)
-        self.musha_tag_nums[env.modname] = self.musha_tag_nums[env.modname] + 1
+        self.musha_tag_nums["musha"] = self.musha_tag_nums["musha"] + 1
     end
 end
 
 function EntityScript:MushaRemoveTag(tag)
     local t
-    for k, v in pairs(self.musha_tags[env.modname]) do
+    for k, v in pairs(self.musha_tags["musha"]) do
         if v == tag then
-            t = table.remove(self.musha_tags[env.modname], k)
+            t = table.remove(self.musha_tags["musha"], k)
         end
     end
-    if t and self.musha_tag_nets[env.modname] then
-        self.musha_tag_nets[env.modname]:set(json.encode(self.musha_tags[env.modname]))
+    if t and self.musha_tag_nets["musha"] then
+        self.musha_tag_nets["musha"]:set(json.encode(self.musha_tags["musha"]))
     end
 end
 
@@ -72,6 +72,6 @@ function EntityScript:RemoveTag(tag, ...)
     end
     if OldHasTag(self, tag, ...) then
         OldRemoveTag(self, tag)
-        self.musha_tag_nums[env.modname] = self.musha_tag_nums[env.modname] - 1
+        self.musha_tag_nums["musha"] = self.musha_tag_nums["musha"] - 1
     end
 end

@@ -81,7 +81,7 @@ end
 local inventory = require "components/inventory"
 function inventory:TradeItem(item, slot, src_pos)
     if item ~= nil then
-        local opencontainers = self.opencontainers
+        local opencontainers = shallowcopy(self.opencontainers)
         if next(opencontainers) == nil then
             return
         end
@@ -91,7 +91,14 @@ function inventory:TradeItem(item, slot, src_pos)
         if overflow ~= nil and overflow:IsOpenedBy(self.inst) then
             backpack = overflow.inst
         end
-
+        --未打开但是参与制作的容器也可以直接拾取进去，排除跟随的凤凰
+        if self.inst.replica.inventory and self.inst.replica.inventory.crafting_containers then
+            for k, v in pairs(self.inst.replica.inventory.crafting_containers) do
+                if k.components.inventoryitem and k.components.inventoryitem:GetGrandOwner() == self.inst then
+                    opencontainers[k] = v
+                end
+            end
+        end
         opencontainers[self.inst] = true
         local container_owner = item.components.inventoryitem and item.components.inventoryitem.owner
         local exclude_containers = container_owner and container_owner ~= self.inst and { [container_owner] = true }

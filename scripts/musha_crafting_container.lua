@@ -8,34 +8,34 @@ local function inventoryitem_replica(self)
     local OldSetOwner = self.SetOwner
     function self:SetOwner(owner)
         OldSetOwner(self, owner)
-        if owner and owner:HasTag("musha_yamche") then
-            local grandOwner = self.inst.inventoryitem and self.inst.inventoryitem:GetGrandOwner()
-            grandOwner = grandOwner and grandOwner:HasTag("player") and grandOwner or nil
-            local container_opencount = owner and owner.components.container and owner.components.container.opencount or 0
-            local crafting_opencount = owner and owner.replica.container ~= nil and owner.replica.container.opencount or 0
-            local opencount = math.max(container_opencount, crafting_opencount)
-            if not (container_opencount == 1 and crafting_opencount == 1 and table.getkeys(owner.components.container.openlist)[1] == table.getkeys(owner.replica.container.openlist)[1]) then
-                opencount = container_opencount + crafting_opencount
+        --if owner and owner:HasTag("musha_yamche") then
+        local grandOwner = self.inst.inventoryitem and self.inst.inventoryitem:GetGrandOwner()
+        grandOwner = grandOwner and grandOwner:HasTag("player") and grandOwner or nil
+        local container_opencount = owner and owner.components.container and owner.components.container.opencount or 0
+        local crafting_opencount = owner and owner.replica.container ~= nil and owner.replica.container.opencount or 0
+        local opencount = math.max(container_opencount, crafting_opencount)
+        if not (container_opencount == 1 and crafting_opencount == 1 and table.getkeys(owner.components.container.openlist)[1] == table.getkeys(owner.replica.container.openlist)[1]) then
+            opencount = container_opencount + crafting_opencount
+        end
+        if not grandOwner and opencount > 1 then
+            self.inst:ForceOutOfLimbo(true)
+            if self.inst.Network ~= nil then
+                self.inst.Network:SetClassifiedTarget(nil)
             end
-            if not grandOwner and opencount > 1 then
-                self.inst:ForceOutOfLimbo(true)
-                if self.inst.Network ~= nil then
-                    self.inst.Network:SetClassifiedTarget(nil)
-                end
-                if self.classified ~= nil then
-                    self.classified.Network:SetClassifiedTarget(nil)
-                end
-            else
-                owner = (opencount == 0 and owner) or (opencount == 1 and (container_opencount == 1 and table.getkeys(owner.components.container.openlist)[1] or table.getkeys(owner.replica.container.openlist)[1])) or nil
-                self.inst:ForceOutOfLimbo(false)
-                if self.inst.Network ~= nil then
-                    self.inst.Network:SetClassifiedTarget(owner)
-                end
-                if self.classified ~= nil then
-                    self.classified.Network:SetClassifiedTarget(owner or self.inst)
-                end
+            if self.classified ~= nil then
+                self.classified.Network:SetClassifiedTarget(nil)
+            end
+        else
+            owner = (opencount == 0 and owner) or (opencount == 1 and (container_opencount == 1 and table.getkeys(owner.components.container.openlist)[1] or table.getkeys(owner.replica.container.openlist)[1])) or nil
+            self.inst:ForceOutOfLimbo(false)
+            if self.inst.Network ~= nil then
+                self.inst.Network:SetClassifiedTarget(owner)
+            end
+            if self.classified ~= nil then
+                self.classified.Network:SetClassifiedTarget(owner or self.inst)
             end
         end
+        --end
     end
 end
 AddClassPostConstruct("components/inventoryitem_replica", inventoryitem_replica)
@@ -45,7 +45,7 @@ local function SetOpener(self, opener)
     if self.inst.components.container ~= nil then
         for k, v in pairs(self.inst.components.container.slots) do
             if v.replica.container then
-                v.replica.container:CraftingOpen(opener, true)
+                v.replica.container:MushaCraftingOpen(opener, true)
             end
             v.replica.inventoryitem:SetOwner(self.inst)
         end
@@ -62,12 +62,12 @@ local function refreshcrafting()
     end
 end
 
----检测附近玩家
+---凤凰跟随玩家，要设置容器的Network:SetClassifiedTarget
 local function startfollowing(inst, data)
     local leader = data and data.leader
     if leader and leader:HasTag("player") then
-        if inst.replica.container.CraftingOpen then
-            inst.replica.container:CraftingOpen(leader)
+        if inst.replica.container.MushaCraftingOpen then
+            inst.replica.container:MushaCraftingOpen(leader)
             refreshcrafting()
         end
     end
@@ -81,6 +81,20 @@ local function stopfollowing(inst, data)
             inst.replica.container:CraftingClose(leader)
             refreshcrafting()
         end
+    end
+end
+
+local function OnPutInInventory(inst, owner)
+    if inst.replica.container.MushaCraftingOpen then
+        inst.replica.container:MushaCraftingOpen(owner)
+        refreshcrafting()
+    end
+end
+
+local function OnDropped(inst)
+    if inst.replica.container.CraftingClose then
+        inst.replica.container:CraftingClose()
+        refreshcrafting()
     end
 end
 
@@ -102,12 +116,39 @@ local function yamche(inst)
     if TheWorld.ismastersim then
         inst:ListenForEvent("startfollowing", startfollowing)
         inst:ListenForEvent("stopfollowing", stopfollowing)
+        inst:ListenForEvent("onputininventory", OnPutInInventory)
+        inst:ListenForEvent("ondropped", OnDropped)
     end
 end
 AddPrefabPostInit("musha_yamche", yamche)
 AddPrefabPostInit("musha_yamche_super", yamche)
+local function pirateback(inst)
+    local OldTryAttachClassifiedToReplicaComponent = inst.TryAttachClassifiedToReplicaComponent
+    function inst:TryAttachClassifiedToReplicaComponent(classified, name, ...)
+        local cmp = rawget(self.replica, "_")[name]
+        if name == "container" and cmp == nil then
+            if ThePlayer then
+                if ThePlayer.crafting_containers == nil then
+                    ThePlayer.crafting_containers = {}
+                end
+                ThePlayer.crafting_containers[inst] = true
+            end
+            refreshcrafting()
+        end
+        return OldTryAttachClassifiedToReplicaComponent(inst, classified, name, ...)
+    end
+    if TheWorld.ismastersim then
+        inst:ListenForEvent("onputininventory", OnPutInInventory)
+        inst:ListenForEvent("ondropped", OnDropped)
+    end
+end
+AddPrefabPostInit("pirateback", pirateback)
 
 local function container_replica(self)
+
+    if not self.inst:HasTag("musha_yamche") then
+        --return
+    end
 
     local inst = self.inst
     self.openlist = {}
@@ -155,17 +196,14 @@ local function container_replica(self)
             opencount = opencount + crafting_opencount
         end
 
-        local grandOwner = self.inst.components.inventoryitem and self.inst.components.inventoryitem:GetGrandOwner()
-        if grandOwner and grandOwner:HasTag("player") then
-            SetOpener(self, grandOwner)
-        elseif opencount == 1 then
+        if opencount == 1 then
             SetOpener(self, opener)
         elseif opencount > 1 then
             self.classified.Network:SetClassifiedTarget(nil)
             if self.inst.components.container ~= nil then
                 for k, v in pairs(self.inst.components.container.slots) do
                     if v.replica.container then
-                        v.replica.container:CraftingOpen(opener, true)
+                        v.replica.container:MushaCraftingOpen(opener, true)
                     end
                     v.replica.inventoryitem:SetOwner(self.inst)
                 end
@@ -181,17 +219,14 @@ local function container_replica(self)
             opencount = opencount + crafting_opencount
         end
 
-        local grandOwner = self.inst.components.inventoryitem and self.inst.components.inventoryitem:GetGrandOwner()
-        if grandOwner and grandOwner:HasTag("player") then
-            SetOpener(self, grandOwner)
-        elseif opencount == 1 then
+        if opencount == 1 then
             SetOpener(self, opener)
         elseif opencount > 1 then
             self.classified.Network:SetClassifiedTarget(nil)
             if self.inst.components.container ~= nil then
                 for k, v in pairs(self.inst.components.container.slots) do
                     if v.replica.container then
-                        v.replica.container:CraftingOpen(opener, true)
+                        v.replica.container:MushaCraftingOpen(opener, true)
                     end
                     v.replica.inventoryitem:SetOwner(self.inst)
                 end
@@ -208,10 +243,7 @@ local function container_replica(self)
         if not (container_opencount == 1 and crafting_opencount == 1 and table.getkeys(self.inst.components.container.openlist)[1] == table.getkeys(self.openlist)[1]) then
             opencount = container_opencount + crafting_opencount
         end
-        local grandOwner = self.inst.components.inventoryitem and self.inst.components.inventoryitem:GetGrandOwner()
-        if grandOwner and grandOwner:HasTag("player") then
-            SetOpener(self, grandOwner)
-        elseif opencount == 0 then
+        if opencount == 0 then
             SetOpener(self, nil)
         elseif opencount == 1 then
             SetOpener(self, container_opencount == 1 and table.getkeys(self.inst.components.container.openlist)[1] or table.getkeys(self.openlist)[1])
@@ -235,11 +267,7 @@ local function container_replica(self)
         if not (container_opencount == 1 and crafting_opencount == 1 and table.getkeys(self.inst.components.container.openlist)[1] == table.getkeys(self.openlist)[1]) then
             opencount = container_opencount + crafting_opencount
         end
-        --如果是在玩家身上
-        local grandOwner = self.inst.components.inventoryitem and self.inst.components.inventoryitem:GetGrandOwner()
-        if grandOwner and grandOwner:HasTag("player") then
-            SetOpener(self, grandOwner)
-        elseif opencount == 0 then
+        if opencount == 0 then
             SetOpener(self, nil)
         elseif opencount == 1 then
             SetOpener(self, container_opencount == 1 and table.getkeys(self.inst.components.container.openlist)[1] or table.getkeys(self.openlist)[1])
@@ -256,7 +284,8 @@ local function container_replica(self)
         end
     end
 
-    function self:CraftingOpen(doer)
+    --服务端调用
+    function self:MushaCraftingOpen(doer)
         if doer ~= nil and self.openlist[doer] == nil and doer.replica.inventory and doer.replica.inventory.crafting_containers and not doer.replica.inventory.crafting_containers[inst] then
             doer.replica.inventory.crafting_containers[inst] = true
             self.openlist[doer] = true
@@ -283,7 +312,7 @@ local function container_replica(self)
     local old_Has = self.Has
     function self:Has(prefab, amount, iscrafting)
         local has, num_found = old_Has(self, prefab, amount, iscrafting)
-        if not has and num_found <= 0 and self.classified and iscrafting then
+        if not has and num_found <= 0 and self.classified and self.classified.Has and iscrafting then
             return self.classified:Has(prefab, amount, iscrafting)
         else
             return has, num_found
@@ -349,8 +378,8 @@ local function inventory(self)
 
     local old_RemoveItem = self.RemoveItem
     function self:RemoveItem(item, wholestack, checkallcontainers)
-        local item = old_RemoveItem(self, item, wholestack, checkallcontainers)
-        if not item and checkallcontainers then
+        local result = old_RemoveItem(self, item, wholestack, checkallcontainers)
+        if not result and checkallcontainers then
             local containers = self.inst.replica.inventory and self.inst.replica.inventory.crafting_containers or {}
             local overflow = self:GetOverflowContainer()
             for container_inst in pairs(containers) do
@@ -363,7 +392,7 @@ local function inventory(self)
                 end
             end
         end
-        return item
+        return result
     end
 
     local old_GetCraftingIngredient = self.GetCraftingIngredient

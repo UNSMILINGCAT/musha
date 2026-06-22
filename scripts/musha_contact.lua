@@ -154,6 +154,15 @@ local function Collection(inst, is_container_item)
 end
 _G.MushaCollection = Collection
 
+--- 统一封装随机说话函数
+function SayRandomLine(inst, str_table)
+    if not str_table or #str_table == 0 then
+        return -- 静默兜底，不报错
+    end
+    local line = str_table[math.random(#str_table)]
+    inst.components.talker:Say(line)
+end
+_G.MushaSayRandomLine = SayRandomLine
 ---凤凰采集模式
 MUSHA_YAMCHE_COLLECTION = {
     --停止采集
@@ -167,13 +176,13 @@ _G.MUSHA_YAMCHE_COLLECTION = MUSHA_YAMCHE_COLLECTION
 ---凤凰攻击模式定义
 MUSHA_YAMCHE_ATTACKMODE = {
     ---主动攻击
-    active = "defense",
+    active = { name = "active", next = "defense" },
     ---防御
-    defense = "peace",
+    defense = { name = "defense", next = "peace" },
     ---回避
-    peace = "active",
+    peace = { name = "peace", next = "active" },
     ---狂暴
-    crazyness = "active"
+    crazyness = { name = "crazyness", next = "active" }
 }
 
 MUSHA_STATE = {
@@ -210,44 +219,4 @@ musha_skin_state = {
         musha_normal_sw2 = "musha_hunger_sw2",
         musha_qiya = "musha_qiya_berserk",
     }
-}
-
---定义等级对应的位面防御
-_G.MUSHA_PLANARDEFENSE_1 = {
-    [30] = 5
-}
-_G.MUSHA_PLANARDEFENSE_2 = {
-    [30] = 10
-}
---定义公主的等级和对应的经验
-_G.MUSHA_LEVEL_EXP = {
-    [1] = 5, --1级5
-    [2] = 10, --5
-    [3] = 30, --20
-    [4] = 50, --20
-    [5] = 80, --30
-    [6] = 120, --40
-    [7] = 200, --80
-    [8] = 290, --90
-    [9] = 390, --100
-    [10] = 500, --110
-    [11] = 620, --120
-    [12] = 750, --130
-    [13] = 890, --140
-    [14] = 1030, --140
-    [15] = 1180, --150
-    [16] = 1340,
-    [17] = 1510,
-    [18] = 1690,
-    [19] = 1880,
-    [20] = 2080,
-    [21] = 2290,
-    [22] = 2500,
-    [23] = 2850,
-    [24] = 3200,
-    [25] = 3700,
-    [26] = 4200,
-    [27] = 4700,
-    [28] = 5500,
-    [29] = 7000,
 }

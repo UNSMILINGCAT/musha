@@ -258,7 +258,6 @@ local function onattack_FRAME(inst, attacker, target)
     end
 
     if target ~= nil and target.components.health and not target.components.health:IsDead() and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") then
-
         --if not inst.boost then
         local random1 = inst.lv * .01 + 0.1
         if target and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and math.random() < random1 then
@@ -267,7 +266,7 @@ local function onattack_FRAME(inst, attacker, target)
             fx.Transform:SetScale(0.4, 0.4, 0.4)
             fx.Transform:SetPosition(target:GetPosition():Get())
             if target.components.burnable then
-                target.components.burnable:Ignite()
+                target.components.burnable:Ignite("firesplash_fx", inst)
             end
             local fx2 = SpawnPrefab("statue_transition")
             local pos = Vector3(target.Transform:GetWorldPosition())
@@ -277,53 +276,43 @@ local function onattack_FRAME(inst, attacker, target)
         end
 
         if inst.boost then
-
             local fx3 = SpawnPrefab("groundpoundring_fx")
             local pos = Vector3(target.Transform:GetWorldPosition())
             fx3.Transform:SetScale(0.3, 0.3, 0.3)
             fx3.Transform:SetPosition(pos:Get())
 
-            if (target.components.burnable or target.components.freezable) and not target:HasTag("structure") and not target:HasTag("smashable") and not target:HasTag("companion") and not target:HasTag("yamcheb") and not target:HasTag("yamche") then
-
+            if not target:HasTag("structure") and not target:HasTag("smashable") and not target:HasTag("companion") and not target:HasTag("yamcheb") and not target:HasTag("yamche") then
                 local random = inst.lv <= 10 and poisone_1 or (inst.lv > 10 and inst.lv <= 20 and poisone_2) or poisone_3
-
-                if math.random() < random and inst.boost then
-
+                if math.random() < random then
                     local damage = inst.lv <= 10 and 4 or (inst.lv > 10 and inst.lv <= 20 and 7) or 9
                     if not target:HasTag("slow_poison") then
                         target:AddTag("slow_poison")
                     end
                     if target.slow_poison == nil then
-                        local poison = SpawnPrefab("debuff_blood")
-                        if poison and target:HasTag("slow_poison") then
-                            poison.Transform:SetPosition(target:GetPosition():Get())
-                            local follower = poison.entity:AddFollower()
+                        target.slow_poison = SpawnPrefab("debuff_blood")
+                        if target.slow_poison then
+                            target.slow_poison.entity:AddFollower()
                             if target:HasTag("cavedweller") then
-                                follower:FollowSymbol(target.GUID, "body", 0, -10, 0.5)
+                                target.slow_poison.Follower:FollowSymbol(target.GUID, "body", 0, -10, 0.5)
                             else
-                                follower:FollowSymbol(target.GUID, target.components.combat and target.components.combat.hiteffectsymbol, 0, -10, 0.5)
+                                target.slow_poison.Follower:FollowSymbol(target.GUID, target.components.combat and target.components.combat.hiteffectsymbol, 0, -10, 0.5)
                             end
-                            target.slow_poison = poison
                         end
                     end
-                    if inst.blood == nil then
-                        inst.blood = SpawnPrefab("debuff_blood")
-                        local follower = inst.blood.entity:AddFollower()
-                        follower:FollowSymbol(attacker.GUID, "swap_object", 1, -150, 0.5)
-                    end
                     target:DoPeriodicTask(3, function()
-                        --mushaprint("=====slow_poison = target = " .. tostring(target))
                         if target:HasTag("slow_poison") and target.components.health and not target.components.health:IsDead() then
-                            if attacker and attacker:IsValid() then
-                                attacker.components.health:DoDelta(damage)
+                            if inst.blood == nil then
+                                inst.blood = SpawnPrefab("debuff_blood")
+                                inst.blood.entity:AddFollower()
+                                inst.blood.Follower:FollowSymbol(attacker.GUID, "swap_object", 1, -150, 0.5)
                             end
-                            if target:HasTag("slow_poison") and target.components.combat and not target.components.health:IsDead() and not target:HasTag("epic") then
-                                target.components.combat:GetAttacked(inst, damage)
-                            elseif target:HasTag("slow_poison") and target.components.combat and not target.components.health:IsDead() and target:HasTag("epic") then
-                                target.components.health:DoDelta(-damage)
+                            local owner = inst.components.equippable:IsEquipped() and inst.components.inventoryitem.owner
+                            if owner and owner:IsValid() and owner.components.health then
+                                owner.components.health:DoDelta(damage)
                             end
+                            target.components.health:DoDelta(-damage)
                             target.SoundEmitter:PlaySound("dontstarve/common/gem_shatter")
-                        elseif not target.components.health or target.components.health and target.components.health:IsDead() then
+                        else
                             if target.slow_poison then
                                 target.slow_poison:Remove()
                                 target.slow_poison = nil
@@ -334,24 +323,9 @@ local function onattack_FRAME(inst, attacker, target)
                             end
                         end
                     end)
-                    --target:DoTaskInTime(15, function()
-                    --if target ~= nil and target.components.locomotor and poison then
-                    --    target.components.locomotor.groundspeedmultiplier = 1
-                    --    target:RemoveTag("slow_poison")
-                    --    poison:Remove()
-                    --end
-                    --if inst.blood then
-                    --    inst.blood:Remove()
-                    --    inst.blood = nil
-                    --end
-                    --end)
                 end
             end
         end
-    end
-
-    if target.components.burnable and target.components.burnable:IsBurning() and not target:HasTag("buzzard") then
-        target.components.burnable:Extinguish()
     end
 end
 
@@ -423,6 +397,9 @@ local function onequip(inst, owner)
     inst._onsanitydelta = function()
         fns.blinkstaff(inst, owner)
     end
+    if inst.blood and inst.blood.Follower then
+        inst.blood.Follower:FollowSymbol(owner.GUID, "swap_object", 1, -150, 0.5)
+    end
     inst:ListenForEvent("sanitydelta", inst._onsanitydelta, owner)
 end
 
@@ -437,11 +414,9 @@ local function onunequip(inst, owner)
 
     inst:RemoveTag("phoenix_axe")
 
-    if inst.blood then
-        inst.blood:Remove()
-        inst.blood = nil
+    if inst.blood and inst.blood.Follower then
+        inst.blood.Follower:FollowSymbol(inst.GUID, "phoenixaxe", 1, -150, 0.5)
     end
-
     owner:RemoveEventCallback("sanitydelta", inst._onsanitydelta, owner)
 end
 
@@ -533,6 +508,8 @@ local function fn()
     inst:AddTag("metal")
     inst:AddTag("musha_useitem")
     inst:AddTag("musha_planardamage")
+    --可控燃烧，防止点燃之后蔓延
+    inst:AddTag("controlled_burner")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("mushasword4.tex")
@@ -544,6 +521,8 @@ local function fn()
     inst.components.talker.colour = Vector3(1, 0.8, 0.65, 1)
     inst.components.talker.offset = Vector3(200, -250, 0)
     inst.components.talker.symbol = "swap_object"
+
+    inst:AddComponent("skilltreeupdater")
 
     inst.entity:SetPristine()
 

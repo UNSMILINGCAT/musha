@@ -1,5 +1,4 @@
-local assets =
-{
+local assets = {
     Asset("DYNAMIC_ANIM", "anim/dynamic/lantern_winter.zip"),
     Asset("PKGREF", "anim/dynamic/lantern_winter.dyn"),
 }
@@ -53,7 +52,7 @@ local function CreateSnowflake(snowflakeemitter, variation, step)
     inst.AnimState:SetFinalOffset(1)
 
     inst.snowflakeemitter = snowflakeemitter
-    inst.anim = "snowfall"..tostring(variation)
+    inst.anim = "snowfall" .. tostring(variation)
     inst.step = step
     inst:ListenForEvent("animover", OnSnowflakeAnimOver)
     OnSnowflakeAnimOver(inst)
@@ -94,7 +93,7 @@ local function heldfn()
         end
         inst.ismoving = false
         inst:DoPeriodicTask(0, CheckMoving)
-		
+
     end
 
     inst.entity:SetPristine()
@@ -104,8 +103,44 @@ local function heldfn()
     end
 
     inst.persists = false
-	inst.kill_fx = kill_fx
-	kill_fx(inst)
+    inst.kill_fx = kill_fx
+    kill_fx(inst)
+    return inst
+end
+
+local function Fn()
+    local inst = CreateEntity()
+
+    inst.entity:AddTransform()
+    inst.entity:AddNetwork()
+
+    inst:AddTag("FX")
+
+    --Dedicated server does not need to spawn the local fx
+    if not TheNet:IsDedicated() then
+        for i = 0, 5 do
+            local delay = i * 86 / 6 * FRAMES
+            inst:DoTaskInTime(delay + 1 * FRAMES, CreateSnowflake, 1, i)
+            inst:DoTaskInTime(delay + 7 * FRAMES, CreateSnowflake, 2, i)
+            inst:DoTaskInTime(delay + 13 * FRAMES, CreateSnowflake, 3, i)
+            inst:DoTaskInTime(delay + 30 * FRAMES, CreateSnowflake, 4, i)
+            inst:DoTaskInTime(delay + 41 * FRAMES, CreateSnowflake, 5, i)
+            inst:DoTaskInTime(delay + 58 * FRAMES, CreateSnowflake, 6, i)
+            inst:DoTaskInTime(delay + 67 * FRAMES, CreateSnowflake, 7, i)
+        end
+        inst.ismoving = false
+        inst:DoPeriodicTask(0, CheckMoving)
+
+    end
+
+    inst.entity:SetPristine()
+
+    if not TheWorld.ismastersim then
+        return inst
+    end
+
+    inst.persists = false
+    inst.kill_fx = kill_fx
     return inst
 end
 
@@ -157,4 +192,5 @@ local function groundfn()
 end
 
 return Prefab("lantern_winter_fx_held2", heldfn, assets),
-    Prefab("lantern_winter_fx_ground2", groundfn, assets)
+Prefab("musha_lantern_winter_fx_held", Fn, assets),
+Prefab("lantern_winter_fx_ground2", groundfn, assets)

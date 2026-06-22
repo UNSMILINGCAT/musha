@@ -152,24 +152,6 @@ local function OnAttacked(inst, data)
     inst._last_attacked_time = time
 end
 
-local function on_close(inst)
-    inst.close = true
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, { "musha" })
-    for k, v in pairs(ents) do
-        if inst.close and not inst.components.follower.leader and v:HasTag("musha") then
-            v.components.leader:AddFollower(inst)
-        end
-    end
-end
-local function on_far(inst)
-    inst.close = false
-    local leader = inst.components.follower.leader
-    --[[if not inst.limited and inst. inst.components.follower.leader and leader:HasTag("musha") then
-    inst.components.follower:SetLeader(nil)
-    end]]
-end
-
 local function fn()
     local inst = CreateEntity()
 
@@ -185,18 +167,15 @@ local function fn()
     inst.AnimState:SetBuild("tentacle_frost")
     inst.AnimState:PlayAnimation("idle")
 
-    --inst:AddTag("companion")
-    --inst:AddTag("monster")    
-    -- inst:AddTag("hostile")
     inst:AddTag("wet")
     inst:AddTag("companion")
     inst:AddTag("character")
     inst:AddTag("frost_tentacle")
     inst:AddTag("NOBLOCK")
-    --	inst:AddTag("yamche")
-    --  inst:AddTag("WORM_DANGER")
+
     inst:AddComponent("colourtweener")
     inst.components.colourtweener:StartTween({ 1, 1, 1, .85 }, 0)
+
     inst:AddComponent("talker")
     inst.components.talker.fontsize = 21
     inst.components.talker.colour = Vector3(20, 20, 100, 1)
@@ -227,9 +206,6 @@ local function fn()
 
     MakeLargeFreezableCharacter(inst)
 
-    --[[inst:AddComponent("sanityaura")
-    inst.components.sanityaura.aura = -TUNING.SANITYAURA_MED]]
-
     inst:ListenForEvent("onhitother", OnHitfreeze)
     inst:AddComponent("inspectable")
     inst:AddComponent("lootdropper")
@@ -239,6 +215,8 @@ local function fn()
     inst:SetStateGraph("SGtentacle")
 
     inst:ListenForEvent("attacked", OnAttacked)
+
+    inst.persists = false
 
     return inst
 end

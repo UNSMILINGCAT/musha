@@ -215,15 +215,8 @@ local function onattack_base(inst, attacker, target)
 
     -----
     if math.random() < flamechance and target.components.burnable and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("wall") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and not inst.boost and inst.level >= 210 then
-        target.components.burnable:Ignite()
+        target.components.burnable:Ignite(nil, inst)
         target.components.health:DoDelta(-12)
-
-    end
-    if target.components.sleeper and target.components.sleeper:IsAsleep() then
-        target.components.sleeper:WakeUp()
-    end
-    if target.components.burnable and target.components.burnable:IsBurning() and not target:HasTag("buzzard") then
-        target.components.burnable:Extinguish()
     end
 end
 
@@ -317,14 +310,17 @@ local function fn()
     inst:AddTag("waterproofer")
     inst:AddTag("musha_items")
     inst:AddTag("aquatic")
+    --可控燃烧，防止点燃之后蔓延
+    inst:AddTag("controlled_burner")
 
     inst:AddComponent("talker")
-
     inst.components.talker.fontsize = 20
     inst.components.talker.font = TALKINGFONT
     inst.components.talker.colour = Vector3(0.75, 0.75, 0.75, 1)
     inst.components.talker.offset = Vector3(200, -250, 0)
     inst.components.talker.symbol = "swap_object"
+
+    inst:AddComponent("skilltreeupdater")
 
     local swap_data = { bank = "nightmaresword", anim = "anim" }
     MakeInventoryFloatable(inst, "small", 0.2, 0.80, nil, nil, "swap_data")
@@ -336,7 +332,6 @@ local function fn()
     end
 
     inst:AddComponent("weapon")
-    inst.components.weapon:SetOnAttack(Upgradedamage)
     inst.components.weapon:SetOnAttack(onattack_base)
 
     inst:AddComponent("inspectable")

@@ -4,7 +4,7 @@
 --- DateTime: 2021/12/14 10:44
 ---
 
-function musha_debug()
+function MushaDebug()
     local player = ConsoleCommandPlayer()
     if player == nil then
         return
@@ -20,3 +20,102 @@ function musha_debug()
         end
     end
 end
+
+function MushaDebugPlayerInfo()
+    local player = ConsoleCommandPlayer()
+    if player == nil then
+        return
+    end
+    MushDebugInfo("", tostring(player))
+end
+TUNING.MUSHA_DEBUG_MODE = GetModConfigData("musha_debug")
+-- ====================== 【调试系统】 ======================
+local DEBUG = {
+    ENABLED = TUNING.MUSHA_DEBUG_MODE or false, -- 总开关
+    LEVEL = {
+        INFO = 1,
+        WARNING = 2,
+        ERROR = 3,
+        CRITICAL = 4
+    },
+    MODULES = {
+        HEALTH = "HEALTH",
+        STAMINA = "STAMINA",
+        LEVEL = "LEVEL",
+        COMBAT = "COMBAT",
+        STATE = "STATE",
+        ABILITY = "ABILITY",
+        ALL = "ALL"
+    }
+}
+
+-- 获取调用者的行号（核心函数）
+local function GetCallerLine()
+    if not DEBUG.ENABLED then
+        return ""
+    end
+
+    -- 获取调用栈信息（跳过当前函数和DebugPrint函数）
+    local info = debug.getinfo(4, "Sl")
+    if info and info.source and info.currentline then
+        -- 提取文件名（去掉路径）
+        local filename = string.match(info.source, "[^/\\]+$") or info.short_src
+        return string.format("%s:%d", filename, info.currentline)
+    end
+    return "unknown"
+end
+
+-- 调试输出函数
+local function DebugPrint(module, level, ...)
+    if not DEBUG.ENABLED then
+        return
+    end
+
+    local prefix = "[===MUSHA===]"
+    local line_info = GetCallerLine()
+
+    -- 模块前缀
+    if module ~= DEBUG.MODULES.ALL then
+        prefix = prefix .. "[" .. module .. "]"
+    end
+
+    -- 级别前缀
+    local level_str = ""
+    if level == DEBUG.LEVEL.INFO then
+        level_str = "[INFO]"
+    elseif level == DEBUG.LEVEL.WARNING then
+        level_str = "[WARN]"
+    elseif level == DEBUG.LEVEL.ERROR then
+        level_str = "[ERROR]"
+    elseif level == DEBUG.LEVEL.CRITICAL then
+        level_str = "[CRIT]"
+    end
+
+    -- 获取时间戳
+    local time_str = os.date("%H:%M:%S")
+
+    -- 组合消息
+    local args = { ... }
+    local message = ""
+    for i, arg in pairs(args) do
+        message = message .. tostring(arg) .. " "
+    end
+
+    -- 输出
+    print(string.format("%s %s %s %s | %s", time_str, prefix, level_str, line_info, message))
+end
+
+-- 快捷函数
+function DebugInfo(module, ...)
+    DebugPrint(module, DEBUG.LEVEL.INFO, ...)
+end
+function DebugWarn(module, ...)
+    DebugPrint(module, DEBUG.LEVEL.WARNING, ...)
+end
+function DebugError(module, ...)
+    DebugPrint(module, DEBUG.LEVEL.ERROR, ...)
+end
+function DebugCrit(module, ...)
+    DebugPrint(module, DEBUG.LEVEL.CRITICAL, ...)
+end
+_G.MushDebugInfo = DebugInfo

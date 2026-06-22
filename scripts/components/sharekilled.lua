@@ -5,8 +5,6 @@
 ---
 
 ---助攻获得经验
-
-require("musha_debug")
 local function ondeathexp(inst, data)
     local afflicter = data and data.afflicter
     if inst.sharecombat then

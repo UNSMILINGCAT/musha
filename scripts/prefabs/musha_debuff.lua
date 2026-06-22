@@ -481,7 +481,6 @@ local function tired_90()
 
     if not TheWorld.ismastersim then
         inst:ListenForEvent("fadedirty", OnFadeDirty)
-
         return inst
     end
 

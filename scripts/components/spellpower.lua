@@ -1,8 +1,95 @@
-local function onmax(self, max)
+--------------------------------------------------------------------------
+-- 状态判断（统一接口）
+--------------------------------------------------------------------------
+local STATES = {
+    IS_SLEEPING = function(inst)
+        return inst.sleep_on
+    end,
+    IS_TINY_SLEEP = function(inst)
+        return inst.tiny_sleep
+    end,
+    IS_VALKYRIE = function(inst)
+        return inst.active_valkyrie
+    end,
+    IS_BERSERK = function(inst)
+        return inst.berserk or inst.fberserk
+    end,
+    IS_NORMAL = function(inst)
+        return inst.strength == "full" or inst.strength == "normal"
+    end,
+    IS_UNSTABLE = function(inst)
+        return inst.unstable_mana
+    end,
+    HAS_MANA_SHIELD = function(inst)
+        return not inst.components.timer:TimerExists("forcefield")
+    end,
+}
+
+--------------------------------------------------------------------------
+-- 难度回蓝倍率表（核心优化点）
+--------------------------------------------------------------------------
+local REGEN_TABLE = {
+    [STATES.IS_SLEEPING] = {
+        veasy = 4,
+        easy = 3,
+        normal = 2,
+        hard = 1,
+        hardcore = 0.5,
+    },
+    [STATES.IS_TINY_SLEEP] = {
+        veasy = 1,
+        easy = 0.5,
+        normal = 0.25,
+        hard = 0.1,
+        hardcore = 0.1,
+    },
+    [STATES.IS_VALKYRIE] = {
+        veasy = 0.3,
+        easy = 0.2,
+        normal = 0.1,
+        hard = 0.05,
+        hardcore = 0.025,
+    },
+    [STATES.IS_BERSERK] = {
+        veasy = 0.6,
+        easy = 0.4,
+        normal = 0.2,
+        hard = 0.1,
+        hardcore = 0.1,
+    },
+    [STATES.IS_NORMAL] = {
+        veasy = 0.1,
+        easy = 0.05,
+        normal = 0.01,
+        hard = 0,
+        hardcore = 0,
+    },
+}
+
+--------------------------------------------------------------------------
+-- 获取难度 key
+--------------------------------------------------------------------------
+local function GetDifficultyKey(inst)
+    if inst.dmana_veasy then
+        return "veasy"
+    end
+    if inst.dmana_easy then
+        return "easy"
+    end
+    if inst.dmana_normal then
+        return "normal"
+    end
+    if inst.dmana_hard then
+        return "hard"
+    end
+    return "hardcore"
+end
+
+local function OnMax(self, max)
     self.inst.replica.spellpower:SetMax(max)
 end
 
-local function oncurrent(self, current)
+local function OnCurrent(self, current)
     self.inst.replica.spellpower:SetCurrent(current)
 end
 
@@ -10,21 +97,20 @@ local function OnTaskTick(inst, self, period)
     self:DoRegen(period)
 end
 
-local Spellpower = Class(function(self, inst)
+local SpellPower = Class(function(self, inst)
     self.inst = inst
     self.max = 100
     self.current = 50
 
     local period = 1
     self.inst:DoPeriodicTask(period, OnTaskTick, nil, self, period)
-    --self.inst:DoPeriodicTask(5, function() self:Spelllevels() end)
 
 end, nil, {
-    max = onmax,
-    current = oncurrent
+    max = OnMax,
+    current = OnCurrent
 })
 
-function Spellpower:OnSave()
+function SpellPower:OnSave()
     return {
 
         max = self.max,
@@ -32,7 +118,7 @@ function Spellpower:OnSave()
     }
 end
 
-function Spellpower:OnLoad(data)
+function SpellPower:OnLoad(data)
     if data ~= nil then
         self.max = data.max
         self.current = data.current
@@ -40,24 +126,24 @@ function Spellpower:OnLoad(data)
     end
 end
 
-function Spellpower:LongUpdate(dt)
+function SpellPower:LongUpdate(dt)
     self:DoRegen(dt)
 end
 
-function Spellpower:GetPercent()
+function SpellPower:GetPercent()
     return self.current / self.max
 end
 
-function Spellpower:GetDebugString()
+function SpellPower:GetDebugString()
     return string.format("%2.2f / %2.2f", self.current, self.max)
 end
 
-function Spellpower:SetMax(amount)
+function SpellPower:SetMax(amount)
     self.max = amount
     self.current = amount
 end
 
-function Spellpower:DoDelta(delta, overtime, ignore_invincible)
+function SpellPower:DoDelta(delta, overtime, ignore_invincible)
     if not ignore_invincible and (self.inst.components.health.invincible == true and not self.inst.sg:HasStateTag("tent")) or self.inst.is_teleporting == true then
         return
     end
@@ -69,170 +155,37 @@ function Spellpower:DoDelta(delta, overtime, ignore_invincible)
     self.inst:PushEvent("spellpowerdelta", { oldpercent = old / self.max, newpercent = self.current / self.max, overtime = overtime })
 end
 
-function Spellpower:SetPercent(p, overtime)
+function SpellPower:SetPercent(p, overtime)
     local old = self.current
     self.current = p * self.max
     self.inst:PushEvent("spellpowerdelta", { oldpercent = old / self.max, newpercent = p, overtime = overtime })
 end
 
-local function Sleeping(inst)
-    return --[[inst:HasTag("sleeping")]]inst.sleep_on
-end
-local function JustSleep(inst)
-    return inst.tiny_sleep
-end
+function SpellPower:DoRegen(dt)
+    local inst = self.inst
 
-local function Valkyrie(inst)
-    return inst.active_valkyrie
-end
-local function Berserk(inst)
-    return inst.berserks or inst.fberserk
-end
-local function Normal(inst)
-    return (inst.strength == "full" or inst.strength == "normal")
-end
-
-local function Mana_regen_veasy(inst)
-    return inst.dmana_veasy
-end
-local function Mana_regen_easy(inst)
-    return inst.dmana_easy
-end
-local function Mana_regen_normal(inst)
-    return inst.dmana_normal
-end
-local function Mana_regen_hard(inst)
-    return inst.dmana_hard
-end
-local function Mana_regen_hardcore(inst)
-    return inst.dmana_hardcore
-end
-
-local function Mana_shield_check(inst)
-    return inst.forcefields
-end
-
-local function temp_bad_cold(inst)
-    return inst.components.temperature ~= nil and inst:IsFreezing() and inst.components.temperature:GetCurrent() < 0
-end
-local function temp_bad_hot(inst)
-    return inst.components.temperature ~= nil and inst:IsOverheating() and inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP
-end
-
-local function temp_good(inst)
-    return inst.components.temperature ~= nil --[[and not inst:IsFreezing() and not inst:IsOverheating()]] and inst.components.temperature:GetCurrent() >= 0 and inst.components.temperature:GetCurrent() <= TUNING.OVERHEAT_TEMP
-end
-
-local function unstable_mana(inst)
-    return inst.unstable_mana
-end
-
-function Spellpower:DoRegen(dt)
-    local regen = 0.01
-    if unstable_mana(self.inst) then
+    -- 不稳定法力
+    if STATES.IS_UNSTABLE(inst) then
         if self.current > 0 then
-            if Mana_shield_check(self.inst) then
-                regen = -1
-            else
-                regen = 0.0
-            end
+            local regen = STATES.HAS_MANA_SHIELD(inst) and -1 or 0
+            self:DoDelta(dt * regen, true)
         end
-    else
-        if self.current < self.max then
-            if Sleeping(self.inst) then
-                if Mana_regen_veasy(self.inst) then
-                    regen = 4
-                elseif Mana_regen_easy(self.inst) then
-                    regen = 3
-                elseif Mana_regen_normal(self.inst) then
-                    regen = 2
-                elseif Mana_regen_hard(self.inst) then
-                    regen = 1
-                elseif Mana_regen_hardcore(self.inst) then
-                    regen = 0.5
-                end
-            elseif JustSleep(self.inst) then
-                if Mana_regen_veasy(self.inst) then
-                    regen = 1
-                elseif Mana_regen_easy(self.inst) then
-                    regen = 0.5
-                elseif Mana_regen_normal(self.inst) then
-                    regen = 0.25
-                elseif Mana_regen_hard(self.inst) then
-                    regen = 0.1
-                elseif Mana_regen_hardcore(self.inst) then
-                    regen = 0.1
-                end
-            elseif Valkyrie(self.inst) then
-                if Mana_regen_veasy(self.inst) then
-                    regen = 0.3
-                elseif Mana_regen_easy(self.inst) then
-                    regen = 0.2
-                elseif Mana_regen_normal(self.inst) then
-                    regen = 0.1
-                elseif Mana_regen_hard(self.inst) then
-                    regen = 0.05
-                elseif Mana_regen_hardcore(self.inst) then
-                    regen = 0.025
-                end
-            elseif Berserk(self.inst) then
-                if Mana_regen_veasy(self.inst) then
-                    regen = 0.6
-                elseif Mana_regen_easy(self.inst) then
-                    regen = 0.4
-                elseif Mana_regen_normal(self.inst) then
-                    regen = 0.2
-                elseif Mana_regen_hard(self.inst) then
-                    regen = 0.1
-                elseif Mana_regen_hardcore(self.inst) then
-                    regen = 0.1
-                end
-            elseif Normal(self.inst) then
-                if Mana_regen_veasy(self.inst) then
-                    regen = 0.1
-                elseif Mana_regen_easy(self.inst) then
-                    regen = 0.05
-                elseif Mana_regen_normal(self.inst) then
-                    regen = 0.01
-                elseif Mana_regen_hard(self.inst) then
-                    regen = 0.0
-                elseif Mana_regen_hardcore(self.inst) then
-                    regen = 0.0
-                end
-            end
+        return
+    end
+
+    if self.current >= self.max then
+        return
+    end
+
+    local difficulty = GetDifficultyKey(inst)
+    local regen = 0.01
+
+    for state_fn, cfg in pairs(REGEN_TABLE) do
+        if state_fn(inst) then
+            regen = cfg[difficulty] or regen
+            break
         end
     end
     self:DoDelta((dt * regen), true)
 end
-
-function Spellpower:Spelllevels()
-
-
-    if self.current < 15 then
-        self.inst.vlow_spell = true
-    else
-        self.inst.vlow_spell = false
-    end
-
-    if self.current >= 15 and self.current < 42 then
-        self.inst.low_spell = true
-    else
-        self.inst.low_spell = false
-    end
-
-    if self.current >= 42 and self.current < 73 then
-        self.inst.med_spell = true
-    else
-        self.inst.med_spell = false
-    end
-
-    if self.current >= 73 then
-        self.inst.high_spell = true
-    else
-        self.inst.high_spell = false
-    end
-
-
-end
-
-return Spellpower
+return SpellPower

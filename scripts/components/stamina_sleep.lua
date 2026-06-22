@@ -86,9 +86,6 @@ end
 local function Tiny_sleep(inst)
 	return inst.tiny_sleep 
 end
-local function Sleeping(inst)
-	return inst:HasTag("sleeping") or inst.sleep_on or inst.tiny_sleep
-end
 
 local function Lightaura(inst)
 	return inst.lightaura 

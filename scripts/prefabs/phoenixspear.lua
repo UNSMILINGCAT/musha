@@ -262,13 +262,12 @@ local function onattack_FRAME(inst, attacker, target)
     end
 
     if not inst.boost and not inst.broken then
-
         if target and inst.level < 250 and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and math.random() < framechance1 then
             local fx = SpawnPrefab("firesplash_fx")
             fx.Transform:SetScale(0.4, 0.4, 0.4)
             fx.Transform:SetPosition(target:GetPosition():Get())
             if target.components.burnable then
-                target.components.burnable:Ignite()
+                target.components.burnable:Ignite(nil, inst)
             end
             target.components.health:DoDelta(-10)
         elseif target and inst.level >= 250 and inst.level < 1400 and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and math.random() < framechance2 then
@@ -276,7 +275,7 @@ local function onattack_FRAME(inst, attacker, target)
             fx.Transform:SetScale(0.4, 0.4, 0.4)
             fx.Transform:SetPosition(target:GetPosition():Get())
             if target.components.burnable then
-                target.components.burnable:Ignite()
+                target.components.burnable:Ignite(nil, inst)
             end
             target.components.health:DoDelta(-15)
         elseif target and inst.level >= 1400 and inst.level < 2200 and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and math.random() < framechance3 then
@@ -284,7 +283,7 @@ local function onattack_FRAME(inst, attacker, target)
             fx.Transform:SetScale(0.4, 0.4, 0.4)
             fx.Transform:SetPosition(target:GetPosition():Get())
             if target.components.burnable then
-                target.components.burnable:Ignite()
+                target.components.burnable:Ignite(nil, inst)
             end
             target.components.health:DoDelta(-20)
         elseif target and inst.level >= 2200 and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and math.random() < framechance4 then
@@ -292,7 +291,7 @@ local function onattack_FRAME(inst, attacker, target)
             fx.Transform:SetScale(0.4, 0.4, 0.4)
             fx.Transform:SetPosition(target:GetPosition():Get())
             if target.components.burnable then
-                target.components.burnable:Ignite()
+                target.components.burnable:Ignite(nil, inst)
             end
             target.components.health:DoDelta(-25)
             if inst.level >= 4000 and math.random() < 0.4 then
@@ -344,10 +343,6 @@ local function onattack_FRAME(inst, attacker, target)
             fx.Transform:SetScale(1, 1.1, 1)
             fx.Transform:SetPosition(target:GetPosition():Get())
         end
-    end
-
-    if target.components.burnable and target.components.burnable:IsBurning() and not target:HasTag("buzzard") then
-        target.components.burnable:Extinguish()
     end
 end
 
@@ -538,6 +533,8 @@ local function fn()
     inst:AddTag("musha_items")
     inst:AddTag("musha_useitem")
     inst:AddTag("musha_planardamage")
+    --可控燃烧，防止点燃之后蔓延
+    inst:AddTag("controlled_burner")
 
     inst.entity:AddMiniMapEntity()
     inst.MiniMapEntity:SetIcon("phoenixspear.tex")
@@ -549,6 +546,8 @@ local function fn()
     inst.components.talker.colour = Vector3(1, 0.8, 0.65, 1)
     inst.components.talker.offset = Vector3(200, -250, 0)
     inst.components.talker.symbol = "swap_object"
+
+    inst:AddComponent("skilltreeupdater")
 
     inst.entity:SetPristine()
 
@@ -563,9 +562,8 @@ local function fn()
     inst:AddComponent("weapon")
     inst.components.weapon:SetRange(1.1)
     --inst.components.weapon:SetDamage(45)
-    inst.components.weapon:SetOnAttack(fns.Upgradedamage)
-
     inst.components.weapon:SetOnAttack(onattack_FRAME)
+
     inst:AddComponent("inspectable")
 
     inst:AddComponent("inventoryitem")

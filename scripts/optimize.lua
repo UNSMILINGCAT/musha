@@ -1,48 +1,17 @@
---give sunnyyyyholic,
---You must to know, It's not good to write too much code.Because you have to optimize it, it's just too bad.
---Separating this code can help we deal with bugs.
-
---musha setting
---There is no need to indicate difficulty
---That gives me a headache
-
---The fixes failed, and I don't think I can simplify them
---State
 require "musha_share"
 local IsServer = GLOBAL.TheNet:GetIsServer()
-local health = GetModConfigData("difficulthealth")
 --Add seting
 local Dtired = GetModConfigData("difficulttired")
 local Dsleep = GetModConfigData("difficultsleep")
-local Dmusic = GetModConfigData("difficultmusic")
 local Dmana = GetModConfigData("difficultmana")
-local Dsniff = GetModConfigData("difficultysniff")
 --Musha food
 --other seting
 --fix
 local share_item = GetModConfigData("shareitems")
 local musha_in_container = GetModConfigData("musha_incontainer")
 --Game effect
---UI
-local Badge_type = GetModConfigData("badge_type")
 
 --------------------------------------------------Musha Setting---------------------------------------
---Musha health
-function Mhealth(inst)
-    if IsServer then
-        if health == "easy" then
-            inst.easyh = true
-        elseif health == "normal" then
-            inst.normalh = true
-        elseif health == "hard" then
-            inst.hardh = true
-        elseif health == "hardcore" then
-            inst.hardcoreh = true
-        end
-    end
-end
-AddPrefabPostInit("musha", Mhealth)
-
 --Musha Add setting
 function Mtired(inst)
     if IsServer then
@@ -78,23 +47,6 @@ function Msleep(inst)
 end
 AddPrefabPostInit("musha", Msleep)
 
-function Mmusic(inst)
-    if IsServer then
-        if Dmusic == "dmusic_veasy" then
-            inst.dmusic_veasy = true
-        elseif Dmusic == "dmusic_easy" then
-            inst.dmusic_easy = true
-        elseif Dmusic == "dmusic_normal" then
-            inst.dmusic_normal = true
-        elseif Dmusic == "dmusic_hard" then
-            inst.dmusic_hard = true
-        elseif Dmusic == "dmusic_hardcore" then
-            inst.dmusic_hardcore = true
-        end
-    end
-end
-AddPrefabPostInit("musha", Mmusic)
-
 function Mmana(inst)
     if IsServer then
         if Dmana == "easy" then
@@ -109,33 +61,6 @@ function Mmana(inst)
     end
 end
 AddPrefabPostInit("musha", Mmana)
-
-function Msniff(inst)
-    if IsServer then
-        if Dsniff == "easy" then
-            inst.dsniff_easy = true
-        elseif Dsniff == "normal" then
-            inst.dsniff_normal = true
-        elseif Dsniff == "hard" then
-            inst.dsniff_hard = true
-        elseif Dsniff == "hardcore" then
-            inst.dsniff_hardcore = true
-        end
-    end
-end
-AddPrefabPostInit("musha", Msniff)
-
---UI
-function SleepnTired(inst)
-    if IsServer then
-        if Badge_type == 0 then
-            inst.No_Sleep_Princess = true
-        else
-            inst.No_Sleep_Princess = false
-        end
-    end
-end
-AddPrefabPostInit("musha", SleepnTired)
 
 --------------------------------------------------other setting---------------------------------------
 --share

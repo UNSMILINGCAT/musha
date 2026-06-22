@@ -30,49 +30,68 @@ STRINGS.MUSHA_LEVEL_TIRED = "疲劳"
 STRINGS.MUSHA_LEVEL_MUSIC = "音乐"
 STRINGS.MUSHA_LEVEL_SNIFF = "嗅觉"
 STRINGS.MUSHA_SLEEP_TIRED = "[体力 ◑ 疲劳]"
+---[默认外貌]
 STRINGS.MUSHA_VISUAL_BASE = "[默认外貌]"
 STRINGS.MUSHA_BADGE_SLEEP = "[体力提示]"
 STRINGS.MUSHA_YAMCHE_DEBUG = "[调试]\n扔下全部物品"
+---[动态音乐]♪\n：随机
 STRINGS.MUSHA_MUSIC_DYNAMIC = "[动态音乐]♪\n：随机"
+---[动态音乐]♪\n：关闭
 STRINGS.MUSHA_MUSIC_DYNAMIC_OFF = "[动态音乐]♪\n：关闭"
+---[死亡]\n[经验]
 STRINGS.MUSHA_DEATH_PENALTY = "[死亡]\n[经验]"
-
-STRINGS.MUSHA_SKILL_ACTIVE = "[------主动技能------]"
-STRINGS.MUSHA_SKILL_SLEEP = "睡觉◑醒来  "
-STRINGS.MUSHA_SKILL_POWER = "闪电攻击    "
-STRINGS.MUSHA_SKILL_SHIELD = "火焰护盾	 "
-STRINGS.MUSHA_SKILL_MUSIC = "音乐♪       "
-STRINGS.MUSHA_SKILL_SHADOW = "隐身  影子  "
-STRINGS.MUSHA_SKILL_PASSIVE = "[------被动技能------] "
-STRINGS.MUSHA_SKILL_VALKYR = "女武神状态  "
-STRINGS.MUSHA_SKILL_BERSERK = "狂暴状态     "
-STRINGS.MUSHA_SKILL_ELECTRA = "带电护盾     "
-STRINGS.MUSHA_SKILL_CRITIC = "致命一击     "
-STRINGS.MUSHA_SKILL_DOUBLE = "双倍伤害     "
-STRINGS.MUSHA_T_SKILL_UNLOCK = "解锁： "
+---[------主动技能------]
+STRINGS.MUSHA_SKILL_ACTIVE = "[--------主动技能--------]"
+STRINGS.MUSHA_SKILL_SLEEP = "睡觉◑醒来"
+STRINGS.MUSHA_SKILL_POWER = "闪电攻击"
+STRINGS.MUSHA_SKILL_SHIELD = "火焰护盾"
+STRINGS.MUSHA_SKILL_MUSIC = "音乐♪"
+STRINGS.MUSHA_SKILL_SHADOW = "隐身影子"
+STRINGS.MUSHA_SKILL_PASSIVE = "[--------被动技能--------]"
+STRINGS.MUSHA_SKILL_VALKYR = "女武神状态"
+STRINGS.MUSHA_SKILL_BERSERK = "狂暴状态"
+STRINGS.MUSHA_SKILL_ELECTRA = "带电护盾"
+STRINGS.MUSHA_SKILL_CRITIC = "致命一击"
+STRINGS.MUSHA_SKILL_DOUBLE = "双倍伤害"
+---解锁:
+STRINGS.MUSHA_T_SKILL_UNLOCK = "解锁: "
+---女武神状态
 STRINGS.MUSHA_T_SKILL_VALKYRIE = "女武神状态"
+---自动闪电
 STRINGS.MUSHA_T_SKILL_V_LIGHTNING = "自动闪电"
+---闪电攻击
 STRINGS.MUSHA_T_SKILL_V_POWER = "闪电攻击"
+---女武神护甲
 STRINGS.MUSHA_T_SKILL_V_ARMOR = "女武神护甲"
 STRINGS.MUSHA_T_SKILL_V_LIGHTNING = "女武神闪电"
+---升级 [主动技能]
 STRINGS.MUSHA_T_SKILL_UP_ACTIVE = "升级 [主动技能]"
+---致命一击
 STRINGS.MUSHA_T_SKILL_CRITICAL = "致命一击"
+---带电护盾
 STRINGS.MUSHA_T_SKILL_E_SHIELD = "带电护盾"
+---狂暴状态
 STRINGS.MUSHA_T_SKILL_BERSERK = "狂暴状态"
+---狂暴护甲
 STRINGS.MUSHA_T_SKILL_B_ARMOR = "狂暴护甲"
+---双倍伤害
 STRINGS.MUSHA_T_SKILL_DOUBLE = "双倍伤害"
 
---TALK
+---带毒攻击已经准备好！
 STRINGS.MUSHA_TALK_READY_POISON = "带毒攻击已经准备好！"
 STRINGS.MUSHA_TALK_CANCEL_POISON = "Musha改变主意.."
+---需要更多 [SAN]..
 STRINGS.MUSHA_TALK_NEED_SANITY = "需要更多 [SAN].."
 STRINGS.MUSHA_TALK_NEED_SLEEPY = "Musha无法集中精神。太困了.."
 STRINGS.MUSHA_TALK_NEED_SLEEP = "Musha需要睡觉！"
+---需要更多经验值！
 STRINGS.MUSHA_TALK_NEED_EXP = "需要更多经验值！"
-
+---嗷...！
 STRINGS.MUSHA_TALK_GRRR = "嗷...！"
+---噢！复仇！！
 STRINGS.MUSHA_TALK_GHOST_REVENGE = "噢！复仇！！"
 STRINGS.MUSHA_TALK_GHOST_OOOOHHHH = "噢噢噢！！"
+---噢噢....
 STRINGS.MUSHA_TALK_GHOST_OOOOH = "噢噢...."
 STRINGS.MUSHA_TALK_GHOST_MUSIC = "噢~♪ 噢嗷嗷~♪"
 STRINGS.MUSHA_TALK_GHOST_SLEEP = " .. 好困啦 .. "
@@ -86,6 +105,7 @@ STRINGS.MUSHA_TALK_SHIELD_COOL_90 = "[护盾]\n冷却 -[90秒]"
 STRINGS.MUSHA_TALK_SHIELD_COOL_80 = "[护盾]\n冷却 -[80秒]"
 STRINGS.MUSHA_TALK_SHIELD_COOL_70 = "[护盾]\n冷却 -[70秒]"
 STRINGS.MUSHA_TALK_SHIELD_COOL_60 = "[护盾]\n冷却 -[60秒]"
+---[护盾]准备就绪
 STRINGS.MUSHA_TALK_SHIELD_FULL = "[护盾]准备就绪"
 STRINGS.MUSHA_TALK_TREASURE_FIRST = "奇怪的地方！！"
 STRINGS.MUSHA_TALK_TREASURE_YAMCHE = "Musha闻到了花鸟的气味。"
@@ -97,20 +117,26 @@ STRINGS.MUSHA_TALK_TREASURE_SMELL = "什么味道？？"
 STRINGS.MUSHA_TALK_TREASURE_SNIFF = "也许这是宝物的气味.."
 STRINGS.MUSHA_TALK_TREASURE_FOUND = "[Musha发现了什么！]"
 STRINGS.MUSHA_TALK_TREASURE_MARK = "[标记在地图上..]"
-
+---Musha准备好 [表演♪]
 STRINGS.MUSHA_TALK_MUSIC_READY = "Musha准备好 [表演♪]"
 STRINGS.MUSHA_TALK_MUSIC_RIDE = "Musha不能调戏牛牛.."
 STRINGS.MUSHA_TALK_MUSIC_TYPE = "看我！\n音乐♪[类型]： "
-
+---你好？
 STRINGS.MUSHA_TALK_SLEEP_NO_1 = "你好？"
 STRINGS.MUSHA_TALK_SLEEP_NO_2 = "早上好？"
 STRINGS.MUSHA_TALK_SLEEP_NO_3 = "太亮了.."
 STRINGS.MUSHA_TALK_SLEEP_NO_4 = "起来了Musha。"
+---睡觉？不..
 STRINGS.MUSHA_TALK_SLEEP_NO_5 = "睡觉？不.."
+STRINGS.MUSHA_TALK_SLEEP_NO = {
+    "你好？", "早上好？", "太亮了..", "起来了Musha。", "睡觉？不.."
+}
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_0 = "头晕目眩.."
+---有点晕晕的..
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_1 = "有点晕晕的.."
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_2 = "好累.."
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_3 = "Musha睡死了.."
+---看不见东西..
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_4 = "看不见东西.."
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_5 = "Musha要休息了.."
 STRINGS.MUSHA_TALK_SLEEP_DIZZY_6 = "好困.."
@@ -124,6 +150,7 @@ STRINGS.MUSHA_TALK_SLEEP_GOOD_2 = "很高兴"
 STRINGS.MUSHA_TALK_SLEEP_GOOD_3 = "喜欢温暖"
 STRINGS.MUSHA_TALK_SLEEP_GOOD_4 = "甜蜜的梦"
 STRINGS.MUSHA_TALK_SLEEP_GOOD = "[好的睡眠]"
+---好像有危险。
 STRINGS.MUSHA_TALK_SLEEP_DANGER_1 = "好像有危险。"
 STRINGS.MUSHA_TALK_SLEEP_DANGER_2 = "Musha感觉有点不对.."
 STRINGS.MUSHA_TALK_SLEEP_DANGER_3 = "这地方不是我的坟墓。"
@@ -195,6 +222,7 @@ STRINGS.MUSHA_TALK_ORDER_YAMCHE_FREEZER = "[※]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV = "[收集]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV_FULL = "[收集-已满]"
 STRINGS.MUSHA_TALK_YAMCHE_REVIVE_D = "他太年轻了.."
+
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL = "[护盾]\n冷却 -[300秒]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_HEALTH_WARN1 = "[生命：低于(20%)]"
 STRINGS.MUSHA_TALK_ORDER_YAMCHE_HEALTH_WARN2 = "[生命：低于(10%)]"
@@ -224,18 +252,28 @@ STRINGS.MUSHA_TALK_WILSON_DANGER_3 = "准备战斗！"
 STRINGS.MUSHA_TALK_WILSON_DANGER_4 = "我们得在一起。"
 STRINGS.MUSHA_TALK_WILSON_DANGER_5 = "别担心，公主！"
 STRINGS.MUSHA_TALK_WILSON_DANGER_6 = "Musha，我会保护你。"
+---Musha！我在这！！
 STRINGS.MUSHA_TALK_WILSON_RANDOM_1 = "Musha！我在这！！"
+---Musha！！
 STRINGS.MUSHA_TALK_WILSON_RANDOM_2 = "Musha！！"
 STRINGS.MUSHA_TALK_WILSON_RANDOM_3 = "Musha！我会帮你！！"
 STRINGS.MUSHA_TALK_WILSON_RANDOM_4 = "Musha！我听到你的声音了！！"
 STRINGS.MUSHA_TALK_WILSON_RANDOM_5 = "别担心，公主！"
 STRINGS.MUSHA_TALK_WILSON_RANDOM_6 = "Musha，我会保护你！！"
+STRINGS.MUSHA_TALK_WILSON_RANDOM = {
+    "Musha！！", "Musha！我会帮你！！", "Musha！我听到你的声音了！！", "别担心，公主！", "Musha，我会保护你！！"
+}
+---
 STRINGS.MUSHA_TALK_WILSON_MUSHA_1 = "威尔逊！！"
 STRINGS.MUSHA_TALK_WILSON_MUSHA_2 = "你救了我！！"
 STRINGS.MUSHA_TALK_WILSON_MUSHA_3 = "谢谢你！"
 STRINGS.MUSHA_TALK_WILSON_MUSHA_4 = "来得正好！"
 STRINGS.MUSHA_TALK_WILSON_MUSHA_5 = "我想你了"
 STRINGS.MUSHA_TALK_WILSON_MUSHA_6 = "很好！"
+STRINGS.MUSHA_TALK_WILSON_MUSHA = {
+    "威尔逊！！", "你救了我！！", "谢谢你！", "来得正好！", "我想你了", "很好！"
+}
+---
 STRINGS.MUSHA_TALK_WILSON_BYE_W = "时间到了，再见，Musha.."
 STRINGS.MUSHA_TALK_WILSON_BYE_1 = "谢谢你威尔逊.."
 STRINGS.MUSHA_TALK_WILSON_BYE_2 = "再见.."
@@ -319,22 +357,47 @@ STRINGS.MUSHA_TALK_HUNGRY = "好饿.."
 STRINGS.MUSHA_TALK_BERSERK = "..感受我的力量.."
 STRINGS.MUSHA_TALK_KILL_EPIC = "[ 杀掉稀有怪物 ]"
 STRINGS.MUSHA_TALK_KILL_GIANT = "[ 杀掉巨人 ]"
+---这是咖啡！
 STRINGS.MUSHA_TALK_COFFEE_1 = "这是咖啡！"
+---闻起来不错！
 STRINGS.MUSHA_TALK_COFFEE_2 = "闻起来不错！"
+---好极了！
 STRINGS.MUSHA_TALK_COFFEE_3 = "好极了！"
+---"这是咖啡！","闻起来不错！","好极了！"
+STRINGS.MUSHA_TALK_COFFEE_RANDOM = {
+    "这是咖啡！", "闻起来不错！", "好极了！"
+}
+---美味！！\n [经验] + 25
 STRINGS.MUSHA_TALK_FOOD_EXP = "美味！！\n [经验] + 25"
+---难吃！
 STRINGS.MUSHA_TALK_FOOD_BAD_1 = "难吃！"
+---超难吃！
 STRINGS.MUSHA_TALK_FOOD_BAD_2 = "超难吃！"
+---在我口中留下恶心的味道。
 STRINGS.MUSHA_TALK_FOOD_BAD_3 = "在我口中留下恶心的味道。"
+---这食物不合我口味..
 STRINGS.MUSHA_TALK_FOOD_BAD_4 = "这食物不合我口味.."
+---"难吃！", "超难吃！", "在我口中留下恶心的味道。", "这食物不合我口味.."
+STRINGS.MUSHA_TALK_FOOD_BAD_RANDOM = {
+    "难吃！", "超难吃！", "在我口中留下恶心的味道。", "这食物不合我口味..",
+}
+---Musha不喜欢肉的味道..
 STRINGS.MUSHA_TALK_FOOD_BAD_MEAT = "Musha不喜欢肉的味道.."
+---Musha不喜欢蔬菜的味道..
 STRINGS.MUSHA_TALK_FOOD_BAD_VEGGIE = "Musha不喜欢蔬菜的味道.."
+---..不能闻！
 STRINGS.MUSHA_TALK_FOOD_OLD_1 = "..不能闻！"
+---旧食物...
 STRINGS.MUSHA_TALK_FOOD_OLD_2 = "旧食物..."
+---不新鲜..
 STRINGS.MUSHA_TALK_FOOD_OLD_3 = "不新鲜.."
+---这是虫子！
 STRINGS.MUSHA_TALK_FOOD_BUG_1 = "这是虫子！"
+---在我口中留下恶心的味道。
 STRINGS.MUSHA_TALK_FOOD_BUG_2 = "在我口中留下恶心的味道。"
+---为什么Musha要吃虫子？
 STRINGS.MUSHA_TALK_FOOD_BUG_3 = "为什么Musha要吃虫子？"
+---怪物肉不合我口味..
 STRINGS.MUSHA_TALK_FOOD_MONSTER_1 = "怪物肉不合我口味.."
 STRINGS.MUSHA_TALK_FOOD_MONSTER_2 = "Musha不喜欢怪物的味道.."
 STRINGS.MUSHA_TALK_FOOD_VEGE = "..甚至可以吃蔬菜。"
@@ -803,3 +866,4 @@ STRINGS.SKIN_NAMES.musha_sickle = "收割镰刀"
 --====================================================动作=====================================
 --=================================================buff=======================================
 STRINGS.NAMES.BUFF_MUSHABUILDER = "标签侠"
+STRINGS.NAMES.BUFF_MUSHA_FORCESHIELD = "免疫伤害"

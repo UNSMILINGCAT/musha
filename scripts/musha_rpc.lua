@@ -76,115 +76,10 @@ local function musha(player, yamche)
 end
 AddModRPCHandler("musha_consoleCommands", "musha", musha)
 
---active skill?  --skill_info
-function MUSHA_SKILL_INFO(inst)
-    inst.keep_check = false
-    if not inst.keep_check then
-        inst.keep_check = true
-        --inst.sg:AddStateTag("notalking")
-        if inst.level >= 0 and inst.level <= 4 then
-            --level[1]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[0/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[0/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[0/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level > 4 and inst.level < 10 then
-            --level[2]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[0/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[0/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level > 10 and inst.level < 30 then
-            --level[3]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[1/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[0/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 30 and inst.level < 50 then
-            --level[4]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[0/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[1/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 50 and inst.level < 80 then
-            --level[5]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[1/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 80 and inst.level < 124 then
-            --level[6]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[0/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 125 and inst.level < 200 then
-            --level[7]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[2/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 200 and inst.level < 340 then
-            --level[8]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[3/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 340 and inst.level < 430 then
-            --level[9]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[1/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[1/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[1/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[2/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 430 and inst.level < 530 then
-            --level[10]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[1/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 530 and inst.level < 640 then
-            --level[11]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[2/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 640 and inst.level < 760 then
-            --level[12]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[4/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 760 and inst.level < 890 then
-            --level[13]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[5/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 890 and inst.level < 1030 then
-            --level[14]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[2/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[3/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 1030 and inst.level < 1180 then
-            --level[15]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[3/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 1180 and inst.level < 1340 then
-            --level[16]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[6/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 1340 and inst.level < 1510 then
-            --level[17]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[7/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 1510 and inst.level < 1690 then
-            --level[18]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[1/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 1690 and inst.level < 1880 then
-            --level[19]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[2/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[2/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[3/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[4/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 1880 and inst.level < 2080 then
-            --level[20]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[4/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 2080 and inst.level < 2290 then
-            --level[21]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[8/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 2290 and inst.level < 2500 then
-            --level[22]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[9/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 2500 and inst.level < 2850 then
-            --level[23]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[2/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 2850 and inst.level < 3200 then
-            --level[24]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[4/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[5/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 3200 and inst.level < 3700 then
-            --level[25]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[10/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[6/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 3700 and inst.level < 4200 then
-            --level[26]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[11/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[6/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 4200 and inst.level < 4700 then
-            --level[27]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[11/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 4700 and inst.level < 5500 then
-            --level[28]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[12/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 5500 and inst.level < 7000 then
-            --level[29]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[3/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[3/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[5/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[13/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[0/1]")
-        elseif inst.level >= 7000 then
-            --level[30]
-            inst.components.talker:Say(STRINGS.MUSHA_SKILL_ACTIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_SLEEP .. "[1/1]-(T)\n[*]" .. STRINGS.MUSHA_SKILL_POWER .. "[4/4]-(R)\n[*]" .. STRINGS.MUSHA_SKILL_SHIELD .. "[4/4]-(C)\n[*]" .. STRINGS.MUSHA_SKILL_MUSIC .. "[1/1]-(X)\n[*]" .. STRINGS.MUSHA_SKILL_SHADOW .. "[6/6]-(G)\n" .. STRINGS.MUSHA_SKILL_PASSIVE .. "\n[*]" .. STRINGS.MUSHA_SKILL_VALKYR .. "[14/14] \n[*]" .. STRINGS.MUSHA_SKILL_BERSERK .. "[3/3] \n[*]" .. STRINGS.MUSHA_SKILL_ELECTRA .. "[5/5] \n[*]" .. STRINGS.MUSHA_SKILL_CRITIC .. "[7/7] \n[*]" .. STRINGS.MUSHA_SKILL_DOUBLE .. "[1/1]")
-        end
-    elseif inst.keep_check then
-        inst.keep_check = false
-        --inst.components.talker:ShutUp()
-        --inst.sg:RemoveStateTag("notalking")
+local function MUSHA_SKILL_INFO(inst)
+    if inst.MushaSKILLINFO then
+        inst:MushaSKILLINFO()
     end
-    inst:DoTaskInTime(0.5, function()
-        if inst.keep_check then
-            inst.keep_check = false
-            --inst.sg:RemoveStateTag("notalking")
-        end
-    end)
-    ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
 end
 AddModRPCHandler("musha", "INFO2", MUSHA_SKILL_INFO)
 
@@ -192,50 +87,23 @@ local function visual_cos(inst)
     ----------------------------------------------
     if inst.musha_cos_name then
         inst.musha_cos_name = nil
-        inst.musha_full = false
-        inst.musha_normal = false
-        inst.musha_battle = false
-        inst.musha_hunger = false
-
-        inst.visual_cos = true
         inst.components.talker:Say(STRINGS.MUSHA_VISUAL_BASE)
-        inst.soundsname = "willow"
         inst.set_on = false
         inst.visual_hold = false
-
         inst.visual_hold2 = false
         inst.visual_hold3 = false
         inst.visual_hold4 = false
-        inst.full_hold = false
-        inst.normal_hold = false
-        inst.valkyrie_hold = false
-        inst.berserk_hold = false
-        inst.hold_old1 = false
-        inst.hold_old2 = false
-        inst.hold_old3 = false
-        inst.hold_old4 = false
-        inst.hold_old5 = false
-        inst.hold_old6 = false
-        inst.hold_old7 = false
-        inst.hold_old8 = false
-        inst.full_k_hold = false
-        inst.normal_k_hold = false
-        inst.valkyrie_k_hold = false
-        inst.berserk_k_hold = false
-        inst.willow = false
-        inst.wigfred = false
-        inst.change_visual = false
     end
 end
 
 AddModRPCHandler("musha", "visual_cos", visual_cos)
 
 local musha_cos_names = {
-    musha_hunger_k = "musha_none",
     musha_none = "musha_normal_k",
     musha_normal_k = "musha_normal_old",
     musha_normal_old = "musha_normal_sw2",
-    musha_normal_sw2 = "musha",
+    musha_normal_sw2 = "musha_qiya",
+    musha_qiya = "musha",
     musha = "musha_normal",
     musha_normal = "musha_battle",
     musha_battle = "musha_hunger",
@@ -250,16 +118,14 @@ local musha_cos_names = {
     musha_hunger_sw2 = "musha_full_k",
     musha_full_k = "musha_normal_k_none",
     musha_normal_k_none = "musha_battle_k",
-    musha_battle_k = "musha_hunger_k"
+    musha_battle_k = "musha_hunger_k",
+    musha_hunger_k = "musha_none",
 }
 local function visual_hold(inst)
-    ----------------------------------------------
     if not inst:HasTag("playerghost") then
-        inst.musha_cos_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name ~= "musha_none" and "musha_hunger_k" or "musha_none"
+        inst.musha_cos_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name or "musha_none"
         inst.musha_cos_name = musha_cos_names[inst.musha_cos_name]
-        if inst.musha_cos_name then
-            inst.AnimState:SetBuild(string.gsub(inst.musha_cos_name, "_none", ""))
-        end
+        inst.components.talker:Say(inst.musha_cos_name)
     end
 end
 AddModRPCHandler("musha", "visual_hold", visual_hold)
@@ -299,8 +165,6 @@ function musha_treasurehunt(inst, isload)
 
     if not inst.yamche_egg_hunted then
         musha_egghunt(inst)
-        --elseif not inst.arong_egg_hunted then
-        --musha_egghunt(inst)
     elseif inst.yamche_egg_hunted --[[and inst.arong_egg_hunted]] then
 
         local pos1 = inst:GetPosition()
@@ -857,28 +721,11 @@ function on_music_act3(inst)
 end
 
 function on_sleep(inst)
-    if inst.fberserk or inst.berserks and not inst:HasTag("playerghost") then
-        inst.berserks = false
+    if inst.fberserk or inst.berserk and not inst:HasTag("playerghost") then
+        inst.berserk = false
         inst.fberserk = false
         SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
         SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-        if not inst:HasTag("playerghost") then
-            if inst.components.hunger.current >= 160 then
-                inst.strength = "full"
-                local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
-                build_name = musha_skin_state.musha_full[build_name]
-                if build_name then
-                    inst.AnimState:SetBuild(build_name)
-                end
-            elseif inst.components.hunger.current < 160 then
-                inst.strength = "normal"
-                local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
-                build_name = musha_skin_state.musha_normal[build_name]
-                if build_name then
-                    inst.AnimState:SetBuild(build_name)
-                end
-            end
-        end
     end
 
     inst:RemoveTag("notarget")
@@ -899,23 +746,17 @@ function on_sleep(inst)
         weapon.components.weapon.stimuli = nil
     end
     inst.components.locomotor:Stop()
-    --local bedroll = inst.sg:GoToState("bedroll2")
-    --inst.sg:AddStateTag("sleeping")
     inst.sg:AddStateTag("busy")
-    --inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_straw", "bedroll_straw")
-
     if inst.components.temperature:GetCurrent() < 10 then
         inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_furry", "bedroll_furry")
     else
         inst.AnimState:OverrideSymbol("swap_bedroll", "swap_bedroll_straw", "bedroll_straw")
     end
     if inst.components.health and not inst.components.health:IsDead() then
-        --inst.AnimState:PlayAnimation("bedroll")
         inst.sg:GoToState("bedroll2")
         inst:DoTaskInTime(2, function()
             inst.sleep_on = true
         end)
-        --inst.sleepheal = inst:DoPeriodicTask(5, function() onsleepheal(inst) end)
     end
 end
 
@@ -926,25 +767,7 @@ function on_tiny_sleep(inst)
             inst.fberserk = false
             SpawnPrefab("statue_transition").Transform:SetPosition(inst:GetPosition():Get())
             SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-            if not inst:HasTag("playerghost") then
-                if inst.components.hunger.current >= 160 then
-                    inst.strength = "full"
-                    local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
-                    build_name = musha_skin_state.musha_full[build_name]
-                    if build_name then
-                        inst.AnimState:SetBuild(build_name)
-                    end
-                elseif inst.components.hunger.current < 160 then
-                    inst.strength = "normal"
-                    local build_name = inst.musha_cos_name or inst.components.skinner and inst.components.skinner.skin_name
-                    build_name = musha_skin_state.musha_normal[build_name]
-                    if build_name then
-                        inst.AnimState:SetBuild(build_name)
-                    end
-                end
-            end
         end
-
         inst:RemoveTag("notarget")
         if inst.sneaka or inst.sneak_pang then
             inst.components.colourtweener:StartTween({ 1, 1, 1, 1 }, 0)
@@ -983,7 +806,6 @@ function on_wakeup(inst)
         inst.Light:SetFalloff(.8)
         inst.Light:SetIntensity(.8)
         inst.Light:SetColour(150 / 255, 150 / 255, 150 / 255)
-        --inst.components.health:SetAbsorptionAmount(1)
         inst.music_armor = true
         inst.Light:Enable(true)
         inst:DoTaskInTime(1.5, function()
@@ -1028,7 +850,6 @@ function on_wakeup(inst)
         inst:DoTaskInTime(3.1, function()
             inst.Light:Enable(false)
             inst.music_armor = false
-            --inst.sg:GoToState("yawn")
             inst.musha_press = false
 
             if inst.set_on and inst.visual_hold2 and not (inst.visual_hold and inst.visual_hold3 and inst.visual_hold4) then
@@ -1042,17 +863,12 @@ function on_wakeup(inst)
             else
                 inst.AnimState:PlayAnimation("yawn")
             end
-
-            --inst.AnimState:PlayAnimation("yawn")
-
         end)
 
-        --if inst.sleepheal then inst.sleepheal:Cancel() inst.sleepheal = nil end
     elseif inst.music_check then
         inst.components.playercontroller:Enable(false)
         inst.sleep_on = false
         inst.tiny_sleep = false
-        --inst.sg.statemem.iswaking = true
         inst.sg:GoToState("wakeup")
         inst.entity:AddLight()
         inst.Light:SetRadius(1)
@@ -1083,22 +899,11 @@ function on_wakeup(inst)
 
     end
 end
-
+--T键睡眠
 local function on_sleeping(inst)
-    if not inst.components.health:IsDead() and not inst.sleep_on and not inst.components.health:IsDead() and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
+    if not inst.sleep_on and not inst:HasTag("playerghost") and not (inst.sg:HasStateTag("moving") or inst.sg:HasStateTag("attack")) and inst.components.stamina_sleep.current >= 90 then
         if TheWorld.state.isday and not inst.tiny_sleep then
-            if math.random() < 0.2 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_1)
-            elseif math.random() < 0.2 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_2)
-            elseif math.random() < 0.2 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_3)
-            elseif math.random() < 0.2 then
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_4)
-            else
-                inst.components.talker:Say(STRINGS.MUSHA_TALK_SLEEP_NO_5)
-            end
-
+            MushaSayRandomLine(inst, STRINGS.MUSHA_TALK_SLEEP_NO)
         elseif TheWorld.state.isday and inst.tiny_sleep and not inst.musha_press then
             inst.musha_press = true
             on_wakeup(inst)
@@ -1213,82 +1018,9 @@ end
 --end
 AddModRPCHandler("musha", "sleeping", on_sleeping)
 
-function on_yamcheinfo(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, { "yamche" })
-    for k, v in pairs(ents) do
-        if inst.components.leader:IsFollower(v) and v.components.follower.leader then
-            v.yamcheinfo = true
-        end
-    end
-end
-function on_critterinfo(inst)
-    local x, y, z = inst.Transform:GetWorldPosition()
-    local ents = TheSim:FindEntities(x, y, z, 25, { "critter" })
-    for k, v in pairs(ents) do
-        if inst.components.leader:IsFollower(v) and v.components.follower.leader then
-            v.yamcheinfo = true
-        end
-    end
-end
-function INFO(inst)
-    --Active info level?
-    inst.writing = false
-    if not inst.writing then
-        local TheInput = TheInput
-        local max_exp = 999997000
-        local level = math.min(inst.level, max_exp)
-        local max_stamina = 100
-        local min_stamina = 0
-        local max_fatigue = 100
-        local min_fatigue = 0
-        local max_music = 100
-        local min_music = 0
-        local max_treasure = 100
-        local min_treasure = 0
-        local stamina_sleep = inst.components.stamina_sleep.current
-        local fatigue_sleep = inst.components.fatigue_sleep.current
-        local mx = math.floor(max_stamina - min_stamina)
-        local cur = math.floor(stamina_sleep - min_stamina)
-        local mx2 = math.floor(max_fatigue - min_fatigue)
-        local cur2 = math.floor(fatigue_sleep - min_fatigue)
-        local mxx = math.floor(max_music - min_music)
-        local curr = math.floor(inst.music - min_music)
-        local mxt = math.floor(max_treasure - min_treasure)
-        local curt = math.floor(inst.treasure - min_treasure)
-
-        sleep = "" .. math.floor(cur * 100 / mx) .. "%"
-        sleepy = "" .. math.floor(cur2 * 100 / mx2) .. "%"
-        musics = "" .. math.floor(curr * 100 / mxx) .. "%"
-        treasures = "" .. math.floor(curt * 100 / mxt) .. "%"
-        inst.keep_check = false
-        if not inst.keep_check then
-            inst.keep_check = true
-            --inst.sg:AddStateTag("notalking")
-            inst.components.talker:Say("[" .. STRINGS.MUSHA_LEVEL_NEXT_LEVEL_UP .. "] " .. STRINGS.MUSHA_LEVEL_EXP .. ":" .. (inst.level) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            on_yamcheinfo(inst)
-            on_critterinfo(inst)
-            --提升等级和经验
-            if inst.lv < 30 then
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. inst.lv .. " " .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/ " .. math.floor(9.455 * math.pow(inst.lv + 1, 2) - 9.455) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            else
-                inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. "30 \n[MAX]\n Extra EXP " .. (inst.level - 7000) .. "\n[" .. STRINGS.MUSHA_LEVEL_SLEEP .. "]: " .. (sleep) .. "   [" .. STRINGS.MUSHA_LEVEL_TIRED .. "]: " .. (sleepy) .. "\n[" .. STRINGS.MUSHA_LEVEL_MUSIC .. "]: " .. (musics) .. "   [" .. STRINGS.MUSHA_LEVEL_SNIFF .. "]: " .. (treasures))
-            end
-        elseif inst.keep_check then
-            inst.keep_check = false
-            --inst.components.talker:ShutUp()
-            --inst.sg:RemoveStateTag("notalking")
-        end
-        inst:DoTaskInTime(0.5, function()
-            if inst.keep_check then
-                inst.keep_check = false
-                --inst.sg:RemoveStateTag("notalking")
-            end
-        end)
-        ----inst.components.talker.colour = Vector3(0.7, 0.85, 1, 1)
-        for k, v in pairs(inst.musha_pet) do
-            --mushaprint(tostring(k) .. "  =  " .. tostring(v))
-        end
+local function INFO(inst)
+    if inst.ShowInfo then
+        inst:ShowInfo()
     end
 end
 AddModRPCHandler("musha", "INFO", INFO)

@@ -311,10 +311,10 @@ local function KeepTraderFn(inst, target)
 end
 
 local function Peace(inst, target)
-    return inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.components.trader:IsTryingToTradeWithMe(target)
+    return inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace.name and not inst.components.trader:IsTryingToTradeWithMe(target)
 end
 local function Peace_check(inst)
-    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.crazyness then
+    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace.name and not inst.crazyness then
         return false
     else
         return true
@@ -336,11 +336,11 @@ end
 
 local function GetLeader(inst)
     local target = inst.components.combat.target
-    return inst.components.follower ~= nil and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace and not target and inst.components.follower.leader or nil
+    return inst.components.follower ~= nil and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace.name and not target and inst.components.follower.leader or nil
 end
 
 local function crazyness(inst)
-    return inst.components.follower ~= nil and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and inst.components.follower.leader or nil
+    return inst.components.follower ~= nil and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.crazyness.name and inst.components.follower.leader or nil
 end
 
 --[[
@@ -568,10 +568,6 @@ local function dodge(inst, range_offset)
     local currentAnimationTime = target.AnimState:GetCurrentAnimationTime()
 
     local result = Peace_check(inst) and (is_attack and is_attack_ro and inst:IsNear(target, inst.dodge_range) or inst.components.health:GetPercent() <= 0.3 and inst:IsNear(target, max_range))
-    --mushaprint("=============================================================================================")
-    --mushaprint("=====result = ", result, " is_attack = ", is_attack, " target = ", target, " rotation = ", rotation, " angle =", angle, " range = ", inst.dodge_range, " hit_range = ", hit_range)
-    --mushaprint("=====laststartattacktime = ", laststartattacktime, " curr_time = ", curr_time, " currentstate_name = ", currentstate_name)
-    --mushaprint("=====is_attack_time =", target.is_attack_time, " is_attack_ro = ", is_attack_ro, " currentAnimationTime = ", currentAnimationTime, " currentAnimationLength = ", currentAnimationLength)
     if result then
         inst.waittime = GetTime() + .25
     end

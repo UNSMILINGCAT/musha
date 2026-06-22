@@ -3,6 +3,7 @@
 --- Created by Erii.
 --- DateTime: 2022/11/10 8:46
 ---
+
 local function FindBestContainer(self, item, containers, exclude_containers)
     if item == nil or containers == nil then
         return
@@ -43,35 +44,37 @@ local function FindBestContainer(self, item, containers, exclude_containers)
     local overflowContainer = self:GetOverflowContainer()
     local backpack = overflowContainer and overflowContainer.inst
 
-    for k, v in pairs(containers) do
-        local container = k.components.container or k.components.inventory
-        if container ~= nil and container:CanTakeItemInSlot(item) and not k:HasTag("bundle") and not (exclude_containers and exclude_containers[k]) then
-            local isfull = container:IsFull()
-            if container:AcceptsStacks() then
-                if not isfull and (containerwithemptyslot == nil or containerwithemptyslot ~= self.inst and k == backpack or k == self.inst) then
-                    containerwithemptyslot = k
-                end
-                if item.components.equippable ~= nil and container == k.components.inventory then
-                    local equip = container:GetEquippedItem(item.components.equippable.equipslot)
-                    if equip and equip.prefab == item.prefab and equip.skinname == item.skinname then
-                        if equip.components.stackable ~= nil and not equip.components.stackable:IsFull() then
-                            return k
-                        elseif not isfull and (containerwithsameitem == nil or containerwithsameitem ~= self.inst and k == backpack or k == self.inst) then
-                            containerwithsameitem = k
+    for i, j in pairs(containers) do
+        for k, v in pairs(j) do
+            local container = k.components.container or k.components.inventory
+            if container ~= nil and container:CanTakeItemInSlot(item) and not k:HasTag("bundle") and not (exclude_containers and exclude_containers[k]) then
+                local isfull = container:IsFull()
+                if container:AcceptsStacks() then
+                    if not isfull and (containerwithemptyslot == nil or containerwithemptyslot ~= self.inst and k == backpack or k == self.inst) then
+                        containerwithemptyslot = k
+                    end
+                    if item.components.equippable ~= nil and container == k.components.inventory then
+                        local equip = container:GetEquippedItem(item.components.equippable.equipslot)
+                        if equip and equip.prefab == item.prefab and equip.skinname == item.skinname then
+                            if equip.components.stackable ~= nil and not equip.components.stackable:IsFull() then
+                                return k
+                            elseif not isfull and (containerwithsameitem == nil or containerwithsameitem ~= self.inst and k == backpack or k == self.inst) then
+                                containerwithsameitem = k
+                            end
                         end
                     end
-                end
-                for _, v1 in pairs(container.itemslots or container.slots) do
-                    if v1 and v1.prefab == item.prefab and v1.skinname == item.skinname then
-                        if v1.components.stackable ~= nil and not v1.components.stackable:IsFull() then
-                            return k
-                        elseif not isfull and (containerwithsameitem == nil or containerwithsameitem ~= self.inst and k == backpack or k == self.inst) then
-                            containerwithsameitem = k
+                    for _, v1 in pairs(container.itemslots or container.slots) do
+                        if v1 and v1.prefab == item.prefab and v1.skinname == item.skinname then
+                            if v1.components.stackable ~= nil and not v1.components.stackable:IsFull() then
+                                return k
+                            elseif not isfull and (containerwithsameitem == nil or containerwithsameitem ~= self.inst and k == backpack or k == self.inst) then
+                                containerwithsameitem = k
+                            end
                         end
                     end
+                elseif not isfull and containerwithnonstackableslot == nil then
+                    containerwithnonstackableslot = k
                 end
-            elseif not isfull and containerwithnonstackableslot == nil then
-                containerwithnonstackableslot = k
             end
         end
     end
@@ -91,11 +94,12 @@ function inventory:TradeItem(item, slot, src_pos)
         if overflow ~= nil and overflow:IsOpenedBy(self.inst) then
             backpack = overflow.inst
         end
+        local crafting_containers = {}
         --未打开但是参与制作的容器也可以直接拾取进去，排除跟随的凤凰
         if self.inst.replica.inventory and self.inst.replica.inventory.crafting_containers then
             for k, v in pairs(self.inst.replica.inventory.crafting_containers) do
                 if k.components.inventoryitem and k.components.inventoryitem:GetGrandOwner() == self.inst then
-                    opencontainers[k] = v
+                    crafting_containers[k] = v
                 end
             end
         end
@@ -103,7 +107,7 @@ function inventory:TradeItem(item, slot, src_pos)
         local container_owner = item.components.inventoryitem and item.components.inventoryitem.owner
         local exclude_containers = container_owner and container_owner ~= self.inst and { [container_owner] = true }
         local dest_inst
-        dest_inst = FindBestContainer(self, item, opencontainers, exclude_containers)
+        dest_inst = FindBestContainer(self, item, { opencontainers, crafting_containers }, exclude_containers)
         opencontainers[self.inst] = nil
         if dest_inst and dest_inst ~= self.inst and dest_inst ~= backpack and dest_inst.components.container then
             return dest_inst.components.container:GiveItem(item, slot, src_pos)

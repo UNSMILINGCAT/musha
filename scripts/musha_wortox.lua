@@ -35,6 +35,37 @@ local function GetSouls(inst)
     end
     return souls, count
 end
+local function GetAllSouls(inst)
+    local souls = inst.components.inventory:FindItems(IsSoul)
+    local overflow = inst.components.inventory:GetOverflowContainer()
+    local containers = inst.components.inventory.opencontainers
+    for container_inst in pairs(containers) do
+        local container = container_inst.components.container or container_inst.components.inventory
+        if container and container ~= overflow and not container.excludefromcrafting and not container.readonlycontainer then
+            local container_items = container:FindItems(IsSoul)
+            for k, v in pairs(container_items) do
+                table.insert(souls, v)
+            end
+        end
+    end
+    --未打开但是参与制作的容器也可以算进去
+    if inst.replica.inventory and inst.replica.inventory.crafting_containers then
+        for k in pairs(inst.replica.inventory.crafting_containers) do
+            local container = k.components.container or k.components.inventory
+            if container and container ~= overflow and not containers[k] then
+                local container_items = container:FindItems(IsSoul)
+                for k, v in pairs(container_items) do
+                    table.insert(souls, v)
+                end
+            end
+        end
+    end
+    local count = 0
+    for i, v in ipairs(souls) do
+        count = count + GetStackSize(v)
+    end
+    return souls, count
+end
 local function DropSouls(inst, souls, dropcount)
     if dropcount <= 0 then
         return
@@ -101,10 +132,20 @@ local function ReticuleTargetFn(inst)
     return pos
 end
 local function CanSoulhop(inst, souls)
-    if inst.replica.inventory:Has("wortox_soul", souls or 1) then
-        local rider = inst.replica.rider
-        if rider == nil or not rider:IsRiding() then
-            return true
+    local rider = inst.replica.rider
+    if rider and rider:IsRiding() then
+        return false
+    end
+    if inst.replica.inventory:Has("wortox_soul", souls or 1, true) then
+        return true
+    end
+    --未打开但是参与制作的容器也可以算进去
+    if inst.replica.inventory and inst.replica.inventory.crafting_containers then
+        for k in pairs(inst.replica.inventory.crafting_containers) do
+            local container = k.replica.container or k.replica.inventory
+            if container and container:Has("wortox_soul", souls or 1, true) then
+                return true
+            end
         end
     end
     return false
@@ -333,7 +374,7 @@ local function TryToPortalHop(inst, souls, consumeall)
     end
 
     souls = souls or 1
-    local _, soulscount = GetSouls(inst)
+    local _, soulscount = GetAllSouls(inst)
     if soulscount < souls then
         return false
     end
@@ -359,10 +400,79 @@ local function ClearSoulhopCounter(inst)
     SetNetvar(inst)
 end
 
+local function tryconsume(container, v, amount)
+    if v.components.stackable == nil then
+        container:RemoveItem(v):Remove()
+        return 1
+    elseif v.components.stackable.stacksize > amount then
+        v.components.stackable:SetStackSize(v.components.stackable.stacksize - amount)
+        return amount
+    else
+        amount = v.components.stackable.stacksize
+        container:RemoveItem(v, true):Remove()
+        return amount
+    end
+    --shouldn't be possible?
+    return 0
+end
+
+local function ConsumeByName(inventory, item, amount)
+    amount = amount or 1
+    if amount <= 0 then
+        return
+    end
+
+    for k = 1, inventory.maxslots do
+        local v = inventory.itemslots[k]
+        if v ~= nil and v.prefab == item then
+            amount = amount - tryconsume(inventory, v, amount)
+            if amount <= 0 then
+                return
+            end
+        end
+    end
+
+    if inventory.activeitem ~= nil and inventory.activeitem.prefab == item then
+        amount = amount - tryconsume(inventory, inventory.activeitem, amount)
+        if amount <= 0 then
+            return
+        end
+    end
+
+    local containers = inventory.opencontainers
+    for container_inst in pairs(containers) do
+        local container = container_inst.components.container or container_inst.components.inventory
+        if container and not container.excludefromcrafting and not container.readonlycontainer then
+            local container_items = container:FindItems(IsSoul)
+            for k, v in pairs(container_items) do
+                amount = amount - tryconsume(container, v, amount)
+                if amount <= 0 then
+                    return
+                end
+            end
+        end
+    end
+    --未打开但是参与制作的容器也可以算进去
+    if inventory.inst.replica.inventory and inventory.inst.replica.inventory.crafting_containers then
+        for k in pairs(inventory.inst.replica.inventory.crafting_containers) do
+            local container = k.components.container or k.components.inventory
+            if container and not containers[k] then
+                local container_items = container:FindItems(IsSoul)
+                for k, v in pairs(container_items) do
+                    amount = amount - tryconsume(container, v, amount)
+                    if amount <= 0 then
+                        return
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function FinishPortalHop(inst)
     if inst._freesoulhop_counter > 0 then
         if inst.components.inventory ~= nil then
-            inst.components.inventory:ConsumeByName("wortox_soul", math.max(math.ceil(inst._soulhop_cost), 1))
+            ConsumeByName(inst.components.inventory, "wortox_soul", math.max(math.ceil(inst._soulhop_cost), 1))
         end
         ClearSoulhopCounter(inst)
     end

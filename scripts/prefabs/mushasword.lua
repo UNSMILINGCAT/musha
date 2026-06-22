@@ -247,7 +247,7 @@ local function onattack_Flame(inst, attacker, target)
         fx.Transform:SetScale(0.4, 0.4, 0.4)
         fx.Transform:SetPosition(target:GetPosition():Get())
         if target.components.burnable then
-            target.components.burnable:Ignite()
+            target.components.burnable:Ignite(nil, inst)
         end
         target.components.health:DoDelta(-5)
     elseif math.random() < flamechance2 and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and not inst.boost and inst.level >= 250 and inst.level < 1400 then
@@ -255,7 +255,7 @@ local function onattack_Flame(inst, attacker, target)
         fx.Transform:SetScale(0.4, 0.4, 0.4)
         fx.Transform:SetPosition(target:GetPosition():Get())
         if target.components.burnable then
-            target.components.burnable:Ignite()
+            target.components.burnable:Ignite(nil, inst)
         end
         target.components.health:DoDelta(-10)
     elseif math.random() < flamechance3 and not target:HasTag("structure") and not target:HasTag("stalkerminion") and not target:HasTag("smashable") and not target:HasTag("alignwall") and not target:HasTag("shadowminion") and target.components.health and not target.components.health:IsDead() and not inst.boost and inst.level >= 1400 then
@@ -263,7 +263,7 @@ local function onattack_Flame(inst, attacker, target)
         fx.Transform:SetScale(0.4, 0.4, 0.4)
         fx.Transform:SetPosition(target:GetPosition():Get())
         if target.components.burnable then
-            target.components.burnable:Ignite()
+            target.components.burnable:Ignite(nil, inst)
         end
         target.components.health:DoDelta(-15)
 
@@ -272,7 +272,7 @@ local function onattack_Flame(inst, attacker, target)
         fx.Transform:SetScale(0.4, 0.4, 0.4)
         fx.Transform:SetPosition(target:GetPosition():Get())
         if target.components.burnable then
-            target.components.burnable:Ignite()
+            target.components.burnable:Ignite(nil, inst)
         end
         target.components.health:DoDelta(-10)
 
@@ -281,7 +281,7 @@ local function onattack_Flame(inst, attacker, target)
         fx.Transform:SetScale(0.4, 0.4, 0.4)
         fx.Transform:SetPosition(target:GetPosition():Get())
         if target.components.burnable then
-            target.components.burnable:Ignite()
+            target.components.burnable:Ignite(nil, inst)
         end
         target.components.health:DoDelta(-20)
 
@@ -298,7 +298,7 @@ local function onattack_Flame(inst, attacker, target)
         fx.Transform:SetScale(0.4, 0.4, 0.4)
         fx.Transform:SetPosition(target:GetPosition():Get())
         if target.components.burnable then
-            target.components.burnable:Ignite()
+            target.components.burnable:Ignite(nil, inst)
         end
         target.components.health:DoDelta(-30)
 
@@ -310,12 +310,6 @@ local function onattack_Flame(inst, attacker, target)
 
         end
 
-    end
-    if target.components.sleeper and target.components.sleeper:IsAsleep() then
-        target.components.sleeper:WakeUp()
-    end
-    if target.components.burnable and target.components.burnable:IsBurning() and not target:HasTag("buzzard") then
-        target.components.burnable:Extinguish()
     end
 end
 
@@ -585,6 +579,8 @@ local function fn()
     inst:AddTag("waterproofer")
     inst:AddTag("aquatic")
     inst:AddComponent("talker")
+    --可控燃烧，防止点燃之后蔓延
+    inst:AddTag("controlled_burner")
 
     inst.components.talker.fontsize = 20
     inst.components.talker.font = TALKINGFONT
@@ -595,6 +591,8 @@ local function fn()
     local swap_data = { bank = "nightmaresword", anim = "anim" }
     MakeInventoryFloatable(inst, "small", 0.2, 0.80, nil, nil, swap_data)
 
+    inst:AddComponent("skilltreeupdater")
+
     inst.entity:SetPristine()
 
     if not TheWorld.ismastersim then
@@ -602,7 +600,6 @@ local function fn()
     end
 
     inst:AddComponent("weapon")
-    inst.components.weapon:SetOnAttack(Upgradedamage)
     inst.components.weapon:SetOnAttack(onattack_Flame)
 
     inst:AddComponent("inspectable")

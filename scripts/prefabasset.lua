@@ -14,7 +14,7 @@ PrefabFiles = {
     "hat_mphoenix",
     "musha_flute",
 
-    "musha_small",
+    "musha_yamche",
     "musha_egg",
 
     "ghosthound",
@@ -23,7 +23,7 @@ PrefabFiles = {
 
     "cristal",
     "forcefieldfxx",
-    "forcefield2",
+    "musha_forcefield",
     "lightning2",
     "lightning_blue",
     "glowdust",
@@ -91,7 +91,9 @@ PrefabFiles = {
     "musha_inv_opener",
     "musha_buffs",
     "musha_reticuleaoe",
-    "musha_globalmapicon"
+    "musha_globalmapicon",
+    "musha_tentacle",
+    "musha_debuffs",
     --"yamchae",
 }
 

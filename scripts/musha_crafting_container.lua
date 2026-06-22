@@ -146,10 +146,6 @@ AddPrefabPostInit("pirateback", pirateback)
 
 local function container_replica(self)
 
-    if not self.inst:HasTag("musha_yamche") then
-        --return
-    end
-
     local inst = self.inst
     self.openlist = {}
     self.opencount = 0

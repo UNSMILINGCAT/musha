@@ -1,7 +1,6 @@
 local fns = {} -- a table to store local functions in so that we don't hit the 60 upvalues limit
 local brain = require "brains/mushasmallbrain"
 require "stategraphs/SGmusha_yamche"
-require "musha_debug"
 
 local CRY_NEAR_LEADER_DISTANCE = 20
 
@@ -173,24 +172,6 @@ local function onkilll(inst, data)
     if IsValidVictim(victim) then
         if math.random() < normalchance then
             inst.level = inst.level + 1
-            if victim:HasTag("monster1x") then
-                --inst.level = inst.level + 1
-            elseif victim:HasTag("monster2x") then
-                inst.level = inst.level + 1
-                if math.random() < 0.09 then
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("monster3x") then
-                inst.level = inst.level + 2
-                if math.random() < 0.12 then
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            elseif victim:HasTag("monster4x") then
-                inst.level = inst.level + 3
-                if math.random() < 0.15 then
-                    SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
-                end
-            end
             levelexp(inst)
         end
         if (victim:HasTag("epic") or victim:HasTag("deerclops") or
@@ -199,15 +180,15 @@ local function onkilll(inst, data)
             if victim:HasTag("small_giant1x") then
                 inst.level = inst.level + 5
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_KILL_EPIC .. "\n " .. STRINGS.MUSHA_LEVEL_EXP .. " + 5 ")
-
             elseif victim:HasTag("small_giant2x") then
                 inst.level = inst.level + 10
                 inst.components.talker:Say(STRINGS.MUSHA_TALK_KILL_EPIC .. "\n " .. STRINGS.MUSHA_LEVEL_EXP .. " + 10 ")
-                if math.random() < 0.2 then
+                local random = math.random()
+                if random < 0.2 then
                     SpawnPrefab("statue_transition_2").Transform:SetPosition(victim:GetPosition():Get())
                     SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
                     SpawnPrefab("goldnugget").Transform:SetPosition(victim:GetPosition():Get())
-                elseif math.random() < 0.02 then
+                elseif random < 0.02 then
                     SpawnPrefab("glowdust").Transform:SetPosition(victim:GetPosition():Get())
                     SpawnPrefab("purplegem").Transform:SetPosition(victim:GetPosition():Get())
                 end
@@ -326,6 +307,7 @@ local function onkilll(inst, data)
             end
         end
     end
+    levelexp(inst)
 end
 
 ------------
@@ -644,9 +626,7 @@ end
 
 ---寻敌
 local function yamche_hunt(inst)
-
-    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active then
-        --or inst.anti_monkey then
+    if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active.name then
         local target = FindEntity(inst, 20, yh_can_target, nil, YH_CANT_TAGS, must_one_oftags)
         if target and inst.components.sleeper:IsAsleep() then
             inst.components.sleeper:WakeUp()
@@ -656,7 +636,7 @@ local function yamche_hunt(inst)
 end
 
 local function Onhunt(inst, target)
-    if target:HasTag("yamche") or target:HasTag("player") or (inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.crazyness) then
+    if target:HasTag("yamche") or target:HasTag("player") or (inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace.name and not inst.crazyness) then
         return false
     end
     return inst.components.combat:CanTarget(target)
@@ -702,33 +682,34 @@ local function shouldAggro(inst)
     end
 end
 
+local function ShouldRecoilFn(inst, attacker, weapon, damage)
+    if attacker and attacker:HasTag("player") then
+        return true
+    end
+end
+
 ---闪电攻击
 local function OnPower(inst, data)
     local other = data.target
-    if other and other:IsValid() and not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        local spin_fx_prefab = inst.iceyamche and "musha_spin_blue_fx" or "musha_spin_fx"
+    if other and other:IsValid() then
         if inst.ranger2 then
+            --凤凰身上的特效
+            local spin_fx_prefab = inst.iceyamche and "musha_spin_blue_fx" or "musha_spin_fx"
             local shocking = SpawnPrefab(spin_fx_prefab)
             shocking.Transform:SetScale(0.6, 0.6, 0.6)
             shocking.Transform:SetPosition(inst:GetPosition():Get())
-            if shocking then
-                local follower = shocking.entity:AddFollower()
-                follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
-            end
-
+            shocking.entity:AddFollower()
+            shocking.Follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
+            --怪物身上的特效
             local musha_spin_fx = SpawnPrefab(spin_fx_prefab)
-            if musha_spin_fx then
-                musha_spin_fx.Transform:SetPosition(other:GetPosition():Get())
-                local follower = musha_spin_fx.entity:AddFollower()
-                if not other:HasTag("cavedweller") then
-                    follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, -50, 0.5)
-                else
-                    follower:FollowSymbol(other.GUID, "body", 0, -50, 0.5)
-                end
+            musha_spin_fx.Transform:SetPosition(other:GetPosition():Get())
+            musha_spin_fx.entity:AddFollower()
+            if not other:HasTag("cavedweller") then
+                musha_spin_fx.Follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, -50, 0.5)
+            else
+                musha_spin_fx.Follower:FollowSymbol(other.GUID, "body", 0, -50, 0.5)
             end
-            if inst:IsValid() then
-                SpawnPrefab("electrichitsparks"):AlignToTarget(other, data.projectile ~= nil and data.projectile:IsValid() and data.projectile or inst, true)
-            end
+            SpawnPrefab("electrichitsparks"):AlignToTarget(other, data.projectile ~= nil and data.projectile:IsValid() and data.projectile or inst, true)
         end
         if other and inst.lv and inst.ranger2 then
             SpawnPrefab(inst.iceyamche and "lightning_blue" or "lightning2").Transform:SetPosition(other:GetPosition():Get())
@@ -794,26 +775,10 @@ end
 local function OnAttacked(inst, data)
     local attacker = data.attacker
     if inst.forcefields then
-        if attacker ~= nil and attacker.components.health ~= nil and attacker.components.combat ~= nil and not attacker:HasTag("musha") then
-            if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") and not attacker:HasTag("groundspike") and not attacker:HasTag("smashable") then
-                if not inst.iceyamche and inst.components.health:GetPercent() < .3 then
-                    if attacker and attacker.components.burnable and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
-                        local fx = SpawnPrefab("firesplash_fx")
-                        fx.Transform:SetScale(0.4, 0.4, 0.4)
-                        fx.Transform:SetPosition(attacker:GetPosition():Get())
-                        attacker.components.burnable:IsBurning()
-                        attacker.components.health:DoDelta(-50)
-                        attacker.components.burnable:Ignite(true, inst)
-                    end
-                elseif not inst.iceyamche and inst.components.health:GetPercent() then
-                    if attacker and not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") then
-                        local fx = SpawnPrefab("firesplash_fx")
-                        fx.Transform:SetScale(0.4, 0.4, 0.4)
-                        fx.Transform:SetPosition(attacker:GetPosition():Get())
-                        attacker.components.health:DoDelta(-10)
-                    end
-                elseif inst.iceyamche and inst.components.health:GetPercent() < .3 then
-                    if attacker and attacker.components.freezable then
+        if attacker and attacker.components.health ~= nil and attacker.components.combat ~= nil and not attacker:HasTag("musha") then
+            if not attacker:HasTag("thorny") and not attacker:HasTag("shadowcreature") and not attacker:HasTag("groundspike") and not attacker:HasTag("smashable") then
+                if inst.iceyamche then
+                    if inst.components.health:GetPercent() < .3 and attacker.components.freezable then
                         local coldness = inst.components.health:GetPercent() < 0.3 and 2 or 0.5
                         local prefab = "icespike_fx_" .. math.random(1, 4)
                         local fx = SpawnPrefab(prefab)
@@ -823,6 +788,18 @@ local function OnAttacked(inst, data)
                         attacker.components.freezable:AddColdness(coldness)
                         attacker.components.freezable:SpawnShatterFX()
                     end
+                else
+                    local fx = SpawnPrefab("firesplash_fx")
+                    fx.Transform:SetScale(0.4, 0.4, 0.4)
+                    fx.Transform:SetPosition(attacker:GetPosition():Get())
+                    if inst.components.health:GetPercent() < .3 then
+                        if attacker.components.burnable then
+                            attacker.components.burnable:Ignite(true, inst)
+                        end
+                        attacker.components.health:DoDelta(-50)
+                    else
+                        attacker.components.health:DoDelta(-10)
+                    end
                 end
             end
         end
@@ -830,15 +807,9 @@ local function OnAttacked(inst, data)
         inst.SoundEmitter:PlaySound("dontstarve/characters/wendy/abigail/shield/on")
         ForceFields(inst)
         inst.forcefields = false
-        if inst.field_check and not inst.field_check_on then
-            inst.field_check_on = true
-        end
-        inst.field_check = true
-        inst:DoTaskInTime(20, function()
-            if not inst.forcefields then
-                inst.forcefields = true
-            end
-        end)
+        inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, 1, "forcefield")
+        --免疫护盾进入cd
+        inst.components.timer:StartTimer("forcefield", 20)
     end
     if attacker and attacker:HasTag("musha") then
         inst.components.combat:SetTarget(nil)
@@ -847,7 +818,7 @@ local function OnAttacked(inst, data)
     if not inst.fightn and attacker and not attacker:HasTag("player") then
         inst.components.combat:SuggestTarget(attacker)
         inst.components.combat:ShareTarget(attacker, 3, function(dude)
-            return dude:HasTag("yamche") and not dude.components.health:IsDead()
+            return dude:HasTag("yamche")
         end, 5)
     end
 end
@@ -865,63 +836,59 @@ local function OnRanger(inst, data)
             follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
         end
     end
-    if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        if other and not inst.ranger and math.random() < rangechance and not inst.ranger3 then
-            inst.ranger = true
-            SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
-            --inst.components.talker:Say("Full charged\n[Spark Strike]")
-            inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-            inst.components.combat:SetRange(10, 13)
-            inst:DoTaskInTime(2, function()
-                if not inst.Light:IsEnabled() then
-                    inst.AnimState:SetBloomEffectHandle("")
-                end
-            end)
-        elseif other and inst.lv and inst.ranger then
-            SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(inst.lv * -5)
-            SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-            inst.ranger = false
-            if not inst.ranger2 then
-                inst.components.combat:SetRange(2, 3)
+    if other and not inst.ranger and math.random() < rangechance and not inst.ranger3 then
+        inst.ranger = true
+        SpawnPrefab("sparks").Transform:SetPosition(inst:GetPosition():Get())
+        --inst.components.talker:Say("Full charged\n[Spark Strike]")
+        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+        inst.components.combat:SetRange(10, 13)
+        inst:DoTaskInTime(2, function()
+            if not inst.Light:IsEnabled() then
+                inst.AnimState:SetBloomEffectHandle("")
             end
-        elseif other and inst.super_baby and inst.ranger then
-            SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(-15)
-            SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-            inst.ranger = false
-            if not inst.ranger2 then
-                inst.components.combat:SetRange(2, 3)
-            end
+        end)
+    elseif other and inst.lv and inst.ranger then
+        SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
+        other.components.health:DoDelta(inst.lv * -5)
+        SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
+        inst.ranger = false
+        if not inst.ranger2 then
+            inst.components.combat:SetRange(2, 3)
+        end
+    elseif other and inst.super_baby and inst.ranger then
+        SpawnPrefab("lightning2").Transform:SetPosition(other:GetPosition():Get())
+        other.components.health:DoDelta(-15)
+        SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
+        inst.ranger = false
+        if not inst.ranger2 then
+            inst.components.combat:SetRange(2, 3)
         end
     end
 end
 
 local function hit_Ranger(inst, data)
     local other = data.target
-    if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        if other and inst.lv and inst.components.health:GetPercent() < .3 and inst.ranger3 then
-            other.components.health:DoDelta(inst.lv * -5)
-            SpawnPrefab("sparks").Transform:SetPosition(other:GetPosition():Get())
-            inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-            inst.ranger = false
-            inst:DoTaskInTime(2, function()
-                if not inst.Light:IsEnabled() then
-                    inst.AnimState:SetBloomEffectHandle("")
-                end
-            end)
-        elseif other and inst.super_baby and inst.components.health:GetPercent() < .3 and inst.ranger3 then
-            --    SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
-            other.components.health:DoDelta(-15)
-            SpawnPrefab("sparks").Transform:SetPosition(other:GetPosition():Get())
-            inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
-            inst.ranger = false
-            inst:DoTaskInTime(2, function()
-                if not inst.Light:IsEnabled() then
-                    inst.AnimState:SetBloomEffectHandle("")
-                end
-            end)
-        end
+    if other and inst.lv and inst.components.health:GetPercent() < .3 and inst.ranger3 then
+        other.components.health:DoDelta(inst.lv * -5)
+        SpawnPrefab("sparks").Transform:SetPosition(other:GetPosition():Get())
+        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+        inst.ranger = false
+        inst:DoTaskInTime(2, function()
+            if not inst.Light:IsEnabled() then
+                inst.AnimState:SetBloomEffectHandle("")
+            end
+        end)
+    elseif other and inst.super_baby and inst.components.health:GetPercent() < .3 and inst.ranger3 then
+        --    SpawnPrefab("shock_fx").Transform:SetPosition(other:GetPosition():Get())
+        other.components.health:DoDelta(-15)
+        SpawnPrefab("sparks").Transform:SetPosition(other:GetPosition():Get())
+        inst.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+        inst.ranger = false
+        inst:DoTaskInTime(2, function()
+            if not inst.Light:IsEnabled() then
+                inst.AnimState:SetBloomEffectHandle("")
+            end
+        end)
     end
 end
 
@@ -939,48 +906,24 @@ end
 ---火焰攻击
 local function OnHitfire(inst, data)
     local other = data.target
-    if not inst.iceyamche and not other:HasTag("smashable") and not other:HasTag("shadowminion") and not other:HasTag("alignwall") and other.components.health and not other.components.health:IsDead() then
+    if not inst.iceyamche and other.components.health and not other.components.health:IsDead() then
         if math.random() < 0.3 then
             SpawnPrefab("deer_fire_burst").Transform:SetPosition(other:GetPosition():Get())
-            if inst.lv then
-                other.components.health:DoDelta(-3 * inst.lv)
-            else
-                other.components.health:DoDelta(-10)
-            end
+            other.components.health:DoDelta(-3 * inst.lv)
         else
             local fx = SpawnPrefab("firesplash_fx")
             fx.Transform:SetScale(0.4, 0.4, 0.4)
             fx.Transform:SetPosition(other:GetPosition():Get())
 
-            --local pos = other:GetPosition()
-            if other and other.components.burnable and not other:HasTag("structure") and inst.super_baby then
-                if not other:HasTag("buzzard") then
-                    other.components.burnable:Ignite(nil, inst)
-                end
-                if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
-                    SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
-                end
-
+            if other.components.burnable and not other:HasTag("structure") and inst.super_baby then
+                other.components.burnable:Ignite(nil, inst)
                 other.components.health:DoDelta(-5)
-            elseif other and other.components.burnable and not other:HasTag("structure") and inst.lv and not inst.doctor then
-                if not other:HasTag("buzzard") then
-                    other.components.burnable:Ignite(nil, inst)
-                end
-                if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
-                    SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
-                end
+            elseif other.components.burnable and not other:HasTag("structure") and inst.lv and not inst.doctor then
+                other.components.burnable:Ignite(nil, inst)
                 other.components.health:DoDelta(-5 * inst.lv)
-            elseif other and other.components.burnable and not other:HasTag("structure") and inst.lv and inst.doctor then
-                if not other:HasTag("buzzard") then
-                    other.components.burnable:Ignite(nil, inst)
-                end
-                if other:HasTag("buzzard") and not other.components.burnable:IsBurning() then
-                    SpawnPrefab("small_puff").Transform:SetPosition(other:GetPosition():Get())
-                end
+            elseif other.components.burnable and not other:HasTag("structure") and inst.lv and inst.doctor then
+                other.components.burnable:Ignite(nil, inst)
                 other.components.health:DoDelta(-4 * inst.lv)
-            elseif other and other:HasTag("musha") then
-                inst.components.combat:SetTarget(nil)
-                inst.components.combat:GiveUp()
             end
         end
     end
@@ -989,8 +932,8 @@ end
 ---冰属性攻击
 local function OnHitfreeze(inst, data)
     local other = data.target
-    if inst.iceyamche and not other:HasTag("smashable") and not other:HasTag("shadowminion") and not other:HasTag("alignwall") and other.components.health and not other.components.health:IsDead() then
-        if other and other.components.freezable and not other:HasTag("structure") and inst.lv and inst.lv > 1 and not inst.ranger2 then
+    if inst.iceyamche and other.components.health and not other.components.health:IsDead() then
+        if other.components.freezable and not other:HasTag("structure") and inst.lv and inst.lv > 1 and not inst.ranger2 then
             local i = inst.lv / 10
             other.components.freezable:AddColdness(i)
             other.components.freezable:SpawnShatterFX()
@@ -1006,9 +949,6 @@ local function OnHitfreeze(inst, data)
             local fx = SpawnPrefab(prefab)
             fx.Transform:SetScale(1, 1.5, 1)
             fx.Transform:SetPosition(other:GetPosition():Get())
-        elseif other and other:HasTag("musha") then
-            inst.components.combat:SetTarget(nil)
-            inst.components.combat:GiveUp()
         end
         if other.components.burnable and other.components.burnable:IsBurning() and not other.components.burnable:IsControlledBurn() then
             other.components.burnable:Extinguish()
@@ -1032,12 +972,9 @@ end
 ---吸血
 local function OnHitvampire(inst, data)
     local other = data.target
-    if not other:HasTag("smashable") and not other:HasTag("shadowminion") then
-        --[[inst.darkyamche]]
-        if other and inst.vampire and inst.vampire_on and data.damageresolved and type(data.damageresolved) == "number" then
-            SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
-            inst.components.health:DoDelta(data.damageresolved * math.max((0.8 - inst.components.health:GetPercent()) * TUNING.MUSHA_YAMCHE_BLOOD, 0))
-        end
+    if other and inst.vampire and inst.vampire_on and data.damageresolved and type(data.damageresolved) == "number" then
+        SpawnPrefab("statue_transition").Transform:SetPosition(other:GetPosition():Get())
+        inst.components.health:DoDelta(data.damageresolved * math.max((0.8 - inst.components.health:GetPercent()) * TUNING.MUSHA_YAMCHE_BLOOD, 0))
     end
 end
 ---生成叶子的特效
@@ -1086,30 +1023,36 @@ local function on_shard_reflect(inst, data)
         end
     end
 end
----生成护盾
-local function cure1_proc(inst)
-    inst.components.health.externalabsorbmodifiers:SetModifier(inst, 1, "shiedld")
-    inst.components.health:DoDelta(100)
+---生成护盾特效
+local function SpawnShieldFx(inst)
     local fx = SpawnPrefab("forcefieldfxx")
+    fx.entity:SetParent(inst.entity)
+
     inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/raise")
     inst.SoundEmitter:PlaySound("dontstarve/creatures/chester/pop")
-    fx.entity:SetParent(inst.entity)
-    fx.Transform:SetScale(0.7, 0.7, 0.7)
+
+    local scale = 0.7
+    fx.Transform:SetScale(scale, scale, scale)
     fx.Transform:SetPosition(0, 0.2, 0)
     if inst.components.combat and inst.components.combat.hiteffectsymbol == "polly_head" then
         fx.Transform:SetPosition(0, 1, 0)
     end
+    fx:ListenForEvent("blocked", function()
+        fx.AnimState:PlayAnimation("hit")
+        fx.AnimState:PushAnimation("idle_loop")
+    end, inst)
+
+    return fx
+end
+
+---生成护盾
+local function cure1_proc(inst)
+    inst.components.health.externalabsorbmodifiers:SetModifier(inst, 1, "shield")
+    inst.components.health:DoDelta(100)
+    -- 护盾特效
+    inst._shield_fx = SpawnShieldFx(inst)
     inst.shield_on = true
-    inst:DoTaskInTime(12, function()
-        if inst:IsValid() then
-            fx.kill_fx(fx)
-            inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, "shiedld")
-            inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
-            inst:DoTaskInTime(300, function()
-                inst.shield_on = false
-            end)
-        end
-    end)
+    inst.components.timer:StartTimer("shield_duration", 12)
 end
 ---护盾
 local function tryproc(inst)
@@ -1422,15 +1365,6 @@ function fns.itemGet(inst, data)
     if not item:HasTag("nosteal") then
         item:AddTag("nosteal")
     end
-    if inst.iceyamche then
-        if item and item.components.perishable and item.components.perishable:IsPerishing() then
-            item.components.perishable:StopPerishing()
-            if not item.musha_perishchange and item.components.health then
-                item:ListenForEvent("perishchange", perishchange)
-                item.musha_perishchange = true
-            end
-        end
-    end
 end
 
 function fns.itemLose(inst, data)
@@ -1438,12 +1372,6 @@ function fns.itemLose(inst, data)
 
     if not item then
         return
-    end
-    --卡永鲜
-    if not TUNING.MUSHA_YAMCHE_PERISHABLE then
-        if item.components.perishable and not item.components.perishable:IsPerishing() then
-            item.components.perishable:StartPerishing()
-        end
     end
 end
 
@@ -1477,16 +1405,13 @@ function fns.equip(inst, data)
         --SetOwner(item.components.inventoryitem)
     end
 
-    --如果没开启凤凰装备，自动卸下之前的装备
-    if not TUNING.MUSHA_YAMCHE_EQUIP then
-        inst.components.inventory:DropItem(item, nil, nil, nil, true)
-    end
-
     if item and not item:HasTag("nosteal") then
         item:AddTag("nosteal")
     end
-    if item and item.components.perishable and item.components.perishable:IsPerishing() then
-        item.components.perishable:StopPerishing()
+
+    --如果没开启凤凰装备，自动卸下之前的装备
+    if not TUNING.MUSHA_YAMCHE_EQUIP then
+        inst.components.inventory:DropItem(item, nil, nil, nil, true)
     end
 end
 
@@ -1501,33 +1426,29 @@ end
 
 ---凤凰冰火形态切换
 local function yamche_firecoldchange(inst)
+    inst.iceyamche = not inst.iceyamche
     if inst.iceyamche then
-        inst.changed = true
-        inst.iceyamche = false
         yamche_campfire(inst)
-        if inst.changed then
-            inst.changed = false
-            SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
-            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
+        SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
+        inst.doctor = false
+        if not inst.components.preserver then
+            inst:AddComponent("preserver")
+            inst.components.preserver:SetPerishRateMultiplier(-inst.lv * 0.1)
         end
+    else
+        yamche_campfire(inst)
         if math.random() < 0.25 then
             inst.doctor = true
         else
             inst.doctor = false
         end
-    else
-        inst.changed = true
-        inst.iceyamche = true
-        yamche_campfire(inst)
-        inst.doctor = false
-        if inst.changed then
-            inst.changed = false
-            SpawnPrefab("lightning_blue").Transform:SetPosition(inst.Transform:GetWorldPosition())
-            SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
-            SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
+        SpawnPrefab("lightning2").Transform:SetPosition(inst.Transform:GetWorldPosition())
+        if inst.components.preserver then
+            inst:RemoveComponent("preserver")
         end
     end
+    SpawnPrefab("statue_transition_2").Transform:SetPosition(inst:GetPosition():Get())
+    SpawnPrefab("green_leaves").Transform:SetPosition(inst.Transform:GetWorldPosition())
 end
 
 local function OnClose(inst)
@@ -1692,201 +1613,199 @@ local function OnEat(inst, food)
         yamche_firecoldchange(inst)
     end
 
-    if not inst.changed then
-        if not inst.house and food.components.edible and food.components.edible.hungervalue <= 0 then
-            --inst.sg:GoToState("refuse")
-            inst.components.talker:Say("foo? food?")
-        end
-
-        if food.components.edible then
-            inst.components.health:DoDelta(40)
-        end
-
-        inst.components.health:DoDelta(inst.components.health.maxhealth * .05, nil, food.prefab)
-        inst.components.combat:SetTarget(nil)
-
-        if food.prefab == "mandrakesoup" or food.nameoverride == "mandrakesoup" then
-            inst.level = inst.level + 80
-            levelexp(inst)
-            inst.components.hunger:DoDelta(150)
-            inst.components.talker:Say(" ★ \n" .. STRINGS.MUSHA_LEVEL_EXP .. " + 80 ")
-
-        else
-            if food.components.edible then
-                local maxnum = math.ceil(math.max(food.components.edible.hungervalue, food.components.edible.healthvalue) * 0.02)
-                inst.level = inst.level + maxnum
-                levelexp(inst)
-            end
-        end
-        --end
-
-        inst:DoTaskInTime(1, function()
-            if food.components.edible and (food.components.edible.hungervalue >= 140 and food.components.edible.healthvalue >= 90) then
-                inst.components.health:DoDelta(300)
-
-                if math.random() < poopchance then
-                    local poo = SpawnPrefab("orangegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < poopchance then
-                    local poo = SpawnPrefab("greengem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < poopchance then
-                    local poo = SpawnPrefab("yellowgem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < poopchance then
-                    local poo = SpawnPrefab("purplegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("redgem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("bluegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("purplegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("purplegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                end
-            elseif food.components.edible and (food.components.edible.hungervalue >= 140 or food.components.edible.healthvalue >= 30) then
-                inst.components.health:DoDelta(400)
-                if math.random() < rebackchance then
-                    local poo = SpawnPrefab("goldnugget")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("redgem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("bluegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("purplegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynyychance then
-                    local poo = SpawnPrefab("greengem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynyychance then
-                    local poo = SpawnPrefab("yellowgem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynyychance then
-                    local poo = SpawnPrefab("orangegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("wormlight_lesser")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                end
-            elseif food.components.edible and (food.components.edible.hungervalue >= 50 or food.components.edible.healthvalue >= 20) then
-                inst.components.health:DoDelta(200)
-                if math.random() < rebackchance then
-                    local poo = SpawnPrefab("goldnugget")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("nitre")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("lightbulb")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("wormlight_lesser")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < rebackchance then
-                    local poo = SpawnPrefab("purplegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynyychance then
-                    local poo = SpawnPrefab("redgem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynyychance then
-                    local poo = SpawnPrefab("bluegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("purplegem")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                end
-            end
-
-            if food.components.edible and food.components.edible.foodtype == "MEAT" then
-                local fx = SpawnPrefab("poopcloud")
-                fx.Transform:SetScale(0.7, 0.7, 0.7)
-                fx.Transform:SetPosition(inst:GetPosition():Get())
-
-                if math.random() < poopchance then
-                    local poo = SpawnPrefab("guano")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif inst.iceyamche and math.random() < poopchance then
-                    local poo = SpawnPrefab("ice")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < poopchance then
-                    local poo = SpawnPrefab("ash")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < tynyychance then
-                    local poo = SpawnPrefab("wormlight_lesser")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                end
-
-            elseif food.components.edible and food.components.edible.foodtype == "VEGGIE" then
-                local fx = SpawnPrefab("poopcloud")
-                fx.Transform:SetScale(0.5, 0.5, 0.5)
-                fx.Transform:SetPosition(inst:GetPosition():Get())
-                if math.random() < poopchance then
-                    local prefab = plant_seed_prefabs[math.random(#plant_seed_prefabs)]
-                    local seed = SpawnPrefab(prefab)
-                    if seed == nil then
-                        seed = SpawnPrefab(string.sub(prefab, 1, string.len(prefab) - 1))
-                    end
-                    if seed then
-                        seed.Transform:SetPosition(inst:GetPosition():Get())
-                        seed.Transform:SetScale(0.5, 0.5, 0.5)
-                    end
-                elseif math.random() < tynychance then
-                    local poo = SpawnPrefab("lightbulb")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                elseif math.random() < poopchance then
-                    local poo = SpawnPrefab("ash")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                end
-            elseif food.components.edible and food.components.edible.foodtype == "SEEDS" then
-                local fx = SpawnPrefab("poopcloud")
-                fx.Transform:SetScale(0.2, 0.2, 0.2)
-                fx.Transform:SetPosition(inst:GetPosition():Get())
-                if math.random() < poopchance then
-                    local poo = SpawnPrefab("ash")
-                    poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
-                    poo.Transform:SetScale(0.5, 0.5, 0.5)
-                end
-            end
-        end)
+    if not inst.house and food.components.edible and food.components.edible.hungervalue <= 0 then
+        --inst.sg:GoToState("refuse")
+        inst.components.talker:Say("foo? food?")
     end
+
+    if food.components.edible then
+        inst.components.health:DoDelta(40)
+    end
+
+    inst.components.health:DoDelta(inst.components.health.maxhealth * .05, nil, food.prefab)
+    inst.components.combat:SetTarget(nil)
+
+    if food.prefab == "mandrakesoup" or food.nameoverride == "mandrakesoup" then
+        inst.level = inst.level + 80
+        levelexp(inst)
+        inst.components.hunger:DoDelta(150)
+        inst.components.talker:Say(" ★ \n" .. STRINGS.MUSHA_LEVEL_EXP .. " + 80 ")
+
+    else
+        if food.components.edible then
+            local maxnum = math.ceil(math.max(food.components.edible.hungervalue, food.components.edible.healthvalue) * 0.02)
+            inst.level = inst.level + maxnum
+            levelexp(inst)
+        end
+    end
+    --end
+
+    inst:DoTaskInTime(1, function()
+        if food.components.edible and (food.components.edible.hungervalue >= 140 and food.components.edible.healthvalue >= 90) then
+            inst.components.health:DoDelta(300)
+
+            if math.random() < poopchance then
+                local poo = SpawnPrefab("orangegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < poopchance then
+                local poo = SpawnPrefab("greengem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < poopchance then
+                local poo = SpawnPrefab("yellowgem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < poopchance then
+                local poo = SpawnPrefab("purplegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("redgem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("bluegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("purplegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("purplegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            end
+        elseif food.components.edible and (food.components.edible.hungervalue >= 140 or food.components.edible.healthvalue >= 30) then
+            inst.components.health:DoDelta(400)
+            if math.random() < rebackchance then
+                local poo = SpawnPrefab("goldnugget")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < rebackchance then
+                local poo = SpawnPrefab("redgem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < rebackchance then
+                local poo = SpawnPrefab("bluegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("purplegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynyychance then
+                local poo = SpawnPrefab("greengem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynyychance then
+                local poo = SpawnPrefab("yellowgem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynyychance then
+                local poo = SpawnPrefab("orangegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("wormlight_lesser")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            end
+        elseif food.components.edible and (food.components.edible.hungervalue >= 50 or food.components.edible.healthvalue >= 20) then
+            inst.components.health:DoDelta(200)
+            if math.random() < rebackchance then
+                local poo = SpawnPrefab("goldnugget")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < rebackchance then
+                local poo = SpawnPrefab("nitre")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < rebackchance then
+                local poo = SpawnPrefab("lightbulb")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < rebackchance then
+                local poo = SpawnPrefab("wormlight_lesser")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < rebackchance then
+                local poo = SpawnPrefab("purplegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynyychance then
+                local poo = SpawnPrefab("redgem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynyychance then
+                local poo = SpawnPrefab("bluegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("purplegem")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            end
+        end
+
+        if food.components.edible and food.components.edible.foodtype == "MEAT" then
+            local fx = SpawnPrefab("poopcloud")
+            fx.Transform:SetScale(0.7, 0.7, 0.7)
+            fx.Transform:SetPosition(inst:GetPosition():Get())
+
+            if math.random() < poopchance then
+                local poo = SpawnPrefab("guano")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif inst.iceyamche and math.random() < poopchance then
+                local poo = SpawnPrefab("ice")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < poopchance then
+                local poo = SpawnPrefab("ash")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < tynyychance then
+                local poo = SpawnPrefab("wormlight_lesser")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            end
+
+        elseif food.components.edible and food.components.edible.foodtype == "VEGGIE" then
+            local fx = SpawnPrefab("poopcloud")
+            fx.Transform:SetScale(0.5, 0.5, 0.5)
+            fx.Transform:SetPosition(inst:GetPosition():Get())
+            if math.random() < poopchance then
+                local prefab = plant_seed_prefabs[math.random(#plant_seed_prefabs)]
+                local seed = SpawnPrefab(prefab)
+                if seed == nil then
+                    seed = SpawnPrefab(string.sub(prefab, 1, string.len(prefab) - 1))
+                end
+                if seed then
+                    seed.Transform:SetPosition(inst:GetPosition():Get())
+                    seed.Transform:SetScale(0.5, 0.5, 0.5)
+                end
+            elseif math.random() < tynychance then
+                local poo = SpawnPrefab("lightbulb")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            elseif math.random() < poopchance then
+                local poo = SpawnPrefab("ash")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            end
+        elseif food.components.edible and food.components.edible.foodtype == "SEEDS" then
+            local fx = SpawnPrefab("poopcloud")
+            fx.Transform:SetScale(0.2, 0.2, 0.2)
+            fx.Transform:SetPosition(inst:GetPosition():Get())
+            if math.random() < poopchance then
+                local poo = SpawnPrefab("ash")
+                poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
+                poo.Transform:SetScale(0.5, 0.5, 0.5)
+            end
+        end
+    end)
 end
 
 local function OnRefuseItem(inst, giver, item)
@@ -1953,12 +1872,8 @@ end
 ---判断洞穴猴子，关闭容器
 local function anti_monkey(inst)
     if inst.components.follower.leader and inst.components.container and not inst.picked then
-        inst.components.container.canbeopened = false
         inst:DoTaskInTime(9, function()
             inst.anti_monkey = false
-            if inst.components.container:GetNumSlots() > 0 then
-                inst.components.container.canbeopened = true
-            end
         end)
     end
 end
@@ -1993,7 +1908,6 @@ local function on_follow(inst)
                 elseif math.random() < random then
                     inst.components.talker:Say(STRINGS.MUSHA_TALK_THIEF_4)
                 end
-                inst.yamche = true
                 anti_monkey(inst)
             end
         end
@@ -2079,7 +1993,7 @@ end
 local canttags = { "shadowcreature", "noauradamage", "companion", "player" }
 local function taunting(inst)
     local leader = inst.components.follower.leader
-    if leader and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and inst.components.health:GetPercent() >= .25 then
+    if leader and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense.name and inst.components.health:GetPercent() >= .25 then
         if leader.components.health:GetPercent() >= .5 and leader.components.health:GetPercent() < .95 then
 
             local x, y, z = inst.Transform:GetWorldPosition()
@@ -2147,21 +2061,21 @@ local function Peace(inst)
             inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_CAMPFIRE_OFF)
             inst.campfire = false
         end
-        if inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.sleepn then
+        if inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active.name and not inst.sleepn then
             local hot_loop = SpawnPrefab("dr_hot_loop")
             if hot_loop then
                 hot_loop.Transform:SetPosition(inst:GetPosition():Get())
                 local follower = hot_loop.entity:AddFollower()
                 follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
             end
-        elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace and not inst.sleepn then
+        elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace.name and not inst.sleepn then
             local hot_loop = SpawnPrefab("dr_warm_loop_2")
             if hot_loop then
                 hot_loop.Transform:SetPosition(inst:GetPosition():Get())
                 local follower = hot_loop.entity:AddFollower()
                 follower:FollowSymbol(inst.GUID, inst.components.combat.hiteffectsymbol, 0, 0, 0)
             end
-        elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.sleepn then
+        elseif inst.yamche and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense.name and not inst.sleepn then
             local hot_loop = SpawnPrefab("dr_warmer_loop")
             if hot_loop then
                 hot_loop.Transform:SetPosition(inst:GetPosition():Get())
@@ -2211,7 +2125,7 @@ local function Peace(inst)
         end
     end
 
-    if owner ~= nil and inst.follow and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.active then
+    if owner ~= nil and inst.follow and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.active.name then
         inst.components.combat:GiveUp()
     end
 
@@ -2232,10 +2146,10 @@ local function Peace(inst)
         end
 
         --检测musha是否狂暴，狂暴强制改成回避
-        if owner.berserk and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace then
+        if owner.berserk and inst.attack_mode ~= MUSHA_YAMCHE_ATTACKMODE.peace.name then
             inst.pre_berserk_attack_mode = inst.attack_mode
             if not TheWorld.state.isfullmoon then
-                inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.peace
+                inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.peace.name
             end
         elseif not owner.berserk and inst.pre_berserk_attack_mode then
             inst.attack_mode = inst.pre_berserk_attack_mode
@@ -2245,15 +2159,14 @@ local function Peace(inst)
         if owner.berserk and not TheWorld.state.isfullmoon then
             inst.components.health:SetAbsorptionAmount(1)
         elseif owner ~= nil and (not owner.berserk or TheWorld.state.isfullmoon) then
-
-            if inst.shield_on or inst.forcefields then
-                inst.components.health:SetAbsorptionAmount(1)
+            if not inst.components.timer:TimerExists("forcefield") then
+                inst.components.health.externalabsorbmodifiers:SetModifier(inst, 1, "forcefield")
             end
-            if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace then
+            if inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.peace.name then
                 inst.components.health:SetAbsorptionAmount(0.9)
-            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense and not inst.fightn then
+            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense.name and not inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.5)
-            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active and not inst.fightn then
+            elseif inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.active.name and not inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.3)
             elseif inst.fightn then
                 inst.components.health:SetAbsorptionAmount(0.9)
@@ -2457,11 +2370,16 @@ local function growup_set(inst)
     if inst.components.container and inst.components.container:IsOpen() then
         inst.components.container:Close()
     end
-    local leader = inst.components.follower.leader
-    if leader and leader:HasTag("player") then
-        if inst.replica.container.CraftingClose then
-            inst.replica.container:CraftingClose(leader)
-        end
+    if inst.replica.container.CraftingClose then
+        inst.replica.container:CraftingClose()
+        inst:DoTaskInTime(1, function()
+            local leader = inst.components.follower.leader
+            if leader and leader:HasTag("player") then
+                if inst.replica.container.MushaCraftingOpen then
+                    inst.replica.container:MushaCraftingOpen(leader)
+                end
+            end
+        end)
     end
     inst.components.container:WidgetSetup("chest_yamche" .. (inst.super_baby and "_super" or inst.lv))
     inst.components.container.canbeopened = true
@@ -2470,13 +2388,6 @@ local function growup_set(inst)
     else
         inst.yamchecheststate:set(inst.lv)
     end
-    inst:DoTaskInTime(1, function()
-        if leader and leader:HasTag("player") then
-            if inst.replica.container.CraftingOpen then
-                inst.replica.container:CraftingOpen(leader)
-            end
-        end
-    end)
 end
 
 local function growup(inst, lv)
@@ -2518,25 +2429,18 @@ local function OnWakeUp(inst)
 end
 
 local function OnPreLoad(inst, data)
-    if data then
-        inst.super_baby = data.super_baby
-        inst.lv = data.lv or 1
-        growup(inst, inst.lv)
-        inst.level = data.level or 0
-        levelexp(inst)
-        if data.iceyamche ~= nil then
-            if inst.iceyamche ~= data.iceyamche then
-                inst.iceyamche = data.iceyamche
-                yamche_campfire(inst)
-                if inst.level8 then
-                    --yamche_container(inst)
-                end
-            end
-        end
-        inst.attack_mode = data.attack_mode or inst.attack_mode
-        inst.collection_item = data.collection_item
-        inst.musha_yamche_collection = data.musha_yamche_collection or inst.musha_yamche_collection
+    inst.super_baby = data.super_baby
+    inst.lv = data.lv or 1
+    inst.level = data.level or 0
+    growup(inst, inst.lv)
+    levelexp(inst)
+    if inst.iceyamche ~= data.iceyamche then
+        inst.iceyamche = data.iceyamche
+        yamche_campfire(inst)
     end
+    inst.attack_mode = data.attack_mode or inst.attack_mode
+    inst.collection_item = data.collection_item
+    inst.musha_yamche_collection = data.musha_yamche_collection or inst.musha_yamche_collection
 end
 
 local function OnLoad(inst)
@@ -2544,6 +2448,10 @@ local function OnLoad(inst)
         inst.components.equippable.walkspeedmult = 1.25
     else
         inst.components.equippable.walkspeedmult = 1
+    end
+    if inst.iceyamche and not inst.components.preserver then
+        inst:AddComponent("preserver")
+        inst.components.preserver:SetPerishRateMultiplier(-inst.lv * 0.1)
     end
     if inst.super_baby then
         inst:SetPrefabName("musha_yamche_super")
@@ -2579,7 +2487,6 @@ local function on_player_despawned(inst)
 end
 
 local function OnSave(inst, data)
-    --mushaprint("-----凤凰 OnSave inst = " .. tostring(inst))
     data.super_baby = inst.super_baby
     data.lv = inst.lv
     data.level = inst.level
@@ -2669,10 +2576,7 @@ local function startfollowing(inst, data)
 end
 ---
 local function stopfollowing(inst, data)
-    local leader = data and data.leader
-    if leader then
-        inst:SaveSpawnPoint()
-    end
+    inst:SaveSpawnPoint()
     if not inst.components.inventoryitem then
         inst:AddComponent("inventoryitem")
         inst.components.inventoryitem:SetOnPutInInventoryFn(OnPutInInventory_Yamche)
@@ -2819,6 +2723,24 @@ local function OnRemove(inst)
     inst.components.container.ignoreoverstacked = true
 end
 
+local function TimerDone(inst, data)
+    --免疫伤害冷却
+    if data.name == "forcefield" then
+        inst.forcefields = true
+    elseif data.name == "shield_duration" then
+        -- 移除特效
+        if inst._shield_fx and inst._shield_fx:IsValid() then
+            inst._shield_fx:kill_fx()
+            inst._shield_fx = nil
+        end
+        inst.components.health.externalabsorbmodifiers:RemoveModifier(inst, "shield")
+        inst.components.talker:Say(STRINGS.MUSHA_TALK_ORDER_YAMCHE_SHIELD_COOL)
+        inst.components.timer:StartTimer("shield_cooldown", 300)
+    elseif data.name == "shield_cooldown" then
+        inst.shield_on = false
+    end
+end
+
 -----------super baby yamche
 local function create_musha_yamche(ice)
 
@@ -2887,6 +2809,8 @@ local function create_musha_yamche(ice)
         return inst
     end
 
+    inst.lv = 1
+    inst.level = 0
     --冰凤凰
     inst.iceyamche = ice or math.random() < 0.13 and true or nil
     inst.musha_yamche_collection = MUSHA_YAMCHE_COLLECTION.stop
@@ -2915,9 +2839,13 @@ local function create_musha_yamche(ice)
         inst.components.sanity:SetPlayerGhostImmunity(true)
     end
 
+    if inst.iceyamche then
+        inst:AddComponent("preserver")
+        inst.components.preserver:SetPerishRateMultiplier(-inst.lv * 0.1)
+    end
+
     inst:AddComponent("hunger")
     inst.components.hunger:SetMax(30)
-    inst:ListenForEvent("hungerdelta", Power_check)
 
     inst:AddComponent("combat")
     inst.components.combat.hiteffectsymbol = "head"
@@ -2927,14 +2855,8 @@ local function create_musha_yamche(ice)
     inst.components.combat:SetKeepTargetFunction(Onhunt)
     shouldAggro(inst)
     --免疫来自玩家的攻击
-    local old_GetAttacked = inst.components.combat.GetAttacked
-    function inst.components.combat:GetAttacked(attacker, damage, weapon, stimuli)
-        attacker = attacker or inst.components.combat.lastattacker
-        if attacker and attacker:HasTag("player") then
-            return
-        end
-        old_GetAttacked(self, attacker, damage, weapon, stimuli)
-    end
+    inst.components.combat:SetShouldRecoilFn(ShouldRecoilFn)
+
     inst:ListenForEvent("newcombattarget", OnNewTarget)
     inst:ListenForEvent("attacked", OnAttacked)
     inst:ListenForEvent("attacked", tryproc)
@@ -2980,6 +2902,7 @@ local function create_musha_yamche(ice)
     inst.components.inventory.maxslots = 0
     inst.components.inventory.DropEverything = DropEverything
     inst.components.inventory.GetOverflowContainer = getOverflowContainer
+    inst.components.inventory.thiefproof = true
     inst:ListenForEvent("equip", fns.equip)
     inst:ListenForEvent("unequip", fns.unequip)
     inst:ListenForEvent("armorbroke", fns.ArmorBroke)
@@ -3008,6 +2931,7 @@ local function create_musha_yamche(ice)
     inst.components.container.onclosefn = OnClose
     inst.components.container.skipclosesnd = true
     inst.components.container.skipopensnd = true
+    inst.components.container.thiefproof = true
 
     inst:AddComponent("sleeper")
     inst.components.sleeper:SetResistance(20)
@@ -3027,9 +2951,12 @@ local function create_musha_yamche(ice)
     --技能树
     inst:AddComponent("skilltreeupdater")
 
-    inst.lv = 1
-    inst.level = 0
-    inst.iceyamche = true
+    inst:AddComponent("planarentity")
+
+    inst:AddComponent("timer")
+
+    inst:DoPeriodicTask(1, Power_check)
+
     inst.darkyamche = false
     inst.forcefields = true
     inst.userfunctions = {
@@ -3047,9 +2974,10 @@ local function create_musha_yamche(ice)
     inst.GetSpawnPoint = GetSpawnPoint
 
     inst.yamche_lightning = true
-    inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.active
+    inst.attack_mode = MUSHA_YAMCHE_ATTACKMODE.active.name
 
     inst:ListenForEvent("onremove", OnRemove)
+    inst:ListenForEvent("timerdone", TimerDone)
 
     Yamche_wing(inst)
     inst.OnSave = OnSave
@@ -3071,12 +2999,10 @@ local function MakeYamche(prefab, lv, ice, is_super)
         inst.lv = lv or 1
         --超级凤凰
         inst.super_baby = is_super
-        --凤凰设置随机皮肤，判断是不是有没有皮肤
-        if not inst.skinname then
-            local skinname = inst.iceyamche and "musha_ice" or musha_anim[math.random(#musha_anim)]
-            inst.AnimState:SetBuild(skinname)
-            inst.skinname = skinname
-        end
+        --凤凰设置随机皮肤
+        local skinname = inst.iceyamche and "musha_ice" or musha_anim[math.random(#musha_anim)]
+        inst.AnimState:SetBuild(skinname)
+        inst.skinname = skinname
 
         return inst
     end

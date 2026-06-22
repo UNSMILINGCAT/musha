@@ -1,6 +1,4 @@
-local require = GLOBAL.require
 local STRINGS = GLOBAL.STRINGS
-local ACTIONS = GLOBAL.ACTIONS
 
 local function OnRemoveCleanupTargetFX(inst)
     if inst.sg.statemem.targetfx.KillFX ~= nil then
@@ -17,14 +15,11 @@ local targets = { "pigman", "bunnyman", "perd", "spider", "spider_warrior", "spi
 
 for k, v in pairs(targets) do
     AddPrefabPostInit(v, function(inst)
-        if GLOBAL.TheWorld.ismastersim then
+        if TheWorld.ismastersim then
             inst:AddComponent("mypower_musha")
         end
     end)
 end
-
--- Adds Actions ------------------------------
-
 
 AddAction("BOOK22", STRINGS.MUSHA_MYPOWER_CALL_LIGHTNING, function(act)
     if act.doer ~= nil and act.target ~= nil and act.doer:HasTag("musha") and act.target.components.mypower_musha and act.doer.components.spellpower and act.doer.components.spellpower.current > 20 then

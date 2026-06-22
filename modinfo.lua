@@ -1,7 +1,7 @@
 local isCh = locale == "zh" or locale == "zhr"
 
 name = isCh and "精灵公主[修复版]" or "Musha[bug fix]"
-version = "14.9.61"
+version = "14.10.3"
 description = isCh and
         "[ 版本 :  14.2.4 ]\n-------------------------\n[        信息       ]\n状态-(L)   技能-(K)  外观-(O,F5)\n[       主动技能       ]\n闪电/女武神-(R)  暗影-(G)  护盾-(C) \n音乐/嗅觉-(X)   睡眠/Wakeup-(T) \n[  凤凰  ]\n跟随-(Z)  战斗-(V)  收集-(B) \n[   Arong   ]: 跟随-(F1) [   Dall   ]: 跟随-(F2)" or
         "[ Version :  14.2.4 ]\n-------------------------\n[        Information       ]\nStat-(L)   Skill-(K)  Visual-(O,F5)\n[       Active Skills       ]\nLightning/Valkyrie-(R)  Shadow-(G)  Shield-(C) \nMusic/Sniff-(X)   Sleep/Wakeup-(T) \n[  Yamche  ]\nFollow-(Z)  Battle-(V)  Gather-(B) \n[   Arong   ]: Follow-(F1) [   Dall   ]: Follow-(F2)"
@@ -283,12 +283,12 @@ configuration_options = {
         label = isCh and "Musha宝藏" or "Difficulty -Sniff",
         hover = isCh and "Musha能更容易挖到宝藏吗？" or "treasure smell",
         options = {
-            { description = isCh and "简单" or "Easy", data = "easy" },
-            { description = isCh and "正常" or "Normal", data = "normal" },
-            { description = isCh and "困难" or "Hard", data = "hard" },
-            { description = isCh and "地狱" or "Hardcore", data = "hardcore" },
+            { description = isCh and "简单" or "Easy", data = 0.1 },
+            { description = isCh and "正常" or "Normal", data = 0.05 },
+            { description = isCh and "困难" or "Hard", data = 0.02 },
+            { description = isCh and "地狱" or "Hardcore", data = 0.01 },
         },
-        default = "normal",
+        default = 0.05,
     },
     {
         name = "difficulttired",
@@ -321,18 +321,18 @@ configuration_options = {
         label = isCh and "Musha演奏值" or "Difficulty -Music",
         hover = isCh and "睡觉时回复多少音乐？" or "how much regenerate [Music] during sleeping",
         options = {
-            { description = isCh and "萌新" or "VeryEasy", data = "dmusic_veasy" },
-            { description = isCh and "简单" or "Easy", data = "dmusic_easy" },
-            { description = isCh and "正常" or "Normal", data = "dmusic_normal" },
-            { description = isCh and "困难" or "Hard", data = "dmusic_hard" },
-            { description = isCh and "地狱" or "Hardcore", data = "dmusic_hardcore" },
+            { description = isCh and "萌新" or "VeryEasy", data = 1 },
+            { description = isCh and "简单" or "Easy", data = 0.75 },
+            { description = isCh and "正常" or "Normal", data = 0.5 },
+            { description = isCh and "困难" or "Hard", data = 0.25 },
+            { description = isCh and "地狱" or "Hardcore", data = 0.1 },
         },
-        default = "dmusic_normal",
+        default = 0.5,
     },
     {
-        name = "difficulthealth",
+        name = "musha_difficult_status",
         label = isCh and "Musha状态" or "Difficulty -Status",
-        hover = isCh and "Musha的血量/精神值" or "Musha Health/Sanity",
+        hover = isCh and "Musha的血量和精神值" or "Musha Health and Sanity",
         options = {
             { description = isCh and "简单" or "Easy", data = "easy" },
             { description = isCh and "正常" or "Normal", data = "normal" },
@@ -374,11 +374,9 @@ configuration_options = {
         label = isCh and "Musha精神值" or "Difficulty -Sanity",
         hover = isCh and "Musha精神值回复" or "Musha Sanity Regen",
         options = {
-            { description = isCh and "新手" or "Newbie", data = "newbie" },
             { description = isCh and "简单" or "Easy", data = "easy" },
             { description = isCh and "正常" or "Normal", data = "normal" },
             { description = isCh and "困难" or "Hard", data = "hard" },
-            { description = isCh and "地狱" or "Hardcore", data = "hardcore" },
         },
         default = "normal",
     },
@@ -409,11 +407,11 @@ configuration_options = {
         label = "死亡惩罚",
         hover = "死亡后减少经验值",
         options = {
-            { description = "开启", data = "on" },
-            { description = "关闭", data = "off" },
+            { description = "开启", data = true },
+            { description = "关闭", data = false },
 
         },
-        default = "on",
+        default = true,
     },
     {
         name = "smartmusha",
@@ -433,7 +431,6 @@ configuration_options = {
         options = {
             { description = "猪人", data = "normal" },
             { description = "公主", data = "princess" },
-
         },
 
         default = "princess",
@@ -455,12 +452,12 @@ configuration_options = {
         label = "讨厌的食物类型",
         hover = "讨厌的食物类型(精神值惩罚)\n不受该设置影响，她喜欢咖啡因苹果，不喜欢吃蝴蝶。",
         options = {
-            { description = "正常", data = "normal" },
-            { description = "讨厌肉类", data = "dis_meat" },
-            { description = "讨厌蔬菜", data = "dis_veggie" },
+            { description = "正常", data = "NONE" },
+            { description = "讨厌肉类", data = "MEAT" },
+            { description = "讨厌蔬菜", data = "VEGGIE" },
 
         },
-        default = "normal",
+        default = "NONE",
     },
 
     {
@@ -602,28 +599,6 @@ configuration_options = {
         },
         default = 2,
     },
-    {
-        name = "loudlightning",
-        label = "雷声效果",
-        hover = "建议单人游戏使用\n选项1：闪电充能时产生雷声(R键)\n选项2：给闪电充能和召唤时产生雷声(R键)\n选项3：所有含闪电技能都产生雷声(被动女武神闪电)",
-        options = {
-            { description = "默认", data = "off" },
-            { description = "选项1", data = "loud1" },
-            { description = "选项2", data = "loud2" },
-            { description = "选项3", data = "loud3" },
-        },
-        default = "off",
-    },
-    {
-        name = "musha_lightning_skill_bug",
-        label = "闪电卡龙蝇",
-        hover = "开启这个，你将成为龙蝇克星。",
-        options = {
-            { description = "关闭", data = false },
-            { description = "打开", data = true },
-        },
-        default = false,
-    },
     header("凤凰"),
     {
         name = "musha_yamche_enhance",
@@ -645,16 +620,16 @@ configuration_options = {
         },
         default = false,
     },
-    {
-        name = "musha_yamche_perishable",
-        label = "凤凰卡永鲜",
-        hover = "凤凰卡永鲜",
-        options = {
-            { description = "关闭", data = false },
-            { description = "打开", data = true },
-        },
-        default = true,
-    },
+    --{
+    --    name = "musha_yamche_perishable",
+    --    label = "凤凰永鲜",
+    --    hover = "凤凰永鲜",
+    --    options = {
+    --        { description = "关闭", data = false },
+    --        { description = "打开", data = true },
+    --    },
+    --    default = true,
+    --},
     {
         name = "musha_yamche_equip",
         label = "凤凰装备",
@@ -667,8 +642,8 @@ configuration_options = {
     },
     {
         name = "musha_yamche_crafting",
-        label = "凤凰跟随状态容器内材料可直接用来制作",
-        hover = "凤凰跟随状态容器内材料可直接用来制作",
+        label = "凤凰和海盗箱子跟随或在物品栏容器内材料可直接用来制作",
+        hover = "凤凰和海盗箱子跟随或在物品栏容器内材料可直接用来制作",
         options = {
             { description = "关闭", data = false },
             { description = "打开", data = true },
@@ -787,5 +762,15 @@ configuration_options = {
             { description = "旺达", data = "wanda" },
         },
         default = "default",
-    }
+    },
+    {
+        name = "musha_debug",
+        label = "Debug",
+        hover = "Debug",
+        options = {
+            { description = "关闭", data = false },
+            { description = "打开", data = true },
+        },
+        default = false,
+    },
 }

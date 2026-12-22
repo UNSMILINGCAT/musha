@@ -147,7 +147,7 @@ end
 
 local function IsValidVictim(victim)
     return victim ~= nil
-            and not ((victim:HasTag("prey") and not victim:HasTag("hostile")) or
+        and not ((victim:HasTag("prey") and not victim:HasTag("hostile")) or
             victim:HasTag("veggie") or
             victim:HasTag("structure") or
             victim:HasTag("wall") or
@@ -157,8 +157,8 @@ local function IsValidVictim(victim)
             victim:HasTag("companion") or
             victim:HasTag("no_exp") or
             victim:HasTag("fossil"))
-            and victim.components.health ~= nil
-            and victim.components.combat ~= nil
+        and victim.components.health ~= nil
+        and victim.components.combat ~= nil
 end
 
 local normalchance = 0.9
@@ -403,19 +403,16 @@ local function ystarve(inst)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
             elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
                 inst.Light:SetRadius(2.2)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
             elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
                 inst.Light:SetRadius(2)
                 inst.Light:SetFalloff(.8)
                 inst.Light:SetIntensity(.5)
                 inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
             elseif inst.components.hunger.current <= 3 then
                 inst.SoundEmitter:PlaySound("dontstarve/creatures/smallbird/chirp")
                 inst.components.talker:Say(STRINGS.MUSHA_YAMCHE_FOOOD)
@@ -431,19 +428,16 @@ local function ystarve(inst)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
         elseif inst.components.hunger.current < 15 and inst.components.hunger.current >= 7 then
             inst.Light:SetRadius(1.5)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
         elseif inst.components.hunger.current < 7 and inst.components.hunger.current > 3 then
             inst.Light:SetRadius(1)
             inst.Light:SetFalloff(.8)
             inst.Light:SetIntensity(.5)
             inst.Light:SetColour(180 / 255, 180 / 255, 180 / 255)
-
         elseif inst.components.hunger.current <= 3 then
             inst.Light:SetRadius(0.5)
             inst.Light:SetFalloff(.8)
@@ -597,7 +591,8 @@ end
 
 local must_target = { cropgnat = true, cropgnat_infester = true, cookiecutter = true }
 local must_one_oftags = { "hostile", "locomotor", "monster" }
-local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion", "catcoon", "raindonate", "lureplant", "eyeplant", "warg" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "yamche", "yamcheb", "arongb", "rocky", "webber", "statue", "abigail", "smashable", "shadowminion",
+    "catcoon", "raindonate", "lureplant", "eyeplant", "warg" }
 local function yh_can_target(guy, inst)
     local canTarget = inst.components.combat:CanTarget(guy)
     if not canTarget then
@@ -656,14 +651,15 @@ local function shouldAggro(inst)
             end
             return result
         end
+
         --索敌有最低血量设置的敌怪
         local old_ShouldAggro = inst.components.combat.ShouldAggro
         function inst.components.combat:ShouldAggro(target, ignore_forbidden, ...)
             local result = old_ShouldAggro(self, target, ignore_forbidden, ...)
             if not result and target ~= nil
-                    and (self.shouldaggrofn == nil or self.shouldaggrofn(self.inst, target))
-                    and (self.shouldavoidaggro == nil or not self.shouldavoidaggro[target])
-                    and (target.components.combat == nil or target.components.combat.shouldavoidaggrofn == nil or target.components.combat.shouldavoidaggrofn(self.inst, target))
+                and (self.shouldaggrofn == nil or self.shouldaggrofn(self.inst, target))
+                and (self.shouldavoidaggro == nil or not self.shouldavoidaggro[target])
+                and (target.components.combat == nil or target.components.combat.shouldavoidaggrofn == nil or target.components.combat.shouldavoidaggrofn(self.inst, target))
             then
                 if not ignore_forbidden and self.forbiddenaggrotags ~= nil then
                     for _, tag in ipairs(self.forbiddenaggrotags) do
@@ -896,7 +892,6 @@ local function continue_Ranger(inst)
     if inst.components.health:GetPercent() < .3 and not inst.ranger2 then
         inst.ranger3 = true
         inst.components.combat:SetRange(10, 13)
-
     elseif inst.components.health:GetPercent() >= .3 and not inst.ranger2 then
         inst.ranger3 = false
         inst.components.combat:SetRange(2, 3)
@@ -1094,7 +1089,6 @@ local function on_far(inst)
     elseif owner == nil then
         inst.components.locomotor:RemoveExternalSpeedMultiplier(inst, "yamche")
     end
-
 end
 
 -----------------------
@@ -1162,7 +1156,6 @@ local function FueledSectionCallback(newsection, oldsection, inst)
             end
             inst.components.burnable:SetFXLevel(newsection, inst.components.fueled:GetSectionPercent())
         end
-
     end
 end
 
@@ -1179,7 +1172,6 @@ end
 
 ---火凤凰烤食物
 local function cooked(inst)
-
     local container = inst.components.container
 
     if not inst.iceyamche then
@@ -1364,6 +1356,15 @@ function fns.itemGet(inst, data)
     end
     if not item:HasTag("nosteal") then
         item:AddTag("nosteal")
+    end
+    if inst.iceyamche and TUNING.MUSHA_YAMCHE_PERISHABLE then
+        if item and item.components.perishable and item.components.perishable:IsPerishing() then
+            item.components.perishable:StopPerishing()
+            if not item.musha_perishchange and item.components.health then
+                item:ListenForEvent("perishchange", perishchange)
+                item.musha_perishchange = true
+            end
+        end
     end
 end
 
@@ -1565,7 +1566,6 @@ local tynychance = 0.2
 local tynyychance = 0.1
 
 local function OnEat(inst, food)
-
     --食用水晶糖果
     if food and food.components.edible and food.prefab == "cristal" then
         local dark2 = SpawnPrefab("statue_transition_2")
@@ -1630,7 +1630,6 @@ local function OnEat(inst, food)
         levelexp(inst)
         inst.components.hunger:DoDelta(150)
         inst.components.talker:Say(" ★ \n" .. STRINGS.MUSHA_LEVEL_EXP .. " + 80 ")
-
     else
         if food.components.edible then
             local maxnum = math.ceil(math.max(food.components.edible.hungervalue, food.components.edible.healthvalue) * 0.02)
@@ -1771,7 +1770,6 @@ local function OnEat(inst, food)
                 poo.Transform:SetPosition(inst.Transform:GetWorldPosition())
                 poo.Transform:SetScale(0.5, 0.5, 0.5)
             end
-
         elseif food.components.edible and food.components.edible.foodtype == "VEGGIE" then
             local fx = SpawnPrefab("poopcloud")
             fx.Transform:SetScale(0.5, 0.5, 0.5)
@@ -1857,13 +1855,10 @@ local function resist(inst)
 
     if inst.components.health:GetPercent() <= 1 and inst.components.health:GetPercent() > 0.7 then
         inst.components.freezable.wearofftime = 1.5
-
     elseif inst.components.health:GetPercent() <= 0.7 and inst.components.health:GetPercent() > 0.5 then
         inst.components.freezable.wearofftime = 0.5
-
     elseif inst.components.health:GetPercent() <= 0.5 and inst.components.health:GetPercent() > 0.2 then
         inst.components.freezable.wearofftime = 0.25
-
     elseif inst.components.health:GetPercent() <= 0.2 then
         inst.components.freezable.wearofftime = 0
     end
@@ -1884,7 +1879,12 @@ local function on_follow(inst)
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " Super Baby\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 300) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 9")
         inst.yamcheinfo = false
     elseif inst.yamcheinfo and inst.lv and inst.lv < 8 then
-        inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " " .. inst.lv .. "\n" .. STRINGS.MUSHA_LEVEL_EXP .. ": " .. (inst.level) .. "/" .. math.pow(2, inst.lv) * 10 + (inst.lv - 1) * 20 .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": " .. inst.components.container.numslots)
+        inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL ..
+            " " ..
+            inst.lv ..
+            "\n" ..
+            STRINGS.MUSHA_LEVEL_EXP ..
+            ": " .. (inst.level) .. "/" .. math.pow(2, inst.lv) * 10 + (inst.lv - 1) * 20 .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": " .. inst.components.container.numslots)
         inst.yamcheinfo = false
     elseif inst.yamcheinfo and inst.lv and inst.lv == 8 then
         inst.components.talker:Say(STRINGS.MUSHA_LEVEL_LEVEL .. " 8\n" .. STRINGS.MUSHA_HEALTH_MAX .. "\n" .. (inst.level + 800) .. "\n" .. STRINGS.MUSHA_TALK_ORDER_YAMCHE_INV .. ": 20")
@@ -1995,7 +1995,6 @@ local function taunting(inst)
     local leader = inst.components.follower.leader
     if leader and inst.attack_mode == MUSHA_YAMCHE_ATTACKMODE.defense.name and inst.components.health:GetPercent() >= .25 then
         if leader.components.health:GetPercent() >= .5 and leader.components.health:GetPercent() < .95 then
-
             local x, y, z = inst.Transform:GetWorldPosition()
             local enemy = TheSim:FindEntities(x, y, z, 8, nil, canttags)
             for _, v in pairs(enemy) do
@@ -2011,7 +2010,6 @@ local function taunting(inst)
                     end
                 end
             end
-
         elseif leader.components.health:GetPercent() <= .5 then
             local x, y, z = inst.Transform:GetWorldPosition()
             local enemy = TheSim:FindEntities(x, y, z, 8, nil, canttags)
@@ -2032,7 +2030,6 @@ local function taunting(inst)
 end
 
 local function Peace(inst)
-
     local owner = inst.components.follower.leader
 
     if owner ~= nil and owner:HasTag("beefalo") and not inst:HasTag("beefalo") then
@@ -2137,7 +2134,6 @@ local function Peace(inst)
     end
     --armor
     if owner ~= nil and not inst.resurrect_yamche then
-
         --不知道干嘛的一段代码
         if owner.berserk and not inst.crazy_dist then
             inst.crazy_dist = true
@@ -2201,7 +2197,6 @@ local function fetch(inst)
                     inv:GiveItem(item, i)
                     inv.ignoresound = false
                 end
-
             end
         end
     end
@@ -2226,7 +2221,6 @@ local function Take_order(inst)
     end
 
     if inv ~= nil and not inst.sg:HasStateTag("open") then
-
         if inv:IsFull() then
             if not inst.item_max_full then
                 inst.item_max_full = true
@@ -2249,7 +2243,6 @@ local function Take_order(inst)
             end
         end
     end
-
 end
 
 ---凤凰饿了的叫声
@@ -2286,11 +2279,11 @@ local function GetCryChance(inst)
         local leader_health_perc = leader.components.health:GetPercent()
         local hunger_perc = inst.components.hunger:GetPercent()
         local percent = leader_health_perc <= 0.1 and hunger_perc >= 0.9 and 1 or
-                leader_health_perc <= 0.2 and hunger_perc >= 0.8 and 0.6 or
-                leader_health_perc <= 0.4 and inst.doctor and 0.5 or
-                leader_health_perc <= 0.5 and hunger_perc >= 0.5 and 0.4 or
-                leader_health_perc <= 0.6 and hunger_perc >= 0.7 and 0.1 or
-                leader_health_perc <= 0.7 and hunger_perc >= 0.9 and 0.05 or 0
+            leader_health_perc <= 0.2 and hunger_perc >= 0.8 and 0.6 or
+            leader_health_perc <= 0.4 and inst.doctor and 0.5 or
+            leader_health_perc <= 0.5 and hunger_perc >= 0.5 and 0.4 or
+            leader_health_perc <= 0.6 and hunger_perc >= 0.7 and 0.1 or
+            leader_health_perc <= 0.7 and hunger_perc >= 0.9 and 0.05 or 0
         if percent > 0 then
             cry_percent = percent
             leader.components.health:DoDelta(15)
@@ -2346,7 +2339,6 @@ end
 local function Resurrection_yamche(inst)
     TheWorld:PushEvent("ms_sendlightningstrike", inst:GetPosition())
     inst.SoundEmitter:PlaySound("dontstarve/common/resurrectionstone_break")
-
 end
 
 local function growup_set(inst)
@@ -2515,7 +2507,6 @@ local function SaveSpawnPoint(inst, dont_overwrite, pt, clear_location)
                 inst.components.knownlocations:ForgetLocation("spawnplatform")
                 inst.components.knownlocations:RememberLocation("worker_location", Vector3(x, 0, z))
             end
-
         end
     end
 end
@@ -2630,7 +2621,7 @@ local function create_common(inst)
     inst.components.locomotor.walkspeed = 10
     inst.components.locomotor.pathcaps = { allowocean = true }
 
-    inst:AddComponent("drownable")  --添加水上组件
+    inst:AddComponent("drownable") --添加水上组件
 
     inst:AddComponent("lootdropper")
 
@@ -2678,12 +2669,11 @@ local function getOverflowContainer(self)
         return
     end
     return (self.inst.components.container ~= nil and self.inst.components.container.canbeopened)
-            and self.inst.components.container
-            or nil
+        and self.inst.components.container
+        or nil
 end
 
 local function DropEverything(self, ondeath)
-
     if not ondeath then
         return
     end
@@ -2730,7 +2720,6 @@ end
 
 -----------super baby yamche
 local function create_musha_yamche(ice)
-
     local inst = CreateEntity()
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
@@ -2881,7 +2870,7 @@ local function create_musha_yamche(ice)
     inst:AddComponent("eater")
     inst.components.eater:SetDiet({ FOODGROUP.OMNI }, { FOODGROUP.OMNI })
     inst.components.eater.strongstomach = true
-    inst.components.eater:SetOnEatFn(OnEat)  --设置喂食回调函数
+    inst.components.eater:SetOnEatFn(OnEat) --设置喂食回调函数
 
     inst:AddComponent("inventory")
     removesetter(inst.components.inventory, "maxslots")
@@ -2995,5 +2984,5 @@ local function MakeYamche(prefab, lv, ice, is_super)
     return Prefab(prefab, CreateMushaYamche, assets)
 end
 
-return MakeYamche("musha_yamche", 1),
-MakeYamche("musha_yamche_super", 1, nil, true)
+return MakeYamche("musha_yamche", 1, true),
+    MakeYamche("musha_yamche_super", 1, nil, true)

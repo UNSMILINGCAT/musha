@@ -2857,6 +2857,8 @@ local function UpdateStrength(inst, new_strength)
         inst.components.electricattacks:RemoveSource(inst)
     end
     inst:RemoveEventCallback("attacked", On_frameshield)
+    --移除可控燃烧
+    inst:RemoveTag("controlled_burner")
     -- 激活新状态的专属效果
     if new_strength == MUSHA_STRENGTH.VALKYRIE then
         if not inst.components.electricattacks then
@@ -2901,6 +2903,8 @@ local function UpdateStrength(inst, new_strength)
         inst.berserk_armor_1 = false
         inst.berserk_armor_2 = false
         inst.berserk_armor_3 = false
+        --可控燃烧，防止点燃之后蔓延
+        inst:AddTag("controlled_burner")
     end
     if inst.strength == "berserk" then
         inst.berserk = true
@@ -4197,9 +4201,6 @@ local function common_postinit(inst)
     inst:AddTag("masterchef")
     inst:AddTag("professionalchef")
     inst:AddTag("expertchef")
-
-    --可控燃烧，防止点燃之后蔓延
-    inst:AddTag("controlled_burner")
 
     inst.AnimState:AddOverrideBuild("player_idles_warly")
     inst.AnimState:AddOverrideBuild("player_idles_wes")

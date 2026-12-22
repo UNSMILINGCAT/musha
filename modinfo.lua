@@ -620,16 +620,16 @@ configuration_options = {
         },
         default = false,
     },
-    --{
-    --    name = "musha_yamche_perishable",
-    --    label = "凤凰永鲜",
-    --    hover = "凤凰永鲜",
-    --    options = {
-    --        { description = "关闭", data = false },
-    --        { description = "打开", data = true },
-    --    },
-    --    default = true,
-    --},
+    {
+       name = "musha_yamche_perishable",
+       label = "凤凰永鲜",
+       hover = "凤凰永鲜",
+       options = {
+           { description = "关闭", data = false },
+           { description = "打开", data = true },
+       },
+       default = true,
+    },
     {
         name = "musha_yamche_equip",
         label = "凤凰装备",

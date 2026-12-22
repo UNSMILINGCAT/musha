@@ -16,7 +16,7 @@ TUNING.MUSHA_BOOK_GARDENING_ENHANCE = GetModConfigData("musha_book_gardening_enh
 TUNING.MUSHA_YAMCHE_ENHANCE = GetModConfigData("musha_yamche_enhance")
 TUNING.MUSHA_YAMCHE_CONTAINER_SLOT = GetModConfigData("musha_yamche_container_slot")
 ---凤凰卡永鲜
---TUNING.MUSHA_YAMCHE_PERISHABLE = GetModConfigData("musha_yamche_perishable")
+TUNING.MUSHA_YAMCHE_PERISHABLE = GetModConfigData("musha_yamche_perishable")
 ---凤凰穿戴装备
 TUNING.MUSHA_YAMCHE_EQUIP = GetModConfigData("musha_yamche_equip")
 TUNING.MUSHA_YAMCHE_BLOOD = TUNING.MUSHA_YAMCHE_ENHANCE and 1 or 0.5

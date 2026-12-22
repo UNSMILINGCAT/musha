@@ -2211,19 +2211,6 @@ local function fetch(inst)
     --end
 end
 
-local function toCheck(inst)
-    local inv = inst.components.inventory
-    if inv == nil then
-        return
-    end
-    for i = 1, inv:GetNumSlots() do
-        local item = inv:GetItemInSlot(i)
-        if item ~= nil then
-            --mushaprint(" inventory items =" .. tostring(item) .. " 格子 : " .. tostring(i))
-        end
-    end
-end
-
 local function Take_order(inst)
     local inv = inst.components.container
     if inst.components.follower and inst.components.follower.leader then
@@ -2961,7 +2948,6 @@ local function create_musha_yamche(ice)
     inst.forcefields = true
     inst.userfunctions = {
         fetch = fetch,
-        toCheck = toCheck,
         FollowPlayer = FollowPlayer,
         GetPeepChance = GetPeepChance,
         GetCryChance = GetCryChance,

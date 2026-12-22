@@ -45,7 +45,7 @@ local assets = {
 }
 
 --- 通用延迟参数0.7
-local DELAY_TALK = 0.7  -- 原代码统一的0.7秒延迟
+local DELAY_TALK = 0.7 -- 原代码统一的0.7秒延迟
 
 local prefabs = {
 }
@@ -72,16 +72,16 @@ local MUSHA_STRENGTH = {
 --- 威尔逊默认攻速0.4
 local STRENGTH_STATS_CFG = {
     [MUSHA_STRENGTH.FULL] = {
-        walkspeed_mult = 1.2, --移速
+        walkspeed_mult = 1.2,               --移速
         runspeed_mult = 1.2,
-        attack_period_base = 0.1, -- 攻速
-        fire_resist = 0.75, --火焰抗性，只受75%火焰伤害
+        attack_period_base = 0.1,           -- 攻速
+        fire_resist = 0.75,                 --火焰抗性，只受75%火焰伤害
         ---区域伤害半径0
-        area_damage_range = 0, -- 区域伤害半径
+        area_damage_range = 0,              -- 区域伤害半径
         area_damage_range_frost_hammer = 2, -- 装备冰霜锤区域伤害半径
-        area_damage_mult = 0.5, -- 区域伤害倍率
-        damage_mult_melee = 1, -- 近战伤害倍率
-        damage_mult_ranged = 1, -- 远程伤害倍率
+        area_damage_mult = 0.5,             -- 区域伤害倍率
+        damage_mult_melee = 1,              -- 近战伤害倍率
+        damage_mult_ranged = 1,             -- 远程伤害倍率
     },
     [MUSHA_STRENGTH.NORMAL] = {
         walkspeed_mult = 1.1, --移速
@@ -95,10 +95,10 @@ local STRENGTH_STATS_CFG = {
         damage_mult_ranged = 1,
     },
     [MUSHA_STRENGTH.VALKYRIE] = {
-        walkspeed_mult = 1.3, -- 女武神移速
+        walkspeed_mult = 1.3,               -- 女武神移速
         runspeed_mult = 1.3,
-        attack_period_base = 0.05, --女武神攻速
-        fire_resist = 0, -- 女武神免疫火焰伤害
+        attack_period_base = 0.05,          --女武神攻速
+        fire_resist = 0,                    -- 女武神免疫火焰伤害
         area_damage_range = 0,
         area_damage_range_frost_hammer = 2, -- 装备冰霜锤区域伤害半径
         area_damage_mult = 0.5,
@@ -106,15 +106,15 @@ local STRENGTH_STATS_CFG = {
         damage_mult_ranged = 1,
     },
     [MUSHA_STRENGTH.BERSERK] = {
-        walkspeed_mult = 1.25, -- 狂暴移速
+        walkspeed_mult = 1.25,              -- 狂暴移速
         runspeed_mult = 1.25,
-        attack_range = 2, --攻击距离
-        attack_period_base = 0.01, --狂暴攻速
-        fire_resist = 0, -- 狂暴免疫火焰伤害
-        area_damage_range = 2.5, -- 原逻辑：狂暴区域伤害半径
+        attack_range = 2,                   --攻击距离
+        attack_period_base = 0.01,          --狂暴攻速
+        fire_resist = 0,                    -- 狂暴免疫火焰伤害
+        area_damage_range = 2.5,            -- 原逻辑：狂暴区域伤害半径
         area_damage_range_frost_hammer = 4, -- 装备冰霜锤区域伤害半径
         area_damage_mult = 0.5,
-        damage_mult_melee = 1, -- 这个会被后面的等级伤害倍率覆盖，不影响原逻辑
+        damage_mult_melee = 1,              -- 这个会被后面的等级伤害倍率覆盖，不影响原逻辑
         damage_mult_ranged = 1,
     },
 }
@@ -214,19 +214,19 @@ local SANITY_DAPPERNESS_CFG = {
 
 ---食物经验概率配置
 local FOOD_EXP_PROB = {
-    LARGE = 0.85, -- 优质食物经验概率（原foodlargechance）
-    GOOD = 0.65, -- 良好食物经验概率（原foodgoodchance）
+    LARGE = 0.85,  -- 优质食物经验概率（原foodlargechance）
+    GOOD = 0.65,   -- 良好食物经验概率（原foodgoodchance）
     NORMAL = 0.45, -- 普通食物经验概率（原foodnormalchance）
-    TINY = 0.1, -- 劣质食物经验概率（原tynychance）
+    TINY = 0.1,    -- 劣质食物经验概率（原tynychance）
 }
 
 --- 三围回复配置（对应原疲劳/清醒/法力回复数值）
 local FOOD_STAT_RECOVER = {
     ---优质食物（原hunger>140/health>35）
-    LARGE = {  -- 优质食物（原hunger>140/health>35）
-        fatigue = -30, -- 疲劳回复（对接musha_fatigue）
+    LARGE = {             -- 优质食物（原hunger>140/health>35）
+        fatigue = -30,    -- 疲劳回复（对接musha_fatigue）
         wakefulness = 50, -- 清醒回复（对接musha_wakefulness）
-        spellpower = 5, -- 法力回复（对接musha_spellpower）
+        spellpower = 5,   -- 法力回复（对接musha_spellpower）
     },
     ---良好食物（原hunger>55/health>29/sanity>19）
     GOOD = {
@@ -235,41 +235,41 @@ local FOOD_STAT_RECOVER = {
         spellpower = 2,
     },
     ---普通食物（原hunger>24/health>19/sanity>14）
-    NORMAL = {  -- 普通食物（原hunger>24/health>19/sanity>14）
+    NORMAL = { -- 普通食物（原hunger>24/health>19/sanity>14）
         fatigue = -1,
         wakefulness = 10,
         spellpower = 1,
     },
     ---劣质食物
-    TINY = {  -- 劣质食物
+    TINY = { -- 劣质食物
         spellpower = 1,
     },
 }
 -- 特殊食物配置（替代原字符串匹配，用标签识别更稳定）
 local SPECIAL_FOOD = {
-    COFFEE = {  -- 咖啡类（所有带coffee_food标签的食物都生效）
+    COFFEE = { -- 咖啡类（所有带coffee_food标签的食物都生效）
         wakefulness = 8,
         exp = 1,
-        talks = {  -- 对应原3条咖啡语音
+        talks = { -- 对应原3条咖啡语音
             STRINGS.MUSHA_TALK_COFFEE_1,
             STRINGS.MUSHA_TALK_COFFEE_2,
             STRINGS.MUSHA_TALK_COFFEE_3,
         },
     },
-    MANDRAKE_SOUP = {  -- 曼德拉汤（带mandrakesoup_food标签）
+    MANDRAKE_SOUP = { -- 曼德拉汤（带mandrakesoup_food标签）
         fatigue = -50,
         wakefulness = 50,
         spellpower = 50,
         exp = 25,
         talk = STRINGS.MUSHA_TALK_FOOD_EXP,
     },
-    WORMLIGHT = {  -- 发光浆果（带wormlight_food标签）
+    WORMLIGHT = { -- 发光浆果（带wormlight_food标签）
         spellpower = 15,
     },
 }
 -- 口味惩罚配置（对应原厌肉/厌素/公主口味）
 local TASTE_PENALTY = {
-    MEAT = {  -- 厌肉口味
+    MEAT = { -- 厌肉口味
         sanity = -20,
         health = -3,
         min_health = 5, -- 扣血不低于5点，避免扣死
@@ -279,7 +279,7 @@ local TASTE_PENALTY = {
             GetString("musha", "ANNOUNCE_HATEFOOD"),
         },
     },
-    VEGGIE = {  -- 厌素口味
+    VEGGIE = { -- 厌素口味
         sanity = -20,
         health = -3,
         min_health = 5,
@@ -289,7 +289,7 @@ local TASTE_PENALTY = {
             GetString("musha", "ANNOUNCE_HATEFOOD"),
         },
     },
-    PRINCESS_STALE = {  -- 公主口味-变质食物
+    PRINCESS_STALE = { -- 公主口味-变质食物
         talks = {
             STRINGS.MUSHA_TALK_FOOD_OLD_1,
             STRINGS.MUSHA_TALK_FOOD_OLD_2,
@@ -297,7 +297,7 @@ local TASTE_PENALTY = {
             GetString("musha", "ANNOUNCE_HATEFOOD"),
         },
     },
-    PRINCESS_BUG = {  -- 公主口味-虫类食物（蝴蝶翅膀）
+    PRINCESS_BUG = { -- 公主口味-虫类食物（蝴蝶翅膀）
         sanity = -10,
         delay = 0.5, --延迟时间
         talks = {
@@ -307,7 +307,7 @@ local TASTE_PENALTY = {
             GetString("musha", "ANNOUNCE_HATEFOOD"),
         },
     },
-    MONSTER = {  -- 怪物食物
+    MONSTER = {               -- 怪物食物
         sanity = -5,
         berserk_chance = 0.5, -- 50%概率触发狂暴（原逻辑）
         talks = {
@@ -362,7 +362,7 @@ local MANA_REGEN_CFG = {
 -- 疲劳 debuff 配置表（核心）
 --------------------------------------------------------------------------
 local TIRED_DEBUFFS = {
-    { threshold = 0, prefab = "tired_debuff_90" },
+    { threshold = 0,  prefab = "tired_debuff_90" },
     { threshold = 30, prefab = "tired_debuff_70" },
     { threshold = 60, prefab = "tired_debuff_50" },
     { threshold = 80, prefab = "tired_debuff_30" }, -- >80
@@ -372,7 +372,7 @@ local function StartTimer(inst, name, time)
     if inst.components.timer:TimerExists(name) then
         return
     end
-    inst.components.timer:StartTimer("call_lightning_on", time)
+    inst.components.timer:StartTimer(name, time)
 end
 
 ---通用通过比对下标获取配置函数，第一个参数等级，第二个参数配置表
@@ -402,7 +402,6 @@ local function GetCurrentPhase(inst)
 end
 --- 更新Musha外观：统一处理皮肤
 local function UpdateAnimState(inst, strength_state)
-
     if inst:HasTag("playerghost") or inst.components.health:IsDead() or inst.AnimState:GetBuild() == "ghost_musha_build" then
         return
     end
@@ -485,7 +484,6 @@ end
 
 local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion" }
 local function AreaHitCheck(guy, inst)
-
     if guy:HasOneOfTags(YH_CANT_TAGS) then
         return
     end
@@ -645,7 +643,6 @@ local function guard(inst)
 end
 
 local function summon_drake(inst, data)
-
     -- moondrake
     if inst.moondrake_on then
         local drake = SpawnPrefab("moonnutdrake2")
@@ -667,7 +664,6 @@ local function summon_drake(inst, data)
 end
 
 local function light_call(inst, data)
-
     local x, y, z = inst.Transform:GetWorldPosition()
     local bodyguard = TheSim:FindEntities(x, y, z, 20, { "bodyguard_w" })
     for k, v in pairs(bodyguard) do
@@ -719,8 +715,8 @@ local function DoPlantBloom(inst)
         local x1 = x + offset.x
         local z1 = z + offset.z
         return map:IsPassableAtPoint(x1, 0, z1)
-                and map:IsDeployPointClear(Vector3(x1, 0, z1), nil, 1)
-                and #TheSim:FindEntities(x1, 0, z1, 2.5, { "stalkerbloom" }) < 4
+            and map:IsDeployPointClear(Vector3(x1, 0, z1), nil, 1)
+            and #TheSim:FindEntities(x1, 0, z1, 2.5, { "stalkerbloom" }) < 4
     end
     )
 
@@ -776,7 +772,6 @@ end
 --------------------------------------------------------------------------
 
 local function summon_lighting(inst, data)
-
     if inst.small_light then
         local spore = SpawnPrefab("musha_spore")
         local drakeangle = math.random(1, 360)
@@ -791,7 +786,6 @@ local function summon_lighting(inst, data)
 end
 
 local function consume_stamina(inst, data)
-
     if inst.components.rider:IsRiding() then
         inst.riding_arong = true
     else
@@ -967,7 +961,6 @@ if inst.tiny_sleep and inst.components.fatigue_sleep.current > 0 then
 inst.components.fatigue_sleep:DoDelta(-1.5)
 end ]]
     end
-
 end
 
 local function TreasureSmelling(inst, data)
@@ -1085,9 +1078,9 @@ local function sleep_test(inst)
     --危险判断
     local danger = FindEntity(inst, 10, function(target)
         return (target:HasTag("monster") and not target:HasTag("player") and not inst:HasTag("spiderwhisperer"))
-                or (target:HasTag("monster") and not target:HasTag("player") and inst:HasTag("spiderwhisperer") and not target:HasTag("spider"))
-                or (target:HasTag("pig") and not target:HasTag("player") and inst:HasTag("spiderwhisperer"))
-                or (target.components.combat ~= nil and target.components.combat.target == inst)
+            or (target:HasTag("monster") and not target:HasTag("player") and inst:HasTag("spiderwhisperer") and not target:HasTag("spider"))
+            or (target:HasTag("pig") and not target:HasTag("player") and inst:HasTag("spiderwhisperer"))
+            or (target.components.combat ~= nil and target.components.combat.target == inst)
     end)
 
     local hounded = TheWorld.components.hounded
@@ -1123,7 +1116,6 @@ local function sleep_test(inst)
 end
 
 local function onsleepheal(inst)
-
     if inst.AnimState:IsCurrentAnimation("bedroll_sleep_loop") or inst.sg:HasStateTag("tent") then
         if not inst.sleep_on then
             inst.sleep_on = true
@@ -1149,7 +1141,6 @@ local function onsleepheal(inst)
                 inst.components.temperature:SetTemperature(inst.components.temperature:GetCurrent() - 1)
             end
         end
-
     end
 
     if TheWorld.state.isnight and (inst.sleep_on or inst.tiny_sleep) and inst.LightWatcher:IsInLight() and inst.components.hunger.current <= 0 then
@@ -1164,7 +1155,6 @@ local function onsleepheal(inst)
 
         inst.musha_press = false
         inst.components.talker:Say(STRINGS.MUSHA_TALK_HUNGRY)
-
     elseif TheWorld.state.isnight and (inst.sleep_on or inst.tiny_sleep) and not inst.LightWatcher:IsInLight() and inst.components.hunger.current > 0 then
         local random1 = 0.2
         local last = 1
@@ -1205,7 +1195,6 @@ local function onsleepheal(inst)
 end
 
 local function on_fatigue(inst)
-
     if not inst.No_Sleep_Princess then
         if inst.sleep_no then
             inst:DoTaskInTime(10, function()
@@ -1328,13 +1317,13 @@ end
 --=============================================致命一击======================================================
 
 local CRITICAL_DATA = {
-    { lv = 4, skill_lv = 1, prob = 0.1, damage = -8 },
+    { lv = 4,  skill_lv = 1, prob = 0.1,  damage = -8 },
     { lv = 11, skill_lv = 2, prob = 0.12, damage = -12 },
     { lv = 12, skill_lv = 3, prob = 0.14, damage = -16 },
     { lv = 16, skill_lv = 4, prob = 0.14, damage = -20 },
     { lv = 20, skill_lv = 5, prob = 0.16, damage = -24 },
     { lv = 25, skill_lv = 6, prob = 0.18, damage = -28 },
-    { lv = 27, skill_lv = 7, prob = 0.2, damage = -32 }
+    { lv = 27, skill_lv = 7, prob = 0.2,  damage = -32 }
 }
 
 function fns:CriticalLevel(inst)
@@ -1367,8 +1356,8 @@ end
 --=============================带电护盾，不太理解为什么叫这个名字======================================
 --护盾期间被攻击后回血
 local SHIELD_DATA = {
-    { lv = 2, skill_lv = 1, prob = 0.20, heal = 5 },
-    { lv = 6, skill_lv = 2, prob = 0.24, heal = 7 },
+    { lv = 2,  skill_lv = 1, prob = 0.20, heal = 5 },
+    { lv = 6,  skill_lv = 2, prob = 0.24, heal = 7 },
     { lv = 10, skill_lv = 3, prob = 0.28, heal = 9 },
     { lv = 15, skill_lv = 4, prob = 0.32, heal = 12 },
     { lv = 21, skill_lv = 5, prob = 0.36, heal = 15 }
@@ -1409,32 +1398,32 @@ end
 --============================================================================
 -- 配置表：概率、延时、对应标记、绑定回调
 local lightning_activate_cfg = {
-    { lv = 5, prob = 0.05, duration = 12, var = "vl1", damage = 5 },
-    { lv = 9, prob = 0.05, duration = 11, var = "vl2", damage = 10 },
+    { lv = 5,  prob = 0.05, duration = 12, var = "vl1", damage = 5 },
+    { lv = 9,  prob = 0.05, duration = 11, var = "vl2", damage = 10 },
     { lv = 14, prob = 0.10, duration = 10, var = "vl3", damage = 15, },
-    { lv = 18, prob = 0.15, duration = 9, var = "vl4", damage = 20, },
-    { lv = 23, prob = 0.10, duration = 8, var = "vl5", damage = 25, },
-    { lv = 26, prob = 0.20, duration = 7, var = "vl6", damage = 30, },
-    { lv = 28, prob = 0.25, duration = 6, var = "vl7", damage = 35, },
-    { lv = 29, prob = 0.30, duration = 5, var = "vl8", damage = 40, },
-    { lv = 30, prob = 0.30, duration = 3, var = "vl8", damage = 45, },
+    { lv = 18, prob = 0.15, duration = 9,  var = "vl4", damage = 20, },
+    { lv = 23, prob = 0.10, duration = 8,  var = "vl5", damage = 25, },
+    { lv = 26, prob = 0.20, duration = 7,  var = "vl6", damage = 30, },
+    { lv = 28, prob = 0.25, duration = 6,  var = "vl7", damage = 35, },
+    { lv = 29, prob = 0.30, duration = 5,  var = "vl8", damage = 40, },
+    { lv = 30, prob = 0.30, duration = 3,  var = "vl8", damage = 45, },
 }
 
 local CALL_LIGHTINING_DATA = {
-    { lv = 1, duration = 10, damage = 10 },
-    { lv = 10, duration = 9, damage = 15 },
-    { lv = 20, duration = 8, damage = 20 },
-    { lv = 30, duration = 7, damage = 25 }
+    { lv = 1,  duration = 10, damage = 10 },
+    { lv = 10, duration = 9,  damage = 15 },
+    { lv = 20, duration = 8,  damage = 20 },
+    { lv = 30, duration = 7,  damage = 25 }
 }
 
-local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "rocky", "statue", "smashable", "catcoon", "raindonate", "warg", "FX", "NOCLICK", "NOBLOCK", "CLASSIFIED" }
+local YH_CANT_TAGS = { "INLIMBO", "musha", "player", "wall", "houndmound", "structure", "companion", "rocky", "statue", "smashable", "catcoon", "raindonate", "warg", "FX", "NOCLICK", "NOBLOCK",
+    "CLASSIFIED" }
 
-local FIRST_DELAY = 0.08   -- 第一道最早落地
-local INTERVAL = 0.30   -- 两道之间的基本间距（秒）=> 0.20更快/更密，0.40更庄严
-local JITTER = 0.12   -- 少量随机浮动，但不打乱顺序（调到0就是严格等距）
+local FIRST_DELAY = 0.08 -- 第一道最早落地
+local INTERVAL = 0.30    -- 两道之间的基本间距（秒）=> 0.20更快/更密，0.40更庄严
+local JITTER = 0.12      -- 少量随机浮动，但不打乱顺序（调到0就是严格等距）
 --开启女武神时，间歇性随机对附近敌人降下闪电
 local function CallLightningOn(inst)
-
     local _, cfg = GetIdxConfig(inst.lv, CALL_LIGHTINING_DATA)
 
     if not cfg then
@@ -1463,7 +1452,7 @@ local function CallLightningOn(inst)
         local delay = FIRST_DELAY + (k - 1) * INTERVAL + math.random() * JITTER
         inst:DoTaskInTime(delay, function()
             -- 延迟回调里一定要二次校验（目标可能已经无效/死了/离开）
-            if not (v and v:IsValid() and v.components.health and not v.components.health:IsDead() and not inst.components.health:IsInvincible()) then
+            if not (v and v:IsValid() and v.components.health and not v.components.health:IsDead() and not inst.components.health:IsInvincible() and v.components.combat) then
                 return
             end
 
@@ -1529,11 +1518,11 @@ local function CreateHitLightningFunc(idx)
     return function(inst, data)
         local other = data.target
         if not other
-                or other:HasTag("stalkerminion")
-                or other:HasTag("smashable")
-                or other:HasTag("alignwall")
-                or other:HasTag("shadowminion")
-                or not other.components.health then
+            or other:HasTag("stalkerminion")
+            or other:HasTag("smashable")
+            or other:HasTag("alignwall")
+            or other:HasTag("shadowminion")
+            or not other.components.health then
             return
         end
 
@@ -1561,7 +1550,6 @@ local function CreateHitLightningFunc(idx)
                 inst.SoundEmitter:PlaySound("dontstarve/maxwell/shadowmax_appear")
                 follower:FollowSymbol(other.GUID, other.components.combat and other.components.combat.hiteffectsymbol, 0, 0, 0)
             end
-
         elseif other:HasTag("structure") and not other:HasTag("alignwall") then
             SpawnPrefab("lightning_blue").Transform:SetPosition(pos:Get())
             inst:DoTaskInTime(0.5, function()
@@ -1617,9 +1605,9 @@ end
 --远程伤害附带闪电特效特效，但不带有电击伤害
 local function Lightnings_level(inst)
     local cond = inst.components.spellpower.current > 0
-            and inst.active_valkyrie
-            and inst.components.stamina_sleep.current > 0
-            and not inst.sneaka
+        and inst.active_valkyrie
+        and inst.components.stamina_sleep.current > 0
+        and not inst.sneaka
 
     if not cond then
         return
@@ -1703,7 +1691,6 @@ local function Call_lightining_check(inst, data)
             end
         end
     end
-
 end
 
 local function Call_lightining_debuff(inst, data)
@@ -1744,12 +1731,11 @@ local function Call_lightining_debuff(inst, data)
             end
         end
     end
-
 end
 
 ------------------
 local ONFRAMESHIELDCFG = {
-    { lv = 8, damage = 10 },
+    { lv = 8,  damage = 10 },
     { lv = 13, damage = 20 },
     { lv = 17, damage = 30 },
     { lv = 22, damage = 40 }
@@ -1760,16 +1746,35 @@ local function On_frameshield(inst, data)
         return
     end
 
-    if data.attacker and data.attacker.components.burnable and data.attacker.components.health ~= nil and data.attacker.components.burnable and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and not data.attacker:HasTag("antlion") and not data.attacker.burn then
-        data.attacker.components.health:DoDelta(-cfg.damage)
-        data.attacker.components.burnable:Ignite()
+    local attacker = data.attacker
+    if not attacker or not attacker.components.burnable or not attacker.components.health then
+        return
     end
-    if data.attacker and data.attacker.components.burnable and data.attacker.components.burnable:IsBurning() and not data.attacker:HasTag("buzzard") then
-        data.attacker.components.burnable:Extinguish()
+
+    -- 免疫标签检查
+    if attacker:HasTag("thorny") or attacker:HasTag("shadowcreature") or attacker:HasTag("antlion") then
+        return
     end
-    if data.attacker then
-        data.attacker.burn = true
+
+    -- 防止重复触发（如果需要在单次战斗后重置，记得在其他地方把 .burn 设为 nil）
+    if attacker.burn then
+        return
     end
+
+    -- 执行反伤
+    attacker.components.health:DoDelta(-cfg.damage)
+
+    if not attacker.components.burnable:IsBurning() then
+        attacker.components.burnable:Ignite()
+        attacker:DoTaskInTime(0.15, function(attacker)
+            if attacker and attacker.components.burnable and attacker.components.burnable:IsBurning() then
+                attacker.components.burnable:Extinguish()
+            end
+        end)
+    end
+
+    -- 标记已触发
+    attacker.burn = true
 end
 
 local function frameshield_1(inst)
@@ -1809,7 +1814,6 @@ local function flameshield_active(inst)
     if inst.valkyrie_turn and inst.valkyrie_armor_4 then
         inst:ListenForEvent("attacked", On_frameshield)
     end
-
 end
 
 ---女武神闪电
@@ -2142,7 +2146,8 @@ local LEVEL_UNLOCK_CFG = {
         lv = 4,
         exp_threshold = 30,
         death_exp = 9,
-        tip = STRINGS.MUSHA_LEVEL_LEVEL .. "4\n" .. STRINGS.MUSHA_T_SKILL_UNLOCK .. STRINGS.MUSHA_T_SKILL_CRITICAL .. ": 1/7\n" .. STRINGS.MUSHA_T_SKILL_V_POWER .. ": 1/4 \n" .. STRINGS.MUSHA_T_SKILL_VALKYRIE .. ": 1/2",
+        tip = STRINGS.MUSHA_LEVEL_LEVEL ..
+            "4\n" .. STRINGS.MUSHA_T_SKILL_UNLOCK .. STRINGS.MUSHA_T_SKILL_CRITICAL .. ": 1/7\n" .. STRINGS.MUSHA_T_SKILL_V_POWER .. ": 1/4 \n" .. STRINGS.MUSHA_T_SKILL_VALKYRIE .. ": 1/2",
         setters = function(inst)
             Valkyrie_level_1(inst)
         end
@@ -2426,7 +2431,9 @@ local LEVEL_UNLOCK_CFG = {
             hard = 150,
             hardcore = 80,
         },
-        tip = STRINGS.MUSHA_LEVEL_LEVEL .. "30\n" .. STRINGS.MUSHA_T_SKILL_UNLOCK .. STRINGS.MUSHA_T_SKILL_DOUBLE .. "\n" .. STRINGS.MUSHA_T_SKILL_UNLOCK .. STRINGS.MUSHA_T_SKILL_VALKYRIE .. " \nLV 2/2\n" .. STRINGS.MUSHA_T_SKILL_UP_ACTIVE,
+        tip = STRINGS.MUSHA_LEVEL_LEVEL ..
+            "30\n" ..
+            STRINGS.MUSHA_T_SKILL_UNLOCK .. STRINGS.MUSHA_T_SKILL_DOUBLE .. "\n" .. STRINGS.MUSHA_T_SKILL_UNLOCK .. STRINGS.MUSHA_T_SKILL_VALKYRIE .. " \nLV 2/2\n" .. STRINGS.MUSHA_T_SKILL_UP_ACTIVE,
         setters = function(inst)
             Valkyrie_level_14(inst)
             inst.berserk_a_3 = true
@@ -2509,6 +2516,7 @@ function fns:LevelUp(inst)
     --发送升级事件
     inst:PushEvent("levelup")
 end
+
 --计算经验
 local function LevelExp(inst)
     local current_large_lvl = inst.level
@@ -2541,7 +2549,7 @@ end
 
 local function IsValidVictim(victim)
     return victim ~= nil
-            and not ((victim:HasTag("prey") and not victim:HasTag("hostile")) or
+        and not ((victim:HasTag("prey") and not victim:HasTag("hostile")) or
             victim:HasTag("veggie") or
             victim:HasTag("structure") or
             victim:HasTag("wall") or
@@ -2551,8 +2559,8 @@ local function IsValidVictim(victim)
             victim:HasTag("companion") or
             victim:HasTag("no_exp") or
             victim:HasTag("fossil"))
-            and victim.components.health ~= nil
-            and victim.components.combat ~= nil
+        and victim.components.health ~= nil
+        and victim.components.combat ~= nil
 end
 
 local tynychance = 0.1
@@ -2588,8 +2596,8 @@ local function onkilll(inst, data)
             local time = victim.components.health.destroytime or 2
             local x, y, z = victim.Transform:GetWorldPosition()
             local scale = (victim:HasTag("smallcreature") and smallScale)
-                    or (victim:HasTag("largecreature") and largeScale)
-                    or medScale
+                or (victim:HasTag("largecreature") and largeScale)
+                or medScale
             inst:DoTaskInTime(time, spawnspirit, x, y, z, scale)
             if math.random() < 0.15 and (victim:HasTag("hound") or victim:HasTag("prey") or victim:HasTag("spider")) and victim.components.combat then
                 inst:DoTaskInTime(1, function()
@@ -2605,8 +2613,8 @@ local function onkilll(inst, data)
             local time = victim.components.health.destroytime or 2
             local x, y, z = victim.Transform:GetWorldPosition()
             local scale = (victim:HasTag("smallcreature") and smallScale)
-                    or (victim:HasTag("largecreature") and largeScale)
-                    or medScale
+                or (victim:HasTag("largecreature") and largeScale)
+                or medScale
             inst:DoTaskInTime(time, spawnspirit, x, y, z, scale)
         end
 
@@ -2627,7 +2635,7 @@ local function DelayTalk(inst, lines, delay)
 end
 ---判断是否跳过疲劳回复（对接之前的disable_sleep_mechanics开关）
 local function ShouldSkipFatigueRecover(inst)
-    return inst.disable_sleep_mechanics  -- 原No_Sleep_Princess，建议改名更清晰
+    return inst.disable_sleep_mechanics -- 原No_Sleep_Princess，建议改名更清晰
 end
 --- 计算食物经验（对接之前的等级/难度系统，不硬编码）
 local function CalcFoodExp(inst, base_exp, prob)
@@ -2832,7 +2840,6 @@ local function hungrycheck(inst, data)
         inst.components.hunger:SetRate(TUNING.WILSON_HUNGER_RATE * 1.4)
     elseif inst.strength == "hunger" then
         inst.components.hunger:SetRate(TUNING.WILSON_HUNGER_RATE * 1.4)
-
     end
 end
 ---更新状态
@@ -2918,7 +2925,6 @@ end
 --- 状态无变化时直接返回，减少不必要的性能开销
 ---inst:DoPeriodicTask(0, phasechange)
 local function phasechange(inst)
-
     --3级
     if inst.lv >= 3 then
         --是否已女武神技能掌握
@@ -3066,7 +3072,6 @@ local function music_start(inst)
             inst.SoundEmitter:PlaySound(default, "mushamusic")
             inst.components.talker:Say(STRINGS.MUSHA_MUSIC_DYNAMIC .. " 24")
         end
-
     end
 end
 
@@ -3107,7 +3112,6 @@ end
 local function KillPet(pet)
     if pet.components.health then
         pet.components.health:Kill()
-
     end
 end
 
@@ -3320,6 +3324,7 @@ local function ClientSetSpellpowerMax(inst)
     end
 end
 
+--免疫一次伤害
 local function ShouldRecoilFn(inst, attacker, weapon, damage)
     if not inst.components.timer:TimerExists("forcefield") and inst.components.spellpower.current >= 5 and damage and damage > 0 then
         inst.SoundEmitter:PlaySound("dontstarve/characters/wendy/abigail/shield/on")
@@ -3368,6 +3373,7 @@ end
 function fns.Equip(inst, data)
     UpdateCombatStats(inst, inst.strength)
 end
+
 function fns.UnEquip(inst, data)
     UpdateCombatStats(inst, inst.strength)
 end
@@ -3433,14 +3439,14 @@ local function ShowInfo(inst)
         local level_exp = string.format("%d/%d", exp_cur, next_exp)
         lines = {
             string.format("[%s]: %-7d %s: %-9s",
-                    STRINGS.MUSHA_LEVEL_LEVEL, level,
-                    STRINGS.MUSHA_LEVEL_EXP, level_exp),
+                STRINGS.MUSHA_LEVEL_LEVEL, level,
+                STRINGS.MUSHA_LEVEL_EXP, level_exp),
             string.format("[%s]: %-7s [%s]: %-9s",
-                    STRINGS.MUSHA_LEVEL_SLEEP, stamina_pct,
-                    STRINGS.MUSHA_LEVEL_TIRED, fatigue_pct),
+                STRINGS.MUSHA_LEVEL_SLEEP, stamina_pct,
+                STRINGS.MUSHA_LEVEL_TIRED, fatigue_pct),
             string.format("[%s]: %-7s [%s]: %-9s",
-                    STRINGS.MUSHA_LEVEL_MUSIC, music_pct,
-                    STRINGS.MUSHA_LEVEL_SNIFF, treasure_pct)
+                STRINGS.MUSHA_LEVEL_MUSIC, music_pct,
+                STRINGS.MUSHA_LEVEL_SNIFF, treasure_pct)
         }
     else
         local extra_exp = exp_cur - 8000
@@ -3448,11 +3454,11 @@ local function ShowInfo(inst)
             string.format("%s: 30 [MAX]", STRINGS.MUSHA_LEVEL_LEVEL),
             string.format("Extra EXP %d", extra_exp),
             string.format("[%s]: %-7s [%s]: %-7s",
-                    STRINGS.MUSHA_LEVEL_SLEEP, stamina_pct,
-                    STRINGS.MUSHA_LEVEL_TIRED, fatigue_pct),
+                STRINGS.MUSHA_LEVEL_SLEEP, stamina_pct,
+                STRINGS.MUSHA_LEVEL_TIRED, fatigue_pct),
             string.format("[%s]: %-7s [%s]: %-7s",
-                    STRINGS.MUSHA_LEVEL_MUSIC, music_pct,
-                    STRINGS.MUSHA_LEVEL_SNIFF, treasure_pct)
+                STRINGS.MUSHA_LEVEL_MUSIC, music_pct,
+                STRINGS.MUSHA_LEVEL_SNIFF, treasure_pct)
         }
     end
     inst.components.talker:Say(table.concat(lines, "\n"))
@@ -3463,19 +3469,19 @@ end
 local SKILL_CONFIG = {
     -- 主动技能
     ACTIVE_SKILLS = {
-        { key = "sleep", name = STRINGS.MUSHA_SKILL_SLEEP, max = 1, shortcut = "T" },
-        { key = "power", name = STRINGS.MUSHA_SKILL_POWER, max = 4, shortcut = "R" },
+        { key = "sleep",  name = STRINGS.MUSHA_SKILL_SLEEP,  max = 1, shortcut = "T" },
+        { key = "power",  name = STRINGS.MUSHA_SKILL_POWER,  max = 4, shortcut = "R" },
         { key = "shield", name = STRINGS.MUSHA_SKILL_SHIELD, max = 4, shortcut = "C" },
-        { key = "music", name = STRINGS.MUSHA_SKILL_MUSIC, max = 1, shortcut = "X" },
+        { key = "music",  name = STRINGS.MUSHA_SKILL_MUSIC,  max = 1, shortcut = "X" },
         { key = "shadow", name = STRINGS.MUSHA_SKILL_SHADOW, max = 6, shortcut = "G" },
     },
     -- 被动技能
     PASSIVE_SKILLS = {
-        { key = "valkyrie_level", name = STRINGS.MUSHA_SKILL_VALKYR, max = 14 },
-        { key = "berserk", name = STRINGS.MUSHA_SKILL_BERSERK, max = 3 },
+        { key = "valkyrie_level",       name = STRINGS.MUSHA_SKILL_VALKYR,  max = 14 },
+        { key = "berserk",              name = STRINGS.MUSHA_SKILL_BERSERK, max = 3 },
         { key = "electra_shield_level", name = STRINGS.MUSHA_SKILL_ELECTRA, max = 5 },
-        { key = "critical_level", name = STRINGS.MUSHA_SKILL_CRITIC, max = 7 },
-        { key = "double", name = STRINGS.MUSHA_SKILL_DOUBLE, max = 1 },
+        { key = "critical_level",       name = STRINGS.MUSHA_SKILL_CRITIC,  max = 7 },
+        { key = "double",               name = STRINGS.MUSHA_SKILL_DOUBLE,  max = 1 },
     }
 }
 
@@ -3772,7 +3778,6 @@ local function CheckStatusSleep(inst)
     --------------------------------------------------------------------------
     if not inst.check_status_sleep then
         inst.check_status_sleep = inst:DoPeriodicTask(2, function()
-
             -- 睡眠 / 幽灵 / 非女武神 → 清除 debuff
             if not inst.active_valkyrie then
                 ApplyTiredDebuff(inst, nil)
@@ -3790,9 +3795,9 @@ end
 -- 等级配置表（原四个分支合并）
 ------------------------------------------------------------
 local LEVEL_CONFIGS = {
-    { lv = 1, min_level = 0, max_level = 430, base_damage = 40, frost_damage = 5, fire_damage = 15, freeze = 1.5 },
-    { lv = 11, min_level = 431, max_level = 1880, base_damage = 60, frost_damage = 10, fire_damage = 30, freeze = 2 },
-    { lv = 21, min_level = 1881, max_level = 6999, base_damage = 80, frost_damage = 15, fire_damage = 45, freeze = 2.5 },
+    { lv = 1,  min_level = 0,    max_level = 430,       base_damage = 40,  frost_damage = 5,  fire_damage = 15, freeze = 1.5 },
+    { lv = 11, min_level = 431,  max_level = 1880,      base_damage = 60,  frost_damage = 10, fire_damage = 30, freeze = 2 },
+    { lv = 21, min_level = 1881, max_level = 6999,      base_damage = 80,  frost_damage = 15, fire_damage = 45, freeze = 2.5 },
     { lv = 30, min_level = 7000, max_level = math.huge, base_damage = 100, frost_damage = 20, fire_damage = 60, freeze = 3 },
 }
 
@@ -3884,7 +3889,6 @@ local function on_hitLightnings_9(inst, data)
             end
 
             if other:HasTag("slow") then
-
                 local shocking = SpawnPrefab("musha_spin_fx")
                 shocking.Transform:SetPosition(other:GetPosition():Get())
                 if shocking then
@@ -3913,7 +3917,6 @@ local function on_hitLightnings_9(inst, data)
                         if other:HasTag("slow") and not other.components.health:IsDead() then
                             other.components.health:DoDelta(-8)
                             --other.components.combat:GetAttacked(inst, 8)
-
                         end
                     end)
                 end
@@ -3961,7 +3964,6 @@ end
 
 --按R激活女武神
 local function Lightning_a(inst)
-
     if not inst.valkyrie_on then
         inst.components.talker:Say(STRINGS.MUSHA_TALK_NEED_EXP .. "\n[REQUIRE]: level 3")
         return
@@ -4171,7 +4173,6 @@ local function Lightning_a(inst)
                 v:DoTaskInTime(3, function()
                     v.ghost_spark = false
                 end)
-
             end
         end
     end
@@ -4242,7 +4243,6 @@ local function common_postinit(inst)
 end
 
 local function master_postinit(inst)
-
     inst.lv = 1
     inst.level = 0
     inst.music = 0
@@ -4344,7 +4344,6 @@ local function master_postinit(inst)
 
     --监听attacked，被攻击后生成护盾
     inst.Call_lightining_defense = function(attacked, data)
-
         inst.music_armor = false
 
         if inst.LightWatcher:IsInLight() and data and data.attacker --[[and data.attacker.components.burnable]] and not inst.fberserk and not inst.berserks and data.attacker.components.health ~= nil and not data.attacker.components.health:IsDead() and not data.attacker:HasTag("thorny") and not data.attacker:HasTag("shadowcreature") and not data.attacker:HasTag("burn") and not data.attacker:HasTag("groundspike") and data.attacker.components.locomotor and inst.components.sanity.current >= 10 then
@@ -4410,18 +4409,6 @@ local function master_postinit(inst)
     end)
 
     inst.check_sleeping = inst:DoPeriodicTask(2, function()
-
-        --musha处于寒冷或炎热状态并有免疫伤害时，会持续掉蓝
-        if inst.components.temperature ~= nil then
-            if inst:IsFreezing() and inst.components.temperature:GetCurrent() < 0 then
-                inst.unstable_mana = true
-            elseif inst:IsOverheating() and inst.components.temperature:GetCurrent() > TUNING.OVERHEAT_TEMP then
-                inst.unstable_mana = true
-            elseif inst.components.temperature:GetCurrent() >= 0 or inst.components.temperature:GetCurrent() <= TUNING.OVERHEAT_TEMP then
-                inst.unstable_mana = false
-            end
-        end
-
         if (inst.sleep_on or inst.tiny_sleep) and not inst.sg:HasStateTag("tent") then
             local max_music = 100
             local min_music = 0

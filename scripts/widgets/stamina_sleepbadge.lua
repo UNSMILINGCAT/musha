@@ -1,6 +1,5 @@
 local Badge = require "widgets/badge"
 local UIAnim = require "widgets/uianim"
-local Image = require "widgets/image"
 
 local Stamina_sleepBadge = Class(Badge, function(self, owner)
     Badge._ctor(self, "health", owner)

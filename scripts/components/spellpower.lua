@@ -3,6 +3,7 @@
 --------------------------------------------------------------------------
 local STATES = {
     IS_SLEEPING = function(inst)
+        MushDebugInfo("IS_SLEEPING", inst.sleep_on)
         return inst.sleep_on
     end,
     IS_TINY_SLEEP = function(inst)
@@ -17,53 +18,62 @@ local STATES = {
     IS_NORMAL = function(inst)
         return inst.strength == "full" or inst.strength == "normal"
     end,
-    IS_UNSTABLE = function(inst)
-        return inst.unstable_mana
-    end,
-    HAS_MANA_SHIELD = function(inst)
-        return not inst.components.timer:TimerExists("forcefield")
-    end,
 }
 
 --------------------------------------------------------------------------
 -- 难度回蓝倍率表（核心优化点）
 --------------------------------------------------------------------------
 local REGEN_TABLE = {
-    [STATES.IS_SLEEPING] = {
-        veasy = 4,
-        easy = 3,
-        normal = 2,
-        hard = 1,
-        hardcore = 0.5,
+    {
+        fn = STATES.IS_SLEEPING,
+        v = {
+            veasy = 4,
+            easy = 3,
+            normal = 2,
+            hard = 1,
+            hardcore = 0.5,
+        }
     },
-    [STATES.IS_TINY_SLEEP] = {
-        veasy = 1,
-        easy = 0.5,
-        normal = 0.25,
-        hard = 0.1,
-        hardcore = 0.1,
+    {
+        fn = STATES.IS_TINY_SLEEP,
+        v = {
+            veasy = 1,
+            easy = 0.5,
+            normal = 0.25,
+            hard = 0.1,
+            hardcore = 0.1,
+        }
     },
-    [STATES.IS_VALKYRIE] = {
-        veasy = 0.3,
-        easy = 0.2,
-        normal = 0.1,
-        hard = 0.05,
-        hardcore = 0.025,
+    {
+        fn = STATES.IS_VALKYRIE,
+        v = {
+            veasy = 0.3,
+            easy = 0.2,
+            normal = 0.1,
+            hard = 0.05,
+            hardcore = 0.025,
+        },
     },
-    [STATES.IS_BERSERK] = {
-        veasy = 0.6,
-        easy = 0.4,
-        normal = 0.2,
-        hard = 0.1,
-        hardcore = 0.1,
+    {
+        fn = STATES.IS_BERSERK,
+        v = {
+            veasy = 0.6,
+            easy = 0.4,
+            normal = 0.2,
+            hard = 0.1,
+            hardcore = 0.1,
+        },
     },
-    [STATES.IS_NORMAL] = {
-        veasy = 0.1,
-        easy = 0.05,
-        normal = 0.01,
-        hard = 0,
-        hardcore = 0,
-    },
+    {
+        fn = STATES.IS_NORMAL,
+        v = {
+            veasy = 0.1,
+            easy = 0.05,
+            normal = 0.01,
+            hard = 0,
+            hardcore = 0,
+        },
+    }
 }
 
 --------------------------------------------------------------------------
@@ -164,15 +174,6 @@ end
 function SpellPower:DoRegen(dt)
     local inst = self.inst
 
-    -- 不稳定法力
-    if STATES.IS_UNSTABLE(inst) then
-        if self.current > 0 then
-            local regen = STATES.HAS_MANA_SHIELD(inst) and -1 or 0
-            self:DoDelta(dt * regen, true)
-        end
-        return
-    end
-
     if self.current >= self.max then
         return
     end
@@ -180,9 +181,9 @@ function SpellPower:DoRegen(dt)
     local difficulty = GetDifficultyKey(inst)
     local regen = 0.01
 
-    for state_fn, cfg in pairs(REGEN_TABLE) do
-        if state_fn(inst) then
-            regen = cfg[difficulty] or regen
+    for _, v in pairs(REGEN_TABLE) do
+        if v.fn(inst) then
+            regen = v.v[difficulty] or regen
             break
         end
     end

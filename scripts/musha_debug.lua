@@ -76,7 +76,7 @@ local function DebugPrint(module, level, ...)
 
     -- 模块前缀
     if module ~= DEBUG.MODULES.ALL then
-        prefix = prefix .. "[" .. module .. "]"
+        --prefix = prefix .. "[" .. module .. "]"
     end
 
     -- 级别前缀
@@ -106,8 +106,8 @@ local function DebugPrint(module, level, ...)
 end
 
 -- 快捷函数
-function DebugInfo(module, ...)
-    DebugPrint(module, DEBUG.LEVEL.INFO, ...)
+function DebugInfo(...)
+    DebugPrint("", DEBUG.LEVEL.INFO, ...)
 end
 function DebugWarn(module, ...)
     DebugPrint(module, DEBUG.LEVEL.WARNING, ...)

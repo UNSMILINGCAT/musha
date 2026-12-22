@@ -1,6 +1,6 @@
 local function Spellpower_statusdisplays(self)
     if self.owner:HasTag("musha") or self.owner:HasTag("spellpower") then
-        local SpellpowerBadge = GLOBAL.require "widgets/spellpowerbadge"
+        local SpellpowerBadge = require "widgets/spellpowerbadge"
         self.spellpower = self:AddChild(SpellpowerBadge(self.owner))
         self.owner.spellpowerbadge = self.spellpower
         self._custombadge = self.spellpower

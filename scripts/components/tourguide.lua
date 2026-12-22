@@ -21,6 +21,10 @@ local function onDeath(inst)
     end
 end
 
+local function PetRemove(pet)
+
+end
+
 local TourGuide = Class(function(self, inst)
     self.inst = inst
     self.pets = {}
@@ -74,7 +78,6 @@ function TourGuide:Setup()
     end
     local OldSaveForReroll = inst.SaveForReroll
     inst.SaveForReroll = function(inst)
-        --mushaprint("-----SaveForReroll = inst = " .. tostring(inst))
         local data = OldSaveForReroll ~= nil and OldSaveForReroll(inst) or nil
         inst.components.tourguide:OnSave(data)
         if inst.prefab == "musha" then
@@ -90,7 +93,6 @@ function TourGuide:Setup()
     end
     local OldLoadForReroll = inst.LoadForReroll
     inst.LoadForReroll = function(inst, data)
-        --mushaprint("-----LoadForReroll inst = " .. tostring(inst) .. " data.musha_pet = " .. tostring(data.musha_pet))
         inst.components.tourguide:OnLoad(data)
         if inst.prefab == "musha" then
             inst.level = type(data.musha_level) == "number" and data.musha_level or 0
@@ -123,6 +125,7 @@ function TourGuide:AddPet(index, pet)
                 pet.Transform:SetPosition(self.inst:GetPosition():Get())
             end
         end
+        pet:ListenForEvent("onremove", PetRemove)
     end
 end
 
@@ -136,6 +139,7 @@ function TourGuide:RemovePet(index)
         if self.inst.components.leader ~= nil then
             self.inst.components.leader:RemoveFollower(pet)
         end
+        pet:RemoveEventCallback("onremove", PetRemove)
     end
 end
 

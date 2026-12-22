@@ -1,14 +1,14 @@
 local function Stamina_sleep_statusdisplays(self)
     if self.owner:HasTag("musha") then
-        local Stamina_sleepBadge = GLOBAL.require "widgets/stamina_sleepbadge"
+        local Stamina_sleepBadge = require "widgets/stamina_sleepbadge"
         self.stamina_sleep = self:AddChild(Stamina_sleepBadge(self.owner))
         self.owner.stamina_sleepbadge = self.stamina_sleep
         self._custombadge = self.stamina_sleep
 
         local AlwaysOnStatus = false
         local stomachpos = self.stomach:GetPosition()
-        for k, v in ipairs(GLOBAL.KnownModIndex:GetModsToLoad()) do
-            local Mod = GLOBAL.KnownModIndex:GetModInfo(v).name
+        for k, v in ipairs(KnownModIndex:GetModsToLoad()) do
+            local Mod = KnownModIndex:GetModInfo(v).name
             if Mod == "Combined Status" then
                 AlwaysOnStatus = true
             end

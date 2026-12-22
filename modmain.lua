@@ -1854,47 +1854,10 @@ end
 AddModRPCHandler("musha_yamche_pack", "pack", pack)
 
 local function fetch(player, inst)
-    --if inst.userfunctions and type(inst.userfunctions.fetch) == "function" then
     inst.userfunctions.fetch(inst)
-    --end
 end
 AddModRPCHandler("musha_yamche_fetch", "fetch", fetch)
 
-local function toCheck(player, inst)
-    if inst.userfunctions and type(inst.userfunctions.toCheck) == "function" then
-        inst.userfunctions.toCheck(inst)
-    end
-end
-AddModRPCHandler("musha_yamche", "toCheck", toCheck)
-
---================================================读书解锁全配方========================================
-local books = {
-    book_research_station = function(inst)
-        inst:AddDebuff("buff_mushabuilder", "buff_mushabuilder")
-    end
-}
-local function builder(inst)
-    if not TheWorld.ismastersim then
-        return inst
-    end
-
-    if inst.components.reader then
-        local Oldonread = inst.components.onread
-        inst.components.reader:SetOnReadFn(function(_, book)
-            if books[book.prefab] then
-                local x, y, z = inst.Transform:GetWorldPosition()
-                local players = FindPlayersInRange(x, y, z, TUNING.BOOK_RESEARCH_STATION_RADIUS, true)
-                for k, player in pairs(players) do
-                    books[book.prefab](player)
-                end
-            end
-            if Oldonread then
-                Oldonread(inst, book)
-            end
-        end)
-    end
-end
---AddPrefabPostInit("musha", builder)
 --========================================打开轮盘会导致容器UI关闭===============================================
 local playerhud = require "screens/playerhud"
 MushaSetupvalue(playerhud.OpenSpellWheel, "CloseAllChestContainerWidgets", function()
